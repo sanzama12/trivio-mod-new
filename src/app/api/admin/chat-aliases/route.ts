@@ -1,14 +1,6 @@
-import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
-import { jsonBody } from "@/lib/http";
-import { chatbotService } from "@/services/chatbot.service";
+import { AdminOperationsController } from "@/controllers/admin-operations.controller";
 
-/** POST /api/admin/chat-aliases { alias, kind, targetId } — thêm cách gọi khác cho ngành/trường. */
+/** POST /api/admin/chat-aliases — uỷ quyền AdminOperationsController */
 export async function POST(req: Request) {
-  const { user, error } = await requireAdmin();
-  if (error) return error;
-  const { body, error: bodyError } = await jsonBody<Record<string, unknown>>(req, 2 * 1024);
-  if (bodyError) return bodyError;
-  const result = await chatbotService.addAlias(user, body ?? {});
-  return NextResponse.json(result, { status: result.ok ? 201 : 400 });
+  return AdminOperationsController.addChatAlias(req);
 }

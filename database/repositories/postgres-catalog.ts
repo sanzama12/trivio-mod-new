@@ -1,4 +1,5 @@
 import { query, withTransaction, afterCommit } from "@database/client";
+import { normalizeVi } from "@/lib/text";
 import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresProgramRepository, postgresSchoolRepository } from "./postgres";
 import type { CatalogAdminRepository, CatalogRepository } from "./types";
 import type { Combo, FaqGroup, FinancialAidConfig, GuidanceProgram, Major, MajorGroup, PlanningProgram, Program, School, Subject } from "@/domain/types";
@@ -17,6 +18,14 @@ let planningProgramsLoadedAt = 0;
 let planningProgramsLoad: Promise<PlanningProgram[]> | null = null;
 const guidanceProgramsCache = new Map<string, { loadedAt: number; items: GuidanceProgram[] }>();
 const guidanceProgramsLoads = new Map<string, Promise<GuidanceProgram[]>>();
+type SchoolSearchRow = { schoolId: string; programName: string; majorId: string; majorName: string; majorCode: string };
+let schoolSearchRowsCache: SchoolSearchRow[] | null = null;
+let schoolSearchRowsLoadedAt = 0;
+let schoolSearchRowsLoad: Promise<SchoolSearchRow[]> | null = null;
+const scopedSearchRowsCache = new Map<string, { loadedAt: number; rows: SchoolSearchRow[] }>();
+const scopedSearchRowsLoads = new Map<string, Promise<SchoolSearchRow[]>>();
+const VI_ACCENT_FROM = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
+const VI_ACCENT_TO = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd";
 const DISCOVERY_STATS_TTL_MS = 2 * 60 * 1000;
 
 type ReferenceData = { subjects: Subject[]; combos: Combo[] };
@@ -62,6 +71,11 @@ export function invalidateDiscoveryStats(): void {
   planningProgramsCache = null;
   planningProgramsLoadedAt = 0;
   planningProgramsLoad = null;
+  schoolSearchRowsCache = null;
+  schoolSearchRowsLoadedAt = 0;
+  schoolSearchRowsLoad = null;
+  scopedSearchRowsCache.clear();
+  scopedSearchRowsLoads.clear();
   guidanceProgramsCache.clear();
   guidanceProgramsLoads.clear();
 }
@@ -247,20 +261,74 @@ async function findDiscoveryCatalog(): Promise<DiscoveryCatalog> {
 }
 
 export const postgresReferenceCatalogRepository: CatalogRepository = {
-  findSchoolSearchRows(majorId?: string) {
-    return query<{
-      schoolId: string;
-      programName: string;
-      majorId: string;
-      majorName: string;
-      majorCode: string;
-    }>(`
+  async findSchoolSearchRows(majorId?: string, textFilter?: string) {
+    const epoch = discoveryEpoch;
+    if (schoolSearchRowsCache && Date.now() - schoolSearchRowsLoadedAt < DISCOVERY_STATS_TTL_MS) {
+      return majorId ? schoolSearchRowsCache.filter((row) => row.majorId === majorId) : schoolSearchRowsCache;
+    }
+
+    const tokens = textFilter
+      ? normalizeVi(textFilter).split(/\s+/).filter(Boolean).slice(0, 6)
+      : [];
+
+    if (majorId || tokens.length > 0) {
+      const cacheKey = `${majorId ?? ""}::${tokens.join(" ")}`;
+      const hit = scopedSearchRowsCache.get(cacheKey);
+      if (hit && Date.now() - hit.loadedAt < DISCOVERY_STATS_TTL_MS) return hit.rows;
+      const running = scopedSearchRowsLoads.get(cacheKey);
+      if (running) return running;
+
+      const params: unknown[] = [];
+      const clauses: string[] = ["NOT p.hidden"];
+      if (majorId) {
+        params.push(majorId);
+        clauses.push(`p.major_id = $${params.length}`);
+      }
+      if (tokens.length > 0) {
+        const hayExpr = `translate(lower(concat_ws(' ', p.name, m.name, COALESCE(m.code, ''))), '${VI_ACCENT_FROM}', '${VI_ACCENT_TO}')`;
+        for (const token of tokens) {
+          params.push(`%${token.replace(/[%_\\]/g, "\\$&")}%`);
+          clauses.push(`${hayExpr} LIKE $${params.length} ESCAPE '\\'`);
+        }
+      }
+
+      const load = query<SchoolSearchRow>(`
+        SELECT p.school_id AS "schoolId", p.name AS "programName",
+          p.major_id AS "majorId", m.name AS "majorName", COALESCE(m.code, '') AS "majorCode"
+        FROM trovio.programs p
+        JOIN trovio.schools s ON s.id = p.school_id AND NOT s.hidden
+        JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
+        JOIN trovio.major_groups g ON g.id = m.group_id AND NOT g.hidden
+        WHERE ${clauses.join(" AND ")}
+      `, params).then((rows) => {
+        if (epoch === discoveryEpoch) scopedSearchRowsCache.set(cacheKey, { loadedAt: Date.now(), rows });
+        return rows;
+      }).finally(() => {
+        if (scopedSearchRowsLoads.get(cacheKey) === load) scopedSearchRowsLoads.delete(cacheKey);
+      });
+
+      scopedSearchRowsLoads.set(cacheKey, load);
+      return load;
+    }
+
+    schoolSearchRowsLoad ??= query<SchoolSearchRow>(`
       SELECT p.school_id AS "schoolId", p.name AS "programName",
         p.major_id AS "majorId", m.name AS "majorName", COALESCE(m.code, '') AS "majorCode"
-      FROM trovio.public_programs p
-      JOIN trovio.majors m ON m.id = p.major_id
-      WHERE NOT p.hidden ${majorId ? "AND p.major_id = $1" : ""}
-    `, majorId ? [majorId] : []);
+      FROM trovio.programs p
+      JOIN trovio.schools s ON s.id = p.school_id AND NOT s.hidden
+      JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
+      JOIN trovio.major_groups g ON g.id = m.group_id AND NOT g.hidden
+      WHERE NOT p.hidden
+    `).then((rows) => {
+      if (epoch === discoveryEpoch) {
+        schoolSearchRowsCache = rows;
+        schoolSearchRowsLoadedAt = Date.now();
+      }
+      return rows;
+    }).finally(() => {
+      if (epoch === discoveryEpoch) schoolSearchRowsLoad = null;
+    });
+    return schoolSearchRowsLoad;
   },
 
   async findSubjects(): Promise<Subject[]> {
@@ -312,10 +380,12 @@ async function saveSchool(school: School): Promise<void> {
         school.hidden ?? false, school.custom ?? false],
     );
     await client.query(`DELETE FROM trovio.school_campuses WHERE school_id = $1`, [school.id]);
-    for (const [position, name] of school.campuses.entries()) {
+    if (school.campuses.length > 0) {
       await client.query(
-        `INSERT INTO trovio.school_campuses (school_id, position, name) VALUES ($1,$2,$3)`,
-        [school.id, position, name],
+        `INSERT INTO trovio.school_campuses (school_id, position, name)
+         SELECT $1, (pos - 1)::smallint, name
+         FROM unnest($2::text[]) WITH ORDINALITY AS t(name, pos)`,
+        [school.id, school.campuses],
       );
     }
   });
@@ -449,34 +519,45 @@ async function createProgram(program: Program): Promise<void> {
         program.quota, program.competition, program.overview, program.updatedAt, program.source,
         program.sourceUrl ?? null, program.hidden ?? false, program.custom ?? true],
     );
-    for (const combo of program.combos) {
+    if (program.combos.length > 0) {
       await client.query(
         `INSERT INTO trovio.program_combos (program_id, combo_code)
-         VALUES ($1,$2)
+         SELECT $1, combo_code
+         FROM unnest($2::text[]) AS combo_code
          ON CONFLICT DO NOTHING`,
-        [program.id, combo],
+        [program.id, program.combos],
       );
     }
-    for (const [position, method] of program.methods.entries()) {
+    if (program.methods.length > 0) {
       await client.query(
         `INSERT INTO trovio.program_admission_methods
            (program_id, method_code, name, description, requirement, tag, position)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-        [program.id, method.key ?? null, method.name, method.desc, method.requirement, method.tag, position],
+         SELECT $1, item->>'key', item->>'name', item->>'desc', item->>'requirement', item->>'tag', (pos - 1)::smallint
+         FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS t(item, pos)`,
+        [
+          program.id,
+          JSON.stringify(
+            program.methods.map((method) => ({
+              key: method.key ?? null,
+              name: method.name,
+              desc: method.desc,
+              requirement: method.requirement,
+              tag: method.tag,
+            })),
+          ),
+        ],
       );
     }
-    for (const cutoff of program.cutoffs) {
+    const allCutoffs = [
+      ...program.cutoffs.map((c) => ({ method: "thpt", year: c.year, score: c.score, estimated: false })),
+      ...program.altCutoffs.map((c) => ({ method: c.method, year: c.year, score: c.score, estimated: c.estimated ?? false })),
+    ];
+    if (allCutoffs.length > 0) {
       await client.query(
         `INSERT INTO trovio.program_cutoffs (program_id, method_code, year, score, is_estimated)
-         VALUES ($1,'thpt',$2,$3,false)`,
-        [program.id, cutoff.year, cutoff.score],
-      );
-    }
-    for (const cutoff of program.altCutoffs) {
-      await client.query(
-        `INSERT INTO trovio.program_cutoffs (program_id, method_code, year, score, is_estimated)
-         VALUES ($1,$2,$3,$4,$5)`,
-        [program.id, cutoff.method, cutoff.year, cutoff.score, cutoff.estimated ?? false],
+         SELECT $1, item->>'method', (item->>'year')::smallint, (item->>'score')::numeric, (item->>'estimated')::boolean
+         FROM jsonb_array_elements($2::jsonb) AS item`,
+        [program.id, JSON.stringify(allCutoffs)],
       );
     }
   });

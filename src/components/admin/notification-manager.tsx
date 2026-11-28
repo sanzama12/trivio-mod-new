@@ -12,7 +12,7 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import type { AdminNotificationBatch } from "@/domain/types";
-import type { NotificationRecipient } from "@database/repositories/types";
+import type { NotificationRecipient } from "@/models";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { ago, inputCls, Panel } from "./ui";

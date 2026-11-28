@@ -1,12 +1,23 @@
 /**
  * CONTROLLER LAYER — AccountController
- * Hồ sơ, đổi mk, phiên, Google link, dữ liệu đồng bộ, chia sẻ.
+ * Hồ sơ, đổi mật khẩu, phiên làm việc, liên kết Google, đồng bộ dữ liệu và chia sẻ phụ huynh.
  */
-import { NextResponse } from "next/server";
-import { authService, type ProfilePatch } from "@/services";
+import { NextResponse, type NextRequest } from "next/server";
+import { authService, shareService, type ProfilePatch } from "@/services";
 import { userDataService } from "@/services/user-data.service";
-import { clearSession, requireUser } from "@/lib/auth";
+import { appOrigin, attachSession, clearSession, requireUser } from "@/lib/auth";
 import { jsonBody } from "@/lib/http";
+
+const serializeShare = (req: Request, share: Awaited<ReturnType<typeof shareService.getActive>>) =>
+  share
+    ? {
+        id: share.id,
+        url: `${appOrigin(req)}/chia-se/${share.id}`,
+        expiresAt: share.expiresAt,
+        showNotes: share.showNotes,
+        showScore: share.showScore,
+      }
+    : null;
 
 export class AccountController {
   static async getProfile(): Promise<Response> {
@@ -53,9 +64,16 @@ export class AccountController {
     const { body, error: tooBig } = await jsonBody(req, 256 * 1024);
     if (tooBig) return tooBig;
     const version = req.headers.get("if-unmodified-since");
-    if (!version || Number.isNaN(Date.parse(version))) return NextResponse.json({ ok: false, message: "Cần tải lại phiên bản dữ liệu trước khi lưu." }, { status: 428 });
+    if (!version || Number.isNaN(Date.parse(version))) {
+      return NextResponse.json({ ok: false, message: "Cần tải lại phiên bản dữ liệu trước khi lưu." }, { status: 428 });
+    }
     const data = await userDataService.replace(user.id, body, version);
-    if (!data) return NextResponse.json({ ok: false, message: "Dữ liệu đã thay đổi trên thiết bị khác. Bản thay đổi trên máy này vẫn được giữ; hãy tải lại để đồng bộ." }, { status: 409 });
+    if (!data) {
+      return NextResponse.json(
+        { ok: false, message: "Dữ liệu đã thay đổi trên thiết bị khác. Bản thay đổi trên máy này vẫn được giữ; hãy tải lại để đồng bộ." },
+        { status: 409 },
+      );
+    }
     return NextResponse.json({ ok: true, data });
   }
 
@@ -66,5 +84,79 @@ export class AccountController {
     if (tooBig) return tooBig;
     const { data, added } = await userDataService.mergeLocal(user.id, body);
     return NextResponse.json({ ok: true, data, added });
+  }
+
+  static async unlinkGoogle(): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    const result = await authService.unlinkGoogle(user.id);
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  static async setPassword(req: Request): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    const parsed = await jsonBody(req, 8 * 1024);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body ?? {};
+    const result = await authService.setPassword(user.id, {
+      current: typeof body.current === "string" ? body.current : undefined,
+      password: String(body.password ?? "").slice(0, 200),
+      confirm: String(body.confirm ?? "").slice(0, 200),
+    });
+    if (!result.ok) return NextResponse.json(result, { status: 400 });
+    return await attachSession(NextResponse.json(result), user.id);
+  }
+
+  static async revokeOtherSessions(): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    await authService.revokeSessions(user.id);
+    return await attachSession(NextResponse.json({ ok: true }), user.id);
+  }
+
+  static async getShare(req: Request): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    return NextResponse.json({ ok: true, share: serializeShare(req, await shareService.getActive(user.id)) });
+  }
+
+  static async createShare(req: Request): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    const parsed = await jsonBody(req, 2 * 1024);
+    if (parsed.error) return parsed.error;
+    const b = parsed.body ?? {};
+    const share = await shareService.create(user.id, {
+      days: Number(b.days),
+      showNotes: b.showNotes === true,
+      showScore: b.showScore === true,
+    });
+    return NextResponse.json({ ok: true, share: serializeShare(req, share) }, { status: 201 });
+  }
+
+  static async revokeShare(): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    await shareService.revoke(user.id);
+    return NextResponse.json({ ok: true });
+  }
+
+  static async listShareComments(req: NextRequest): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    const comments = await shareService.listComments(user.id);
+    if (req.nextUrl.searchParams.get("markRead") === "1" && comments.some((c) => !c.read)) {
+      await shareService.markRead(user.id);
+    }
+    return NextResponse.json({ ok: true, comments, unread: comments.filter((c) => !c.read).length });
+  }
+
+  static async deleteShareComment(req: NextRequest): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    const id = req.nextUrl.searchParams.get("id") ?? "";
+    const ok = await shareService.deleteComment(user.id, id);
+    return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
   }
 }

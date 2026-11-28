@@ -55,7 +55,7 @@ export interface ProgramRepository {
 }
 
 export interface CatalogRepository {
-  findSchoolSearchRows(majorId?: string): Promise<Array<{
+  findSchoolSearchRows(majorId?: string, textFilter?: string): Promise<Array<{
     schoolId: string;
     programName: string;
     majorId: string;
@@ -195,13 +195,8 @@ export interface ChatHistoryUserRow {
   lastActiveAt: string;
 }
 
-export interface NotificationRecipient {
-  id: string;
-  name: string;
-  email: string;
-  verified: boolean;
-  disabled: boolean;
-}
+import type { NotificationRecipient } from "@/models/dtos";
+export type { NotificationRecipient };
 
 export interface NotificationRepository {
   add(n: AppNotification): Promise<void>;

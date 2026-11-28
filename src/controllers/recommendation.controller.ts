@@ -14,8 +14,10 @@ import {
 } from "../services";
 import { majorRecommendationService } from "../services/major-recommendation.service";
 import { getCurrentUser } from "../lib/auth";
+import { apiError, apiOk, withApiErrors } from "../lib/api-response";
 import { jsonBody } from "../lib/http";
-import { sanitizeRiasec } from "../services/riasec.service";
+import { sanitizeRiasec, sanitizeRiasecResult } from "../services/riasec.service";
+import { getRiasecMajorSuggestions } from "../services/riasec-major-suggestion.service";
 import { sanitizeContentViews } from "../domain/browsing";
 
 export class RecommendationController {
@@ -105,5 +107,22 @@ export class RecommendationController {
     );
 
     return NextResponse.json({ ...result, province: user?.province ?? null });
+  }
+
+  /** POST /api/v1/quiz/major-suggestions */
+  static async getQuizMajorSuggestions(request: Request): Promise<Response> {
+    return withApiErrors(async () => {
+      const { body, error } = await jsonBody<{ result?: unknown }>(request, 8 * 1024);
+      if (error) return error;
+      const result = sanitizeRiasecResult(body?.result);
+      if (!result) {
+        const response = apiError(400, "VALIDATION_ERROR", "Kết quả trắc nghiệm không hợp lệ.");
+        response.headers.set("Cache-Control", "private, no-store");
+        return response;
+      }
+      return apiOk(await getRiasecMajorSuggestions(result), {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    });
   }
 }

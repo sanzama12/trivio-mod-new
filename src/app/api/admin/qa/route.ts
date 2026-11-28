@@ -1,20 +1,11 @@
-import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
-import { jsonBody } from "@/lib/http";
-import { qaService } from "@/services/community.service";
+import { AdminOperationsController } from "@/controllers/admin-operations.controller";
 
-/** GET /api/admin/qa — câu hỏi / câu trả lời chờ duyệt. POST — duyệt hoặc từ chối. */
+/** GET /api/admin/qa — uỷ quyền AdminOperationsController */
 export async function GET() {
-  const { error } = await requireAdmin();
-  if (error) return error;
-  return NextResponse.json({ ok: true, items: await qaService.pending() });
+  return AdminOperationsController.listPendingQa();
 }
 
+/** POST /api/admin/qa — uỷ quyền AdminOperationsController */
 export async function POST(req: Request) {
-  const { user, error } = await requireAdmin();
-  if (error) return error;
-  const { body, error: tooBig } = await jsonBody(req, 2 * 1024);
-  if (tooBig) return tooBig;
-  const res = await qaService.moderate(user, body ?? {});
-  return res.ok ? NextResponse.json(res) : NextResponse.json(res, { status: res.status });
+  return AdminOperationsController.moderateQa(req);
 }

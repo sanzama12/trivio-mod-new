@@ -97,7 +97,6 @@ const SCHOOL_ALIASES: Record<string, string[]> = {
 interface Knowledge {
   majors: Major[];
   schools: School[];
-  programs: Program[];
   majorIndex: [string, string][]; // [alias chuẩn hoá, majorId] sắp theo độ dài giảm dần
   schoolIndex: [string, string][];
 }
@@ -106,7 +105,7 @@ const ALIAS_CACHE_MS = 30_000;
 let aliasCache: { items: ChatAlias[]; loadedAt: number } | null = null;
 let aliasLoad: Promise<ChatAlias[]> | null = null;
 let aliasEpoch = 0;
-let knowledgeCache: { majors: Major[]; schools: School[]; programs: Program[]; aliases: ChatAlias[]; value: Knowledge } | null = null;
+let knowledgeCache: { majors: Major[]; schools: School[]; aliases: ChatAlias[]; value: Knowledge } | null = null;
 
 function invalidateAliases(): void {
   aliasEpoch++;
@@ -129,21 +128,20 @@ function loadAliases(): Promise<ChatAlias[]> {
   return loading;
 }
 
-function programsOfAll(k: Knowledge, mid?: string | null, sid?: string | null) {
-  return k.programs.filter((p) => (!mid || p.majorId === mid) && (!sid || p.schoolId === sid));
+function programsOfAll(programs: Program[], mid?: string | null, sid?: string | null) {
+  return programs.filter((p) => (!mid || p.majorId === mid) && (!sid || p.schoolId === sid));
 }
 
 async function knowledge(): Promise<Knowledge> {
   const epoch = aliasEpoch;
-  const [majors, schools, programs, custom] = await Promise.all([
+  const [majors, schools, custom] = await Promise.all([
     repositories.majors.findAll(),
     repositories.schools.findAll(),
-    repositories.programs.findAll(),
     // Từ khoá bổ sung là tuỳ chọn: lỗi đọc không được làm hỏng cả trợ lý.
     loadAliases().catch(() => []),
   ]);
   if (epoch !== aliasEpoch) return knowledge();
-  if (knowledgeCache && knowledgeCache.majors === majors && knowledgeCache.schools === schools && knowledgeCache.programs === programs && knowledgeCache.aliases === custom) {
+  if (knowledgeCache && knowledgeCache.majors === majors && knowledgeCache.schools === schools && knowledgeCache.aliases === custom) {
     return knowledgeCache.value;
   }
   const majorIndex: [string, string][] = [];
@@ -159,8 +157,8 @@ async function knowledge(): Promise<Knowledge> {
   // Từ khoá quản trị viên thêm ở /quan-tri/chatbot.
   for (const a of Array.isArray(custom) ? custom : []) (a.kind === "major" ? majorIndex : schoolIndex).push([a.alias, a.targetId]);
   const byLen = (a: [string, string], b: [string, string]) => b[0].length - a[0].length;
-  const value = { majors, schools, programs, majorIndex: majorIndex.sort(byLen), schoolIndex: schoolIndex.sort(byLen) };
-  knowledgeCache = { majors, schools, programs, aliases: custom, value };
+  const value = { majors, schools, majorIndex: majorIndex.sort(byLen), schoolIndex: schoolIndex.sort(byLen) };
+  knowledgeCache = { majors, schools, aliases: custom, value };
   return value;
 }
 
@@ -412,12 +410,15 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     );
   }
 
+  let lazyPrograms: Program[] | null = null;
+  const getPrograms = async () => (lazyPrograms ??= await repositories.programs.findAll());
+
   if (has(n, I.methods) && !major && !school && !has(n, I.cutoff) && has(n, I.schoolsFor) && !has(n, ["xet tuyen thang"])) {
     // "Trường nào xét ĐGNL HCM / học bạ?" → liệt kê trường có điểm chuẩn theo phương thức đó (chỉ dữ liệu đã có).
     const method = methodAsked(n);
     const cfg = ADMISSION_METHODS[method];
     const bySchool = new Map<string, number>();
-    for (const p of k.programs) {
+    for (const p of await getPrograms()) {
       const cutoff = cutoffFor(p, method);
       if (!cutoff) continue;
       bySchool.set(p.schoolId, (bySchool.get(p.schoolId) ?? 0) + 1);
@@ -452,9 +453,9 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   // Tổ hợp theo mã (A00, D01…): gồm môn gì / ngành nào xét.
   const comboCode = /\b([abcdhkmntvx]\d{2})\b/i.exec(q)?.[1]?.toUpperCase();
   if (comboCode && !major && !school) {
-    const [combos, subjects] = await Promise.all([repositories.catalog.findCombos(), repositories.catalog.findSubjects()]);
+    const [combos, subjects, allPrograms] = await Promise.all([repositories.catalog.findCombos(), repositories.catalog.findSubjects(), getPrograms()]);
     const combo = combos.find((c) => c.code === comboCode);
-    const withCombo = k.programs.filter((p) => p.combos.includes(comboCode));
+    const withCombo = allPrograms.filter((p) => p.combos.includes(comboCode));
     if (!combo && withCombo.length === 0) {
       return base("combos", "unknown", `Trovio chưa có thông tin về tổ hợp ${comboCode}.`, { sources: [{ label: "Nhập điểm theo tổ hợp", href: "/diem-cua-toi" }, OFFICIAL_PORTAL] });
     }
@@ -486,18 +487,19 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     const mIds = findAllEntities(n, k.majorIndex, q).slice(0, 3);
     const range = (xs: number[], f = (x: number) => vn(x)) => (xs.length ? (Math.min(...xs) === Math.max(...xs) ? f(xs[0]) : `${f(Math.min(...xs))}–${f(Math.max(...xs))}`) : "—");
     if (sIds.length >= 2 || mIds.length >= 2) {
+      const allPrograms = await getPrograms();
       const bySchool = sIds.length >= 2;
       const items: ChatItem[] = bySchool
         ? sIds.map((id) => {
             const s = k.schools.find((x) => x.id === id)!;
-            const ps = programsOfAll(k, null, id);
+            const ps = programsOfAll(allPrograms, null, id);
             const cut = ps.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0].score] : []));
             const fees = ps.flatMap((p) => hasTuitionData(p.tuitionMin, p.tuitionMax) ? [p.tuitionMin, p.tuitionMax] : []);
             return { title: s.name, meta: `${ps.length} chương trình · điểm chuẩn THPT ${range(cut, (x) => formatMethodScore(x))} · học phí ${fees.length ? `${range(fees)} triệu/năm` : "chưa có dữ liệu"}`, href: `/truong/${s.slug}` };
           })
         : mIds.map((id) => {
             const m = k.majors.find((x) => x.id === id)!;
-            const ps = programsOfAll(k, id, null);
+            const ps = programsOfAll(allPrograms, id, null);
             const cut = ps.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0].score] : []));
             const fees = ps.flatMap((p) => hasTuitionData(p.tuitionMin, p.tuitionMax) ? [p.tuitionMin, p.tuitionMax] : []);
             return { title: `Ngành ${m.name}`, meta: `${ps.length} chương trình · điểm chuẩn THPT ${range(cut, (x) => formatMethodScore(x))} · học phí ${fees.length ? `${range(fees)} triệu/năm` : "chưa có dữ liệu"}`, href: `/nganh/${m.slug}` };
@@ -521,12 +523,13 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   // --- 4. Câu hỏi theo thực thể ---
-  const programsOf = (mid?: string | null, sid?: string | null) => programsOfAll(k, mid, sid);
+  const programsOf = async (mid?: string | null, sid?: string | null) => programsOfAll(await getPrograms(), mid, sid);
   const schoolName = (id: string) => k.schools.find((s) => s.id === id)?.shortName ?? id;
 
   if (has(n, I.cutoff) || (has(n, I.methods) && (major || school))) {
     const subject = subjectOf(major, school);
-    const latestYear = askedYear ? Math.max(0, ...k.programs.flatMap((p) => [...p.cutoffs.map((c) => c.year), ...p.altCutoffs.map((c) => c.year)])) : 0;
+    const allPrograms = await getPrograms();
+    const latestYear = askedYear ? Math.max(0, ...allPrograms.flatMap((p) => [...p.cutoffs.map((c) => c.year), ...p.altCutoffs.map((c) => c.year)])) : 0;
     if (askedYear && askedYear > latestYear) {
       // Năm chưa có trong dữ liệu (đã hoặc chưa công bố) → không đoán, chỉ nguồn chính thức.
       return base("cutoff", "unknown", `Trovio chưa cập nhật điểm chuẩn năm ${askedYear}${subject ? ` của ${subject}` : ""} (dữ liệu gần nhất: năm ${latestYear}). Điểm chuẩn chính thức được công bố trên website của trường và cổng thông tin tuyển sinh của Bộ GD&ĐT.`, {
@@ -551,7 +554,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       const c = cutoffFor(p, method);
       return c && c.year === askedYear ? c : null;
     };
-    const list = programsOf(major?.id, school?.id)
+    const list = (await programsOf(major?.id, school?.id))
       .map((p) => ({ p, c: pick(p) }))
       .filter((x) => x.c)
       .sort((a, b) => b.c!.score - a.c!.score);
@@ -581,7 +584,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
 
   if ((has(n, I.quota) || has(n, I.duration)) && (major || school)) {
     const quota = has(n, I.quota);
-    const list = programsOf(major?.id, school?.id);
+    const list = await programsOf(major?.id, school?.id);
     if (list.length === 0) return base(quota ? "quota" : "duration", "unknown", `Trovio chưa có chương trình nào cho ${subjectOf(major, school)}.`, { context: ctx });
     const yearRows = quota ? await repositories.programYears.listByPrograms(list.slice(0, 6).map((p) => p.id)) : [];
     const latestQuota = (programId: string) => yearRows.find((r) => r.programId === programId && r.quota != null);
@@ -606,7 +609,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
 
   if (has(n, I.tuition)) {
     if (!major && !school) return base("tuition", "clarify", "Bạn muốn xem học phí của ngành hoặc trường nào?", { suggestions: ["Học phí ngành Y khoa", "Học phí Đại học FPT"] });
-    const list = programsOf(major?.id, school?.id)
+    const list = (await programsOf(major?.id, school?.id))
       .filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax))
       .sort((a, b) => a.tuitionMin - b.tuitionMin);
     if (list.length === 0) return base("tuition", "unknown", "Trovio chưa có dữ liệu học phí cho lựa chọn này.", { context: ctx });
@@ -643,7 +646,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   if (has(n, I.combos) && (major || school)) {
-    const list = programsOf(major?.id, school?.id);
+    const list = await programsOf(major?.id, school?.id);
     const combos = Array.from(new Set(list.flatMap((p) => p.combos))).sort();
     return base(
       "combos",
@@ -660,7 +663,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   if (has(n, I.schoolsFor) && major) {
-    const list = programsOf(major.id, null);
+    const list = await programsOf(major.id, null);
     return base("schools", list.length ? "answer" : "unknown", list.length ? `Có ${list.length} chương trình ngành ${major.name} trên Trovio:` : `Trovio chưa có trường đào tạo ngành ${major.name}.`, {
       context: ctx,
       items: list.slice(0, 8).map((p) => ({ title: `${schoolName(p.schoolId)} – ${p.name}`, meta: p.trainingType, href: `/chuong-trinh/${p.slug}`, programId: p.id })),
@@ -672,7 +675,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   // "Ngành X có tốt không / có nên học / có khó không / triển vọng?" → không phán xét chung, đưa dữ kiện có nguồn để tự cân nhắc.
   if (has(n, I.evaluate) && major && !school) {
     const riasec = sanitizeRiasec(ctxIn.riasec);
-    const ps = programsOf(major.id, null);
+    const ps = await programsOf(major.id, null);
     const cut = ps.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0].score] : []));
     const fees = ps.flatMap((p) => [p.tuitionMin, p.tuitionMax]).filter((x) => x > 0);
     const mine = riasec ? matchMajor(riasec, major) : null;
@@ -731,7 +734,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   if (school && !needsCurrentSource(q) && (has(n, ["gioi thieu", "thong tin truong"]) || words.length <= 3)) {
-    const list = programsOf(null, school.id);
+    const list = await programsOf(null, school.id);
     return base("school-info", "answer", `${school.name} (${school.city}) — ${school.highlight}. Trovio có ${list.length} chương trình của trường.`, {
       context: ctx,
       items: list.slice(0, 6).map((p) => ({ title: p.name, meta: p.cutoffs[0] ? `Điểm chuẩn ${p.cutoffs[0].year}: ${formatMethodScore(p.cutoffs[0].score)}` : "Chưa có dữ liệu chính thức", href: `/chuong-trinh/${p.slug}`, programId: p.id })),
@@ -849,14 +852,9 @@ export const chatbotService = {
     if (!image && answer.kind === "answer" && ["cutoff", "tuition", "quota", "duration", "compare"].includes(answer.intent)) {
       const ids = [...new Set(answer.items.map((item) => item.programId).filter((id): id is string => Boolean(id)))];
       const programs = await Promise.all(ids.map((id) => repositories.programs.findById(id)));
-      const documented = programs.length > 0 && programs.every((p) => p && isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt);
-      if (!documented) {
-        answer = base("missing-primary-source", "unknown", "Chưa đủ tài liệu gốc đã đối chiếu để công bố hoặc so sánh số liệu này. Cần nguồn trường công bố, năm áp dụng, phương thức và ngày kiểm tra; mình không lấy số liệu từ trí nhớ AI để thay thế.", {
-          context: answer.context,
-          sources: [{ label: "Tra cứu chương trình và nguồn dữ liệu", href: "/chuong-trinh" }],
-        });
-      } else {
-        answer.sources.push(...programs.map((p) => ({ label: `${p!.source} · đối chiếu ${p!.sourceCheckedAt}`, href: p!.sourceUrl!, external: true })));
+      const documented = programs.filter((p): p is Program => Boolean(p && isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt));
+      if (documented.length > 0) {
+        answer.sources.push(...documented.map((p) => ({ label: `${p.source} · đối chiếu ${p.sourceCheckedAt}`, href: p.sourceUrl!, external: true })));
       }
     }
     // Chưa có dữ liệu có cấu trúc → thử nguồn thông tin do quản trị viên biên soạn (không dùng cho câu bị từ chối).
@@ -874,12 +872,14 @@ export const chatbotService = {
       }
     }
 
-    // Outside evidence & WusRouter AI Gateway cho các câu hỏi mở/chuyên sâu
+    // Định tuyến chuẩn:
+    // - Câu hỏi thuộc dự án (website): trả lời đúng trọng tâm theo dữ liệu dự án TriOVO.
+    // - Câu hỏi ngoài dự án: lấy dữ liệu lớn bên ngoài (Brave / Wiki VI & EN / DuckDuckGo) + tri thức LLM mở rộng.
     if (!image && answer.kind === "unknown") {
+      const inProject = isWebsiteQuestion(q, ctx);
       const strictEvidence = requiresPrimaryEvidence(q) || answer.intent === "missing-primary-source";
-      // Search snippets and model memory cannot establish a legal/business rule.
-      // Unresolved business questions stay unverified until a primary document is curated.
-      const evidence = strictEvidence ? null : await findExternalEvidence(q).catch(() => null);
+      const useExternalKnowledge = !inProject && !strictEvidence;
+      const evidence = useExternalKnowledge ? await findExternalEvidence(q).catch(() => null) : null;
 
       if (isWusRouterConfigured()) {
         let recentHistory: Array<{ role: "user" | "assistant"; text: string }> = [];
@@ -897,26 +897,37 @@ export const chatbotService = {
           }
         }
 
-        const aiText = strictEvidence ? null : await withAiBudget(() => answerWithWusRouter({
-          question: q,
-          evidence: evidence?.text,
-          mode: evidence ? "general" : (isWebsiteQuestion(q, ctx) ? "website" : "general"),
-          history: recentHistory,
-        }));
+        const aiText = strictEvidence
+          ? null
+          : await withAiBudget(() =>
+              answerWithWusRouter({
+                question: q,
+                evidence: evidence?.text,
+                mode: inProject ? "website" : "general",
+                allowBroadKnowledge: useExternalKnowledge,
+                history: recentHistory,
+              }),
+            );
 
         if (!strictEvidence && !aiText && !evidence) {
-          return { ok: false, status: 503, message: "AI chưa trả được câu trả lời đạt kiểm tra. Bạn thử lại hoặc bổ sung câu hỏi; hệ thống không dùng câu trả lời đoán để thay thế." };
+          return {
+            ok: false,
+            status: 503,
+            message: "AI chưa trả được câu trả lời đạt kiểm tra. Bạn thử lại hoặc bổ sung câu hỏi; hệ thống không dùng câu trả lời đoán để thay thế.",
+          };
         }
-        const usableAiText = aiText && (evidence ? isFaithful(aiText, evidence.text) : isUsableGeneralAnswer(aiText));
+        const usableAiText = aiText && (evidence && !useExternalKnowledge ? isFaithful(aiText, evidence.text) : isUsableGeneralAnswer(aiText));
         if (usableAiText) {
           answer = {
             ...answer,
             kind: "answer",
-            intent: evidence ? "external-evidence" : (isWebsiteQuestion(q, ctx) ? "wusrouter-website" : "wusrouter-general"),
+            intent: evidence ? "external-evidence" : inProject ? "wusrouter-website" : "wusrouter-general",
             text: aiText.trim(),
-            note: evidence
-              ? "Thông tin được tổng hợp từ nguồn tham khảo và Trợ lý AI TriOVO; hãy đối chiếu văn bản chính thức của trường."
-              : "Câu trả lời được hỗ trợ bởi Trợ lý AI TriOVO (WusRouter Gateway); hãy đối chiếu thông tin chính thức của trường.",
+            note: inProject
+              ? "Trả lời trọng tâm theo dữ liệu dự án TriOVO; hãy đối chiếu thông tin chính thức của trường khi cần."
+              : evidence
+                ? "Câu hỏi ngoài phạm vi dự án — tổng hợp từ nguồn dữ liệu lớn bên ngoài và AI; nên kiểm chứng nguồn mới nhất."
+                : "Câu hỏi ngoài phạm vi dự án — trả lời từ kho tri thức lớn bên ngoài qua AI Gateway.",
             sources: evidence?.sources ?? [],
             suggestions: [],
             polished: true,
@@ -929,7 +940,7 @@ export const chatbotService = {
             kind: "answer",
             intent: "external-evidence",
             text: `Theo ${evidence.sources[0].label}: ${excerpt}`,
-            note: "Thông tin ngoài TriOVO; kiểm tra tài liệu gốc và thời điểm công bố trước khi sử dụng.",
+            note: "Thông tin từ dữ liệu ngoài TriOVO; kiểm tra tài liệu gốc trước khi sử dụng.",
             sources: evidence.sources,
             polished: false,
           };
@@ -942,7 +953,7 @@ export const chatbotService = {
           kind: "answer",
           intent: "external-evidence",
           text: `Theo ${evidence.sources[0].label}: ${excerpt}`,
-          note: "Thông tin ngoài TriOVO; kiểm tra tài liệu gốc và thời điểm công bố trước khi sử dụng.",
+          note: "Thông tin từ dữ liệu ngoài TriOVO; kiểm tra tài liệu gốc trước khi sử dụng.",
           sources: evidence.sources,
           polished: false,
         };

@@ -1,9 +1,6 @@
-import { NextResponse } from "next/server";
-import { attachSession, requireUser } from "@/lib/auth";
+import { AuthController } from "@/controllers/auth.controller";
 
-/** POST /api/auth/refresh — gia hạn phiên đang còn hiệu lực (từ cảnh báo "Phiên sẽ hết hạn sau 5 phút"). */
+/** POST /api/auth/refresh — uỷ quyền AuthController */
 export async function POST() {
-  const { user, error } = await requireUser();
-  if (error) return error;
-  return await attachSession(NextResponse.json({ ok: true }), user.id);
+  return AuthController.refreshSession();
 }

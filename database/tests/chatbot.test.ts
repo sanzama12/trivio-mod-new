@@ -246,3 +246,36 @@ test('model integration rejects unsupported numbers, fabricated links, truncatio
     else process.env.WUSROUTER_API_KEY = previous;
   }
 });
+
+test('unrelated outside questions allow broad external knowledge and higher token budget', async () => {
+  const previous = process.env.WUSROUTER_API_KEY;
+  process.env.WUSROUTER_API_KEY = 'test-key';
+  let request: any = null;
+  const fetchMock = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    request = JSON.parse(String(init?.body));
+    return Response.json({
+      choices: [{
+        message: {
+          content: 'Python ra mắt năm 1991 do Guido van Rossum phát triển, nổi bật nhờ cú pháp dễ đọc và hệ sinh thái AI/Web lớn.',
+        },
+      }],
+    });
+  }) as typeof fetch;
+  try {
+    const answer = await answerWithWusRouter(
+      {
+        question: 'Python là ngôn ngữ gì?',
+        evidence: '[1] Python: Ngôn ngữ lập trình bậc cao đa năng.',
+        mode: 'general',
+        allowBroadKnowledge: true,
+      },
+      fetchMock,
+    );
+    assert.match(answer ?? '', /1991/);
+    assert.equal(request?.max_tokens, 700);
+    assert.match(request!.messages[0].content, /OUTSIDE WEBSITE/);
+  } finally {
+    if (previous === undefined) delete process.env.WUSROUTER_API_KEY;
+    else process.env.WUSROUTER_API_KEY = previous;
+  }
+});

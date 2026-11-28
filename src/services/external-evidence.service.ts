@@ -61,10 +61,14 @@ async function searchBrave(question: string, fetchImpl: typeof fetch): Promise<E
   };
 }
 
-/** Public encyclopedia fallback; never present its article as an admissions regulation. */
-async function searchWikipedia(question: string, fetchImpl: typeof fetch): Promise<ExternalEvidence | null> {
-  if (/\b(diem chuan|hoc phi|chi tieu|tuyen sinh|quy che|nguyen vong|xet tuyen|ielts)\b/.test(normalizeVi(question).toLowerCase())) return null;
-  const endpoint = "https://vi.wikipedia.org/w/api.php?format=json&action=query";
+const ADMISSIONS_RE = /\b(diem chuan|hoc phi|chi tieu|tuyen sinh|quy che|nguyen vong|xet tuyen|ielts)\b/;
+
+async function searchWikipediaHost(
+  host: "vi.wikipedia.org" | "en.wikipedia.org",
+  question: string,
+  fetchImpl: typeof fetch,
+): Promise<ExternalEvidence | null> {
+  const endpoint = `https://${host}/w/api.php?format=json&action=query`;
   const search = await jsonFrom(`${endpoint}&list=search&srlimit=4&srsearch=${encodeURIComponent(question.slice(0, 160))}`, fetchImpl) as {
     query?: { search?: Array<{ pageid: number; title: string }> };
   } | null;
@@ -74,14 +78,47 @@ async function searchWikipedia(question: string, fetchImpl: typeof fetch): Promi
     .slice(0, 2);
   if (!matches.length) return null;
   const ids = matches.map((item) => item.pageid).join("|");
-  const details = await jsonFrom(`${endpoint}&prop=extracts&explaintext=1&exchars=1000&pageids=${ids}`, fetchImpl) as {
+  const details = await jsonFrom(`${endpoint}&prop=extracts&explaintext=1&exchars=1500&pageids=${ids}`, fetchImpl) as {
     query?: { pages?: Record<string, { title?: string; extract?: string }> };
   } | null;
   const pages = matches.map((item) => details?.query?.pages?.[item.pageid]).filter((page) => page?.extract && page.extract.length >= 80);
   if (!pages.length) return null;
   return {
-    text: pages.map((page, index) => `[${index + 1}] ${page!.title}: ${page!.extract!.slice(0, 1000)}`).join("\n"),
-    sources: pages.map((page) => ({ label: page!.title!, href: `https://vi.wikipedia.org/wiki/${encodeURIComponent(page!.title!.replace(/ /g, "_"))}`, external: true })),
+    text: pages.map((page, index) => `[${index + 1}] ${page!.title}: ${page!.extract!.slice(0, 1500)}`).join("\n"),
+    sources: pages.map((page) => ({ label: page!.title!, href: `https://${host}/wiki/${encodeURIComponent(page!.title!.replace(/ /g, "_"))}`, external: true })),
+  };
+}
+
+/** Public encyclopedia fallback; never present its article as an admissions regulation. */
+async function searchWikipedia(question: string, fetchImpl: typeof fetch): Promise<ExternalEvidence | null> {
+  if (ADMISSIONS_RE.test(normalizeVi(question).toLowerCase())) return null;
+  const vi = await searchWikipediaHost("vi.wikipedia.org", question, fetchImpl);
+  if (vi) return vi;
+  return searchWikipediaHost("en.wikipedia.org", question, fetchImpl);
+}
+
+/** Public DuckDuckGo Instant Answer fallback for broad outside-project concepts. */
+async function searchDuckDuckGo(question: string, fetchImpl: typeof fetch): Promise<ExternalEvidence | null> {
+  if (ADMISSIONS_RE.test(normalizeVi(question).toLowerCase())) return null;
+  const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(question.slice(0, 160))}&format=json&no_html=1&skip_disambig=1`;
+  const data = await jsonFrom(url, fetchImpl) as {
+    Heading?: string;
+    AbstractText?: string;
+    AbstractURL?: string;
+  } | null;
+  const heading = data?.Heading?.trim();
+  const abstractText = data?.AbstractText?.trim();
+  const abstractUrl = data?.AbstractURL?.trim();
+  if (!heading || !abstractText || !abstractUrl || abstractText.length < 60) return null;
+  try {
+    if (new URL(abstractUrl).protocol !== "https:") return null;
+  } catch {
+    return null;
+  }
+  if (relevanceScore(question, heading) <= 0) return null;
+  return {
+    text: `[1] ${heading}: ${abstractText.slice(0, 1200)}`,
+    sources: [{ label: heading, href: abstractUrl, external: true }],
   };
 }
 
@@ -93,9 +130,15 @@ export async function findExternalEvidence(question: string, fetchImpl: typeof f
     console.warn("[chat] External search unavailable:", error);
   }
   try {
-    return await searchWikipedia(question, fetchImpl);
+    const wiki = await searchWikipedia(question, fetchImpl);
+    if (wiki) return wiki;
   } catch (error) {
     console.warn("[chat] Wikipedia unavailable:", error);
+  }
+  try {
+    return await searchDuckDuckGo(question, fetchImpl);
+  } catch (error) {
+    console.warn("[chat] DuckDuckGo unavailable:", error);
     return null;
   }
 }

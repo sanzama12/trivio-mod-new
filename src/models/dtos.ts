@@ -146,3 +146,56 @@ export interface ComboRank {
   code: string;
   raw: number;
 }
+
+// ==========================================
+// 5. ADMIN & NOTIFICATION / DONATION DTOs
+// ==========================================
+
+export interface NotificationRecipient {
+  id: string;
+  name: string;
+  email: string;
+  verified: boolean;
+  disabled: boolean;
+}
+
+export interface DonationRecord {
+  id: string;
+  donorName: string;
+  donorEmail: string | null;
+  amount: number;
+  message: string | null;
+  orderInfo: string;
+  vnpTxnRef: string;
+  vnpTransactionNo: string | null;
+  vnpBankCode: string | null;
+  vnpCardType: string | null;
+  vnpPayDate: string | null;
+  vnpResponseCode: string | null;
+  status: "pending" | "success" | "failed" | "cancelled";
+  ipAddress: string | null;
+  createdAt: string;
+  updatedAt: string;
+  paidAt: string | null;
+  userId?: string | null;
+}
+
+export interface DonationStats {
+  totalRevenue: number;
+  thisMonthRevenue: number;
+  todayRevenue: number;
+  totalCount: number;
+  successCount: number;
+  pendingCount: number;
+  failedCount: number;
+  avgAmount: number;
+  maxAmount: number;
+}
+
+export interface DonationRangeReport {
+  amount: number;
+  successful: number;
+  pending: number;
+  average: number;
+  daily: { day: string; amount: number; count: number }[];
+}

@@ -17,7 +17,7 @@ import {
   LuTriangleAlert,
   LuWallet,
 } from "react-icons/lu";
-import type { DonationRecord, DonationStats } from "@database/repositories";
+import type { DonationRecord, DonationStats } from "@/models";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
 import { cn } from "@/lib/cn";

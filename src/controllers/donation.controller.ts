@@ -7,7 +7,10 @@ import { donationService, DonationUnavailableError, DonationValidationError } fr
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import { isDonationPaymentMethod } from "@/services/donation-payment.service";
+import { isDonationPaymentMethod, verifySepayAuthorization } from "@/services/donation-payment.service";
+
+const STATUS_NO_STORE_HEADERS = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
+const TXN_REF_RE = /^(?:(?:TQ|TS)[A-Fa-f0-9]{12}(?:[A-Fa-f0-9]{4})?|TROVIO(?:_|QR|SEPAY)[A-Fa-f0-9]{32})$/;
 
 export class DonationController {
   /**
@@ -164,6 +167,52 @@ export class DonationController {
       page,
       limit,
     });
+  }
+
+  /** POST /api/donations/sepay-webhook */
+  static async handleSepayWebhook(request: Request): Promise<Response> {
+    if (!verifySepayAuthorization(request.headers.get("authorization"))) {
+      return NextResponse.json({ success: false }, { status: 401 });
+    }
+    const { body, error } = await jsonBody<Record<string, unknown>>(request);
+    if (error) return error;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false }, { status: 400 });
+    }
+    try {
+      await donationService.processSepayWebhook(body);
+      return NextResponse.json({ success: true }, { status: 201 });
+    } catch (err) {
+      if (err instanceof DonationValidationError) {
+        return NextResponse.json({ success: false, message: err.message }, { status: 400 });
+      }
+      console.error("[SePay webhook]", err);
+      return NextResponse.json({ success: false }, { status: 500 });
+    }
+  }
+
+  /** GET /api/donations/status/[txnRef] */
+  static async getPaymentStatus(request: Request, txnRef: string): Promise<Response> {
+    if (!TXN_REF_RE.test(txnRef)) {
+      return NextResponse.json({ ok: false }, { status: 400, headers: STATUS_NO_STORE_HEADERS });
+    }
+    const wait = await rateLimit(`donation:status:${clientIp(request)}`, 120, 60);
+    if (wait) return tooMany(wait);
+    const donation = await donationService.getByTxnRef(txnRef);
+    if (!donation) return NextResponse.json({ ok: false }, { status: 404, headers: STATUS_NO_STORE_HEADERS });
+    const checked = await donationService.refreshQrPayment(donation);
+    return NextResponse.json(
+      {
+        ok: true,
+        data: {
+          status: checked.donation.status,
+          amount: checked.donation.amount,
+          paidAt: checked.donation.paidAt,
+          verificationUnavailable: checked.verificationUnavailable,
+        },
+      },
+      { headers: STATUS_NO_STORE_HEADERS },
+    );
   }
 }
 

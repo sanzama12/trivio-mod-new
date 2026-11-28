@@ -135,8 +135,15 @@ export const catalogService = {
     limit?: number;
   }) {
     let schools = await repositories.schools.findAll();
+    const scopedMajorId = input.majorId && !input.majorQuery && !input.q ? input.majorId : undefined;
+    const textFilter =
+      input.majorQuery && !input.q
+        ? input.majorQuery
+        : input.q && !input.majorQuery
+          ? input.q
+          : undefined;
     const programRows = input.majorId || input.majorQuery || input.q
-      ? await repositories.catalog.findSchoolSearchRows(input.majorId && !input.majorQuery && !input.q ? input.majorId : undefined)
+      ? await repositories.catalog.findSchoolSearchRows(scopedMajorId, textFilter)
       : [];
 
     if (input.majorId || input.majorQuery) {

@@ -1,11 +1,6 @@
-import { NextResponse } from "next/server";
-import { authService } from "@/services";
-import { attachSession, requireUser } from "@/lib/auth";
+import { AccountController } from "@/controllers/account.controller";
 
-/** Đăng xuất khỏi mọi thiết bị khác (thiết bị hiện tại nhận cookie phiên mới). */
+/** DELETE /api/account/sessions — uỷ quyền AccountController */
 export async function DELETE() {
-  const { user, error } = await requireUser();
-  if (error) return error;
-  await authService.revokeSessions(user.id);
-  return await attachSession(NextResponse.json({ ok: true }), user.id);
+  return AccountController.revokeOtherSessions();
 }

@@ -170,4 +170,17 @@ export class ChatbotController {
     const deleted = await chatbotService.deleteHistory(user.id, id);
     return NextResponse.json({ ok: deleted }, { status: deleted ? 200 : 404 });
   }
+
+  /** POST /api/chat/feedback */
+  static async submitFeedback(req: Request): Promise<Response> {
+    const { body, error } = await jsonBody<{ logId?: unknown; helpful?: unknown }>(req, 1024);
+    if (error) return error;
+    const wait = await rateLimit(`chat-fb:${clientIp(req)}`, 60, 600);
+    if (wait) return tooMany(wait);
+    if (typeof body?.logId !== "string" || typeof body.helpful !== "boolean") {
+      return NextResponse.json({ ok: false }, { status: 400 });
+    }
+    const ok = await chatbotService.feedback(body.logId.slice(0, 64), body.helpful);
+    return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
+  }
 }

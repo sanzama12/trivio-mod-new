@@ -13,8 +13,16 @@ const CATALOG_CACHE_HEADERS = {
   "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=600",
 };
 
+function jsonWithTiming(data: unknown, headers: Record<string, string>, startedAt: number): Response {
+  const dur = (performance.now() - startedAt).toFixed(1);
+  return NextResponse.json(data, {
+    headers: { ...headers, "Server-Timing": `app;dur=${dur}` },
+  });
+}
+
 export class CatalogController {
   static async searchSchools(req: NextRequest): Promise<Response> {
+    const startedAt = performance.now();
     const sp = req.nextUrl.searchParams;
     const q = sp.get("q")?.trim() || undefined;
     const region = (sp.get("region")?.trim() || undefined) as Region | undefined;
@@ -34,16 +42,19 @@ export class CatalogController {
       page: pageRaw,
       limit: limitRaw,
     });
-    return NextResponse.json(data, { headers: CATALOG_CACHE_HEADERS });
+    return jsonWithTiming(data, CATALOG_CACHE_HEADERS, startedAt);
   }
 
   static async compareSchools(req: NextRequest): Promise<Response> {
+    const startedAt = performance.now();
     const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
+    if (ids.length === 0) return jsonWithTiming({ items: [] }, CATALOG_CACHE_HEADERS, startedAt);
     const items = await catalogService.compareSchools(ids);
-    return NextResponse.json({ items }, { headers: CATALOG_CACHE_HEADERS });
+    return jsonWithTiming({ items }, CATALOG_CACHE_HEADERS, startedAt);
   }
 
   static async listMajors(req: NextRequest): Promise<Response> {
+    const startedAt = performance.now();
     const sp = req.nextUrl.searchParams;
     const pageRaw = Number(sp.get("page"));
     const limitRaw = Number(sp.get("limit") || sp.get("pageSize"));
@@ -56,14 +67,15 @@ export class CatalogController {
     const limit = Number.isInteger(limitRaw) && limitRaw > 0 ? limitRaw : 0;
     const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
     const items = limit > 0 ? all.slice((page - 1) * limit, page * limit) : all;
-    return NextResponse.json(
+    return jsonWithTiming(
       {
         items,
         total,
         page: limit > 0 ? page : 1,
         pageCount: limit > 0 ? Math.ceil(total / limit) : 1,
       },
-      { headers: CATALOG_CACHE_HEADERS }
+      CATALOG_CACHE_HEADERS,
+      startedAt,
     );
   }
 

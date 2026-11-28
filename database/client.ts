@@ -20,14 +20,14 @@ export function getPool(): Pool {
     global.__pgPool = new Pool({
       ...databaseConnection(dbUrl),
       // Kích thước Pool chuẩn cho Node.js + Serverless
-      max: Number(process.env.PG_POOL_MAX) || 5,
+      max: Number(process.env.PG_POOL_MAX) || (process.env.NODE_ENV === "production" ? 5 : 10),
       min: Number(process.env.PG_POOL_MIN) || 2, // Duy trì kết nối ấm tránh cold-start 150ms
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 15000,
 
       // Ngắt truy vấn/khóa treo để pool không bị giữ cạn tài nguyên.
-      statement_timeout: 15000,
-      query_timeout: 15000,
+      statement_timeout: process.env.NODE_ENV === "production" ? 15000 : 30000,
+      query_timeout: process.env.NODE_ENV === "production" ? 15000 : 30000,
       lock_timeout: 5000,
 
       // Duy trì kết nối TCP sống, chống đứt kết nối qua Cloud NAT / Firewalls

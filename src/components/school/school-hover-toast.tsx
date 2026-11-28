@@ -33,11 +33,39 @@ interface SchoolDetailPayload {
 }
 
 const detailCache = new Map<string, SchoolDetailPayload>();
+const inflightRequests = new Map<string, Promise<SchoolDetailPayload | null>>();
 const listeners = new Set<(state: HoverState | null) => void>();
 
 let currentState: HoverState | null = null;
 let openTimer: number | null = null;
 let hideTimer: number | null = null;
+
+function fetchSchoolDetailCached(key: string): Promise<SchoolDetailPayload | null> {
+  const cached = detailCache.get(key);
+  if (cached) return Promise.resolve(cached);
+
+  const running = inflightRequests.get(key);
+  if (running) return running;
+
+  const request = fetch(`/api/schools/${encodeURIComponent(key)}`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: SchoolDetailPayload | null) => {
+      if (data?.school) {
+        detailCache.set(key, data);
+        return data;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      if (inflightRequests.get(key) === request) {
+        inflightRequests.delete(key);
+      }
+    });
+
+  inflightRequests.set(key, request);
+  return request;
+}
 
 function emit(next: HoverState | null) {
   currentState = next;
@@ -60,6 +88,8 @@ function clearTimers() {
 export function showSchoolHoverToast(school: School, summary?: SchoolSearchSummary) {
   if (typeof window === "undefined") return;
   clearTimers();
+  const key = school.slug || school.id;
+  void fetchSchoolDetailCached(key);
   const payload: HoverState = { school, summary };
   if (currentState) {
     emit(payload);
@@ -68,7 +98,7 @@ export function showSchoolHoverToast(school: School, summary?: SchoolSearchSumma
   openTimer = window.setTimeout(() => {
     openTimer = null;
     emit(payload);
-  }, 160);
+  }, 80);
 }
 
 export function keepSchoolHoverToastOpen() {
@@ -139,22 +169,22 @@ export function SchoolHoverToastHost() {
       return;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
     setDetail(null);
     setLoading(true);
-    fetch(`/api/schools/${encodeURIComponent(key)}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: SchoolDetailPayload | null) => {
-        if (controller.signal.aborted || !data?.school) return;
-        detailCache.set(key, data);
-        setDetail(data);
+    fetchSchoolDetailCached(key)
+      .then((data) => {
+        if (!cancelled && data?.school) {
+          setDetail(data);
+        }
       })
-      .catch(() => undefined)
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!cancelled) setLoading(false);
       });
 
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [state?.school.id, state?.school.slug]);
 
   if (!state) return null;
@@ -164,20 +194,35 @@ export function SchoolHoverToastHost() {
   const schoolType = SCHOOL_TYPE_LABELS[school.type] || "Công lập";
   const campuses = Array.isArray(school.campuses) ? school.campuses.filter(Boolean) : [];
   const websiteHref = /^https?:\/\//i.test(school.website || "") ? school.website : null;
+  const sourceHref =
+    programs.map((p) => p.sourceUrl).find((u): u is string => Boolean(u && /^https?:\/\//i.test(u))) ?? null;
+  const methodNames = Array.from(
+    new Set(programs.flatMap((p) => (p.methods || []).map((m) => m.name).filter(Boolean))),
+  );
+  const tuitionValues = programs.flatMap((p) => [p.tuitionMin, p.tuitionMax].filter((v) => v > 0));
+  const tuitionMinAll = tuitionValues.length ? Math.min(...tuitionValues) : state.summary?.tuitionMin ?? null;
+  const tuitionMaxAll = tuitionValues.length ? Math.max(...tuitionValues) : state.summary?.tuitionMax ?? null;
+  const thptScores = programs
+    .map((p) => cutoffFor(p, "thpt")?.score)
+    .filter((v): v is number => typeof v === "number" && v > 0);
+  const cutoffMinAll = thptScores.length ? Math.min(...thptScores) : state.summary?.cutoffMin ?? null;
+  const cutoffMaxAll = thptScores.length ? Math.max(...thptScores) : state.summary?.cutoffMax ?? null;
+  const totalProgramCount = programs.length > 0 ? programs.length : state.summary?.programCount ?? 0;
 
   return (
     <aside
       aria-label={`Thông tin chi tiết ${school.name}`}
       onMouseEnter={keepSchoolHoverToastOpen}
       onMouseLeave={scheduleHideSchoolHoverToast}
-      className="fixed bottom-5 left-5 z-40 hidden w-[min(430px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-sky-200 bg-white/95 shadow-[0_24px_60px_rgba(15,23,42,0.18)] backdrop-blur-md sm:block"
+      className="fixed top-20 right-5 z-40 hidden max-h-[calc(100vh-10.5rem)] w-[min(460px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white/95 shadow-[0_24px_60px_rgba(15,23,42,0.2)] backdrop-blur-md sm:flex"
     >
       <div
         aria-hidden="true"
-        className="h-1 w-full bg-gradient-to-r from-sky-400 via-blue-600 to-yellow-400"
+        className="h-1 w-full shrink-0 bg-gradient-to-r from-sky-400 via-blue-600 to-yellow-400"
       />
 
-      <div className="p-4 sm:p-5">
+      {/* Sticky toast header */}
+      <div className="shrink-0 border-b border-slate-100 px-4 pt-4 pb-3 sm:px-5">
         <div className="flex items-start gap-3">
           <SchoolLogo school={school} size="sm" className="size-12 shrink-0 rounded-xl" />
           <div className="min-w-0 flex-1">
@@ -205,23 +250,25 @@ export function SchoolHoverToastHost() {
         </div>
 
         {/* 3 quick stats */}
-        <dl className="mt-3.5 grid grid-cols-3 gap-2">
+        <dl className="mt-3 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-slate-100 bg-sky-50/60 px-2.5 py-2">
             <dt className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
               <LuCalendar className="size-3 text-blue-600" aria-hidden />
-              Thành lập
+              {school.founded > 0 ? "Thành lập" : "Khu vực"}
             </dt>
-            <dd className="mt-0.5 text-xs font-bold text-slate-900">
-              {school.founded > 0 ? school.founded : "Đang cập nhật"}
+            <dd className="mt-0.5 truncate text-xs font-bold text-slate-900">
+              {school.founded > 0 ? school.founded : REGION_LABELS[school.region]}
             </dd>
           </div>
           <div className="rounded-xl border border-slate-100 bg-sky-50/60 px-2.5 py-2">
             <dt className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
               <LuUsers className="size-3 text-blue-600" aria-hidden />
-              Quy mô
+              {school.students > 0 ? "Quy mô" : "Chương trình"}
             </dt>
-            <dd className="mt-0.5 text-xs font-bold text-slate-900">
-              {school.students > 0 ? `${school.students.toLocaleString("vi-VN")} SV` : "Đang cập nhật"}
+            <dd className="mt-0.5 truncate text-xs font-bold text-slate-900">
+              {school.students > 0
+                ? `${school.students.toLocaleString("vi-VN")} SV`
+                : `${totalProgramCount} ngành/CT`}
             </dd>
           </div>
           <div className="rounded-xl border border-slate-100 bg-sky-50/60 px-2.5 py-2">
@@ -229,110 +276,172 @@ export function SchoolHoverToastHost() {
               <LuBuilding2 className="size-3 text-blue-600" aria-hidden />
               Cơ sở
             </dt>
-            <dd className="mt-0.5 text-xs font-bold text-slate-900">
+            <dd className="mt-0.5 truncate text-xs font-bold text-slate-900">
               {campuses.length ? `${campuses.length} cơ sở` : school.city || "1 cơ sở"}
             </dd>
           </div>
         </dl>
+      </div>
 
-        {/* Description / Highlight */}
+      {/* Scrollable full detail body */}
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:px-5">
         {(school.highlight || school.description) && (
-          <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-600">
+          <p className="text-xs leading-relaxed text-slate-600">
             {school.highlight || school.description}
           </p>
         )}
 
-        {/* Campuses & Scholarships */}
-        {campuses.length > 0 && (
-          <p className="mt-2 truncate text-[11px] text-slate-500">
-            <strong className="font-semibold text-slate-700">Cơ sở:</strong> {campuses.slice(0, 3).join(" · ")}
-            {campuses.length > 3 ? ` (+${campuses.length - 3})` : ""}
-          </p>
+        {(campuses.length > 0 || tuitionMinAll != null || cutoffMinAll != null) && (
+          <div className="space-y-1 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-[11px] text-slate-600">
+            {campuses.length > 0 && (
+              <p>
+                <strong className="font-semibold text-slate-800">Cơ sở:</strong> {campuses.join(" · ")}
+              </p>
+            )}
+            {cutoffMinAll != null && (
+              <p>
+                <strong className="font-semibold text-slate-800">Điểm chuẩn tham khảo:</strong>{" "}
+                {cutoffMinAll === cutoffMaxAll
+                  ? `${formatMethodScore(cutoffMinAll, state.summary?.method ?? "thpt")} điểm`
+                  : `${formatMethodScore(cutoffMinAll, state.summary?.method ?? "thpt")} – ${formatMethodScore(cutoffMaxAll ?? cutoffMinAll, state.summary?.method ?? "thpt")} điểm`}
+              </p>
+            )}
+            {tuitionMinAll != null && tuitionMaxAll != null && (tuitionMinAll > 0 || tuitionMaxAll > 0) && (
+              <p>
+                <strong className="font-semibold text-slate-800">Học phí:</strong>{" "}
+                {formatTuition(tuitionMinAll, tuitionMaxAll)}
+              </p>
+            )}
+          </div>
         )}
+
+        {methodNames.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {methodNames.map((method) => (
+              <span
+                key={method}
+                className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-semibold text-sky-900"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
+        )}
+
         {school.scholarships && (
-          <p className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-yellow-200 bg-yellow-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950">
+          <p className="flex items-start gap-1.5 rounded-lg border border-yellow-200 bg-yellow-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950">
             <LuAward className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-hidden />
-            <span className="line-clamp-2">{school.scholarships}</span>
+            <span>{school.scholarships}</span>
           </p>
         )}
 
-        {/* Live loaded programs from DB */}
-        <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+        {/* Full loaded programs list from DB */}
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
           <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
             <span className="inline-flex items-center gap-1.5">
               <LuBookOpen className="size-3.5 text-blue-600" aria-hidden />
-              Ngành &amp; chương trình đào tạo
+              Toàn bộ ngành &amp; chương trình đào tạo
             </span>
             <span className="font-mono text-[11px] text-blue-700">
-              {programs.length > 0
-                ? `${programs.length} chương trình`
-                : state.summary
-                  ? `${state.summary.programCount} chương trình`
-                  : ""}
+              {totalProgramCount > 0 ? `${totalProgramCount} chương trình` : ""}
             </span>
           </div>
 
           {loading ? (
-            <div className="mt-2 space-y-1.5">
-              <div className="h-3.5 w-5/6 animate-pulse rounded bg-slate-200" />
-              <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200" />
+            <div className="mt-2.5 space-y-2">
+              <div className="h-9 w-full animate-pulse rounded-lg bg-slate-200/80" />
+              <div className="h-9 w-full animate-pulse rounded-lg bg-slate-200/80" />
+              <div className="h-9 w-5/6 animate-pulse rounded-lg bg-slate-200/80" />
             </div>
           ) : programs.length > 0 ? (
-            <ul className="mt-2 space-y-1.5">
-              {programs.slice(0, 3).map((program) => {
+            <ul className="mt-2.5 divide-y divide-slate-200/70">
+              {programs.map((program) => {
                 const thpt = cutoffFor(program, "thpt");
+                const alt = program.altCutoffs?.[0];
                 const hasTuition = program.tuitionMin > 0 || program.tuitionMax > 0;
+                const metaParts = [
+                  program.admissionCode ? `Mã ${program.admissionCode}` : null,
+                  program.trainingType || null,
+                  program.durationYears > 0 ? `${program.durationYears} năm` : null,
+                  program.combos.length > 0 ? program.combos.slice(0, 4).join(", ") : null,
+                  program.quota > 0 ? `${program.quota} chỉ tiêu` : null,
+                ].filter(Boolean);
+
+                const rightBadge = thpt
+                  ? `${formatMethodScore(thpt.score, "thpt")}đ (${thpt.year})`
+                  : alt
+                    ? `${alt.method.toUpperCase()} ${formatMethodScore(alt.score, alt.method)}`
+                    : hasTuition
+                      ? formatTuition(program.tuitionMin, program.tuitionMax)
+                      : program.methods[0]?.name || "Chi tiết";
+
                 return (
-                  <li key={program.id} className="flex items-center justify-between gap-2 text-[11px]">
+                  <li key={program.id} className="py-2 first:pt-0 last:pb-0">
                     <Link
                       href={`/chuong-trinh/${program.slug}`}
-                      className="min-w-0 flex-1 truncate font-medium text-slate-700 hover:text-blue-700 hover:underline"
+                      onClick={dismissSchoolHoverToast}
+                      className="group/item flex items-start justify-between gap-2.5 rounded-lg px-1 py-0.5 transition-colors hover:bg-white"
                     >
-                      {program.name}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[12px] font-semibold leading-snug text-slate-900 group-hover/item:text-blue-700 group-hover/item:underline">
+                          {program.name}
+                        </p>
+                        {metaParts.length > 0 && (
+                          <p className="mt-0.5 text-[10.5px] leading-snug text-slate-500">
+                            {metaParts.join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                      <span className="mt-0.5 shrink-0 rounded-md bg-white px-2 py-0.5 font-mono text-[10.5px] font-semibold text-blue-700 ring-1 ring-slate-200/80">
+                        {rightBadge}
+                      </span>
                     </Link>
-                    <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-600">
-                      {thpt ? `${formatMethodScore(thpt.score, "thpt")}đ` : hasTuition ? formatTuition(program.tuitionMin, program.tuitionMax) : "Xem thêm"}
-                    </span>
                   </li>
                 );
               })}
-              {programs.length > 3 && (
-                <li className="pt-0.5 text-[11px] font-semibold text-blue-700">
-                  + {programs.length - 3} chương trình đào tạo khác
-                </li>
-              )}
             </ul>
           ) : (
-            <p className="mt-1.5 text-[11px] text-slate-500">Bấm xem chi tiết trường để tra cứu các ngành đào tạo.</p>
+            <p className="mt-1.5 text-[11px] text-slate-500">Chưa có danh sách ngành chi tiết cho trường này.</p>
           )}
         </div>
+      </div>
 
-        {/* Footer links */}
-        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          {websiteHref ? (
-            <a
-              href={websiteHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-700 hover:underline"
-            >
-              <LuGlobe className="size-3.5" aria-hidden />
-              Website trường
-              <LuExternalLink className="size-3" aria-hidden />
-            </a>
-          ) : (
-            <span className="text-[11px] text-slate-400">Mã trường: {school.code}</span>
-          )}
-
-          <Link
-            href={`/truong/${school.slug}`}
-            onClick={dismissSchoolHoverToast}
-            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
+      {/* Sticky footer links */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:px-5">
+        {websiteHref ? (
+          <a
+            href={websiteHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-700 hover:underline"
           >
-            Xem chi tiết
-            <LuArrowUpRight className="size-3.5" aria-hidden />
-          </Link>
-        </div>
+            <LuGlobe className="size-3.5" aria-hidden />
+            Website trường
+            <LuExternalLink className="size-3" aria-hidden />
+          </a>
+        ) : sourceHref ? (
+          <a
+            href={sourceHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-700 hover:underline"
+          >
+            <LuGlobe className="size-3.5" aria-hidden />
+            Nguồn tuyển sinh
+            <LuExternalLink className="size-3" aria-hidden />
+          </a>
+        ) : (
+          <span className="text-[11px] text-slate-400">Mã trường: {school.code}</span>
+        )}
+
+        <Link
+          href={`/truong/${school.slug}`}
+          onClick={dismissSchoolHoverToast}
+          className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
+        >
+          Xem chi tiết
+          <LuArrowUpRight className="size-3.5" aria-hidden />
+        </Link>
       </div>
     </aside>
   );

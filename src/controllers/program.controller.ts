@@ -3,7 +3,7 @@
  * Xử lý tìm kiếm, lọc và xem chi tiết các chương trình đào tạo đại học.
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { parseProgramFilters, programService } from "../services";
+import { parseProgramFilters, programService, programYearService } from "../services";
 
 const PROGRAM_SEARCH_CACHE = {
   "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=600",
@@ -32,5 +32,17 @@ export class ProgramController {
       return NextResponse.json({ ok: false, error: "Không tìm thấy chương trình" }, { status: 404 });
     }
     return NextResponse.json({ ok: true, program }, { headers: PROGRAM_DETAIL_CACHE });
+  }
+
+  /** GET /api/programs/years?ids=a,b */
+  static async listYears(req: Request): Promise<Response> {
+    const ids = (new URL(req.url).searchParams.get("ids") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return NextResponse.json(
+      { years: await programYearService.listMany(ids) },
+      { headers: { "Cache-Control": "public, max-age=60, s-maxage=120" } },
+    );
   }
 }
