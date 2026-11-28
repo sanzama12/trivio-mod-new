@@ -27,11 +27,11 @@
   width: 100%;
   padding: 1.6rem 0.85rem 0.65rem;
   background: #fff;
-  border: 1px solid #d4dfe4;
-  border-radius: 6px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
   color: #0f172a;
   font-size: 0.95rem;
-  transition: border-color 0.3s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .fieldInput::placeholder {
@@ -39,9 +39,9 @@
 }
 
 .fieldInput:focus {
-  outline: 2px solid #087f72;
-  outline-offset: 1px;
-  border-color: #087f72;
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
 }
 
 .fieldTextarea {
@@ -52,13 +52,14 @@
 
 .fieldTextarea + .fieldLabel { top: 1rem; bottom: auto; }
 
-/* label trượt lên khi focus hoặc đã có nội dung — đúng như gốc */
+/* label trượt lên khi focus hoặc đã có nội dung */
 .fieldInput:focus + .fieldLabel,
 .fieldInput:not(:placeholder-shown) + .fieldLabel,
 .fieldTextarea:focus + .fieldLabel,
 .fieldTextarea:not(:placeholder-shown) + .fieldLabel {
   transform: translateY(-1.35rem) scale(0.78);
-  color: #0b5b5c;
+  color: #2563eb;
+  font-weight: 700;
 }
 
 .fieldTextarea:focus + .fieldLabel,

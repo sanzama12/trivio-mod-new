@@ -18,7 +18,7 @@ import { normalizeVi } from "../lib/text";
 import { ADMISSION_METHODS, cutoffFor, formatMethodScore } from "./scoring.service";
 import { matchMajor, sanitizeRiasec } from "./riasec.service";
 import { isFaithful, isUsableGeneralAnswer } from "./chatbot-llm";
-import { answerWithWusRouter, isWusRouterConfigured } from "./wusrouter-llm";
+import { answerWithWusRouter, isWusRouterConfigured, withAiBudget } from "./wusrouter-llm";
 import { findExternalEvidence } from "./external-evidence.service";
 import { majorRecommendationService } from "./major-recommendation.service";
 import { userDataService } from "./user-data.service";
@@ -838,7 +838,7 @@ export const chatbotService = {
     if (q.length < 2) return { ok: false, message: "Bạn hãy nhập câu hỏi nhé." };
     if (q.length > MAX_QUESTION) return { ok: false, message: `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` };
     if (image && !isWusRouterConfigured()) return { ok: false, status: 503, message: "Phân tích ảnh chưa khả dụng. Vui lòng thử lại sau." };
-    const imageText = image ? await answerWithWusRouter({ question: q, image }) : null;
+    const imageText = image ? await withAiBudget(() => answerWithWusRouter({ question: q, image })) : null;
     if (image && !imageText) return { ok: false, status: 503, message: "Chưa đọc được ảnh. Hãy thử ảnh rõ hơn hoặc hỏi bằng văn bản." };
     let answer = image
       ? base("image-analysis", "answer", imageText!, {
@@ -897,12 +897,12 @@ export const chatbotService = {
           }
         }
 
-        const aiText = strictEvidence ? null : await answerWithWusRouter({
+        const aiText = strictEvidence ? null : await withAiBudget(() => answerWithWusRouter({
           question: q,
           evidence: evidence?.text,
           mode: evidence ? "general" : (isWebsiteQuestion(q, ctx) ? "website" : "general"),
           history: recentHistory,
-        });
+        }));
 
         if (!strictEvidence && !aiText && !evidence) {
           return { ok: false, status: 503, message: "AI chưa trả được câu trả lời đạt kiểm tra. Bạn thử lại hoặc bổ sung câu hỏi; hệ thống không dùng câu trả lời đoán để thay thế." };

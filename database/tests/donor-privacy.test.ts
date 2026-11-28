@@ -22,4 +22,9 @@ test("public donor feed omits full names and free-form messages", async (t) => {
   assert.equal(donor.amount, 123000);
   assert.equal("donorName" in donor, false);
   assert.equal("message" in donor, false);
+
+  const allDonors = await donationService.getAllPublicDonors(true);
+  assert.equal(allDonors[0].name, "N****n B** X*** V**t");
+  assert.equal("donorName" in allDonors[0], false);
+  assert.equal("message" in allDonors[0], false);
 });

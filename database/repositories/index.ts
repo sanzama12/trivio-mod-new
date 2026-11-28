@@ -17,6 +17,7 @@ import {
   postgresNotificationRepository,
   postgresPasswordResetCodeRepository,
   postgresQaRepository,
+  postgresRiasecDraftRepository,
   postgresShareRepository,
   postgresSurveyRepository,
   postgresSupplementaryRepository,
@@ -67,6 +68,7 @@ export const repositories = {
   surveys: postgresSurveyRepository,
   supplementary: postgresSupplementaryRepository,
   qa: postgresQaRepository,
+  riasecDrafts: postgresRiasecDraftRepository,
 };
 
 export type Repositories = typeof repositories;

@@ -213,7 +213,7 @@ export function ChatWidget() {
     async (raw: string) => {
       const selectedImage = pendingImage;
       const question = raw.replace(/\s+/g, " ").trim() || (selectedImage ? "Giải thích nội dung trong ảnh này" : "");
-      if (question.length < 2 || busy || preparingImage || quotaLoading) return;
+      if (question.length < 2 || busy || preparingImage) return;
       if (quota && quota[selectedImage ? "image" : "text"].remaining === 0) return;
       if (question.length > MAX_QUESTION) {
         push({ id: nextId(), role: "error", text: `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` });
@@ -432,7 +432,7 @@ export function ChatWidget() {
                 <h3 className="mt-4 text-lg font-bold text-slate-950">Bạn muốn tìm hiểu điều gì?</h3>
                 <div className="mt-4 grid gap-2">
                   {STARTERS.map((s) => (
-                    <SuggestionChip key={s} text={s} onPick={send} disabled={busy || quotaLoading || quota?.text.remaining === 0} />
+                    <SuggestionChip key={s} text={s} onPick={send} disabled={busy || quota?.text.remaining === 0} />
                   ))}
                 </div>
                 <p className="mt-5 flex items-start gap-2 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-600">
@@ -489,7 +489,7 @@ export function ChatWidget() {
               Câu hỏi của bạn
             </label>
             <div className="flex items-end gap-2">
-              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || preparingImage || quotaLoading || quota?.image.remaining === 0} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50" aria-label="Tải ảnh lên" title="Tải ảnh lên"><LuImagePlus className="size-5" /></button>
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || preparingImage || quota?.image.remaining === 0} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50" aria-label="Tải ảnh lên" title="Tải ảnh lên"><LuImagePlus className="size-5" /></button>
               <textarea
                 ref={inputRef}
                 id={`${panelId}-input`}
@@ -503,7 +503,7 @@ export function ChatWidget() {
               />
               <button
                 type="submit"
-                disabled={busy || preparingImage || quotaLoading || (input.trim().length < 2 && !pendingImage) || quota?.[pendingImage ? "image" : "text"].remaining === 0}
+                disabled={busy || preparingImage || (input.trim().length < 2 && !pendingImage) || quota?.[pendingImage ? "image" : "text"].remaining === 0}
                 className={buttonClass({ size: "icon", className: "size-12 rounded-md sm:size-12" })}
                 aria-label="Gửi câu hỏi"
                 title="Gửi câu hỏi"

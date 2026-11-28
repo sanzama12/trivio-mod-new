@@ -5,7 +5,6 @@
  */
 import { NextResponse } from "next/server";
 import { chatbotService } from "../services/chatbot.service";
-import { withAiBudget } from "../services/wusrouter-llm";
 import { clientIp, jsonBody, tooMany } from "../lib/http";
 import { rateLimit } from "../lib/rate-limit";
 import { getCurrentUser, requireUser } from "../lib/auth";
@@ -99,7 +98,12 @@ export class ChatbotController {
     }
 
     const ctx = body?.context && typeof body.context === "object" ? body.context : {};
-    const question = typeof body?.message === "string" ? body.message.trim() : "";
+    const rawQuestion = typeof body?.message === "string"
+      ? body.message
+      : typeof (body as { question?: unknown } | null)?.question === "string"
+        ? String((body as { question?: unknown }).question)
+        : "";
+    const question = rawQuestion.trim();
     if (question.length < 2 || question.length > MAX_QUESTION) {
       return NextResponse.json({ ok: false, message: question.length > MAX_QUESTION ? `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` : "Bạn hãy nhập câu hỏi nhé." }, { status: 400 });
     }
@@ -117,11 +121,11 @@ export class ChatbotController {
         const message = kind === "image" ? "Bạn đã dùng hết 3 lượt hỏi bằng ảnh. Lượt ảnh sẽ được cấp lại sau 7 ngày." : "Bạn đã dùng hết 5 câu hỏi hôm nay. Lượt chat sẽ được cấp lại lúc 00:00.";
         return attachChatGuestCookie(NextResponse.json({ ok: false, message, quota }, { status: 429, headers: { "Retry-After": String(retryAfter) } }), identity.guestToken);
       }
-      const result = await withAiBudget(() => chatbotService.ask(question, {
+      const result = await chatbotService.ask(question, {
         majorId: ctx.majorId,
         schoolId: ctx.schoolId,
         page: ctx.page,
-      }, user ? { userId: user.id, conversationId: typeof body?.conversationId === "string" ? body.conversationId : null } : undefined, imageInput));
+      }, user ? { userId: user.id, conversationId: typeof body?.conversationId === "string" ? body.conversationId : null } : undefined, imageInput);
       if (!result.ok) {
         await chatQuotaService.refund(identity.subject, kind, reservation);
         reservation = null;

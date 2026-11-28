@@ -26,8 +26,8 @@ export function getPool(): Pool {
       connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 15000,
 
       // Ngắt truy vấn/khóa treo để pool không bị giữ cạn tài nguyên.
-      statement_timeout: 10000,
-      query_timeout: 10000,
+      statement_timeout: 15000,
+      query_timeout: 15000,
       lock_timeout: 5000,
 
       // Duy trì kết nối TCP sống, chống đứt kết nối qua Cloud NAT / Firewalls
@@ -94,6 +94,21 @@ export function getPoolMetrics() {
   };
 }
 
+function formatPgError(error: unknown): string {
+  if (error instanceof Error) {
+    if (error.message) return error.message;
+    const subErrors = (error as { errors?: unknown }).errors;
+    if (Array.isArray(subErrors) && subErrors.length > 0) {
+      const joined = subErrors.map(formatPgError).filter(Boolean).join("; ");
+      if (joined) return joined;
+    }
+    const code = (error as { code?: unknown }).code;
+    if (typeof code === "string" && code) return `${error.name}: ${code}`;
+    return error.name || "Unknown database error";
+  }
+  return String(error);
+}
+
 /**
  * Thực thi câu lệnh SQL với hỗ trợ Transaction Context, Giám sát độ trễ & Tối ưu tham số
  */
@@ -113,10 +128,13 @@ export async function query<T = any>(sql: string, params: any[] = []): Promise<T
 
     return result.rows as T[];
   } catch (error: any) {
-    const msg = error instanceof Error ? error.message : String(error);
+    const msg = formatPgError(error);
     // Không retry ở tầng này: kết nối có thể mất sau khi database đã commit một câu ghi.
     if (process.env.NODE_ENV !== "test") {
       console.error("[pg:error]", msg);
+    }
+    if (error instanceof Error && !error.message) {
+      error.message = msg;
     }
     throw error;
   }

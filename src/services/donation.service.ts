@@ -33,8 +33,13 @@ let statsCachedAt = 0;
 const STATS_CACHE_TTL_MS = 60 * 1000; // 60s cache TTL
 
 type PublicDonor = { id: string; name: string; amount: number; paidAt: string | null };
+type PublicSummary = { totalAmount: number; donorCount: number; thisMonthAmount: number; latestPaidAt: string | null };
 let cachedRecentDonors: PublicDonor[] | null = null;
 let recentDonorsCachedAt = 0;
+let cachedAllDonors: PublicDonor[] | null = null;
+let allDonorsCachedAt = 0;
+let cachedPublicSummary: PublicSummary | null = null;
+let publicSummaryCachedAt = 0;
 const RECENT_DONORS_CACHE_TTL_MS = 30 * 1000; // 30s cache TTL
 
 export function invalidateDonationCache(): void {
@@ -42,6 +47,10 @@ export function invalidateDonationCache(): void {
   statsCachedAt = 0;
   cachedRecentDonors = null;
   recentDonorsCachedAt = 0;
+  cachedAllDonors = null;
+  allDonorsCachedAt = 0;
+  cachedPublicSummary = null;
+  publicSummaryCachedAt = 0;
 }
 
 export const donationService = {
@@ -340,6 +349,36 @@ export const donationService = {
       recentDonorsCachedAt = now;
     }
     return items;
+  },
+
+  /**
+   * Toàn bộ danh sách ủng hộ đã xác nhận để hiển thị minh bạch trên trang /ung-ho (có RAM cache 30s)
+   */
+  async getAllPublicDonors(forceRefresh = false): Promise<PublicDonor[]> {
+    const now = Date.now();
+    if (!forceRefresh && cachedAllDonors && now - allDonorsCachedAt < RECENT_DONORS_CACHE_TTL_MS) {
+      return cachedAllDonors;
+    }
+    const items = (await repositories.donations.getRecentSuccess(500)).map(({ id, donorName, amount, paidAt }) => ({
+      id, name: publicDonorName(donorName), amount, paidAt,
+    }));
+    cachedAllDonors = items;
+    allDonorsCachedAt = now;
+    return items;
+  },
+
+  /**
+   * Thống kê tổng hợp công khai phục vụ minh bạch trên trang ủng hộ (không chứa PII)
+   */
+  async getPublicSummary(forceRefresh = false): Promise<PublicSummary> {
+    const now = Date.now();
+    if (!forceRefresh && cachedPublicSummary && now - publicSummaryCachedAt < RECENT_DONORS_CACHE_TTL_MS) {
+      return cachedPublicSummary;
+    }
+    const summary = await repositories.donations.getPublicSummary();
+    cachedPublicSummary = summary;
+    publicSummaryCachedAt = now;
+    return summary;
   },
 };
 

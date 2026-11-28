@@ -69,6 +69,17 @@ test('outside evidence requires a relevant real article', async () => {
   assert.match(evidence?.sources[0].href ?? '', /^https:\/\/vi\.wikipedia\.org\/wiki\//);
   assert.match(evidence?.text ?? '', /thiết kế, phát triển/);
   assert.equal(await findExternalEvidence('Quy chế tuyển sinh năm nay?', fetchMock), null);
+
+  const unrelatedMock = (async () => Response.json({
+    query: {
+      search: [
+        { pageid: 10, title: 'Vắc-xin' },
+        { pageid: 11, title: 'Nhân quyền tại Việt Nam' },
+      ],
+    },
+  })) as typeof fetch;
+  assert.equal(await findExternalEvidence('xin chào', unrelatedMock), null);
+  assert.equal(await findExternalEvidence('trí tuệ nhân tạo tại Việt Nam', unrelatedMock), null);
 });
 
 test('chat aliases are reused and refreshed after an admin deletion', async () => {

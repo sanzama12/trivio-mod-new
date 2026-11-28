@@ -435,7 +435,7 @@ export interface AuditEntry {
   /** id đối tượng bị thay đổi (tên trường giữ nguyên để tương thích nhật ký cũ). */
   programId: string;
   /** Loại đối tượng; thiếu = chương trình. */
-  targetType?: "program" | "qa" | "chat-alias" | "school" | "major" | "import" | "user" | "school-submission";
+  targetType?: "program" | "qa" | "chat-alias" | "school" | "major" | "import" | "user" | "school-submission" | "notification";
   action: "update" | "verify" | "reset" | "approve" | "reject" | "delete" | "create" | "read";
   changes: { field: string; before: string; after: string }[];
 }
@@ -458,7 +458,7 @@ export interface ChatLog {
 // Thông báo, từ khoá chatbot, thống kê, khảo sát
 // ---------------------------------------------------------------------------
 
-export type NotificationKind = "supplementary" | "qa-answer" | "school-submission";
+export type NotificationKind = "supplementary" | "qa-answer" | "school-submission" | "admin-announcement";
 
 /** Đợt xét tuyển bổ sung được quản trị và lưu trong PostgreSQL. */
 export interface SupplementaryRound {
@@ -498,6 +498,20 @@ export interface AppNotification {
   href: string | null;
   createdAt: string;
   read: boolean;
+}
+
+export interface AdminNotificationBatch {
+  id: string;
+  title: string;
+  body: string;
+  href: string | null;
+  target: "all" | "user";
+  recipientCount: number;
+  recipientLabels: string[];
+  sendEmail: boolean;
+  createdAt: string;
+  createdBy: string;
+  createdByName: string;
 }
 
 /** Từ khoá/cách gọi khác do quản trị viên thêm để chatbot nhận ra ngành/trường. */

@@ -3,7 +3,7 @@
 /** Chuông thông báo cho hoạt động cộng đồng. */
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { LuBell, LuMessageCircleQuestion, LuRoute, LuSchool } from "react-icons/lu";
+import { LuBell, LuBellRing, LuMessageCircleQuestion, LuRoute, LuSchool } from "react-icons/lu";
 import type { AppNotification } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
@@ -11,6 +11,7 @@ const ICON = {
   supplementary: { Icon: LuRoute, cls: "text-primary-700 bg-primary-50" },
   "qa-answer": { Icon: LuMessageCircleQuestion, cls: "text-success-700 bg-success-50" },
   "school-submission": { Icon: LuSchool, cls: "text-primary-700 bg-primary-50" },
+  "admin-announcement": { Icon: LuBellRing, cls: "text-amber-700 bg-amber-50" },
 } as const;
 
 const ago = (iso: string) => {
@@ -123,7 +124,14 @@ export function NotificationBell() {
                       <Icon className="size-4" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1 whitespace-normal">
-                      <span className={cn("block text-sm", n.read ? "text-slate-700" : "font-semibold text-slate-900")}>{n.title}</span>
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <span className={cn("text-sm", n.read ? "text-slate-700" : "font-semibold text-slate-900")}>{n.title}</span>
+                        {n.kind === "admin-announcement" && (
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                            Quản trị
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-0.5 block text-sm text-slate-600">{n.body}</span>
                       <span className="mt-1 block text-xs text-slate-600">
                         {ago(n.createdAt)}

@@ -19,12 +19,15 @@ import type {
   NotificationRepository,
   PasswordResetCodeRepository,
   QaRepository,
+  RiasecDraftDocument,
+  RiasecDraftRepository,
   ShareRepository,
   SurveyRepository,
   SupplementaryRepository,
   UserDataRepository,
 } from "./types";
 import type {
+  AdminNotificationBatch,
   AppNotification,
   AuditEntry,
   ChatAlias,
@@ -371,6 +374,29 @@ export const postgresChatHistoryRepository: ChatHistoryRepository = {
 
 export const postgresNotificationRepository: NotificationRepository = {
   add: (notification) => putDocument("notification", notification.id, notification, { ownerId: notification.userId, status: notification.read ? "read" : "unread" }).then(() => undefined),
+  async addBatch(items) {
+    if (!items.length) return;
+    await query(
+      `INSERT INTO trovio.app_documents (collection, id, owner_id, status, payload)
+       SELECT 'notification', r.id, r."userId", CASE WHEN r.read THEN 'read' ELSE 'unread' END, to_jsonb(r)
+       FROM jsonb_to_recordset($1::jsonb) AS r(
+         id text,
+         "userId" text,
+         kind text,
+         title text,
+         body text,
+         href text,
+         "createdAt" text,
+         read boolean
+       )
+       ON CONFLICT (collection, id) DO UPDATE SET
+         owner_id = EXCLUDED.owner_id,
+         status = EXCLUDED.status,
+         payload = EXCLUDED.payload,
+         updated_at = now()`,
+      [JSON.stringify(items)],
+    );
+  },
   listByUser: (userId, limit = 20) => listDocuments<AppNotification>("notification", { ownerId: userId }, limit),
   async markRead(userId, ids) {
     let changed = 0;
@@ -382,6 +408,20 @@ export const postgresNotificationRepository: NotificationRepository = {
     }
     return changed;
   },
+  addAdminBatch: (batch) =>
+    putDocument("admin-notification-batch", batch.id, batch, {
+      ownerId: batch.createdBy,
+      status: batch.target,
+    }).then(() => undefined),
+  listAdminBatches: (limit = 30) => listDocuments<AdminNotificationBatch>("admin-notification-batch", undefined, limit),
+  listRecipients: () =>
+    query<{ id: string; name: string; email: string; verified: boolean; disabled: boolean }>(
+      `SELECT id, name, email, verified, disabled
+       FROM trovio.users
+       WHERE NOT disabled
+       ORDER BY created_at DESC
+       LIMIT 5000`,
+    ),
 };
 
 export const postgresSupplementaryRepository: SupplementaryRepository = {
@@ -449,6 +489,15 @@ export const postgresQaRepository: QaRepository = {
 export const postgresImportBatchRepository: ImportBatchRepository = {
   add: (item) => putDocument("import-batch", item.id, item, { ownerId: item.byId }).then(() => undefined),
   list: (limit = 20) => listDocuments<ImportBatch>("import-batch", undefined, limit),
+};
+
+export const postgresRiasecDraftRepository: RiasecDraftRepository = {
+  get: (subject) => getDocument<RiasecDraftDocument>("riasec-draft", subject),
+  put: (subject, doc) =>
+    putDocument("riasec-draft", subject, doc, {
+      ownerId: subject.startsWith("user:") ? subject.slice(5) : null,
+    }),
+  delete: (subject) => deleteDocument("riasec-draft", subject),
 };
 
 export function newDocumentId(prefix: string): string {

@@ -20,6 +20,7 @@ export const TARGET_LABEL: Record<NonNullable<AuditEntry["targetType"]>, string>
   import: "Nhập dữ liệu",
   user: "Người dùng",
   "school-submission": "Bản sửa của trường",
+  notification: "Thông báo",
 };
 export const FIELD_LABEL: Record<string, string> = {
   cutoffs: "Điểm chuẩn THPT",

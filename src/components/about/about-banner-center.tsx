@@ -130,12 +130,12 @@ export function AboutTimelineNav({
             aria-selected={index === active}
             onClick={() => onSelect(index)}
             className={cn(
-              "shrink-0 text-base font-extrabold tracking-wide whitespace-nowrap transition-colors sm:text-lg",
-              index === active ? "text-primary-700" : "text-slate-400 hover:text-primary-600",
+              "shrink-0 cursor-pointer text-base font-extrabold tracking-wide whitespace-nowrap transition-colors sm:text-lg",
+              index === active ? "text-blue-700" : "text-slate-400 hover:text-blue-500",
             )}
           >
             {item.year}
-            <span className={cn("mx-auto mt-2 block h-0.5 w-full origin-center rounded-full transition-transform", index === active ? "scale-x-100 bg-primary-600" : "scale-x-0 bg-primary-300")} aria-hidden />
+            <span className={cn("mx-auto mt-2 block h-1 w-full origin-center rounded-full transition-transform", index === active ? "scale-x-100 bg-gradient-to-r from-sky-400 via-blue-500 to-yellow-400" : "scale-x-0 bg-blue-200")} aria-hidden />
           </button>
         ))}
       </div>
@@ -159,6 +159,14 @@ export function Reveal({ children, className }: { children: React.ReactNode; cla
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      el.getBoundingClientRect().top < window.innerHeight + 120
+    ) {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -166,10 +174,14 @@ export function Reveal({ children, className }: { children: React.ReactNode; cla
           observer.disconnect();
         }
       },
-      { rootMargin: "-60px 0px" },
+      { rootMargin: "120px 0px", threshold: 0 },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    const fallbackTimer = window.setTimeout(() => setVisible(true), 800);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (

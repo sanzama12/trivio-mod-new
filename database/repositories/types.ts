@@ -195,11 +195,23 @@ export interface ChatHistoryUserRow {
   lastActiveAt: string;
 }
 
+export interface NotificationRecipient {
+  id: string;
+  name: string;
+  email: string;
+  verified: boolean;
+  disabled: boolean;
+}
+
 export interface NotificationRepository {
   add(n: AppNotification): Promise<void>;
+  addBatch?(items: AppNotification[]): Promise<void>;
   listByUser(userId: string, limit?: number): Promise<AppNotification[]>;
   /** Đánh dấu đã đọc: danh sách id, hoặc tất cả khi không truyền. */
   markRead(userId: string, ids?: string[]): Promise<number>;
+  addAdminBatch?(batch: import("@/domain/types").AdminNotificationBatch): Promise<void>;
+  listAdminBatches?(limit?: number): Promise<import("@/domain/types").AdminNotificationBatch[]>;
+  listRecipients?(): Promise<NotificationRecipient[]>;
 }
 
 export interface ChatAliasRepository {
@@ -252,6 +264,27 @@ export interface CatalogAdminRepository {
   getProgram(id: string): Promise<Program | null>;
   createProgram(program: Program): Promise<void>;
   createProgramsBatch(programs: Program[]): Promise<void>;
+}
+
+export interface RiasecDraftDocument {
+  version: string;
+  draft: {
+    answers: Record<string, number>;
+    page: number;
+    updatedAt: number;
+  } | null;
+  submitted: {
+    answers: Record<string, number>;
+    updatedAt: number;
+  } | null;
+  result?: import("@/domain/types").RiasecResult | null;
+  updatedAt: string;
+}
+
+export interface RiasecDraftRepository {
+  get(subject: string): Promise<RiasecDraftDocument | null>;
+  put(subject: string, doc: RiasecDraftDocument): Promise<RiasecDraftDocument>;
+  delete(subject: string): Promise<boolean>;
 }
 
 export interface ImportBatchRepository {

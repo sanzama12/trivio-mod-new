@@ -7,15 +7,24 @@ export interface ExternalEvidence {
   sources: ChatSource[];
 }
 
-const STOP = new Set(["cho", "cua", "voi", "nhung", "mot", "the", "nao", "toi", "ban", "hoc", "nganh", "truong", "dai", "ve", "la", "co", "khong", "duoc", "gi", "tai"]);
+const STOP = new Set([
+  "cho", "cua", "voi", "nhung", "mot", "the", "nao", "toi", "ban", "hoc", "nganh", "truong", "dai",
+  "ve", "la", "co", "khong", "duoc", "gi", "tai", "xin", "chao", "viet", "nam", "cach", "hieu", "qua",
+  "hien", "nay", "lam", "bao", "nhieu", "hoi", "phat", "trien", "chi", "tiet", "giai", "thich", "can",
+]);
 
 function tokens(value: string): string[] {
   return normalizeVi(value).toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 3 && !STOP.has(word));
 }
 
 function relevanceScore(question: string, title: string): number {
-  const terms = new Set(tokens(question));
-  return tokens(title).filter((word) => terms.has(word)).length;
+  const qTokens = tokens(question);
+  const terms = new Set(qTokens);
+  const titleTokens = tokens(title);
+  const matches = titleTokens.filter((word) => terms.has(word)).length;
+  // Multi-word queries require at least 2 meaningful shared tokens so unrelated titles cannot sneak in.
+  const minMatches = qTokens.length >= 2 && titleTokens.length >= 2 ? 2 : 1;
+  return matches >= minMatches ? matches : 0;
 }
 
 async function jsonFrom(url: string, fetchImpl: typeof fetch, headers?: HeadersInit): Promise<unknown> {

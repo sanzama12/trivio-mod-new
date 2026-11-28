@@ -9,6 +9,7 @@ import { formatTuition } from "@/lib/format";
 import { ADMISSION_METHODS, formatMethodScore } from "@/services/scoring.service";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { SchoolLogo } from "./school-logo";
+import { scheduleHideSchoolHoverToast, showSchoolHoverToast } from "./school-hover-toast";
 import { useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -28,7 +29,11 @@ export function SchoolCard({ school, summary, filtered = false }: { school: Scho
   };
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:border-primary-300 hover:shadow-md">
+    <article
+      onMouseEnter={() => showSchoolHoverToast(school, summary)}
+      onMouseLeave={scheduleHideSchoolHoverToast}
+      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:border-primary-300 hover:shadow-md"
+    >
       <div className="flex items-start gap-4 p-5 sm:gap-6 sm:p-6">
         <Link href={`/truong/${school.slug}`} aria-label={`Xem trường ${school.name}`} className="shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary-600">
           <SchoolLogo school={school} size="lg" className="size-16 sm:size-24" />

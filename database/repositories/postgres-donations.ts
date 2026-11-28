@@ -280,6 +280,29 @@ export const postgresDonationsRepository = {
     };
   },
 
+  async getPublicSummary(): Promise<{
+    totalAmount: number;
+    donorCount: number;
+    thisMonthAmount: number;
+    latestPaidAt: string | null;
+  }> {
+    const [row] = await query<{
+      totalAmount: number;
+      donorCount: number;
+      thisMonthAmount: number;
+      latestPaidAt: string | null;
+    }>(`
+      SELECT
+        COALESCE(SUM(amount), 0)::float8 AS "totalAmount",
+        COUNT(*)::int AS "donorCount",
+        COALESCE(SUM(CASE WHEN DATE_TRUNC('month', COALESCE(paid_at, created_at)) = DATE_TRUNC('month', now()) THEN amount ELSE 0 END), 0)::float8 AS "thisMonthAmount",
+        MAX(paid_at)::text AS "latestPaidAt"
+      FROM trovio.donations
+      WHERE status = 'success'
+    `);
+    return row ?? { totalAmount: 0, donorCount: 0, thisMonthAmount: 0, latestPaidAt: null };
+  },
+
   async getRecentSuccess(
     limit = 8
   ): Promise<Array<Pick<DonationRecord, "id" | "donorName" | "amount" | "message" | "paidAt">>> {
@@ -289,7 +312,7 @@ export const postgresDonationsRepository = {
        WHERE status = 'success'
        ORDER BY paid_at DESC NULLS LAST, created_at DESC
        LIMIT $1`,
-      [Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 50)) : 8]
+      [Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 500)) : 8]
     );
   },
 };

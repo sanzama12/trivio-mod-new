@@ -9,6 +9,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
   LuActivity,
+  LuBellRing,
   LuBookOpen,
   LuBot,
   LuChartNoAxesColumn,
@@ -45,6 +46,7 @@ const DATA_ITEMS: Item[] = [
 const OPS_ITEMS: Item[] = [
   { key: "qa", href: "/quan-tri/hoi-dap", label: "Hỏi đáp sinh viên", Icon: LuMessageCircleQuestion },
   { key: "chatbot", href: "/quan-tri/chatbot", label: "Chatbot", Icon: LuBot },
+  { key: "notifications", href: "/quan-tri/thong-bao", label: "Thông báo người dùng", Icon: LuBellRing },
   { key: "donations", href: "/quan-tri/ung-ho", label: "Giao dịch ủng hộ", Icon: LuHandHeart },
   { key: "stats", href: "/quan-tri/thong-ke", label: "Thống kê & khảo sát", Icon: LuActivity },
 ];

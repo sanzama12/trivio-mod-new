@@ -21,13 +21,20 @@ function sameOrigin(req: NextRequest): boolean {
     if (!['http:', 'https:'].includes(source.protocol) || source.origin !== origin) return false;
     if (process.env.APP_URL) {
       try {
-        return source.origin === new URL(process.env.APP_URL).origin;
+        if (source.origin === new URL(process.env.APP_URL).origin) return true;
       } catch {
         return false;
       }
+      // In local development, allow same-host dev origins (localhost, 127.0.0.1, LAN IP) in addition to APP_URL.
+      if (process.env.NODE_ENV !== "production") {
+        const requestHost = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host;
+        return source.host === requestHost || source.origin === req.nextUrl.origin;
+      }
+      return false;
     }
     if (process.env.NODE_ENV === "production") return false;
-    return source.origin === req.nextUrl.origin;
+    const requestHost = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host;
+    return source.origin === req.nextUrl.origin || source.host === requestHost;
   }
   // Không có Origin (công cụ dòng lệnh, test): chặn nếu trình duyệt báo là request chéo site.
   return req.headers.get("sec-fetch-site") !== "cross-site";

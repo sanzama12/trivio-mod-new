@@ -357,6 +357,7 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
               {payment.paymentUrl && <a className={styles.submit} href={payment.paymentUrl}
                 target="_blank" rel="noopener noreferrer">Mở VNPAY để thanh toán <LuArrowUpRight aria-hidden /></a>}
               <div className={styles.pollingStatus}>
+                <div className={styles.pollingBar} aria-hidden="true"><span /></div>
                 <p className={styles.hint} role="status">
                   {pollingError
                     ? "Đang chờ đối soát từ ngân hàng (có thể trễ 30s – 1 phút). Hệ thống vẫn đang tự động kiểm tra mỗi 10 giây..."

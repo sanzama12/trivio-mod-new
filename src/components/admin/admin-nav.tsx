@@ -11,6 +11,7 @@ export type AdminSection =
   | "users"
   | "qa"
   | "chatbot"
+  | "notifications"
   | "donations"
   | "suggestions"
   | "stats";
