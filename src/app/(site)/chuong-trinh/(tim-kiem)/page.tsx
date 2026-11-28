@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { LuSearch, LuSearchX } from "react-icons/lu";
-import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters, SORT_LABELS, type ProgramSort } from "@/services";
+import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
 import { cn } from "@/lib/cn";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
@@ -25,7 +25,6 @@ export default async function SearchPage({ searchParams }: Props) {
     catalogService.getGroups(),
   ]);
   const href = (patch: Partial<typeof filters>) => `/chuong-trinh${serializeProgramFilters({ ...filters, ...patch })}`;
-  const sort = filters.sort ?? "phu-hop";
   const filtered = hasActiveFilters(filters);
 
   return (
@@ -82,24 +81,6 @@ export default async function SearchPage({ searchParams }: Props) {
         </div>
 
         <section aria-label="Kết quả tìm kiếm" className="min-w-0 lg:order-1">
-          <div className="mb-4 flex flex-wrap items-center gap-2" role="tablist" aria-label="Sắp xếp">
-            {(Object.keys(SORT_LABELS) as ProgramSort[]).map((k) => (
-              <Link
-                key={k}
-                role="tab"
-                aria-selected={sort === k}
-                href={href({ sort: k, page: undefined })}
-                scroll={false}
-                className={cn(
-                  "rounded-full border-2 border-slate-900 px-4 py-2 text-[13px] font-bold transition-colors",
-                  sort === k ? "bg-slate-900 text-white" : "bg-white text-slate-700 hover:bg-slate-100",
-                )}
-              >
-                {k === "phu-hop" && filters.score == null ? "Điểm chuẩn cao" : SORT_LABELS[k]}
-              </Link>
-            ))}
-          </div>
-
           {result.total === 0 ? (
             <div className="rounded-2xl border-2 border-slate-900 bg-white">
               <EmptyState
