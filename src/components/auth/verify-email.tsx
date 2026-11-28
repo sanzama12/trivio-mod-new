@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LuCircleCheck, LuInfo, LuMailCheck } from "react-icons/lu";
+import { LuCircleCheck, LuMailCheck } from "react-icons/lu";
 import { cn } from "@/lib/cn";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
 const LEN = 6;
 
-export function VerifyEmail({ email, next = "/", demo = false }: { email: string; next?: string; demo?: boolean }) {
+export function VerifyEmail({ email, next = "/" }: { email: string; next?: string }) {
   const router = useRouter();
   const toast = useToast();
   const [digits, setDigits] = useState<string[]>(Array(LEN).fill(""));
@@ -144,11 +144,6 @@ export function VerifyEmail({ email, next = "/", demo = false }: { email: string
           Đổi email khác
         </Link>
       </p>
-      {demo && (
-        <p className="mt-8 flex items-center justify-center gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-900">
-          <LuInfo className="size-4 text-primary-600" aria-hidden /> Bản demo: dùng mã <strong>592841</strong> (hoặc mã in ở terminal chạy server)
-        </p>
-      )}
     </div>
   );
 }

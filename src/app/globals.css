@@ -305,3 +305,71 @@
     position: relative;
   }
 }
+
+/* ChatGPT-style shimmering search/thinking animation + crisp pixel-art backdrop */
+@keyframes chat-shimmer-sweep {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes chat-orb-pulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+    box-shadow: 0 0 0 0 rgb(56 189 248 / 0.45);
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+    box-shadow: 0 0 0 7px rgb(56 189 248 / 0);
+  }
+}
+
+@keyframes chat-dot-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.chat-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    rgb(148 163 184 / 0.85) 0%,
+    rgb(248 250 252) 45%,
+    rgb(125 211 252) 55%,
+    rgb(148 163 184 / 0.85) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chat-shimmer-sweep 1.8s linear infinite;
+}
+
+.chat-thinking-orb {
+  animation: chat-orb-pulse 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.chat-dot-1 {
+  animation: chat-dot-bounce 1.2s ease-in-out infinite 0s;
+}
+.chat-dot-2 {
+  animation: chat-dot-bounce 1.2s ease-in-out infinite 0.16s;
+}
+.chat-dot-3 {
+  animation: chat-dot-bounce 1.2s ease-in-out infinite 0.32s;
+}
+
+.pixel-art-bg {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
