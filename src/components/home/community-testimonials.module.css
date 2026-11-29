@@ -4,7 +4,7 @@
   overflow: hidden;
   padding: 76px 0 65px;
   margin-bottom: 58px;
-  background: linear-gradient(165deg, #385889 0%, #6985ac 55%, #b1c5de 100%);
+  background: linear-gradient(165deg, #073a3b 0%, #0f4f50 56%, #247859 100%);
 }
 .section::before {
   content: "";
@@ -15,34 +15,34 @@
   left: -380px;
   top: 80px;
   border-radius: 50%;
-  border: 1px solid #ffffff16;
-  box-shadow: 0 0 0 75px #ffffff04, 0 0 0 150px #ffffff03;
+  border: 1px solid #96d96228;
+  box-shadow: 0 0 0 75px #57d0610a, 0 0 0 150px #96d96206;
 }
 .header { text-align: center; color: #fff; }
-.header > span { color: #d2e2f6; font-size: 10px; letter-spacing: .18em; font-weight: 600; }
-.header h2 { font-size: clamp(30px, 3.8vw, 46px); font-weight: 600; line-height: 1.35; letter-spacing: -.04em; margin: 15px 0; }
-.header > p { color: #e0eaf7; font-size: 14px; line-height: 1.9; }
+.header > span { color: #96d962; font-size: 11px; letter-spacing: .18em; font-weight: 800; }
+.header h2 { font-size: clamp(30px, 3.8vw, 46px); font-weight: 700; line-height: 1.32; letter-spacing: -.04em; margin: 15px 0; }
+.header > p { color: #d6efe8; font-size: 14px; line-height: 1.9; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 27px; padding-top: 112px; }
-.card { position: relative; display: flex; flex-direction: column; padding: 95px 27px 26px; background: #fff; border: 1px solid #ffffff80; border-radius: 16px; box-shadow: 0 20px 50px #1c37621a; }
-.avatar { position: absolute; width: 152px; height: 152px; top: -77px; left: 50%; transform: translateX(-50%); padding: 9px; border-radius: 50%; background: #193e78; box-shadow: 0 9px 26px #17356620; }
-.avatarInner { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; border: 1px solid #ffffff70; background: radial-gradient(circle at 30% 25%, #f2f9ff, #c5dcf5); color: #345d98; }
-.avatarInner svg { width: 58px; height: 58px; stroke-width: 1.2; }
-.card:nth-child(2) .avatarInner { background: radial-gradient(circle at 30% 25%, #eefafa, #b9dbdf); color: #407b87; }
-.card:nth-child(3) .avatarInner { background: radial-gradient(circle at 30% 25%, #faf5ec, #e6d6ba); color: #9d7b4e; }
-.identity { text-align: center; padding-bottom: 22px; border-bottom: 1px solid #d7e2f1; }
-.identity h3 { font-size: 23px; font-weight: 600; letter-spacing: -.035em; line-height: 1.4; color: #183d77; }
-.identity p { font-size: 12px; color: #9d783e; margin-top: 8px; line-height: 1.6; }
+.card { position: relative; display: flex; flex-direction: column; padding: 95px 27px 26px; background: #fff; border: 2px solid #cfdfe2; border-radius: 18px; box-shadow: 0 6px 0 rgb(7 58 59 / 0.16), 0 20px 44px rgb(7 58 59 / 0.14); }
+.avatar { position: absolute; width: 152px; height: 152px; top: -77px; left: 50%; transform: translateX(-50%); padding: 9px; border-radius: 50%; background: #073a3b; box-shadow: 0 9px 26px rgb(7 58 59 / 0.28); }
+.avatarInner { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; border: 2px solid #96d962; background: radial-gradient(circle at 30% 25%, #f7fff0, #c9f7ce); color: #0f4f50; }
+.avatarInner svg { width: 58px; height: 58px; stroke-width: 1.3; }
+.card:nth-child(2) .avatarInner { border-color: #ff6531; background: radial-gradient(circle at 30% 25%, #fff4ee, #ffd7c2); color: #d94a14; }
+.card:nth-child(3) .avatarInner { border-color: #57d061; background: radial-gradient(circle at 30% 25%, #f3f9fa, #c9f0e4); color: #073a3b; }
+.identity { text-align: center; padding-bottom: 22px; border-bottom: 1px solid #d7e5e6; }
+.identity h3 { font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.4; color: #073a3b; }
+.identity p { font-size: 12px; font-weight: 700; color: #ff6531; margin-top: 8px; line-height: 1.6; }
 .body { position: relative; flex: 1; padding-top: 22px; }
-.quote { width: 24px; height: 24px; color: #c5d7ec; margin-bottom: 13px; }
-.body h4 { font-size: 16px; font-weight: 600; line-height: 1.6; color: #284b7c; margin-bottom: 10px; }
-.body > p { font-size: 14px; line-height: 1.9; color: #657a96; }
-.pending { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; color: #6e829c; margin-top: 22px; }
-.pending::before { content: ""; width: 5px; height: 5px; background: #9ab4d4; border-radius: 50%; }
-.link { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 44px; margin-top: 20px; border-top: 1px solid #edf1f7; padding-top: 15px; font-size: 12px; font-weight: 600; color: #2d5592; }
+.quote { width: 24px; height: 24px; color: #96d962; margin-bottom: 13px; }
+.body h4 { font-size: 16px; font-weight: 700; line-height: 1.6; color: #0f4f50; margin-bottom: 10px; }
+.body > p { font-size: 14px; line-height: 1.9; color: #466567; }
+.pending { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; color: #5b787a; margin-top: 22px; }
+.pending::before { content: ""; width: 6px; height: 6px; background: #57d061; border-radius: 50%; }
+.link { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 44px; margin-top: 20px; border-top: 1px solid #e6f0f0; padding-top: 15px; font-size: 12.5px; font-weight: 700; color: #287e29; }
 .link svg { width: 18px; height: 18px; }
-.link:hover { color: #123a78; text-decoration: underline; text-underline-offset: 4px; }
-.link:focus-visible { outline: 2px solid #5475bb; outline-offset: 5px; border-radius: 3px; }
-.note { text-align: center; max-width: 650px; margin: 30px auto 0; color: #203e66; font-size: 11px; line-height: 1.8; }
+.link:hover { color: #073a3b; text-decoration: underline; text-underline-offset: 4px; }
+.link:focus-visible { outline: 2px solid #57d061; outline-offset: 5px; border-radius: 3px; }
+.note { text-align: center; max-width: 650px; margin: 30px auto 0; color: #d6efe8; font-size: 11.5px; line-height: 1.8; }
 @media (max-width: 1023px) {
   .grid { gap: 17px; }
   .card { padding-inline: 20px; }
@@ -55,6 +55,6 @@
   .grid { grid-template-columns: 1fr; gap: 98px; padding-top: 100px; max-width: 450px; margin-inline: auto; }
   .card { padding: 90px 26px 25px; }
   .avatar { width: 140px; height: 140px; top: -70px; }
-  .identity h3 { font-size: 24px; }
+  .identity h3 { font-size: 23px; }
   .body > p { font-size: 14px; }
 }

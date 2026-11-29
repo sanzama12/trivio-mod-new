@@ -98,8 +98,8 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
         ] as const).map(({ key, label, icon: Icon }) => (
           <button key={key} type="button" aria-pressed={scope === key}
             onClick={() => { setScope(key); setIsOpen(true); inputRef.current?.focus(); }}
-            className={cn("inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-colors",
-              scope === key ? "border-primary-700 bg-primary-700 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")}>
+            className={cn("inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors",
+              scope === key ? "border-[#41A336] bg-[#57D061] text-[#073A3B] shadow-xs" : "border-[#CFDFE2] bg-[#F3F9FA] text-[#0F4F50] hover:bg-[#F7FFF0]")}>
             <Icon className="size-4" aria-hidden />{label}
           </button>
         ))}

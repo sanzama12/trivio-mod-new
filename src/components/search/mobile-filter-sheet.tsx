@@ -15,7 +15,8 @@ import { apiRequest } from "@/lib/api-client";
 const chip = (on: boolean) => cn("rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors", on ? "border-primary-600 bg-primary-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-primary-300");
 const SHORT_TUITION: Record<TuitionRange, string> = { "duoi-15": "Dưới 15 triệu", "15-30": "15–30 triệu", "30-50": "30–50 triệu", "tren-50": "Trên 50 triệu" };
 
-export function MobileFilterSheet({ open, onClose, filters, combos, subjects, groups, onChange, resultKind = "programs" }: { open: boolean; onClose: () => void; filters: ProgramFilters; combos: Combo[]; subjects: Subject[]; groups: MajorGroup[]; onChange: (f: ProgramFilters) => void; resultKind?: "programs" | "schools" }) {
+export function MobileFilterSheet({ open, onClose, filters, combos, subjects, groups, onChange, resultKind = "programs" }: { open: boolean; onClose: () => void; filters: ProgramFilters; combos: Combo[]; subjects: Subject[]; groups: MajorGroup[]; onChange: (f: ProgramFilters) => void; resultKind?: "programs" | "schools" | "majors" }) {
+  const isMajors = resultKind === "majors";
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, open, onClose);
   const [draft, setDraft] = useState<ProgramFilters>(filters);
@@ -34,7 +35,10 @@ export function MobileFilterSheet({ open, onClose, filters, combos, subjects, gr
 
   // Đếm số kết quả theo bản nháp (trễ 250ms, huỷ yêu cầu cũ).
   useEffect(() => {
-    if (!open) return;
+    if (!open || isMajors) {
+      setCount(null);
+      return;
+    }
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
@@ -80,31 +84,35 @@ export function MobileFilterSheet({ open, onClose, filters, combos, subjects, gr
           </button>
         </div>
         <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-4">
-          <div>
-            <label htmlFor="sheet-method" className="text-[15px] font-semibold text-slate-900">Phương thức xét tuyển</label>
-            <select id="sheet-method" value={method} className="mt-2 h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
-              onChange={(event) => {
-                const selected = event.target.value as AdmissionMethodKey;
-                setScore("");
-                applyDraft({ ...draft, method: selected === "thpt" ? undefined : selected, score: undefined });
-              }}>
-              {METHOD_KEYS.map((key) => <option key={key} value={key}>{ADMISSION_METHODS[key].label}</option>)}
-            </select>
-          </div>
-          {/* 1. Điểm xét tuyển */}
-          <div>
-            <label htmlFor="sheet-score" className="text-[15px] font-semibold text-slate-900">
-              {method === "thpt" ? "Điểm thi tốt nghiệp THPT" : `Điểm ${ADMISSION_METHODS[method].short}`}
-            </label>
-            <div className={cn("mt-2 flex h-12 items-center rounded-xl border px-4", invalid ? "border-danger-500" : "border-slate-300 focus-within:border-primary-600")}>
-              <input id="sheet-score" inputMode="decimal" value={score} onChange={(e) => setScoreDraft(e.target.value)} placeholder="26.5" className="w-20 bg-transparent text-base font-semibold text-slate-900 outline-none" aria-invalid={invalid || undefined} aria-describedby="sheet-score-hint" />
-              <span className="shrink-0 text-base text-slate-500">/ {max} điểm</span>
-            </div>
-            <p id="sheet-score-hint" className={cn("mt-1.5 text-[13px]", invalid ? "text-danger-700" : "text-slate-500")}>
-              {invalid ? `Điểm phải từ 0 đến ${max}.` : method === "thpt" ? "Tổng điểm 3 môn theo tổ hợp xét tuyển" : ADMISSION_METHODS[method].label}
-            </p>
-            <p className="mt-1.5 text-[13px] text-slate-500">Chỉ hiện ngành có điểm chuẩn không vượt điểm bạn nhập.</p>
-          </div>
+          {!isMajors && (
+            <>
+              <div>
+                <label htmlFor="sheet-method" className="text-[15px] font-semibold text-slate-900">Phương thức xét tuyển</label>
+                <select id="sheet-method" value={method} className="mt-2 h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  onChange={(event) => {
+                    const selected = event.target.value as AdmissionMethodKey;
+                    setScore("");
+                    applyDraft({ ...draft, method: selected === "thpt" ? undefined : selected, score: undefined });
+                  }}>
+                  {METHOD_KEYS.map((key) => <option key={key} value={key}>{ADMISSION_METHODS[key].label}</option>)}
+                </select>
+              </div>
+              {/* 1. Điểm xét tuyển */}
+              <div>
+                <label htmlFor="sheet-score" className="text-[15px] font-semibold text-slate-900">
+                  {method === "thpt" ? "Điểm thi tốt nghiệp THPT" : `Điểm ${ADMISSION_METHODS[method].short}`}
+                </label>
+                <div className={cn("mt-2 flex h-12 items-center rounded-xl border px-4", invalid ? "border-danger-500" : "border-slate-300 focus-within:border-primary-600")}>
+                  <input id="sheet-score" inputMode="decimal" value={score} onChange={(e) => setScoreDraft(e.target.value)} placeholder="26.5" className="w-20 bg-transparent text-base font-semibold text-slate-900 outline-none" aria-invalid={invalid || undefined} aria-describedby="sheet-score-hint" />
+                  <span className="shrink-0 text-base text-slate-500">/ {max} điểm</span>
+                </div>
+                <p id="sheet-score-hint" className={cn("mt-1.5 text-[13px]", invalid ? "text-danger-700" : "text-slate-500")}>
+                  {invalid ? `Điểm phải từ 0 đến ${max}.` : method === "thpt" ? "Tổng điểm 3 môn theo tổ hợp xét tuyển" : ADMISSION_METHODS[method].label}
+                </p>
+                <p className="mt-1.5 text-[13px] text-slate-500">Chỉ hiện chương trình có điểm chuẩn không vượt điểm bạn nhập.</p>
+              </div>
+            </>
+          )}
 
           {/* 2. Khối / Tổ hợp xét tuyển */}
           <fieldset>
@@ -152,33 +160,37 @@ export function MobileFilterSheet({ open, onClose, filters, combos, subjects, gr
           </fieldset>
           )}
 
-          {/* 4. Khu vực địa lý */}
-          <fieldset>
-            <legend className="text-[15px] font-semibold text-slate-900">Khu vực địa lý</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {(Object.keys(REGION_LABELS) as Region[]).map((r) => {
-                const on = !!draft.regions?.includes(r);
-                return (
-                  <button key={r} type="button" aria-pressed={on} className={chip(on)} onClick={() => applyDraft({ ...draft, regions: toggle(draft.regions, r) })}>
-                    {REGION_LABELS[r]}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+          {/* 4. Khu vực địa lý (không áp dụng cho lọc ngành) */}
+          {!isMajors && (
+            <>
+              <fieldset>
+                <legend className="text-[15px] font-semibold text-slate-900">Khu vực địa lý</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(Object.keys(REGION_LABELS) as Region[]).map((r) => {
+                    const on = !!draft.regions?.includes(r);
+                    return (
+                      <button key={r} type="button" aria-pressed={on} className={chip(on)} onClick={() => applyDraft({ ...draft, regions: toggle(draft.regions, r) })}>
+                        {REGION_LABELS[r]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
 
-          {/* 5. Học phí tối đa / năm */}
-          <fieldset>
-            <legend className="text-[15px] font-semibold text-slate-900">Học phí tối đa / năm</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((t) => (
-                <button key={t} type="button" aria-pressed={draft.tuition === t} className={chip(draft.tuition === t)} onClick={() => applyDraft({ ...draft, tuition: draft.tuition === t ? undefined : t })}>
-                  {SHORT_TUITION[t]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          {resultKind !== "schools" && (
+              {/* 5. Học phí tối đa / năm */}
+              <fieldset>
+                <legend className="text-[15px] font-semibold text-slate-900">Học phí tối đa / năm</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((t) => (
+                    <button key={t} type="button" aria-pressed={draft.tuition === t} className={chip(draft.tuition === t)} onClick={() => applyDraft({ ...draft, tuition: draft.tuition === t ? undefined : t })}>
+                      {SHORT_TUITION[t]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
+          {resultKind === "programs" && (
             <fieldset>
               <legend className="text-[15px] font-semibold text-slate-900">Loại hình</legend>
               <div className="mt-2 flex flex-wrap gap-2">

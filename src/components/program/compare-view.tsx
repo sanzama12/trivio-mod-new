@@ -17,7 +17,6 @@ import { WishlistButton } from "./program-actions";
 import { useProgramViews } from "./use-program-views";
 import { useProgramYears } from "./use-program-years";
 import { safeChatHref } from "@/domain/chat";
-import { isPrimaryDocumentUrl } from "@/services/chatbot-evidence";
 
 type Row = { label: string; value: (v: ProgramView) => ReactNode; raw: (v: ProgramView) => string };
 
@@ -100,10 +99,6 @@ export function CompareView() {
   const hasYearData = items.some((v) => yearOf(v).length > 0);
 
   const rows: Row[] = [
-    { label: "Nguồn gốc / ngày đối chiếu", value: ({ program: p }) => {
-      const href = p.sourceUrl && safeChatHref(p.sourceUrl);
-      return <div className="text-xs">{href ? <a href={href} target="_blank" rel="noreferrer" className="underline">{p.source || "Tài liệu nguồn"}</a> : <strong>Chưa có tài liệu nguồn để đối chiếu</strong>}<p>{p.sourceCheckedAt ? `Ngày đối chiếu: ${p.sourceCheckedAt}` : "Chưa ghi nhận ngày đối chiếu"}</p><p>{p.sourceNote || "Cần kiểm tra đúng năm, phương thức và đơn vị trước khi dùng số liệu để quyết định."}</p></div>;
-    }, raw: ({ program: p }) => `${p.sourceUrl || "missing"}:${p.sourceCheckedAt || "unchecked"}` },
     { label: "Trường / Cơ sở", value: (v) => v.program.campus, raw: (v) => v.program.campus },
     ...cutoffYears.map<Row>((year, i) => ({
       label: `Điểm chuẩn ${year}`,
@@ -175,15 +170,22 @@ export function CompareView() {
           },
         ]
       : []),
+    {
+      label: "Nguồn tham khảo",
+      value: ({ program: p }) => {
+        const href = p.sourceUrl && safeChatHref(p.sourceUrl);
+        return href ? (
+          <a href={href} target="_blank" rel="noreferrer" className="text-xs font-semibold text-primary-700 underline">
+            {p.source || "Đề án / cổng tuyển sinh"}
+          </a>
+        ) : (
+          <span className="text-xs text-slate-600">{p.source || "Danh mục tổng hợp Trovio"}</span>
+        );
+      },
+      raw: ({ program: p }) => p.sourceUrl || p.source || "catalog",
+    },
   ];
-  const documentedRows = rows.map((row, index) => index === 0 ? row : {
-    ...row,
-    value: (view: ProgramView) => isPrimaryDocumentUrl(view.program.sourceUrl) && view.program.sourceCheckedAt
-      ? row.value(view)
-      : <span className="text-xs text-amber-800">Chưa có tài liệu gốc và ngày đối chiếu; chưa dùng để so sánh.</span>,
-    raw: (view: ProgramView) => isPrimaryDocumentUrl(view.program.sourceUrl) && view.program.sourceCheckedAt ? row.raw(view) : "unverified",
-  });
-  const visibleRows = diffOnly ? documentedRows.filter((r, index) => index === 0 || new Set(items.map(r.raw)).size > 1) : documentedRows;
+  const visibleRows = diffOnly ? rows.filter((r) => new Set(items.map(r.raw)).size > 1) : rows;
   const cols = items.length + (items.length < MAX_COMPARE ? 1 : 0);
 
   const colToneStyles = [

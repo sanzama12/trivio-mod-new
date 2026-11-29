@@ -12,12 +12,27 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LuHandHeart, LuBookmark, LuChevronDown, LuDatabase, LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
+import { LuBookmark, LuBuilding2, LuChevronDown, LuDatabase, LuGraduationCap, LuHandHeart, LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { Logo } from "./logo";
+
+const COMPARE_ITEMS = [
+  {
+    href: "/so-sanh?tab=truong",
+    label: "So sánh trường",
+    desc: "Đối chiếu thông tin tổng quan & đào tạo",
+    icon: LuBuilding2,
+  },
+  {
+    href: "/so-sanh?tab=chuong-trinh",
+    label: "So sánh ngành",
+    desc: "So sánh điểm chuẩn, học phí & tổ hợp",
+    icon: LuGraduationCap,
+  },
+] as const;
 
 const NAV = [
   { href: "/diem-cua-toi", label: "Nhập điểm", match: ["/diem-cua-toi"] },
@@ -43,9 +58,12 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
   /** null = chưa đo (trước khi JS chạy) → dùng breakpoint CSS. */
   const [mode, setMode] = useState<Mode | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const compareRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -55,15 +73,19 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   useEffect(() => {
     setOpen(false);
     setMenu(false);
+    setCompareOpen(false);
+    setMobileCompareOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false);
+      if (compareRef.current && !compareRef.current.contains(e.target as Node)) setCompareOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenu(false);
+        setCompareOpen(false);
       }
     };
     document.addEventListener("click", onClick);
@@ -136,26 +158,75 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
       >
         Bỏ qua, đến nội dung chính
       </a>
-      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-40 border-b border-[#EAEAEF] bg-white/95 backdrop-blur">
         <div ref={rowRef} className="container-page flex h-16 items-center justify-between gap-3 sm:gap-6 md:h-20">
           <div ref={leftRef} className={cn("flex shrink-0 items-center", level <= 1 ? "gap-10" : "gap-6")}>
             <Logo compact={!showTagline} taglineFromSm />
             <nav aria-label="Điều hướng chính" className={cn("items-center whitespace-nowrap", navVisible, navText, navGap)}>
-              {NAV.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={isActive(n.match) ? "page" : undefined}
-                  data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : n.href === "/diem-cua-toi" ? "nav-score" : undefined}
-                  className={cn(
-                    "relative py-2 transition-colors",
-                    isActive(n.match) ? "font-semibold text-primary-600" : "font-medium text-slate-700 hover:text-primary-600",
-                  )}
-                >
-                  {n.label}
-                  {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-0.5 rounded-full bg-primary-600" />}
-                </Link>
-              ))}
+              {NAV.map((n) =>
+                n.href === "/so-sanh" ? (
+                  <div key={n.href} ref={compareRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setCompareOpen((v) => !v)}
+                      aria-expanded={compareOpen}
+                      aria-haspopup="menu"
+                      aria-current={isActive(n.match) ? "page" : undefined}
+                      className={cn(
+                        "relative inline-flex cursor-pointer items-center gap-1 py-2 transition-colors",
+                        isActive(n.match) || compareOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                      )}
+                    >
+                      <span>{n.label}</span>
+                      <LuChevronDown className={cn("size-3.5 transition-transform duration-200", compareOpen && "rotate-180")} aria-hidden />
+                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                    </button>
+
+                    {compareOpen && (
+                      <div
+                        role="menu"
+                        aria-label="Chọn loại so sánh"
+                        className="absolute left-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
+                      >
+                        {COMPARE_ITEMS.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.href}
+                              role="menuitem"
+                              href={item.href}
+                              onClick={() => setCompareOpen(false)}
+                              className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]"
+                            >
+                              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50]">
+                                <Icon className="size-4" aria-hidden />
+                              </span>
+                              <span className="min-w-0 flex-1 whitespace-normal">
+                                <span className="block text-sm font-bold text-[#073A3B]">{item.label}</span>
+                                <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    key={n.href}
+                    href={n.href}
+                    aria-current={isActive(n.match) ? "page" : undefined}
+                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : n.href === "/diem-cua-toi" ? "nav-score" : undefined}
+                    className={cn(
+                      "relative py-2 transition-colors",
+                      isActive(n.match) ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                    )}
+                  >
+                    {n.label}
+                    {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                  </Link>
+                ),
+              )}
             </nav>
           </div>
 
@@ -170,11 +241,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   aria-expanded={menu}
                   aria-haspopup="menu"
                   aria-label={`Tài khoản: ${user.name}`}
-                  className="flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pr-3 pl-1 hover:border-primary-200"
+                  className="flex h-10 items-center gap-2 rounded-full border-2 border-[#96D962] bg-[#F7FFF0] py-1 pr-3 pl-1 transition-colors hover:bg-[#E8FFD4]"
                 >
                   <Avatar name={user.name} src={user.avatarUrl} className="size-8 text-xs" />
-                  {showName && !mobile && <span className="max-w-[9rem] truncate text-sm font-semibold text-slate-900">{user.name}</span>}
-                  <LuChevronDown className="size-4 text-slate-600" aria-hidden />
+                  {showName && !mobile && <span className="max-w-[9rem] truncate text-sm font-bold text-[#0F4F50]">{user.name}</span>}
+                  <LuChevronDown className="size-4 text-[#0F4F50]" aria-hidden />
                 </button>
                 {menu && (
                   <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-elevated">
@@ -206,7 +277,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                 )}
               </div>
             ) : (
-              <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`} className={buttonClass({ size: "sm", className: "px-3 sm:px-5" })}>
+              <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`} className={buttonClass({ size: "sm", className: "rounded-full px-4 sm:px-5" })}>
                 Đăng nhập
               </Link>
             )}
@@ -227,17 +298,55 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
         {open && (
           <nav id="menu-di-dong" aria-label="Menu di động" className="border-t border-slate-200 bg-white">
             <div className="container-page grid gap-1 py-2 sm:grid-cols-2">
-              {NAV.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={isActive(n.match) ? "page" : undefined}
-                  data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : n.href === "/diem-cua-toi" ? "nav-score" : undefined}
-                  className={cn("rounded-lg px-3 py-3 text-base", isActive(n.match) ? "bg-primary-50 font-semibold text-primary-700" : "text-slate-700 hover:bg-slate-50")}
-                >
-                  {n.label}
-                </Link>
-              ))}
+              {NAV.map((n) =>
+                n.href === "/so-sanh" ? (
+                  <div key={n.href} className="sm:col-span-2">
+                    <button
+                      type="button"
+                      aria-expanded={mobileCompareOpen}
+                      onClick={() => setMobileCompareOpen((v) => !v)}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-base",
+                        isActive(n.match) ? "bg-primary-50 font-semibold text-primary-700" : "text-slate-700 hover:bg-slate-50",
+                      )}
+                    >
+                      <span>{n.label}</span>
+                      <LuChevronDown className={cn("size-4 transition-transform duration-200", mobileCompareOpen && "rotate-180")} aria-hidden />
+                    </button>
+                    {mobileCompareOpen && (
+                      <div className="mt-1 ml-3 grid gap-1 border-l-2 border-primary-100 pl-3 sm:grid-cols-2">
+                        {COMPARE_ITEMS.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => {
+                                setMobileCompareOpen(false);
+                                setOpen(false);
+                              }}
+                              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700"
+                            >
+                              <Icon className="size-4 text-primary-600" aria-hidden />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    key={n.href}
+                    href={n.href}
+                    aria-current={isActive(n.match) ? "page" : undefined}
+                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : n.href === "/diem-cua-toi" ? "nav-score" : undefined}
+                    className={cn("rounded-lg px-3 py-3 text-base", isActive(n.match) ? "bg-primary-50 font-semibold text-primary-700" : "text-slate-700 hover:bg-slate-50")}
+                  >
+                    {n.label}
+                  </Link>
+                ),
+              )}
             </div>
           </nav>
         )}

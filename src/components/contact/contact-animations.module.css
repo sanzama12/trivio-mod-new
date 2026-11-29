@@ -27,9 +27,9 @@
   width: 100%;
   padding: 1.6rem 0.85rem 0.65rem;
   background: #fff;
-  border: 1px solid #bfdbfe;
+  border: 1.5px solid #cfdfe2;
   border-radius: 10px;
-  color: #0f172a;
+  color: #073a3b;
   font-size: 0.95rem;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -40,8 +40,8 @@
 
 .fieldInput:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+  border-color: #57d061;
+  box-shadow: 0 0 0 3px rgba(87, 208, 97, 0.2);
 }
 
 .fieldTextarea {
@@ -58,7 +58,7 @@
 .fieldTextarea:focus + .fieldLabel,
 .fieldTextarea:not(:placeholder-shown) + .fieldLabel {
   transform: translateY(-1.35rem) scale(0.78);
-  color: #2563eb;
+  color: #287e29;
   font-weight: 700;
 }
 

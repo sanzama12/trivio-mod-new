@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LuArrowRight, LuArrowUpRight, LuScanLine, LuChartNoAxesCombined, LuBookmark, LuCheck } from "react-icons/lu";
-import { catalogService, programService } from "@/services";
+import { LuArrowRight, LuArrowUpRight, LuBookmark, LuBuilding2, LuChartNoAxesCombined, LuCheck, LuGraduationCap, LuScale, LuScanLine, LuSparkles } from "react-icons/lu";
+import { catalogService } from "@/services";
 import { HeroSearch } from "@/components/home/hero-search";
 import { JourneySteps } from "@/components/home/journey-steps";
 import { GroupIcon } from "@/components/ui/group-icon";
@@ -9,6 +9,7 @@ import { SchoolMarquee } from "@/components/home/school-marquee";
 import { FeaturedBenefits } from "@/components/home/featured-benefits";
 import { CommunityTestimonials } from "@/components/home/community-testimonials";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
+import { AdminTestBanner } from "@/components/home/admin-test-banner";
 import styles from "./landing.module.css";
 
 const steps = [
@@ -17,9 +18,18 @@ const steps = [
   { icon: LuBookmark, title: "Lập danh sách nguyện vọng", description: "So sánh chương trình, lưu lựa chọn và sắp xếp thứ tự.", href: "/da-luu", action: "Xem nguyện vọng" },
 ];
 
+const quickHubTiles = [
+  { href: "/truong", label: "Tìm trường", icon: LuBuilding2 },
+  { href: "/nganh", label: "Tìm ngành", icon: LuGraduationCap },
+  { href: "/diem-cua-toi", label: "Nhập điểm", icon: LuChartNoAxesCombined },
+  { href: "/trac-nghiem", label: "RIASEC", icon: LuScanLine },
+  { href: "/so-sanh", label: "So sánh", icon: LuScale },
+  { href: "/tro-ly", label: "Trợ lý AI", icon: LuSparkles },
+] as const;
+
 export default async function HomePage() {
-  const [groups, stats, schools, majors] = await Promise.all([
-    catalogService.getGroupsWithCounts(), programService.stats(), catalogService.listSchools(), catalogService.getMajors(),
+  const [groups, schools, majors] = await Promise.all([
+    catalogService.getGroupsWithCounts(), catalogService.listSchools(), catalogService.getMajors(),
   ]);
   const groupNames = new Map(groups.map(({ group }) => [group.id, group.name]));
   const priorityCodes = ["BKA", "QSB", "KSA", "QST", "TCT", "VGU", "QSC", "QSY", "SPK", "SPS", "IUH", "DCT", "NTT", "DKC", "VLU", "HSU", "UEF", "TDM", "QSA", "SPD", "UMT", "EIU", "DNC", "TTU"];
@@ -30,26 +40,33 @@ export default async function HomePage() {
 
   return (
     <div className={styles.landing}>
-      <section className="relative isolate z-40 overflow-visible bg-slate-950" aria-labelledby="landing-title">
-        <Image src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75" alt="Sân trường đại học mùa tuyển sinh" fill priority className="object-cover opacity-90" />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-slate-950/40 via-slate-950/10 to-transparent" />
-        <div className="container-page relative py-16 sm:py-24 lg:py-32">
-          <p className="inline-flex items-center gap-2 bg-accent-500 px-3 py-1 text-[13px] font-black text-slate-900">Tuyển sinh {new Date().getFullYear()} · {stats.schools.toLocaleString("vi-VN")} trường · {stats.programs.toLocaleString("vi-VN")} chương trình</p>
-          <h1 id="landing-title" className="mt-5 max-w-2xl text-4xl leading-[1.02] font-black tracking-tight text-white sm:text-6xl lg:text-7xl">Chọn ngành có cơ sở.</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">Tìm chương trình, đối chiếu điểm chuẩn và lưu nguyện vọng theo mục tiêu của bạn.</p>
-          <div className="mt-8 max-w-2xl rounded-2xl bg-white p-3 shadow-2xl sm:p-4">
-          <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
+      <section className="relative isolate z-40 overflow-visible bg-[#073A3B]" aria-labelledby="landing-title">
+        <Image src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75" alt="Sân trường đại học mùa tuyển sinh" fill priority className="object-cover opacity-80" />
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/80 via-[#073A3B]/45 to-[#0F4F50]/20" />
+        <div className="container-page relative flex min-h-[290px] flex-col justify-center py-12 sm:min-h-[340px] sm:py-16 lg:min-h-[370px]">
+          <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-lg bg-[#96D962] px-3 py-1 text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+            Trovio Hub
           </div>
-          <p className="mt-4 text-sm text-slate-300">Đã có điểm? <Link href="/diem-cua-toi" className="font-bold text-accent-200 underline underline-offset-4">Nhập điểm</Link> để xem <Link href="/chuong-trinh" className="font-bold text-accent-200 underline underline-offset-4">chương trình theo hồ sơ</Link>.</p>
+          <h1 id="landing-title" className="mb-4 text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl">
+            Tra cứu trường &amp; ngành
+          </h1>
+          <div className="max-w-2xl rounded-2xl border-2 border-[#CFDFE2] bg-white p-3 shadow-2xl sm:p-4">
+            <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
+          </div>
         </div>
       </section>
+      <AdminTestBanner />
       <section id="kham-pha" className={`container-page ${styles.searchSection}`} aria-label="Khám phá danh mục tuyển sinh">
-        <div className={styles.stats}>
-          <p>DANH MỤC TUYỂN SINH<br /><strong>Tra cứu theo trường, ngành và chương trình.</strong></p>
-          <div><strong>{stats.schools.toLocaleString("vi-VN")}</strong><span>trường trong danh mục</span></div>
-          <div><strong>{majors.length.toLocaleString("vi-VN")}</strong><span>ngành để khám phá</span></div>
-          <div><strong>{stats.programs.toLocaleString("vi-VN")}</strong><span>chương trình đào tạo</span></div>
-        </div>
+        <nav aria-label="Lối tắt nhanh" className={styles.examMenu}>
+          {quickHubTiles.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className={styles.examTile}>
+              <span className={styles.examTileIcon}>
+                <Icon aria-hidden />
+              </span>
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
         <SchoolMarquee schools={featuredSchools.map(({ id, name, code, slug, logoUrl }) => ({ id, name, code, slug, logoUrl }))} />
       </section>
 

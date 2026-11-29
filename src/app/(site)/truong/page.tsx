@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
-import { LuSearch, LuSearchX } from "react-icons/lu";
+import { LuSearchX } from "react-icons/lu";
 import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
-import { FilterPanel } from "@/components/search/filter-panel";
 import { SchoolCard } from "@/components/school/school-card";
 import { SchoolHeroBanner } from "@/components/school/school-hero-banner";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
@@ -19,10 +17,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function SchoolsPage({ searchParams }: Props) {
   const raw = await searchParams;
   const filters = parseProgramFilters({ ...raw, majors: raw.majors ?? raw.major, regions: raw.regions ?? raw.region });
-  const [result, combos, subjects, groups] = await Promise.all([
+  const [result, groups] = await Promise.all([
     programService.searchSchools(filters),
-    catalogService.getCombos(),
-    catalogService.getSubjects(),
     catalogService.getGroups(),
   ]);
   const href = (patch: Partial<typeof filters>) => `/truong${serializeProgramFilters({ ...filters, ...patch })}`;
@@ -36,48 +32,39 @@ export default async function SchoolsPage({ searchParams }: Props) {
       <SchoolHeroBanner filters={filters} groups={groups} totalSchools={result.total} />
       <PersonalizedSuggestions query={filters.q} />
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm break-words text-slate-600">
-          Tìm thấy <strong className="font-bold text-slate-900">{result.total}</strong> {filtered ? "trường khớp bộ lọc" : "trường"}
-        </p>
+      <div className="mt-5 flex items-center justify-end gap-3">
         <OpenCompareButton />
       </div>
 
-      <div className="mt-8 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-        <div className="min-w-0 lg:order-2 lg:sticky lg:top-24">
-          <FilterPanel filters={filters} combos={combos} subjects={subjects} groups={groups} resultKind="schools" />
-        </div>
-
-        <section aria-label="Kết quả tìm kiếm" className="min-w-0 lg:order-1">
-          {result.total === 0 ? (
-            <div className="rounded-2xl border-2 border-slate-900 bg-white">
-              <EmptyState
-                icon={<LuSearchX />}
-                title="Không có trường khớp bộ lọc"
-                description="Thử bỏ bớt điều kiện hoặc kiểm tra lại điểm và tổ hợp."
-              >
-                <Link href="/truong" className={buttonClass({ variant: "outline", size: "sm" })}>
-                  Xoá bộ lọc
-                </Link>
-                <Link href="/diem-cua-toi" className={buttonClass({ variant: "ghost", size: "sm" })}>
-                  Sửa điều kiện điểm
-                </Link>
-              </EmptyState>
+      <section aria-label="Kết quả tìm kiếm" className="mt-4 min-w-0">
+        {result.total === 0 ? (
+          <div className="rounded-2xl border-2 border-[#CFDFE2] bg-white">
+            <EmptyState
+              icon={<LuSearchX />}
+              title="Không có trường khớp bộ lọc"
+              description="Thử bỏ bớt điều kiện hoặc kiểm tra lại từ khóa tìm kiếm."
+            >
+              <Link href="/truong" className={buttonClass({ variant: "outline", size: "sm" })}>
+                Xoá bộ lọc
+              </Link>
+              <Link href="/nganh" className={buttonClass({ variant: "ghost", size: "sm" })}>
+                Tìm theo ngành
+              </Link>
+            </EmptyState>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {result.items.map((school) => (
+                <SchoolCard key={school.id} school={school} summary={result.summaries[school.id]} filtered={filtered} />
+              ))}
             </div>
-          ) : (
-            <>
-              <div className="space-y-4">
-                {result.items.map((school) => (
-                  <SchoolCard key={school.id} school={school} summary={result.summaries[school.id]} filtered={filtered} />
-                ))}
-              </div>
-              <div className="mt-8">
-                <Pagination page={result.page} pageCount={result.pageCount} hrefFor={(p) => href({ page: p })} />
-              </div>
-            </>
-          )}
-        </section>
-      </div>
+            <div className="mt-8">
+              <Pagination page={result.page} pageCount={result.pageCount} hrefFor={(p) => href({ page: p })} />
+            </div>
+          </>
+        )}
+      </section>
     </div>
     </div>
   );

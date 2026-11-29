@@ -64,9 +64,18 @@ export function LoginMethods({ user, googleConfigured, error }: { user: PublicUs
   };
 
   return (
-    <Card id="dang-nhap" className="scroll-mt-24 p-6">
-      <h2 className="text-lg font-semibold">Phương thức đăng nhập</h2>
-      <p className="mt-1 text-sm text-slate-600">Bạn cần giữ ít nhất một cách đăng nhập. Cả hai cách dùng chung email {user.email}.</p>
+    <Card id="dang-nhap" className="scroll-mt-24 overflow-hidden rounded-[22px] border-[1.5px] border-[#CFDFE2] bg-white p-0 shadow-[0_4px_0_rgba(7,58,59,0.05)]">
+      <div className="flex items-center gap-3 border-b border-[#E9F3F4] bg-[#F7FFF0]/70 px-5 py-4 sm:px-6">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8FFD4] text-[#287E29]">
+          <LuKeyRound className="size-5" aria-hidden />
+        </span>
+        <div>
+          <h2 className="text-lg font-extrabold tracking-tight text-[#073A3B]">Phương thức đăng nhập</h2>
+          <p className="text-xs text-[#4A6B6E]">Luôn giữ ít nhất một cách đăng nhập cho email {user.email}</p>
+        </div>
+      </div>
+
+      <div className="p-5 sm:p-6">
 
       {!pwOpen && pwError && <FieldError>{pwError.message}</FieldError>}
       {oauthError && (
@@ -151,11 +160,12 @@ export function LoginMethods({ user, googleConfigured, error }: { user: PublicUs
           )}
         </li>
       </ul>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
-        <p className="text-sm text-slate-600">Quên đăng xuất trên máy tính trường hoặc máy người khác?</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DDEBED] bg-[#F3F9FA] p-4">
+        <p className="text-sm text-[#4A6B6E]">Quên đăng xuất trên máy tính trường hoặc máy người khác?</p>
         <Button variant="outline" size="sm" onClick={signOutOthers} disabled={busy} className="bg-white">
           Đăng xuất khỏi thiết bị khác
         </Button>
+      </div>
       </div>
     </Card>
   );

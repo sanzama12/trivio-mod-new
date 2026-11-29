@@ -61,7 +61,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
         </span>
         <h1 className="mt-5 text-3xl md:text-4xl font-bold tracking-tight">Email đã được xác thực!</h1>
         <p className="mt-2 text-sm text-slate-600">Tài khoản của bạn đã được kích hoạt. Giờ bạn có thể lưu chương trình và lập danh sách nguyện vọng.</p>
-        <Link href={`/chao-mung?next=${encodeURIComponent(next)}`} className={buttonClass({ full: true, className: "mt-6" })}>
+        <Link href={next} className={buttonClass({ full: true, className: "mt-6" })}>
           Tiếp tục →
         </Link>
       </div>
@@ -137,7 +137,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
           </button>
         )}
       </p>
-      <Link href={`/chao-mung?next=${encodeURIComponent(next)}`} className="mt-4 inline-block text-sm font-semibold text-primary-600 hover:underline">Để sau</Link>
+      <Link href={next} className="mt-4 inline-block text-sm font-semibold text-primary-600 hover:underline">Để sau</Link>
       <p className="mt-2 text-sm text-slate-600">
         Nhập sai địa chỉ?{" "}
         <Link href={`/dang-ky?next=${encodeURIComponent(next)}`} className="font-semibold text-primary-600 hover:underline">

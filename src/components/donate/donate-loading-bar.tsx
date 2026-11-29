@@ -26,15 +26,15 @@ export function DonateLoadingBar() {
     <div
       aria-hidden="true"
       data-print-hide
-      className={`pointer-events-none fixed inset-x-0 top-0 z-[90] h-1 overflow-hidden bg-blue-100/70 transition-opacity duration-300 ${
+      className={`pointer-events-none fixed inset-x-0 top-0 z-[90] h-1 overflow-hidden bg-[#E8FFD4]/80 transition-opacity duration-300 ${
         progress === 100 ? "opacity-0" : "opacity-100"
       }`}
     >
       <div
-        className="relative h-full rounded-r-full bg-gradient-to-r from-sky-400 via-blue-500 to-yellow-400 shadow-[0_0_14px_rgba(250,204,21,0.7)] transition-[width] duration-300 ease-out"
+        className="relative h-full rounded-r-full bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#FF6531] shadow-[0_0_14px_rgba(87,208,97,0.6)] transition-[width] duration-300 ease-out"
         style={{ width: `${progress}%` }}
       >
-        <span className="absolute top-0 right-0 h-full w-10 bg-gradient-to-r from-transparent to-yellow-200" />
+        <span className="absolute top-0 right-0 h-full w-10 bg-gradient-to-r from-transparent to-[#FFE5D6]" />
       </div>
     </div>
   );

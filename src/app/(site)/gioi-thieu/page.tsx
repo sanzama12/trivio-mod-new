@@ -22,12 +22,10 @@ import {
   LuTarget,
   LuUsers,
 } from "react-icons/lu";
-import { About3DCompass } from "@/components/about/about-3d-compass";
 import { AboutBannerCenter, Reveal } from "@/components/about/about-banner-center";
 import { AboutTimeline } from "@/components/about/about-timeline";
 import { DonateLoadingBar } from "@/components/donate/donate-loading-bar";
 import { Breadcrumb } from "@/components/ui/misc";
-import { catalogService, programService } from "@/services";
 
 export const metadata: Metadata = {
   title: "Giới thiệu về Trovio",
@@ -216,70 +214,27 @@ function SectionBand({ label, title, description }: { label: string; title: stri
   );
 }
 
-export default async function AboutPage() {
-  let stats = { schools: 0, programs: 0 };
-  let majorsCount = 0;
-  try {
-    const [s, majors] = await Promise.all([programService.stats(), catalogService.getMajors()]);
-    stats = s;
-    majorsCount = majors.length;
-  } catch {
-    // Giữ hiển thị trang giới thiệu kể cả khi DB tạm gián đoạn.
-  }
-
+export default function AboutPage() {
   return (
     <div className="bg-white text-slate-900">
       <DonateLoadingBar />
-      <div className="h-1.5 bg-gradient-to-r from-sky-400 via-blue-500 to-yellow-400" aria-hidden />
+      <div className="h-1.5 bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#FF6531]" aria-hidden />
 
-      <div className="bg-gradient-to-b from-sky-50/75 via-blue-50/25 to-white">
+      <div className="bg-gradient-to-b from-[#F7FFF0]/75 via-[#F3F9FA] to-white">
         <div className="container-page pt-6">
           <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu" }]} />
         </div>
 
+        <AboutBannerCenter />
+
         <main className="container-page pb-20">
-          <AboutBannerCenter />
-
-          {/* Live Platform Numbers Strip */}
-          {stats.schools > 0 && (
-            <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-blue-200/80 bg-white p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md">
-                <strong className="block text-2xl font-black text-blue-600 tabular-nums sm:text-3xl">
-                  {stats.schools.toLocaleString("vi-VN")}
-                </strong>
-                <span className="mt-1 block text-xs font-semibold text-slate-600">Trường đại học & học viện</span>
-              </div>
-              <div className="rounded-2xl border border-blue-200/80 bg-white p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md">
-                <strong className="block text-2xl font-black text-blue-600 tabular-nums sm:text-3xl">
-                  {majorsCount.toLocaleString("vi-VN")}
-                </strong>
-                <span className="mt-1 block text-xs font-semibold text-slate-600">Ngành đào tạo chuẩn hóa</span>
-              </div>
-              <div className="rounded-2xl border border-blue-200/80 bg-white p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md">
-                <strong className="block text-2xl font-black text-blue-600 tabular-nums sm:text-3xl">
-                  {stats.programs.toLocaleString("vi-VN")}
-                </strong>
-                <span className="mt-1 block text-xs font-semibold text-slate-600">Chương trình & phương thức</span>
-              </div>
-              <div className="rounded-2xl border border-yellow-300 bg-yellow-50/80 p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-400 hover:shadow-md">
-                <strong className="block text-2xl font-black text-slate-950 tabular-nums sm:text-3xl">100%</strong>
-                <span className="mt-1 block text-xs font-bold text-slate-800">Miễn phí & không quảng cáo</span>
-              </div>
-            </div>
-          )}
-
-          {/* 3D Interactive RIASEC Constellation & User Psychology Showcase */}
-          <Reveal className="pt-12 sm:pt-16">
-            <About3DCompass />
-          </Reveal>
-
           {/* Tổng quan & Tầm nhìn / Sứ mệnh / Giá trị */}
           <Reveal>
             <section className="pt-16 sm:pt-20">
               <SectionBand label="Về chúng tôi" title="Tổng quan dự án" />
-              <div className="mx-auto mt-8 max-w-4xl space-y-4 rounded-3xl border border-blue-200/70 bg-sky-50/55 p-6 text-[15px] leading-8 text-slate-700 sm:p-8 sm:text-base">
+              <div className="mx-auto mt-8 max-w-4xl space-y-4 rounded-3xl border border-[#CFDFE2] bg-[#F7FFF0]/70 p-6 text-[15px] leading-8 text-slate-700 sm:p-8 sm:text-base">
                 <p>
-                  <strong className="text-slate-950">Trovio</strong> là cổng định hướng đại học được xây dựng trên kiến
+                  <strong className="text-[#073A3B]">Trovio</strong> là cổng định hướng đại học được xây dựng trên kiến
                   trúc Next.js + PostgreSQL phân lớp, giúp học sinh THPT và phụ huynh tra cứu chương trình đào tạo, tính
                   điểm theo nhiều phương thức xét tuyển, khám phá sở thích nghề nghiệp RIASEC và kiểm tra chiến lược sắp
                   xếp nguyện vọng tại một nơi duy nhất.
@@ -295,10 +250,10 @@ export default async function AboutPage() {
                 {foundations.map(({ icon: Icon, title, description }) => (
                   <article
                     key={title}
-                    className="group flex min-h-[21rem] flex-col items-center rounded-[2rem] border border-blue-200 bg-white p-7 text-center shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg"
+                    className="group flex min-h-[21rem] flex-col items-center rounded-[2rem] border border-[#CFDFE2] bg-white p-7 text-center shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg"
                   >
-                    <h3 className="text-2xl font-black text-slate-950">{title}</h3>
-                    <div className="mt-7 flex size-22 items-center justify-center rounded-3xl border border-blue-100 bg-sky-50 text-blue-600 shadow-xs transition-all duration-300 group-hover:scale-105 group-hover:border-yellow-400 group-hover:bg-yellow-400 group-hover:text-slate-950">
+                    <h3 className="text-2xl font-black text-[#073A3B]">{title}</h3>
+                    <div className="mt-7 flex size-22 items-center justify-center rounded-3xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] shadow-xs transition-all duration-300 group-hover:scale-105 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
                       <Icon className="size-10" aria-hidden />
                     </div>
                     <div className="mt-7 text-sm leading-6 text-slate-600">{description}</div>

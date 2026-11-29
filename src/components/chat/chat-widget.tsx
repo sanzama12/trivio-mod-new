@@ -59,12 +59,12 @@ export function ChatWidget() {
           aria-expanded={false}
           aria-controls={panelId}
           className={cn(
-            "fixed right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full border border-sky-400/35 bg-slate-950/95 px-4 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(2,6,23,0.45)] backdrop-blur-md transition-all hover:border-sky-300/60 hover:bg-slate-900 md:right-6",
+            "fixed right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full border-2 border-[#96D962] bg-[#073A3B] px-4 text-sm font-bold text-white shadow-[0_12px_30px_rgba(7,58,59,0.4)] backdrop-blur-md transition-all hover:border-[#57D061] hover:bg-[#0F4F50] md:right-6",
             compareVisible ? "bottom-24" : "bottom-4 md:bottom-6",
           )}
           title="Mở trợ lý AI"
         >
-          <LuSparkles className="size-4 text-sky-300" aria-hidden />
+          <LuSparkles className="size-4 text-[#57D061]" aria-hidden />
           <span>Hỏi trợ lý AI</span>
         </button>
       )}

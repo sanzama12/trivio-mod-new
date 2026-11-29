@@ -23,18 +23,21 @@ export default async function ProfilePage({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="container-page py-6 sm:py-8 lg:py-10">
-      <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Hồ sơ cá nhân" }]} />
-      <div className="mt-4 sm:mt-6">
-        <ProfileClient
-          user={user}
-          googleConfigured={isGoogleConfigured() || isFirebaseServerConfigured()}
-          notice={{ linked, error }}
-          combos={combos}
-          subjects={subjects}
-          groups={groups}
-          majors={majors.map((m) => ({ id: m.id, name: m.name, groupId: m.groupId }))}
-        />
+    <div className="min-h-screen bg-[#F3F9FA] pb-14">
+      <div className="h-1.5 bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#FF6531]" aria-hidden />
+      <div className="container-page py-6 sm:py-8 lg:py-10">
+        <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Hồ sơ cá nhân" }]} />
+        <div className="mt-4 sm:mt-6">
+          <ProfileClient
+            user={user}
+            googleConfigured={isGoogleConfigured() || isFirebaseServerConfigured()}
+            notice={{ linked, error }}
+            combos={combos}
+            subjects={subjects}
+            groups={groups}
+            majors={majors.map((m) => ({ id: m.id, name: m.name, groupId: m.groupId }))}
+          />
+        </div>
       </div>
     </div>
   );

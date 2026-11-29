@@ -244,20 +244,20 @@ export function AcademicDossier({ combos, subjects, groups, majors, userProvince
     currentBudgetMax != null;
 
   return (
-    <Card id="dieu-kien" className="scroll-mt-24 overflow-hidden border-slate-300 shadow-none">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex size-6 items-center justify-center rounded-md bg-primary-100 text-xs font-semibold text-primary-800">
-              02
-            </span>
-            <p className="text-xs font-semibold tracking-wide text-primary-700">
-              Hồ sơ định hướng & Học tập
+    <Card id="dieu-kien" className="scroll-mt-24 overflow-hidden rounded-[22px] border-[1.5px] border-[#CFDFE2] bg-white shadow-[0_4px_0_rgba(7,58,59,0.05)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9F3F4] bg-[#F7FFF0]/70 px-5 py-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8FFD4] text-[#287E29]">
+            <LuCompass className="size-5" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-[#073A3B]">
+              Học lực, thế mạnh &amp; Nguyện vọng
+            </h2>
+            <p className="text-xs text-[#4A6B6E]">
+              Cá nhân hóa điểm chuẩn tham khảo và ngành học phù hợp với bạn
             </p>
           </div>
-          <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-950">
-            Học lực, thế mạnh & Nguyện vọng
-          </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!editing ? (

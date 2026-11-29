@@ -212,8 +212,10 @@ export const catalogService = {
     const result: SchoolCompareItem[] = [];
 
     for (const [index, school] of selected.entries()) {
-      const rawPrograms = programsBySchool[index].filter((p) => isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt);
-      const unverifiedProgramCount = programsBySchool[index].length - rawPrograms.length;
+      const rawPrograms = programsBySchool[index];
+      const unverifiedProgramCount = rawPrograms.filter(
+        (p) => !(isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt),
+      ).length;
 
       const tuitionMins = rawPrograms.map((p) => p.tuitionMin).filter((t) => t > 0);
       const tuitionMaxs = rawPrograms.map((p) => p.tuitionMax).filter((t) => t > 0);

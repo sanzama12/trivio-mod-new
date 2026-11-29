@@ -5,92 +5,169 @@ import { useEffect, useRef, useState } from "react";
 import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from "react-icons/lu";
 import styles from "./about-animations.module.css";
 import { cn } from "@/lib/cn";
-import { LogoMark } from "@/components/layout/logo";
 
-const heroImages = [
-  { src: "/images/about/students-campus.webp", alt: "Nhóm học sinh cùng khám phá khuôn viên đại học" },
-  { src: "/images/about/students-guidance.webp", alt: "Học sinh thảo luận lựa chọn ngành học cùng người hướng dẫn" },
-  { src: "/images/about/students-planning.webp", alt: "Hai học sinh cùng lập kế hoạch tuyển sinh" },
-] as const;
+const COLLAGE_SPEED_PX_PER_SEC = 52;
+
+function CollageTile({
+  src,
+  alt,
+  sizes,
+  priority = false,
+  className,
+}: {
+  src: string;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cn(styles.collageTile, className)}>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority={priority}
+        loading={priority ? undefined : "eager"}
+        sizes={sizes}
+        className={styles.collagePhoto}
+      />
+    </div>
+  );
+}
 
 export function AboutBannerCenter() {
-  const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [interacting, setInteracting] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const pausedRef = useRef(false);
+
+  pausedRef.current = paused || hovered;
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!playing || interacting || motion.matches) return;
-    const timer = window.setInterval(() => {
-      setActive((current) => (current + 1) % heroImages.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [playing, interacting]);
+    const track = trackRef.current;
+    const firstGroup = groupRef.current;
+    if (!track || !firstGroup) return;
 
-  const move = (step: number) => {
-    setActive((current) => (current + step + heroImages.length) % heroImages.length);
-  };
+    let groupWidth = firstGroup.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      groupWidth = firstGroup.offsetWidth;
+      if (groupWidth > 0) offsetRef.current %= groupWidth;
+    });
+    ro.observe(firstGroup);
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(now - lastTime, 64);
+      lastTime = now;
+
+      if (!pausedRef.current && groupWidth > 0) {
+        offsetRef.current += (dt / 1000) * COLLAGE_SPEED_PX_PER_SEC;
+        if (offsetRef.current >= groupWidth) offsetRef.current %= groupWidth;
+        track.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`;
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, []);
 
   return (
-    <section className={styles.aboutKeyVisual} aria-labelledby="about-key-title"
-      aria-roledescription="carousel"
-      onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
-      onFocusCapture={() => setInteracting(true)}
-      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}>
-      <div className={styles.aboutPhotoFrame}>
-        {heroImages.map((image, index) => (
-          <div
-            key={image.src}
-            className={cn(styles.aboutPhotoLayer, index === active && styles.aboutPhotoLayerActive)}
-            aria-hidden={index !== active}
-          >
-            <Image
-              src={image.src}
-              alt={index === active ? image.alt : ""}
-              fill
-              sizes="(max-width: 1280px) 100vw, 1184px"
-              quality={90}
-              className={styles.aboutPhoto}
-              priority={index === 0}
-            />
-          </div>
-        ))}
+    <section className={styles.collageSection} aria-labelledby="about-key-title">
+      <div
+        className={styles.collageBleed}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocusCapture={() => setHovered(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setHovered(false);
+        }}
+      >
+        <div ref={trackRef} className={styles.collageMarqueeTrack}>
+          {[0, 1].map((copy) => {
+            const isClone = copy === 1;
+            return (
+              <div
+                key={copy}
+                ref={copy === 0 ? groupRef : undefined}
+                className={styles.collageGroup}
+                aria-hidden={isClone || undefined}
+              >
+                {/* Cột 1: 2 ảnh xếp chồng */}
+                <div className={cn(styles.collageColStack, styles.collageColStackWidth)}>
+                  <CollageTile
+                    src="/images/about/students-volunteer.jpg"
+                    alt={isClone ? "" : "Nhóm sinh viên tình nguyện và học sinh cùng chụp ảnh tại khuôn viên trường"}
+                    sizes="(max-width: 768px) 220px, 360px"
+                    priority={!isClone}
+                  />
+                  <CollageTile
+                    src="/images/about/students-guidance.webp"
+                    alt={isClone ? "" : "Học sinh trao đổi lựa chọn ngành học cùng cố vấn"}
+                    sizes="(max-width: 768px) 220px, 360px"
+                    priority={!isClone}
+                  />
+                </div>
 
-        <div className={styles.aboutPhotoShade} aria-hidden />
-        <div className={styles.aboutBrandPlate}>
-          <div className={styles.aboutBrandLogo}><LogoMark className="size-9 sm:size-12" /></div>
-          <div>
-            <p>Định hướng tuyển sinh</p>
-            <h1 id="about-key-title">Trovio</h1>
-          </div>
+                {/* Cột 2: Ảnh dọc toàn chiều cao */}
+                <CollageTile
+                  src="/images/about/students-campus.webp"
+                  alt={isClone ? "" : "Nhóm học sinh khám phá khuôn viên đại học trong nắng"}
+                  sizes="(max-width: 768px) 260px, 430px"
+                  priority={!isClone}
+                  className={styles.collageColTallWidth}
+                />
+
+                {/* Cột 3: Ảnh lớn rộng toàn chiều cao */}
+                <CollageTile
+                  src="/images/about/students-workshop.jpg"
+                  alt={isClone ? "" : "Buổi chia sẻ định hướng ngành học và phương thức tuyển sinh"}
+                  sizes="(max-width: 768px) 300px, 500px"
+                  priority={!isClone}
+                  className={styles.collageColWideWidth}
+                />
+
+                {/* Cột 4: 2 ảnh xếp chồng */}
+                <div className={cn(styles.collageColStack, styles.collageColStackWidth)}>
+                  <CollageTile
+                    src="/images/about/students-planning.webp"
+                    alt={isClone ? "" : "Hai học sinh cùng lập kế hoạch tuyển sinh trên máy tính bảng"}
+                    sizes="(max-width: 768px) 220px, 360px"
+                  />
+                  <CollageTile
+                    src="/images/about/students-library.jpg"
+                    alt={isClone ? "" : "Học sinh cùng ôn tập và tìm hiểu thông tin tại thư viện"}
+                    sizes="(max-width: 768px) 220px, 360px"
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        <div className={styles.aboutSliderControls}>
-          <button type="button" onClick={() => move(-1)} aria-label="Ảnh trước">
-            <LuChevronLeft aria-hidden />
-          </button>
-          <div className={styles.aboutSliderDots} aria-label="Chọn ảnh giới thiệu">
-            {heroImages.map((image, index) => (
-              <button
-                key={image.src}
-                type="button"
-                onClick={() => setActive(index)}
-                aria-label={`Ảnh ${index + 1}`}
-                aria-current={index === active}
-                className={index === active ? styles.aboutSliderDotActive : undefined}
-              />
-            ))}
-          </div>
-          <button type="button" onClick={() => move(1)} aria-label="Ảnh tiếp theo">
-            <LuChevronRight aria-hidden />
-          </button>
-          <span className={styles.aboutSlideCount} aria-hidden>{String(active + 1).padStart(2, "0")} / 03</span>
-          <button type="button" onClick={() => setPlaying(value => !value)}
-            aria-label={playing ? "Tạm dừng chuyển ảnh" : "Tiếp tục chuyển ảnh"} aria-pressed={!playing}>
-            {playing ? <LuPause aria-hidden /> : <LuPlay aria-hidden />}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setPaused((v) => !v)}
+          aria-label={paused ? "Tiếp tục chạy banner ảnh" : "Tạm dừng banner ảnh"}
+          aria-pressed={paused}
+          className={styles.collageToggle}
+        >
+          {paused ? <LuPlay className="size-3.5" aria-hidden /> : <LuPause className="size-3.5" aria-hidden />}
+          <span>{paused ? "Tiếp tục" : "Tạm dừng"}</span>
+        </button>
       </div>
+
+      <h1 id="about-key-title" className="sr-only">
+        Giới thiệu về Trovio
+      </h1>
     </section>
   );
 }

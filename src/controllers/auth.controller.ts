@@ -257,12 +257,7 @@ export class AuthController {
     const result = await authService.loginWithGoogle(profile, { linkToUserId: current?.id });
     if (!result.ok) return fail(`google_${result.reason}`);
 
-    const dest =
-      intent.mode === "link"
-        ? "/ho-so?linked=google#dang-nhap"
-        : result.isNew || !result.user.onboarded
-          ? `/chao-mung?next=${encodeURIComponent(intent.next)}`
-          : intent.next;
+    const dest = intent.mode === "link" ? "/ho-so?linked=google#dang-nhap" : intent.next;
     const res = NextResponse.redirect(new URL(dest, origin));
     clearOAuthState(res);
     return await attachSession(res, result.user.id);
@@ -300,12 +295,7 @@ export class AuthController {
         };
         return NextResponse.json({ ok: false, message: messages[result.reason] ?? "Đăng nhập thất bại." }, { status: 403 });
       }
-      const redirect =
-        mode === "link"
-          ? "/ho-so?linked=google#dang-nhap"
-          : result.isNew || !result.user.onboarded
-            ? `/chao-mung?next=${encodeURIComponent(next)}`
-            : next;
+      const redirect = mode === "link" ? "/ho-so?linked=google#dang-nhap" : next;
       return attachSession(NextResponse.json({ ok: true, redirect, user: result.user }), result.user.id);
     } catch (e) {
       console.warn("[firebase-auth] Không xác minh được đăng nhập Google:", e instanceof Error ? e.message : "unknown");

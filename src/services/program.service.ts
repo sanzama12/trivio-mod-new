@@ -2,14 +2,14 @@
  * SERVICE LAYER — nghiệp vụ tìm kiếm, gợi ý và so sánh chương trình đào tạo.
  * Chỉ phụ thuộc repository (qua `repositories`) và domain types.
  */
-import type { AdmissionMethodKey, Major, Program, School } from "../domain/types";
+import type { AdmissionMethodKey, Major, MajorGroup, Program, School } from "../domain/types";
 import { repositories } from "@database/repositories";
 import { matchesQuery } from "../lib/text";
 import { hasTuitionData } from "../lib/format";
 import { computeFit, cutoffFor, type FitInfo } from "./scoring.service";
 import { TUITION_RANGES, type ProgramFilters, type ProgramSort, type TuitionRange } from "./program.filters";
 export type { ProgramFilters, ProgramSort, TuitionRange } from "./program.filters";
-import type { ProgramSearchResult, ProgramView, SchoolSearchSummary, SearchSuggestion } from "../models/dtos";
+import type { MajorListItem, ProgramSearchResult, ProgramView, SchoolSearchSummary, SearchSuggestion } from "../models/dtos";
 export type { ProgramSearchResult, ProgramView, SearchSuggestion };
 
 const fallbackSchool: School = {
@@ -154,6 +154,58 @@ export const programService = {
       };
     }
     return { items: pageItems, summaries, total: items.length, page, pageCount, pageSize };
+  },
+
+  /** Lọc danh sách ngành học theo bộ lọc tuyển sinh dùng chung (điểm, phương thức, tổ hợp, nhóm ngành, khu vực, học phí, loại hình trường). */
+  async searchMajors(filters: ProgramFilters): Promise<MajorListItem[]> {
+    const needsProgram = Boolean(
+      filters.score != null ||
+      filters.method ||
+      filters.combos?.length ||
+      filters.tuition ||
+      filters.regions?.length ||
+      filters.types?.length ||
+      filters.majors?.length,
+    );
+    const { groups, majors, stats } = await repositories.catalog.findDiscoveryCatalog();
+    const groupMap = new Map(groups.map((g) => [g.id, g]));
+    const defaultGroup: MajorGroup = { id: "khac", slug: "khac", name: "Khác", icon: "book", tone: "slate" };
+
+    if (!needsProgram) {
+      return majors
+        .filter((m) => !filters.groups?.length || filters.groups.includes(m.groupId))
+        .filter((m) => !filters.q || matchesQuery(filters.q, m.name, m.code, m.summary))
+        .map((major) => ({
+          major,
+          group: groupMap.get(major.groupId) ?? defaultGroup,
+          programCount: stats.programCountByMajor[major.id] ?? 0,
+          schoolCount: stats.schoolCountByMajor?.[major.id] ?? stats.programCountByMajor[major.id] ?? 0,
+        }))
+        .sort((a, b) => a.major.name.localeCompare(b.major.name, "vi"));
+    }
+
+    const programs = await repositories.programs.findAll();
+    const matching = applyFilters(await buildViews(programs, filters.score, filters.method), filters);
+    const countsByMajor = new Map<string, { programs: number; schools: Set<string> }>();
+    for (const view of matching) {
+      const entry = countsByMajor.get(view.major.id) ?? { programs: 0, schools: new Set<string>() };
+      entry.programs += 1;
+      entry.schools.add(view.school.id);
+      countsByMajor.set(view.major.id, entry);
+    }
+
+    return majors
+      .filter((m) => countsByMajor.has(m.id))
+      .map((major) => {
+        const counts = countsByMajor.get(major.id)!;
+        return {
+          major,
+          group: groupMap.get(major.groupId) ?? defaultGroup,
+          programCount: counts.programs,
+          schoolCount: counts.schools.size,
+        };
+      })
+      .sort((a, b) => a.major.name.localeCompare(b.major.name, "vi"));
   },
 
   async search(filters: ProgramFilters): Promise<ProgramSearchResult> {

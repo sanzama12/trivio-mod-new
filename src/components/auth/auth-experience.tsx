@@ -50,7 +50,18 @@ export function AuthExperience({
   const [locked, setLocked] = useState<"temporary" | "permanent" | null>(null);
   const [loading, setLoading] = useState(false);
   const submitting = useRef(false);
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const leftPanelRef = useRef<HTMLElement>(null);
+  const rightPanelRef = useRef<HTMLElement>(null);
+  const formPaneRef = useRef<HTMLElement>(null);
+  const formInnerRef = useRef<HTMLDivElement>(null);
+  const animRef = useRef<number>(0);
+  const switchingRef = useRef(false);
   const register = mode === "register";
+
+  useEffect(() => () => {
+    if (animRef.current) window.cancelAnimationFrame(animRef.current);
+  }, []);
 
   useEffect(() => {
     if (!registered) return;
@@ -70,7 +81,7 @@ export function AuthExperience({
     setMessage("");
   }
 
-  function switchMode(value: "login" | "register") {
+  function applySwitchState(value: "login" | "register") {
     setMode(value);
     setErrors({});
     setMessage("");
@@ -85,6 +96,93 @@ export function AuthExperience({
     url.searchParams.delete("error");
     url.searchParams.delete("registered");
     window.history.replaceState(window.history.state, "", url.pathname + url.search);
+  }
+
+  function clearAnimationStyles() {
+    if (curtainRef.current) curtainRef.current.style.left = "";
+    if (leftPanelRef.current) {
+      leftPanelRef.current.style.transform = "";
+      leftPanelRef.current.style.opacity = "";
+    }
+    if (rightPanelRef.current) {
+      rightPanelRef.current.style.transform = "";
+      rightPanelRef.current.style.opacity = "";
+    }
+    if (formPaneRef.current) formPaneRef.current.style.transform = "";
+    if (formInnerRef.current) {
+      formInnerRef.current.style.opacity = "";
+      formInnerRef.current.style.transform = "";
+    }
+  }
+
+  function switchMode(value: "login" | "register") {
+    if (value === mode || switchingRef.current || loading) return;
+    if (animRef.current) window.cancelAnimationFrame(animRef.current);
+
+    const curtain = curtainRef.current;
+    const leftPanel = leftPanelRef.current;
+    const rightPanel = rightPanelRef.current;
+    const formPane = formPaneRef.current;
+    const formInner = formInnerRef.current;
+
+    if (!curtain || !leftPanel || !rightPanel || !formPane || !formInner) {
+      applySwitchState(value);
+      return;
+    }
+
+    switchingRef.current = true;
+    const toRegister = value === "register";
+    const isDesktop = window.innerWidth > 820;
+    const duration = isDesktop ? 720 : 380;
+    const start = performance.now();
+    let swapped = false;
+
+    const easeInOutCubic = (x: number) =>
+      x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+    const tick = (now: number) => {
+      const raw = Math.min(1, (now - start) / duration);
+      const t = easeInOutCubic(raw);
+
+      if (isDesktop) {
+        const curtainLeft = toRegister ? -250 + 300 * t : 50 - 300 * t;
+        curtain.style.left = `${curtainLeft}%`;
+
+        const leftX = toRegister ? -125 * t : -125 * (1 - t);
+        const leftOp = toRegister ? Math.max(0, 1 - raw * 1.9) : Math.min(1, Math.max(0, (raw - 0.38) / 0.62));
+        leftPanel.style.transform = `translateX(${leftX}%)`;
+        leftPanel.style.opacity = String(leftOp);
+
+        const rightX = toRegister ? 125 * (1 - t) : 125 * t;
+        const rightOp = toRegister ? Math.min(1, Math.max(0, (raw - 0.38) / 0.62)) : Math.max(0, 1 - raw * 1.9);
+        rightPanel.style.transform = `translateX(${rightX}%)`;
+        rightPanel.style.opacity = String(rightOp);
+
+        const paneX = toRegister ? -100 * t : -100 * (1 - t);
+        formPane.style.transform = `translateX(${paneX}%)`;
+      }
+
+      if (!swapped && raw >= 0.44) {
+        swapped = true;
+        applySwitchState(value);
+      }
+
+      const innerOpacity =
+        raw < 0.44
+          ? Math.max(0, 1 - raw / 0.34)
+          : Math.min(1, Math.max(0, (raw - 0.54) / 0.46));
+      formInner.style.opacity = String(innerOpacity);
+      formInner.style.transform = `translateY(${(1 - innerOpacity) * 8}px)`;
+
+      if (raw < 1) {
+        animRef.current = window.requestAnimationFrame(tick);
+      } else {
+        clearAnimationStyles();
+        switchingRef.current = false;
+      }
+    };
+
+    animRef.current = window.requestAnimationFrame(tick);
   }
 
   const fieldProps = (field: Field) => ({
@@ -140,11 +238,7 @@ export function AuthExperience({
           router.replace(`/dang-nhap?registered=1&next=${encodeURIComponent(next)}`);
           return;
         }
-        router.push(
-          data.user.onboarded
-            ? next
-            : `/chao-mung?next=${encodeURIComponent(next)}`,
-        );
+        router.push(next);
         router.refresh();
         return;
       }
@@ -219,11 +313,12 @@ export function AuthExperience({
         data-mode={mode}
         aria-label="Xác thực tài khoản Trovio"
       >
-        {/* Sliding royal-blue curved curtain */}
-        <div className={styles.curtain} aria-hidden />
+        {/* Sliding deep-teal curved curtain */}
+        <div ref={curtainRef} className={styles.curtain} aria-hidden />
 
-        {/* Left curved blue panel (Login mode) */}
+        {/* Left curved panel (Login mode) */}
         <section
+          ref={leftPanelRef}
           className={`${styles.togglePanel} ${styles.togglePanelLeft}`}
           aria-hidden={register}
         >
@@ -247,8 +342,9 @@ export function AuthExperience({
           </button>
         </section>
 
-        {/* Right curved blue panel (Register mode) */}
+        {/* Right curved panel (Register mode) */}
         <section
+          ref={rightPanelRef}
           className={`${styles.togglePanel} ${styles.togglePanelRight}`}
           aria-hidden={!register}
         >
@@ -273,8 +369,8 @@ export function AuthExperience({
         </section>
 
         {/* Form column sliding opposite to the curved curtain */}
-        <section className={styles.formPane} aria-label={register ? "Biểu mẫu đăng ký" : "Biểu mẫu đăng nhập"}>
-          <div key={mode} className={styles.formInner}>
+        <section ref={formPaneRef} className={styles.formPane} aria-label={register ? "Biểu mẫu đăng ký" : "Biểu mẫu đăng nhập"}>
+          <div ref={formInnerRef} className={styles.formInner}>
             <div className={styles.formHeading}>
               <h1>{register ? "Đăng ký" : "Đăng nhập"}</h1>
               <p>

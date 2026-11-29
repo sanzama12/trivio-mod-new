@@ -169,7 +169,7 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
     Boolean(filters.tuition);
 
   return (
-    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[28px] sm:rounded-[36px] border-4 border-slate-300 bg-[#29374f] text-white shadow-[8px_8px_0px_#cbd5e1] sm:shadow-[12px_12px_0px_#cbd5e1]">
+    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[28px] sm:rounded-[36px] border-4 border-[#CFDFE2] bg-[#073A3B] text-white shadow-[8px_8px_0px_#CFDFE2] sm:shadow-[12px_12px_0px_#CFDFE2]">
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
         {/* ẢNH MINH HOẠ KHUÔN VIÊN ĐẠI HỌC HOẠT HÌNH PIXEL ART 16-BIT */}
         <Image
@@ -184,11 +184,11 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
         {/* LỚP PHỦ GRADIENT CHIẾN THUẬT: Giữ chữ siêu nét bên trái, toả sáng toà lâu đài pixel bên phải */}
         <div
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-r from-[#29374f] via-[#29374f]/90 to-transparent lg:w-[62%]"
+          className="absolute inset-0 bg-gradient-to-r from-[#073A3B] via-[#073A3B]/90 to-transparent lg:w-[62%]"
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-[#364861]/65 via-slate-200/10 to-slate-300/15"
+          className="absolute inset-0 bg-gradient-to-t from-[#0F4F50]/65 via-transparent to-[#073A3B]/20"
         />
 
         {/* HIỆU ỨNG PIXEL GRID SCANLINE RETRO TINH TẾ */}

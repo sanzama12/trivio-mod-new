@@ -1,7 +1,7 @@
 "use client";
 
 import { buttonClass } from "@/components/ui/button";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   LuChevronDown,
@@ -24,9 +24,10 @@ interface MajorExplorerProps {
   items: MajorListItem[];
   initialGroup?: string;
   initialQuery?: string;
+  showSidebar?: boolean;
 }
 
-export function MajorExplorer({ groups, items, initialGroup, initialQuery }: MajorExplorerProps) {
+export function MajorExplorer({ groups, items, initialGroup, initialQuery, showSidebar = true }: MajorExplorerProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(initialGroup ?? null);
   const [query, setQuery] = useState(initialQuery ?? "");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
@@ -37,6 +38,15 @@ export function MajorExplorer({ groups, items, initialGroup, initialQuery }: Maj
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const searchInputId = useId();
+
+  useEffect(() => {
+    setQuery(initialQuery ?? "");
+    setCurrentPage(1);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [items]);
 
   // Nhóm các ngành theo groupId để hiển thị trong accordion khi mở rộng
   const majorsByGroup = useMemo(() => {
@@ -102,8 +112,8 @@ export function MajorExplorer({ groups, items, initialGroup, initialQuery }: Maj
 
   return (
     <div className="w-full">
-      {/* Nút bật bộ lọc trên Mobile */}
-      <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
+      {/* Thanh tìm nhanh từ khóa ngành (hiển thị trên mọi kích thước khi ẩn sidebar nhóm ngành cũ) */}
+      <div className={cn("mb-4 flex items-center justify-between gap-3", showSidebar ? "lg:hidden" : "")}>
         <div className="relative flex-1">
           <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -114,8 +124,8 @@ export function MajorExplorer({ groups, items, initialGroup, initialQuery }: Maj
               setQuery(e.target.value);
               setCurrentPage(1);
             }}
-            placeholder="Tên ngành hoặc mã ngành…"
-            className="w-full rounded-xl border border-primary-200 bg-primary-50 py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-600 focus:bg-white focus:outline-none"
+            placeholder="Tìm nhanh theo tên ngành hoặc mã ngành…"
+            className="w-full rounded-xl border border-primary-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 focus:outline-none"
           />
           {query ? (
             <button
@@ -129,27 +139,30 @@ export function MajorExplorer({ groups, items, initialGroup, initialQuery }: Maj
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMobileFilterOpen(true)}
-          className={cn(
-            "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold shadow-xs transition-colors",
-            selectedGroup
-              ? "border-primary-700 bg-primary-700 text-white"
-              : "border-primary-200 bg-white text-primary-800 hover:bg-primary-50"
-          )}
-        >
-          <LuFilter className="size-4" />
-          <span>Bộ lọc</span>
-          {selectedGroup ? <span className="size-2 rounded-full bg-accent-200" /> : null}
-        </button>
+        {showSidebar ? (
+          <button
+            type="button"
+            onClick={() => setIsMobileFilterOpen(true)}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold shadow-xs transition-colors",
+              selectedGroup
+                ? "border-primary-700 bg-primary-700 text-white"
+                : "border-primary-200 bg-white text-primary-800 hover:bg-primary-50"
+            )}
+          >
+            <LuFilter className="size-4" />
+            <span>Bộ lọc</span>
+            {selectedGroup ? <span className="size-2 rounded-full bg-accent-200" /> : null}
+          </button>
+        ) : null}
       </div>
 
-      {/* Layout 2 cột: Cột trái (Bộ lọc) & Cột phải (Danh sách ngành) */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[300px_1fr] xl:grid-cols-[320px_1fr]">
+      {/* Layout 2 cột khi bật sidebar riêng, hoặc 1 cột khi dùng FilterPanel ở trang /nganh */}
+      <div className={cn("grid grid-cols-1 items-start gap-8", showSidebar ? "lg:grid-cols-[300px_1fr] xl:grid-cols-[320px_1fr]" : "")}>
         {/* ========================================================= */}
         {/* CỘT TRÁI: BỘ LỌC (DESKTOP) */}
         {/* ========================================================= */}
+        {showSidebar ? (
         <aside
           aria-label="Bộ lọc tìm kiếm ngành học"
           className="sticky top-20 hidden rounded-3xl border border-primary-200 bg-paper-50 p-5 shadow-xs lg:block"
@@ -314,6 +327,7 @@ export function MajorExplorer({ groups, items, initialGroup, initialQuery }: Maj
             </div>
           </div>
         </aside>
+        ) : null}
 
         {/* ========================================================= */}
         {/* CỘT PHẢI: DANH SÁCH THẺ NGÀNH HỌC */}

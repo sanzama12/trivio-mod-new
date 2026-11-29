@@ -8,18 +8,18 @@ export const CARD_W = 1080;
 export const CARD_H = 1350;
 
 const C = {
-  navy: "#1e1b4b",
-  primary: "#4f46e5",
-  primary200: "#c7d2fe",
-  primary50: "#eef2ff",
-  accent: "#f97316",
-  accent50: "#fff7ed",
-  accent700: "#c2410c",
-  success50: "#ecfdf5",
-  success700: "#047857",
-  slate900: "#0f172a",
-  slate500: "#64748b",
-  slate100: "#f1f5f9",
+  navy: "#073a3b",
+  primary: "#41a336",
+  primary200: "#c9f7ce",
+  primary50: "#f7fff0",
+  accent: "#ff6531",
+  accent50: "#fff4ee",
+  accent700: "#d94a14",
+  success50: "#f4fff4",
+  success700: "#0f4f50",
+  slate900: "#073a3b",
+  slate500: "#526b70",
+  slate100: "#e9f3f4",
   white: "#ffffff",
 };
 

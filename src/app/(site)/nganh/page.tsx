@@ -1,54 +1,60 @@
 import type { Metadata } from "next";
-import { catalogService } from "@/services";
+import { catalogService, parseProgramFilters, programService } from "@/services";
 import { Breadcrumb } from "@/components/ui/misc";
 import { MajorExplorer } from "@/components/catalog/major-explorer";
+import { FilterPanel } from "@/components/search/filter-panel";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
 
 export const metadata: Metadata = {
   title: "Tìm ngành học",
-  description: "Tìm ngành theo tên, mã ngành hoặc nhóm ngành. Xem giới thiệu ngành trước khi khám phá các trường đào tạo.",
+  description: "Tìm ngành theo tên, mã ngành, nhóm ngành, điểm xét tuyển, tổ hợp, khu vực và học phí.",
 };
 
-type Props = { searchParams: Promise<Record<string, string | undefined>> };
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function MajorsPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const group = sp.group || undefined;
-  const q = sp.q?.trim() || undefined;
+  const filters = parseProgramFilters({
+    ...sp,
+    groups: sp.groups ?? sp.group,
+    regions: sp.regions ?? sp.region,
+  });
 
-  const { groups, items } = await catalogService.getDiscoveryPage();
-
-  const totals = groups.reduce(
-    (acc, item) => ({
-      majors: acc.majors + item.majorCount,
-      programs: acc.programs + item.programCount,
-      schools: acc.schools + item.schoolCount,
-    }),
-    { majors: 0, programs: 0, schools: 0 }
-  );
+  const [discovery, items, combos, subjects, groupDefs] = await Promise.all([
+    catalogService.getDiscoveryPage(),
+    programService.searchMajors(filters),
+    catalogService.getCombos(),
+    catalogService.getSubjects(),
+    catalogService.getGroups(),
+  ]);
 
   return (
     <div className="min-h-screen bg-paper-50 pb-20">
-      <UsageBeacon key={q ?? ""} kind="search" active={!!q} />
+      <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
       <div className="container-page min-w-0 py-6">
-        <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Khám phá ngành" }]} />
+        <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm ngành" }]} />
 
-        <PersonalizedSuggestions query={q} />
+        <PersonalizedSuggestions query={filters.q} />
 
-        {/* Khu vực chính: Danh mục ngành đào tạo */}
-        <section className="mt-6">
-          <div className="mb-5 flex flex-col gap-1">
-            <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
-              Tất cả ngành đào tạo ({totals.majors})
-            </h1>
+        {/* Khu vực chính: Danh mục ngành đào tạo + Bộ lọc tìm kiếm */}
+        <section className="mt-4">
+          <h1 className="sr-only">Tìm ngành đào tạo</h1>
+
+          <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+            <div className="min-w-0 lg:order-2 lg:sticky lg:top-24">
+              <FilterPanel filters={filters} combos={combos} subjects={subjects} groups={groupDefs} resultKind="majors" />
+            </div>
+
+            <div className="min-w-0 lg:order-1">
+              <MajorExplorer
+                groups={discovery.groups}
+                items={items}
+                initialQuery={filters.q}
+                showSidebar={false}
+              />
+            </div>
           </div>
-          <MajorExplorer
-            groups={groups}
-            items={items}
-            initialGroup={group}
-            initialQuery={q}
-          />
         </section>
 
       </div>

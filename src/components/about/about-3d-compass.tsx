@@ -62,15 +62,15 @@ export function About3DCompass() {
   return (
     <section
       aria-labelledby="about-3d-title"
-      className="relative overflow-hidden rounded-[2rem] border border-blue-400/30 bg-gradient-to-br from-[#07162e] via-[#0c244d] to-[#0b3168] p-6 text-white shadow-[0_28px_70px_rgba(15,23,42,0.28)] sm:p-10"
+      className="relative overflow-hidden rounded-[2rem] border border-[#96D962]/35 bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#145D51] p-6 text-white shadow-[0_28px_70px_rgba(7,58,59,0.28)] sm:p-10"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl"
+        className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-[#57D061]/22 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 rounded-full bg-yellow-400/20 blur-3xl"
+        className="pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 rounded-full bg-[#FF6531]/20 blur-3xl"
       />
 
       <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
