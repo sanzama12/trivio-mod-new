@@ -276,13 +276,15 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
           <h2 id="heading-overview" className="sr-only">Tổng quan trường và cơ sở đào tạo</h2>
           {/* Cột trái: Mô tả và thế mạnh trường */}
           <div className="space-y-6">
-            <div className="rounded-3xl border border-paper-200 bg-white p-6 sm:p-8 shadow-xs">
-              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <LuBuilding2 className="size-5 text-[#00629B]" />
+            <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 sm:p-8 shadow-xs">
+              <h3 className="text-lg font-extrabold text-[#073A3B] flex items-center gap-2">
+                <LuBuilding2 className="size-5 text-[#0F4F50]" />
                 <span>Giới thiệu về trường</span>
               </h3>
               <p className="mt-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">
-                {school.description || `Thông tin giới thiệu chi tiết về ${school.name} đang được cập nhật.`}
+                {school.description?.trim()
+                  ? school.description
+                  : `${school.name} (mã trường: ${school.code}) là ${schoolType === "Công lập" ? "trường công lập" : schoolType.toLowerCase()} tại ${school.city || regionLabel}. Trường hiện đào tạo ${majorCount} ngành với ${programs.length} chương trình tuyển sinh${minTuition !== null && maxTuition !== null ? `, mức học phí tham khảo từ ${minTuition} – ${maxTuition} triệu/năm` : ""}.`}
               </p>
 
               {school.highlight ? (

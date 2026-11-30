@@ -7,22 +7,45 @@ import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
 import { SchoolCard } from "@/components/school/school-card";
 import { SchoolHeroBanner } from "@/components/school/school-hero-banner";
+import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
 import { OpenCompareButton } from "@/components/program/program-actions";
+import { buildSchoolDirectorySeo } from "@/lib/school-seo";
 
-export const metadata: Metadata = { title: "Tìm trường" };
+export const metadata: Metadata = {
+  title: "Tìm trường đại học & cao đẳng tại Việt Nam — Điểm chuẩn & Học phí",
+  description:
+    "Tra cứu danh mục trường đại học, học viện công lập, tư thục và quốc tế tại Việt Nam. Lọc nhanh theo khu vực, loại hình, nhóm ngành, học phí và đối chiếu điểm chuẩn.",
+  keywords: [
+    "tìm trường đại học",
+    "danh sách trường đại học Việt Nam",
+    "điểm chuẩn đại học",
+    "học phí đại học",
+    "so sánh trường đại học",
+  ],
+  alternates: { canonical: "/truong" },
+  openGraph: {
+    title: "Tìm trường đại học & cao đẳng tại Việt Nam — Trovio",
+    description:
+      "Tra cứu mã trường, loại hình đào tạo, học phí và điểm chuẩn các trường đại học tại Việt Nam.",
+    url: "/truong",
+    type: "website",
+  },
+};
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function SchoolsPage({ searchParams }: Props) {
   const raw = await searchParams;
   const filters = parseProgramFilters({ ...raw, majors: raw.majors ?? raw.major, regions: raw.regions ?? raw.region });
-  const [result, groups] = await Promise.all([
+  const [result, groups, allSchools] = await Promise.all([
     programService.searchSchools(filters),
     catalogService.getGroups(),
+    catalogService.listSchools(),
   ]);
   const href = (patch: Partial<typeof filters>) => `/truong${serializeProgramFilters({ ...filters, ...patch })}`;
   const filtered = hasActiveFilters(filters);
+  const seo = buildSchoolDirectorySeo(allSchools.length);
 
   return (
     <div className="bg-paper-50">
@@ -65,6 +88,19 @@ export default async function SchoolsPage({ searchParams }: Props) {
           </>
         )}
       </section>
+
+      <SchoolSeoArticle
+        kicker="CẨM NANG TÌM TRƯỜNG"
+        title="Giới thiệu & Hướng dẫn tra cứu trường đại học chuẩn xác"
+        sections={seo.sections}
+        faqs={seo.faqs}
+        showQuickLinks
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c") }}
+      />
     </div>
     </div>
   );
