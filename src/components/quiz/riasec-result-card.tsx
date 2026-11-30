@@ -96,7 +96,7 @@ function downloadPaperCardPng(result: RiasecResult, holderName: string) {
   // Top-right embossed stamp seal
   ctx.save();
   ctx.translate(1110, 152);
-  ctx.strokeStyle = "rgba(29, 78, 216, 0.32)";
+  ctx.strokeStyle = "rgba(7, 58, 59, 0.34)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(0, 0, 44, 0, Math.PI * 2);
@@ -106,37 +106,37 @@ function downloadPaperCardPng(result: RiasecResult, holderName: string) {
   ctx.arc(0, 0, 35, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#1d4ed8";
+  ctx.fillStyle = "#073a3b";
   ctx.font = "700 12px Georgia, serif";
   ctx.textAlign = "center";
   ctx.fillText("TRIOVO", 0, -4);
-  ctx.fillStyle = "#b45309";
+  ctx.fillStyle = "#287e29";
   ctx.font = "700 10px sans-serif";
   ctx.fillText("RIASEC 60", 0, 14);
   ctx.restore();
 
   // Header & holder info
   const dateText = new Date(result.completedAt).toLocaleDateString("vi-VN");
-  ctx.fillStyle = "#b45309";
+  ctx.fillStyle = "#287e29";
   ctx.font = "700 13px sans-serif";
   ctx.fillText("DANH THIẾP HỒ SƠ SỞ THÍCH · HOLLAND RIASEC", 116, 126);
 
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#073a3b";
   ctx.font = "700 30px Georgia, serif";
   ctx.fillText(holderName || "Học sinh định hướng TriOVO", 116, 174);
 
   const codeLine = result.isFlatProfile
     ? "Hồ sơ cân bằng (6 nhóm tương đồng)"
     : result.code.map((type) => `${type} · ${RIASEC_INFO[type].label}`).join("   |   ");
-  ctx.fillStyle = "#1d4ed8";
+  ctx.fillStyle = "#0f4f50";
   ctx.font = "700 22px sans-serif";
   ctx.fillText(codeLine, 116, 224);
 
-  // Accent gold & blue divider
+  // Accent forest teal & fresh green divider
   const grad = ctx.createLinearGradient(116, 0, 720, 0);
-  grad.addColorStop(0, "#1d4ed8");
-  grad.addColorStop(0.6, "#eab308");
-  grad.addColorStop(1, "rgba(234, 179, 8, 0)");
+  grad.addColorStop(0, "#073a3b");
+  grad.addColorStop(0.6, "#57d061");
+  grad.addColorStop(1, "rgba(87, 208, 97, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(116, 248, 600, 3);
 
@@ -161,14 +161,14 @@ function downloadPaperCardPng(result: RiasecResult, holderName: string) {
       const label = `#${idx + 1} ${type} · ${RIASEC_INFO[type].label} (${result.percents[type]})`;
       ctx.font = "700 14px sans-serif";
       const w = ctx.measureText(label).width + 28;
-      ctx.fillStyle = idx === 0 ? "#eff6ff" : "#fefce8";
-      ctx.strokeStyle = idx === 0 ? "#93c5fd" : "#fde047";
+      ctx.fillStyle = idx === 0 ? "#e8fae8" : "#f3f9fa";
+      ctx.strokeStyle = idx === 0 ? "#57d061" : "#cfdfe2";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(pillX, pillY, w, 38, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = idx === 0 ? "#1e40af" : "#854d0e";
+      ctx.fillStyle = idx === 0 ? "#073a3b" : "#0f4f50";
       ctx.fillText(label, pillX + 14, pillY + 24);
       pillX += w + 12;
     });
@@ -208,12 +208,12 @@ function downloadPaperCardPng(result: RiasecResult, holderName: string) {
     const score = result.percents[type];
     const isTop = !result.isFlatProfile && topSet.has(type);
 
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#073a3b";
     ctx.font = "700 15px sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`${type} · ${RIASEC_INFO[type].label}`, 792, rowY);
 
-    ctx.fillStyle = isTop ? "#1d4ed8" : "#64748b";
+    ctx.fillStyle = isTop ? "#287e29" : "#64748b";
     ctx.font = "700 15px monospace";
     ctx.textAlign = "right";
     ctx.fillText(`${score}`, 1132, rowY);
@@ -224,7 +224,7 @@ function downloadPaperCardPng(result: RiasecResult, holderName: string) {
     ctx.roundRect(792, rowY + 12, 340, 10, 5);
     ctx.fill();
 
-    ctx.fillStyle = isTop ? "#2563eb" : "#94a3b8";
+    ctx.fillStyle = isTop ? "#57d061" : "#94a3b8";
     ctx.beginPath();
     ctx.roundRect(792, rowY + 12, Math.max(8, (340 * score) / 100), 10, 5);
     ctx.fill();
@@ -273,10 +273,10 @@ export function RiasecResultCard({
           {/* Subtle top-right folded corner / embossed ink seal */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 right-4 hidden h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-blue-700/25 bg-[#fffdf7]/90 text-center ring-1 ring-inset ring-amber-500/30 sm:flex"
+            className="pointer-events-none absolute top-4 right-4 hidden h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-[#073A3B]/25 bg-[#fffdf7]/90 text-center ring-1 ring-inset ring-[#57D061]/35 sm:flex"
           >
-            <span className="font-serif text-[11px] font-black tracking-[0.16em] text-blue-700">TRIOVO</span>
-            <span className="mt-0.5 text-[9px] font-bold tracking-widest text-amber-700 uppercase">RIASEC</span>
+            <span className="font-serif text-[11px] font-black tracking-[0.16em] text-[#073A3B]">TRIOVO</span>
+            <span className="mt-0.5 text-[9px] font-bold tracking-widest text-[#287E29] uppercase">RIASEC</span>
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:gap-8">
@@ -284,14 +284,14 @@ export function RiasecResultCard({
             <div className="flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-amber-900 uppercase">
-                    <LuAward className="size-3.5 text-amber-700" aria-hidden />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-[#287E29] uppercase">
+                    <LuAward className="size-3.5 text-[#0F4F50]" aria-hidden />
                     Danh thiếp hồ sơ sở thích
                   </span>
                   <span className="font-mono text-xs font-semibold text-slate-500">#{cardSerial}</span>
                 </div>
 
-                <h3 className="mt-4 font-serif text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">
+                <h3 className="mt-4 font-serif text-2xl font-bold tracking-tight text-[#073A3B] sm:text-[28px]">
                   {holderName?.trim() || "Học sinh định hướng TriOVO"}
                 </h3>
 
@@ -307,8 +307,8 @@ export function RiasecResultCard({
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold",
                           idx === 0
-                            ? "border-blue-300 bg-blue-50 text-blue-900"
-                            : "border-amber-300/90 bg-amber-50/90 text-amber-950",
+                            ? "border-[#57D061] bg-[#E8FAE8] text-[#073A3B]"
+                            : "border-[#CFDFE2] bg-[#F3F9FA] text-[#0F4F50]",
                         )}
                       >
                         <span className="font-mono text-xs opacity-70">#{idx + 1}</span>
@@ -319,7 +319,7 @@ export function RiasecResultCard({
                   </div>
                 )}
 
-                <div className="my-4 h-0.5 w-3/4 bg-gradient-to-r from-blue-600 via-amber-400 to-transparent opacity-70" />
+                <div className="my-4 h-0.5 w-3/4 bg-gradient-to-r from-[#073A3B] via-[#57D061] to-transparent opacity-70" />
 
                 <p className="text-sm leading-relaxed text-slate-700">
                   {result.isFlatProfile
@@ -339,10 +339,10 @@ export function RiasecResultCard({
             {/* Right face of paper card: Compact 6-axis ledger */}
             <div className="rounded-xl border border-[#e5dac2] bg-[#faf6ec]/90 p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2 border-b border-[#e5dac2] pb-2.5">
-                <span className="text-xs font-extrabold tracking-wider text-slate-700 uppercase">
+                <span className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
                   Bảng điểm 6 nhóm (/100)
                 </span>
-                <LuSparkles className="size-4 text-amber-600" aria-hidden />
+                <LuSparkles className="size-4 text-[#287E29]" aria-hidden />
               </div>
               <div className="mt-3 space-y-2.5">
                 {RIASEC_ORDER.map((type) => {
@@ -351,13 +351,13 @@ export function RiasecResultCard({
                   return (
                     <div key={type}>
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className={cn("font-semibold", isTop ? "text-slate-950" : "text-slate-600")}>
-                          <span className={cn("mr-1 inline-block w-4 font-mono font-bold", isTop ? "text-blue-700" : "text-slate-400")}>
+                        <span className={cn("font-semibold", isTop ? "text-[#073A3B]" : "text-slate-600")}>
+                          <span className={cn("mr-1 inline-block w-4 font-mono font-bold", isTop ? "text-[#287E29]" : "text-slate-400")}>
                             {type}
                           </span>
                           {RIASEC_INFO[type].label}
                         </span>
-                        <span className={cn("font-mono font-bold tabular-nums", isTop ? "text-blue-700" : "text-slate-500")}>
+                        <span className={cn("font-mono font-bold tabular-nums", isTop ? "text-[#287E29]" : "text-slate-500")}>
                           {score}
                         </span>
                       </div>
@@ -365,7 +365,7 @@ export function RiasecResultCard({
                         <div
                           className={cn(
                             "h-full rounded-full transition-all",
-                            isTop ? "bg-gradient-to-r from-blue-600 to-sky-500" : "bg-slate-400/70",
+                            isTop ? "bg-gradient-to-r from-[#073A3B] to-[#57D061]" : "bg-slate-400/70",
                           )}
                           style={{ width: `${Math.max(4, score)}%` }}
                         />
@@ -385,7 +385,7 @@ export function RiasecResultCard({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-400/80 bg-gradient-to-r from-yellow-400 to-amber-300 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-xs transition hover:-translate-y-0.5 hover:from-yellow-300 hover:to-amber-200 sm:text-sm"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-4 py-2 text-xs font-extrabold text-[#073A3B] shadow-xs transition hover:-translate-y-0.5 hover:bg-[#49BA52] sm:text-sm"
           >
             <LuDownload className="size-4" aria-hidden />
             {downloaded ? "Đã tải ảnh danh thiếp!" : "Tải danh thiếp (PNG)"}
@@ -393,7 +393,7 @@ export function RiasecResultCard({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 sm:text-sm"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-4 py-2 text-xs font-semibold text-[#073A3B] transition hover:border-[#57D061] hover:text-[#287E29] sm:text-sm"
           >
             <LuPrinter className="size-4" aria-hidden />
             In danh thiếp
@@ -402,7 +402,7 @@ export function RiasecResultCard({
 
         <a
           href="#quiz-basis-section"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:underline sm:text-sm"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#287E29] hover:underline sm:text-sm"
         >
           <span>Xem cơ sở đối chiếu &amp; ngành học phù hợp</span>
           <LuArrowDown className="size-4" aria-hidden />

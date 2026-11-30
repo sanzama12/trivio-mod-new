@@ -21,7 +21,7 @@ export function SchoolCard({
   summary?: SchoolSearchSummary;
   filtered?: boolean;
 }) {
-  const schoolType = SCHOOL_TYPE_LABELS[school.type] || "Công lập";
+  const schoolType = school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[school.type] || "Trường công lập");
   const { isSaved, toggleSaved, inCompare, toggleCompare, hydrated } = useTrovio();
   const toast = useToast();
   const saved = hydrated && isSaved(`school:${school.id}`);

@@ -17,6 +17,10 @@ const sizes = {
   lg: "size-24 rounded-2xl text-lg",
 } as const;
 
+const LOCAL_SCHOOL_LOGOS: Record<string, string> = {
+  BMU: "/images/schools/bmu.svg",
+};
+
 export function SchoolLogo({
   school,
   size = "md",
@@ -28,7 +32,8 @@ export function SchoolLogo({
 }) {
   const fallback = school.code.trim().slice(0, 4).toUpperCase() || "TR";
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const logoUrl = school.logoUrl?.startsWith("https://") ? school.logoUrl : null;
+  const rawUrl = school.logoUrl?.trim() || LOCAL_SCHOOL_LOGOS[fallback] || null;
+  const logoUrl = rawUrl && (rawUrl.startsWith("https://") || rawUrl.startsWith("/images/")) ? rawUrl : null;
   const showLogo = !!logoUrl && failedUrl !== logoUrl;
   return (
     <span

@@ -30,43 +30,43 @@ export function CompareView() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center shadow-sm">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+      <div className="rounded-[24px] border border-[#CFDFE2] bg-white p-8 text-center shadow-xs sm:p-12">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-[#C9F7CE] bg-[#E8FAE8] text-[#0F4F50]">
           <LuScale className="size-7" aria-hidden />
         </div>
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#F3F9FA] px-3 py-1 text-xs font-bold text-[#0F4F50]">
           Chưa có chương trình nào được chọn
         </span>
-        <h2 className="mt-3 text-2xl font-black text-slate-900 sm:text-3xl">
+        <h2 className="mt-3 text-2xl font-extrabold text-[#073A3B] sm:text-3xl">
           Hãy chọn các chương trình ở bên ngoài trước khi so sánh
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm sm:text-base text-slate-600">
+        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 sm:text-base">
           Mục so sánh này giúp bạn đặt cạnh nhau tối đa {MAX_COMPARE} chương trình đào tạo để phân tích điểm chuẩn 3 năm, học phí, tổ hợp môn và màu sắc phân biệt khác biệt.
         </p>
 
         {/* 3 bước hướng dẫn trực quan */}
         <div className="mx-auto mt-8 grid max-w-2xl gap-4 text-left sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-teal-800 text-xs font-black text-white">
+          <div className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#073A3B] text-xs font-black text-[#96D962]">
               1
             </span>
-            <p className="mt-3 font-bold text-sm text-slate-900">Tìm kiếm chương trình</p>
+            <p className="mt-3 text-sm font-bold text-[#073A3B]">Tìm kiếm chương trình</p>
             <p className="mt-1 text-xs text-slate-600">Mở trang Tìm trường để duyệt danh sách ngành và trường bạn quan tâm.</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-teal-800 text-xs font-black text-white">
+          <div className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#073A3B] text-xs font-black text-[#96D962]">
               2
             </span>
-            <p className="mt-3 font-bold text-sm text-slate-900">Bấm nút "So sánh"</p>
-            <p className="mt-1 text-xs text-slate-600">Ở góc dưới mỗi thẻ chương trình, bấm nút ⚖️ So sánh để thêm vào danh sách (tối đa {MAX_COMPARE}).</p>
+            <p className="mt-3 text-sm font-bold text-[#073A3B]">Bấm nút &quot;So sánh&quot;</p>
+            <p className="mt-1 text-xs text-slate-600">Ở góc dưới mỗi thẻ chương trình, bấm nút So sánh để thêm vào danh sách (tối đa {MAX_COMPARE}).</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-teal-800 text-xs font-black text-white">
+          <div className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#073A3B] text-xs font-black text-[#96D962]">
               3
             </span>
-            <p className="mt-3 font-bold text-sm text-slate-900">Xem bảng đối chiếu</p>
+            <p className="mt-3 text-sm font-bold text-[#073A3B]">Xem bảng đối chiếu</p>
             <p className="mt-1 text-xs text-slate-600">Quay lại đây để xem bảng phân tích điểm chuẩn, học phí và điểm khác biệt.</p>
           </div>
         </div>
@@ -74,7 +74,7 @@ export function CompareView() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/chuong-trinh"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-800 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal-900"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-6 py-3.5 text-sm font-extrabold text-[#073A3B] shadow-sm transition hover:bg-[#49BA52]"
           >
             <LuSearch className="size-4" />
             <span>Đi đến trang Tìm chương trình để chọn</span>
@@ -82,7 +82,7 @@ export function CompareView() {
           </Link>
           <Link
             href="/nganh"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-5 py-3.5 text-sm font-semibold text-[#073A3B] hover:bg-[#F3F9FA]"
           >
             Khám phá danh mục ngành
           </Link>

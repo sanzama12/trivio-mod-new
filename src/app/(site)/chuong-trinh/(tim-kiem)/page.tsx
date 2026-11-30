@@ -32,24 +32,24 @@ export default async function SearchPage({ searchParams }: Props) {
       <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
     <div className="container-page min-w-0 py-6 md:py-10">
       <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm chương trình" }]} />
-      <section className="relative isolate mt-4 overflow-hidden rounded-3xl bg-slate-950">
+      <section className="relative isolate mt-4 overflow-hidden rounded-[24px] bg-[#073A3B] shadow-[0_14px_34px_rgba(7,58,59,0.18)]">
         <Image
           src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75"
           alt="Sân trường đại học mùa tuyển sinh"
           fill
           sizes="(max-width: 1024px) 100vw, 1280px"
-          className="object-cover opacity-55"
+          className="object-cover opacity-35"
         />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-primary-900/30" />
-        <div className="relative px-5 py-8 sm:px-8 sm:py-10">
-          <p className="inline-flex bg-accent-500 px-3 py-1 text-xs font-black tracking-wide text-slate-950 uppercase">Sổ tuyển sinh</p>
-          <h1 className="mt-4 max-w-3xl text-3xl leading-tight font-black tracking-tight text-white md:text-5xl">Tìm chương trình đào tạo</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/95 via-[#0F4F50]/80 to-[#073A3B]/55" />
+        <div className="relative px-5 py-7 sm:px-8 sm:py-9">
+          <p className="inline-flex rounded-full border border-[#57D061]/40 bg-[#57D061]/15 px-3 py-1 text-xs font-extrabold tracking-wide text-[#96D962] uppercase">Sổ tuyển sinh</p>
+          <h1 className="mt-3.5 max-w-3xl text-3xl leading-tight font-extrabold tracking-tight text-white md:text-[42px]">Tìm chương trình đào tạo</h1>
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#D6F5E3] md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
         </div>
       </section>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm break-words text-slate-600">
-          Tìm thấy <strong className="text-slate-900">{result.total}</strong> {filtered ? "chương trình khớp bộ lọc" : "chương trình đào tạo"}
+          Tìm thấy <strong className="text-[#073A3B]">{result.total}</strong> {filtered ? "chương trình khớp bộ lọc" : "chương trình đào tạo"}
           {filters.score == null && (
             <>
               {" "}·{" "}
@@ -60,18 +60,18 @@ export default async function SearchPage({ searchParams }: Props) {
         <OpenCompareButton />
       </div>
       <div className="mt-5 min-w-0">
-        <form action="/chuong-trinh" role="search" className="mx-auto flex w-full min-w-0 max-w-lg flex-col gap-2 rounded-xl border-2 border-slate-900 bg-white p-2">
+        <form action="/chuong-trinh" role="search" className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-2 rounded-2xl border border-[#CFDFE2] bg-white p-2 shadow-xs transition-all focus-within:border-[#57D061] focus-within:ring-4 focus-within:ring-[#57D061]/15 sm:flex-row sm:items-center">
           {Object.entries({ ...filters, q: undefined, page: undefined }).map(([k, v]) =>
             v == null || (Array.isArray(v) && v.length === 0) ? null : <input key={k} type="hidden" name={k} value={Array.isArray(v) ? v.join(",") : String(v)} />,
           )}
-          <div className="flex min-w-0 items-center gap-1">
-            <LuSearch className="ml-2 size-4 shrink-0 text-slate-400" aria-hidden />
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <LuSearch className="ml-2.5 size-4 shrink-0 text-[#0F4F50]" aria-hidden />
             <label htmlFor="s-q" className="sr-only">
               Từ khoá
             </label>
-            <input id="s-q" name="q" defaultValue={filters.q} placeholder="Tên trường, ngành, mã xét tuyển…" className="h-9 min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
+            <input id="s-q" name="q" defaultValue={filters.q} placeholder="Tên trường, ngành, mã xét tuyển…" className="h-9 min-w-0 flex-1 bg-transparent text-sm text-[#073A3B] placeholder:text-slate-400 focus:outline-none" />
           </div>
-          <button className={cn(buttonClass({ size: "sm" }), "w-full sm:w-auto")}>Tìm</button>
+          <button className={cn(buttonClass({ size: "sm" }), "w-full sm:w-auto")}>Tìm chương trình</button>
         </form>
       </div>
 
@@ -82,7 +82,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
         <section aria-label="Kết quả tìm kiếm" className="min-w-0 lg:order-1">
           {result.total === 0 ? (
-            <div className="rounded-2xl border-2 border-slate-900 bg-white">
+            <div className="rounded-[20px] border border-[#CFDFE2] bg-white shadow-xs">
               <EmptyState
                 icon={<LuSearchX />}
                 title="Không có chương trình khớp bộ lọc"

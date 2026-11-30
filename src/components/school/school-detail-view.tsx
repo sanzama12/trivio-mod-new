@@ -472,7 +472,7 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4">
+            <div className={cn("grid gap-4", filteredPrograms.length > 1 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1 max-w-3xl")}>
               {filteredPrograms.map(({ program, major, latestCutoff }) => {
                 const cutoffs = program.cutoffs || [];
                 const sortedCutoffs = [...cutoffs].sort((a, b) => b.year - a.year);
@@ -482,42 +482,57 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
                 return (
                   <article
                     key={program.id}
-                    className="group rounded-2xl border border-paper-200 bg-white p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
+                    className="group flex h-full flex-col justify-between rounded-[20px] border border-[#CFDFE2] bg-white p-5 shadow-xs transition-all hover:border-[#57D061] hover:shadow-md"
                   >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      {/* Cột thông tin tên ngành & mã */}
-                      <div className="min-w-0 flex-1">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
-                            {program.admissionCode || "Mã đang cập nhật"}
+                          <span className="rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-[#073A3B] tabular-nums">
+                            {program.admissionCode ? `Mã ${program.admissionCode}` : "Mã đang cập nhật"}
                           </span>
-                          <span className="rounded-md bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-800">
+                          <span className="rounded-md bg-[#E8FAE8] px-2.5 py-0.5 text-xs font-bold text-[#287E29]">
                             {program.trainingType || "Chương trình chuẩn"}
                           </span>
                           {major.name ? (
                             <Link
                               href={`/nganh/${major.slug}`}
-                              className="text-xs font-semibold text-slate-600 hover:text-primary-600 hover:underline"
+                              className="text-xs font-semibold text-slate-600 hover:text-[#287E29] hover:underline"
                             >
                               Nhóm: {major.name}
                             </Link>
                           ) : null}
                         </div>
 
-                        <h3 className="mt-2 text-lg font-semibold tracking-tight text-slate-900 group-hover:text-primary-600 transition-colors">
-                          <Link href={`/chuong-trinh/${program.slug}`}>
-                            {program.name}
-                          </Link>
-                        </h3>
+                        <div className="text-right">
+                          <span className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+                            Điểm chuẩn {latest?.year ?? ""}
+                          </span>
+                          <p className="text-2xl font-extrabold leading-tight text-[#287E29] tabular-nums">
+                            {latest ? formatScore(latest.score) : "Chưa có"}
+                          </p>
+                          {previous ? (
+                            <p className="text-[11px] text-slate-500 tabular-nums">
+                              {previous.year}: <span className="font-bold text-[#073A3B]">{formatScore(previous.score)}</span>
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
 
-                        {/* Tổ hợp xét tuyển */}
-                        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-                          <span className="font-semibold text-slate-600">Tổ hợp môn:</span>
+                      <h3 className="mt-2.5 text-lg font-extrabold tracking-tight text-[#073A3B] transition-colors group-hover:text-[#287E29]">
+                        <Link href={`/chuong-trinh/${program.slug}`}>
+                          {program.name}
+                        </Link>
+                      </h3>
+
+                      {/* Tổ hợp & Học phí gọn cạnh nhau, tránh khoảng trắng thừa */}
+                      <div className="mt-3.5 grid gap-2.5 rounded-xl border border-[#E8F1F2] bg-[#F3F9FA]/75 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="font-bold text-[#073A3B]">Tổ hợp môn:</span>
                           {program.combos && program.combos.length > 0 ? (
                             program.combos.map((cb) => (
                               <span
                                 key={cb}
-                                className="rounded-md border border-slate-200 bg-paper-50 px-2 py-0.5 font-mono font-bold text-slate-800"
+                                className="rounded-md border border-[#CFDFE2] bg-white px-2 py-0.5 font-mono font-bold text-[#073A3B]"
                               >
                                 {cb}
                               </span>
@@ -526,29 +541,10 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
                             <span className="text-slate-600">Xét học bạ / ĐGNL</span>
                           )}
                         </div>
-                      </div>
 
-                      {/* Cột số liệu điểm chuẩn & học phí */}
-                      <div className="flex flex-wrap items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
-                        {/* Điểm chuẩn gần nhất */}
-                        <div className="text-left sm:text-right">
-                          <span className="text-xs font-semibold text-slate-600 tracking-wide">
-                            Điểm chuẩn {latest?.year ?? ""}
-                          </span>
-                          <p className="text-xl sm:text-2xl font-bold text-primary-600">
-                            {latest ? formatScore(latest.score) : "Chưa có"}
-                          </p>
-                          {previous ? (
-                            <p className="text-xs text-slate-600">
-                              {previous.year}: <span className="font-semibold text-slate-600">{formatScore(previous.score)}</span>
-                            </p>
-                          ) : null}
-                        </div>
-
-                        {/* Học phí */}
-                        <div className="text-left sm:text-right text-xs">
-                          <span className="text-slate-600">Học phí: </span>
-                          <span className="font-bold text-slate-700">
+                        <div className="text-xs sm:border-l sm:border-[#CFDFE2] sm:pl-3">
+                          <span className="text-slate-500">Học phí: </span>
+                          <span className="font-bold text-[#073A3B] tabular-nums">
                             {formatTuition(program.tuitionMin, program.tuitionMax)}
                           </span>
                         </div>
@@ -556,8 +552,8 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
                     </div>
 
                     {/* Dòng hành động phía dưới */}
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <div className="text-xs text-slate-600">
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E8F1F2] pt-3">
+                      <div className="text-xs font-medium text-slate-600">
                         {program.durationYears ? `Thời gian đào tạo: ${program.durationYears} năm` : "Bằng cử nhân / kỹ sư"}
                       </div>
 

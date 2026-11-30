@@ -53,19 +53,19 @@ const foundations: Array<{ icon: Icon; title: string; description: ReactNode }> 
     description: (
       <ul className="space-y-1.5 text-left">
         <li className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-400" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57D061]" />
           Minh bạch nguồn gốc và công thức gợi ý
         </li>
         <li className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F4F50]" />
           Tôn trọng tối đa quyền riêng tư cá nhân
         </li>
         <li className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-400" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#57D061]" />
           Trao quyền quyết định cuối cho người học
         </li>
         <li className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F4F50]" />
           Luôn đối chiếu với công bố mới nhất
         </li>
       </ul>
@@ -201,11 +201,11 @@ const rules = [
 function SectionBand({ label, title, description }: { label: string; title: string; description?: string }) {
   return (
     <header className="mx-auto flex max-w-2xl flex-col items-center">
-      <div className="rounded-t-xl border-2 border-b-0 border-blue-600 bg-yellow-400 px-4 py-1 text-sm font-black tracking-wider text-slate-950 uppercase">
+      <div className="rounded-t-xl border border-b-0 border-[#57D061] bg-[#E8FAE8] px-4 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
         {label}
       </div>
-      <div className="flex w-full items-center gap-4 border-t-2 border-blue-600 pt-4">
-        <h2 className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-slate-900 uppercase sm:text-4xl">
+      <div className="flex w-full items-center gap-4 border-t-2 border-[#073A3B] pt-4">
+        <h2 className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#073A3B] uppercase sm:text-4xl">
           {title}
         </h2>
       </div>
@@ -276,22 +276,22 @@ export default function AboutPage() {
                 {psychologyInsights.map(({ icon: Icon, title, pain, solution }) => (
                   <article
                     key={title}
-                    className="group rounded-2xl border border-blue-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg"
+                    className="group rounded-[20px] border border-[#CFDFE2] bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg"
                   >
                     <div className="flex items-start gap-4">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-blue-200 bg-sky-50 text-blue-600 transition-all duration-300 group-hover:border-yellow-400 group-hover:bg-yellow-400 group-hover:text-slate-950">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
                         <Icon className="size-6" aria-hidden />
                       </span>
-                      <h3 className="pt-1 text-lg font-extrabold text-slate-900">{title}</h3>
+                      <h3 className="pt-1 text-lg font-extrabold text-[#073A3B]">{title}</h3>
                     </div>
 
                     <div className="mt-4 space-y-3 text-sm leading-relaxed">
-                      <p className="rounded-xl bg-slate-50 p-3 text-slate-600">
-                        <strong className="text-slate-800">Thực tế tâm lý: </strong>
+                      <p className="rounded-xl bg-[#F3F9FA] p-3 text-slate-600">
+                        <strong className="text-[#073A3B]">Thực tế tâm lý: </strong>
                         {pain}
                       </p>
-                      <p className="rounded-xl border border-blue-100 bg-sky-50/70 p-3 text-slate-700">
-                        <strong className="text-blue-700">Cách Trovio giải quyết: </strong>
+                      <p className="rounded-xl border border-[#C9F7CE] bg-[#F7FFF0] p-3 text-slate-700">
+                        <strong className="text-[#287E29]">Cách Trovio giải quyết: </strong>
                         {solution}
                       </p>
                     </div>
@@ -313,22 +313,22 @@ export default function AboutPage() {
                 {products.map(({ icon: Icon, tag, title, description, href, label }) => (
                   <article
                     key={title}
-                    className="group grid gap-5 rounded-2xl border border-blue-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg sm:grid-cols-[7.5rem_1fr] sm:items-start"
+                    className="group grid gap-5 rounded-[20px] border border-[#CFDFE2] bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg sm:grid-cols-[7.5rem_1fr] sm:items-start"
                   >
-                    <div className="flex aspect-square w-28 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 p-2.5 shadow-sm transition-transform duration-300 group-hover:scale-105 sm:w-full">
-                      <div className="flex size-full flex-col items-center justify-center rounded-xl bg-white text-blue-600">
+                    <div className="flex aspect-square w-28 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073A3B] to-[#0F4F50] p-2.5 shadow-sm transition-transform duration-300 group-hover:scale-105 sm:w-full">
+                      <div className="flex size-full flex-col items-center justify-center rounded-xl bg-white text-[#0F4F50]">
                         <Icon className="size-9" aria-hidden />
-                        <span className="mt-1.5 rounded-full bg-yellow-100 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-slate-900 uppercase">
+                        <span className="mt-1.5 rounded-full bg-[#E8FAE8] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#287E29] uppercase">
                           {tag}
                         </span>
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-xl font-black text-slate-900 sm:text-2xl">{title}</h3>
+                      <h3 className="text-xl font-black text-[#073A3B] sm:text-2xl">{title}</h3>
                       <p className="mt-2.5 text-sm leading-7 text-slate-600">{description}</p>
                       <Link
                         href={href}
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl border border-yellow-400/70 bg-yellow-300/90 px-4 py-2 text-xs font-extrabold text-slate-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-yellow-400"
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-4 py-2 text-xs font-extrabold text-[#073A3B] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#49BA52]"
                       >
                         {label} <LuArrowRight className="size-4" aria-hidden />
                       </Link>
@@ -352,24 +352,24 @@ export default function AboutPage() {
                 {commitments.map(({ image, alt, icon: Icon, title, description, bullets }, index) => (
                   <article key={title} className="grid items-center gap-7 lg:grid-cols-2 lg:gap-14">
                     <div className={index % 2 ? "lg:order-2" : undefined}>
-                      <div className="rounded-[2.2rem] border border-blue-200 bg-white p-3.5 shadow-[0_20px_45px_-28px_rgba(37,99,235,0.35)]">
+                      <div className="rounded-[2.2rem] border border-[#CFDFE2] bg-white p-3.5 shadow-[0_20px_45px_-28px_rgba(7,58,59,0.22)]">
                         <div className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem]">
                           <Image src={image} alt={alt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
                         </div>
                       </div>
                     </div>
                     <div className={index % 2 ? "lg:order-1" : undefined}>
-                      <div className="flex items-stretch overflow-hidden rounded-2xl border border-blue-200 bg-sky-50/75 shadow-xs">
-                        <div className="flex w-20 shrink-0 items-center justify-center bg-gradient-to-br from-blue-500 to-sky-500 text-white">
+                      <div className="flex items-stretch overflow-hidden rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] shadow-xs">
+                        <div className="flex w-20 shrink-0 items-center justify-center bg-gradient-to-br from-[#073A3B] to-[#0F4F50] text-[#96D962]">
                           <Icon className="size-9" aria-hidden />
                         </div>
-                        <h3 className="flex items-center px-5 py-4 text-xl font-black text-slate-950 sm:text-2xl">{title}</h3>
+                        <h3 className="flex items-center px-5 py-4 text-xl font-black text-[#073A3B] sm:text-2xl">{title}</h3>
                       </div>
                       <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">{description}</p>
                       <ul className="mt-4 space-y-2.5">
                         {bullets.map((bullet) => (
                           <li key={bullet} className="flex gap-2.5 text-sm text-slate-700">
-                            <LuCheck className="mt-0.5 size-4 shrink-0 text-blue-600" aria-hidden /> {bullet}
+                            <LuCheck className="mt-0.5 size-4 shrink-0 text-[#287E29]" aria-hidden /> {bullet}
                           </li>
                         ))}
                       </ul>
@@ -392,23 +392,23 @@ export default function AboutPage() {
                 {rules.map(([number, title, description]) => (
                   <li
                     key={number}
-                    className="group rounded-2xl border border-blue-200/80 bg-white p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-400 hover:shadow-md"
+                    className="group rounded-[20px] border border-[#CFDFE2] bg-white p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-md"
                   >
-                    <span className="inline-block rounded-lg bg-yellow-100 px-2.5 py-0.5 text-xl font-black text-slate-900 transition-colors group-hover:bg-yellow-400">
+                    <span className="inline-block rounded-lg bg-[#E8FAE8] px-2.5 py-0.5 text-xl font-black text-[#287E29] transition-colors group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
                       {number}
                     </span>
-                    <h3 className="mt-3 font-black text-slate-900">{title}</h3>
+                    <h3 className="mt-3 font-black text-[#073A3B]">{title}</h3>
                     <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
                   </li>
                 ))}
               </ol>
 
-              <div className="mt-6 grid gap-4 rounded-2xl border border-yellow-300 bg-yellow-50/90 p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-6">
-                <div className="flex size-12 items-center justify-center rounded-xl bg-yellow-400 text-slate-950">
+              <div className="mt-6 grid gap-4 rounded-2xl border border-[#FCD9C4] bg-[#FFF8F4] p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-6">
+                <div className="flex size-12 items-center justify-center rounded-xl bg-[#FF6531] text-white">
                   <LuCircleAlert className="size-6" aria-hidden />
                 </div>
                 <div>
-                  <h3 className="font-black text-slate-900">Giới hạn cần biết</h3>
+                  <h3 className="font-black text-[#073A3B]">Giới hạn cần biết</h3>
                   <p className="mt-1 text-sm leading-6 text-slate-700">
                     Điểm chuẩn, học phí và phương thức có thể thay đổi sau thời điểm cập nhật. Trovio không cam kết kết
                     quả tuyển sinh và không phải cổng đăng ký chính thức.
@@ -416,7 +416,7 @@ export default function AboutPage() {
                 </div>
                 <Link
                   href="/dieu-khoan"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-4 text-sm font-bold text-blue-700 transition hover:border-blue-400 hover:bg-sky-50"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-4 text-sm font-bold text-[#073A3B] transition hover:border-[#57D061] hover:bg-[#F7FFF0]"
                 >
                   Đọc đầy đủ <LuArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -426,15 +426,15 @@ export default function AboutPage() {
 
           {/* Final CTA Banner */}
           <section className="pt-16 sm:pt-20">
-            <div className="relative overflow-hidden rounded-[2rem] border border-blue-400/30 bg-gradient-to-br from-[#1d4ed8] via-[#2563eb] to-[#0284c7] px-6 py-10 text-white shadow-[0_24px_60px_rgba(37,99,235,0.25)] sm:px-10 sm:py-12">
+            <div className="relative overflow-hidden rounded-[2rem] border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#0A3132] px-6 py-10 text-white shadow-[0_24px_60px_rgba(7,58,59,0.25)] sm:px-10 sm:py-12">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-yellow-300/25 blur-3xl"
+                className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#57D061]/25 blur-3xl"
               />
               <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300/50 bg-yellow-400/20 px-3.5 py-1 text-xs font-bold text-yellow-200">
-                    <LuBadgeCheck className="size-4 text-yellow-300" aria-hidden /> Có thể bắt đầu không cần tài khoản
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#57D061]/40 bg-[#57D061]/15 px-3.5 py-1 text-xs font-bold text-[#96D962]">
+                    <LuBadgeCheck className="size-4 text-[#96D962]" aria-hidden /> Có thể bắt đầu không cần tài khoản
                   </div>
                   <h2 className="mt-3.5 max-w-3xl text-2xl font-black tracking-tight sm:text-3xl">
                     Tìm chương trình, khám phá tâm lý nghề nghiệp và đối chiếu điểm trước khi chọn.
@@ -443,15 +443,15 @@ export default function AboutPage() {
                 <div className="flex flex-wrap gap-3">
                   <Link
                     href="/chuong-trinh"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-yellow-500/60 bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 px-6 text-sm font-extrabold text-slate-950 shadow-[0_10px_28px_rgba(250,204,21,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(234,179,8,0.6)]"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-6 text-sm font-extrabold text-[#073A3B] shadow-[0_10px_28px_rgba(87,208,97,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#49BA52]"
                   >
                     Tìm chương trình <LuArrowRight className="size-4" aria-hidden />
                   </Link>
                   <Link
                     href="/ung-ho"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition-all duration-200 hover:border-white/55 hover:bg-white/20"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-all duration-200 hover:border-white/50 hover:bg-white/20"
                   >
-                    <LuHeartHandshake className="size-4 text-yellow-300" aria-hidden /> Ủng hộ Trovio
+                    <LuHeartHandshake className="size-4 text-[#96D962]" aria-hidden /> Ủng hộ Trovio
                   </Link>
                 </div>
               </div>

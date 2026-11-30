@@ -27,16 +27,16 @@ export default async function SchoolsPage({ searchParams }: Props) {
   return (
     <div className="bg-paper-50">
       <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 min-w-0 py-6 md:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 min-w-0 py-4 md:py-5">
       <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm trường" }]} />
       <SchoolHeroBanner filters={filters} groups={groups} totalSchools={result.total} />
       <PersonalizedSuggestions query={filters.q} />
 
-      <div className="mt-5 flex items-center justify-end gap-3">
+      <div className="mt-3 flex items-center justify-end gap-3">
         <OpenCompareButton />
       </div>
 
-      <section aria-label="Kết quả tìm kiếm" className="mt-4 min-w-0">
+      <section aria-label="Kết quả tìm kiếm" className="mt-2 min-w-0">
         {result.total === 0 ? (
           <div className="rounded-2xl border-2 border-[#CFDFE2] bg-white">
             <EmptyState

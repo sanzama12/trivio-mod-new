@@ -19,10 +19,10 @@ import { cn } from "@/lib/cn";
 export function ProgramCard({ view }: { view: ProgramView }) {
   const { program, school, latestCutoff, fit, cutoffMethod = "thpt" } = view;
   const methodTag = cutoffMethod !== "thpt" ? ` ${ADMISSION_METHODS[cutoffMethod].short}` : "";
-  const schoolType = SCHOOL_TYPE_LABELS[school.type] || "Công lập";
+  const schoolType = school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[school.type] || "Trường công lập");
 
   return (
-    <div className="group relative w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all hover:border-primary-300 hover:shadow-md sm:p-6">
+    <div className="group relative w-full overflow-hidden rounded-[20px] border border-[#CFDFE2] bg-white p-5 shadow-xs transition-all hover:border-[#57D061] hover:shadow-md sm:p-6">
       {/* 1. Hàng tiêu đề trên cùng (Logo, Tên trường & Ngành, Mũi tên ↗) */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
@@ -121,7 +121,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
         {/* Cột 3: Điểm THPT & Tổ hợp / Ngành nổi bật */}
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#E8FAE8] text-[#287E29]">
               <LuTrendingUp className="size-4" aria-hidden />
             </span>
             <div className="min-w-0">

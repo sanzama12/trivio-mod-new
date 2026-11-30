@@ -51,7 +51,15 @@ export function RiasecMajorSuggestions({ result }: { result: RiasecResult }) {
         <span className="text-sm font-bold text-primary-700 tabular-nums">{String(index + 1).padStart(2, "0")}</span>
         <div className="min-w-0">
           <Link href={`/nganh/${item.major.slug}`} className="font-bold text-slate-900 hover:text-primary-700 hover:underline">{item.major.name}</Link>
-          <p className="mt-1 text-sm text-slate-600">{item.group.name}{item.major.code ? ` · Mã ${item.major.code}` : ""} · {item.programCount} chương trình</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+            <span>{item.group.name}</span>
+            {item.major.code ? (
+              <span className="inline-flex items-center rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wider text-[#073A3B] tabular-nums">
+                Mã ngành: {item.major.code}
+              </span>
+            ) : null}
+            <span>· {item.programCount} chương trình</span>
+          </div>
           <p className="mt-1 text-sm leading-6 text-slate-600">{item.basis === "major" ? "Đối chiếu theo nhãn sở thích của ngành." : `Đối chiếu theo nhãn của nhóm ${item.group.name}; ngành này chưa có nhãn riêng.`}</p>
         </div>
         <span className="text-sm font-semibold text-primary-700 tabular-nums sm:text-right">{item.basis === "major" ? `${Math.round(item.interestIndex)}/100` : item.group.riasec.join("-")}<br /><span className="text-xs font-normal text-slate-500">{item.basis === "major" ? "chỉ số sở thích" : "nhãn nhóm"}</span></span>

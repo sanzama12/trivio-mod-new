@@ -169,7 +169,7 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
     Boolean(filters.tuition);
 
   return (
-    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[28px] sm:rounded-[36px] border-4 border-[#CFDFE2] bg-[#073A3B] text-white shadow-[8px_8px_0px_#CFDFE2] sm:shadow-[12px_12px_0px_#CFDFE2]">
+    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[24px] border-2 border-[#CFDFE2] bg-[#073A3B] text-white shadow-[0_6px_0_#CFDFE2]">
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
         {/* ẢNH MINH HOẠ KHUÔN VIÊN ĐẠI HỌC HOẠT HÌNH PIXEL ART 16-BIT */}
         <Image
@@ -223,33 +223,32 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
 
       </div>
 
-      {/* NỘI DUNG CHÍNH: KHUNG RỘNG RÃI, THOÁNG ĐẠT VỚI CẢM HỨNG RETRO ACADEMY */}
-      <div className="relative z-10 grid min-h-[500px] grid-cols-1 items-center gap-8 p-6 sm:p-9 md:p-11 lg:min-h-[550px] lg:grid-cols-12 lg:gap-10 lg:p-14">
-        {/* CỘT TRÁI: Heading & Bàn điều khiển tìm kiếm phong cách Arcade / Retro Console (7 Cột) */}
-        <div className="flex flex-col justify-center lg:col-span-7">
-          {/* Heading nghệ thuật với typography ấn tượng và độ tương phản cao */}
-          <h1 className="font-sans text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[54px] xl:text-[58px]">
-            Tìm trường <br />
-            <span className="bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-100 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(245,158,11,0.15)]">
+      {/* NỘI DUNG CHÍNH: NGẮN GỌN, SÁT Ô TRƯỜNG */}
+      <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-5">
+        {/* CỘT TRÁI: Heading & Bàn điều khiển tìm kiếm (8 Cột) */}
+        <div className="flex flex-col justify-center lg:col-span-8">
+          <h1 className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[34px]">
+            Tìm trường{" "}
+            <span className="bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-100 bg-clip-text text-transparent">
               theo tiêu chí của bạn.
             </span>
           </h1>
 
-          {/* SEARCH CONSOLE CONTAINER - PHONG CÁCH BÀN PHÍM ARCADE / GAME RETRO */}
-          <div className="mt-6" ref={dropdownRef}>
+          {/* SEARCH CONSOLE CONTAINER */}
+          <div className="mt-3" ref={dropdownRef}>
             <form
               onSubmit={handleSearchSubmit}
               role="search"
-              className="relative flex items-center rounded-2xl border-3 border-slate-300 bg-white p-2 pl-4 sm:pl-5 shadow-[5px_5px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60"
+              className="relative flex items-center rounded-2xl border-2 border-slate-300 bg-white p-1.5 pl-3.5 sm:pl-4 shadow-[4px_4px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60"
             >
-              <LuSearch className="size-5 shrink-0 text-slate-600" aria-hidden />
+              <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
               <input
                 type="text"
                 name="q"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Tên hoặc mã trường, VD: Bách khoa, KHA, Kinh tế…"
-                className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-base font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm sm:text-base font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none"
               />
 
               {query && (
@@ -263,21 +262,21 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
                 </button>
               )}
 
-              {/* Nút bấm hành động phong cách Game Pad 3D nảy khối */}
+              {/* Nút bấm hành động */}
               <button
                 type="submit"
                 disabled={pending}
-                className="shrink-0 rounded-xl border-2 border-amber-300 bg-amber-200 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-[3px_3px_0px_#d4a94e] transition-all hover:bg-amber-300 hover:shadow-[4px_4px_0px_#d4a94e] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                className="shrink-0 rounded-xl border-2 border-amber-300 bg-amber-200 px-4 sm:px-5 py-2 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-[2px_2px_0px_#d4a94e] transition-all hover:bg-amber-300 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               >
-                <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5">
                   <PixelStar className="size-3.5 text-slate-950" />
                   <span>{pending ? "Đang quét…" : "Tìm trường"}</span>
                 </span>
               </button>
             </form>
 
-            {/* CÁC NÚT LỌC NHANH (INVENTORY BUFF PILLS) CHUẨN NÉO-BRUTALIST PIXEL */}
-            <div className="relative mt-4 flex flex-wrap items-center gap-2.5">
+            {/* CÁC NÚT LỌC NHANH */}
+            <div className="relative mt-2.5 flex flex-wrap items-center gap-2">
               {/* 1. Filter Khu vực */}
               <div className="static md:relative">
                 <button

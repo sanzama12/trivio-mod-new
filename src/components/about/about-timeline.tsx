@@ -61,11 +61,11 @@ export function AboutTimeline() {
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <header className="mx-auto flex max-w-2xl flex-col items-center">
-        <div className="rounded-t-xl border-2 border-b-0 border-blue-600 bg-yellow-400 px-4 py-1 text-sm font-black tracking-wider text-slate-950 uppercase">
+        <div className="rounded-t-xl border border-b-0 border-[#57D061] bg-[#E8FAE8] px-4 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
           Cột mốc
         </div>
-        <div className="flex w-full items-center gap-4 border-t-2 border-blue-600 pt-4">
-          <h2 className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-slate-900 uppercase sm:text-4xl">
+        <div className="flex w-full items-center gap-4 border-t-2 border-[#073A3B] pt-4">
+          <h2 className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#073A3B] uppercase sm:text-4xl">
             Lịch sử phát triển
           </h2>
         </div>
@@ -76,9 +76,9 @@ export function AboutTimeline() {
       </div>
 
       <div key={active} className={styles.timelinePane}>
-        <div className="mt-8 flex flex-col items-center gap-8 rounded-3xl border border-blue-200/80 bg-gradient-to-br from-sky-50/75 via-white to-yellow-50/40 p-6 shadow-sm sm:p-10 lg:flex-row lg:gap-12">
+        <div className="mt-8 flex flex-col items-center gap-8 rounded-[20px] border border-[#CFDFE2] bg-gradient-to-br from-[#F3F9FA] via-white to-[#F7FFF0] p-6 shadow-sm sm:p-10 lg:flex-row lg:gap-12">
           <div className="w-full max-w-sm shrink-0">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-blue-200 bg-sky-100 shadow-sm">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#CFDFE2] bg-[#E8F1F2] shadow-sm">
               <Image
                 src={item.image}
                 alt={item.alt}
@@ -89,10 +89,10 @@ export function AboutTimeline() {
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300 bg-yellow-50 px-3.5 py-1 text-xs font-extrabold tracking-wider text-slate-900 uppercase">
-              <Icon className="size-4 text-blue-600" aria-hidden /> {item.year}
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
+              <Icon className="size-4 text-[#0F4F50]" aria-hidden /> {item.year}
             </div>
-            <h3 className="mt-4 text-xl leading-snug font-extrabold text-slate-900 sm:text-2xl">{item.title}</h3>
+            <h3 className="mt-4 text-xl leading-snug font-extrabold text-[#073A3B] sm:text-2xl">{item.title}</h3>
             <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">{item.description}</p>
           </div>
         </div>

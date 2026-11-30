@@ -255,7 +255,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                             {school.name}
                           </p>
                           <p className="text-xs text-slate-600">
-                            {school.city || "Toàn quốc"} · {SCHOOL_TYPE_LABELS[school.type]}
+                            {school.city || "Toàn quốc"} · {school.type === "cong-lap" ? "Trường công lập" : SCHOOL_TYPE_LABELS[school.type]}
                             {school.code ? ` · Mã: ${school.code}` : ""}
                           </p>
                         </div>
@@ -414,7 +414,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                           return (
                             <td key={item.school.id} className={cn("border-l border-slate-100 p-4 sm:px-5", isDiff ? tone.box : "text-slate-800")}>
                               <span className="inline-flex rounded-md bg-white px-2.5 py-1 text-xs font-extrabold text-[#0F4F50] border border-[#CFDFE2] uppercase">
-                                {SCHOOL_TYPE_LABELS[item.school.type] || "Công lập"}
+                                {item.school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[item.school.type] || "Trường công lập")}
                               </span>
                             </td>
                           );

@@ -362,15 +362,15 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
           </div>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">Chọn theo mức độ yêu thích của bạn khi có cơ hội trải nghiệm. Kết quả đang làm dở được tự động lưu trực tiếp vào cơ sở dữ liệu qua API để lần sau vào lại bạn làm tiếp không cần làm từ đầu.</p>
           {restoredCount > 0 && restoredCount < RIASEC_QUESTIONS.length && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-3 text-sm text-sky-950">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C9F7CE] bg-[#F7FFF0] px-4 py-3 text-sm text-[#073A3B]">
               <div className="flex items-start gap-2.5">
-                <LuBookmarkCheck className="mt-0.5 size-4 shrink-0 text-sky-600" aria-hidden />
+                <LuBookmarkCheck className="mt-0.5 size-4 shrink-0 text-[#287E29]" aria-hidden />
                 <div>
                   <p className="font-semibold">
                     Đã khôi phục tiến độ làm dở ({restoredCount}/60 câu)
                     {migratedFromGuest ? " từ phiên khách trước đó" : ""}.
                   </p>
-                  <p className="mt-0.5 text-xs text-sky-800">
+                  <p className="mt-0.5 text-xs text-[#287E29]">
                     Bạn đang ở Trang {page + 1}/{PAGE_COUNT}. Tiếp tục chọn đáp án để hoàn thành bài trắc nghiệm.
                   </p>
                 </div>
@@ -380,7 +380,7 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
                   <button
                     type="button"
                     onClick={() => moveTo(incompletePage)}
-                    className="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100"
+                    className="rounded-lg border border-[#C9F7CE] bg-white px-3 py-1.5 text-xs font-semibold text-[#287E29] transition hover:bg-[#E8FAE8]"
                   >
                     Đến trang chưa làm ({incompletePage + 1})
                   </button>
@@ -388,7 +388,7 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
                 <button
                   type="button"
                   onClick={restart}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-semibold text-[#073A3B] transition hover:bg-[#F3F9FA]"
                 >
                   <LuRotateCcw className="size-3.5" aria-hidden />
                   Làm lại từ đầu
@@ -449,15 +449,15 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
           <form onSubmit={submitPage} className="mt-5">
             {showReview ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-4 py-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Kiểm tra lại đáp án trước khi nộp ({completed}/60 câu)</h3>
+                    <h3 className="text-sm font-bold text-[#073A3B]">Kiểm tra lại đáp án trước khi nộp ({completed}/60 câu)</h3>
                     <p className="text-xs text-slate-600">Bấm nút Sửa ở bất kỳ câu nào nếu muốn đổi lại lựa chọn trước khi nộp bài.</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowReview(false)}
-                    className="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+                    className="rounded-lg border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-semibold text-[#073A3B] hover:bg-[#E8F1F2]"
                   >
                     Đóng xem lại
                   </button>
@@ -544,14 +544,14 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
           <>
             <RiasecResultCard result={result} holderName={store.user?.name} />
 
-            <div id="quiz-basis-section" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+            <div id="quiz-basis-section" className="rounded-[20px] border border-[#CFDFE2] bg-white p-5 sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">
+                  <span className="inline-block rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#287E29]">
                     Cơ sở đối chiếu kết quả
                   </span>
-                  <h2 className="mt-2 text-xl font-bold text-slate-950">Phân tích chi tiết &amp; cơ sở quy chiếu ngành học</h2>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-success-700"><LuCheck aria-hidden />Đã lưu kết quả {new Date(result.completedAt).toLocaleDateString("vi-VN")}</p>
+                  <h2 className="mt-2 text-xl font-extrabold text-[#073A3B]">Phân tích chi tiết &amp; cơ sở quy chiếu ngành học</h2>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-[#287E29]"><LuCheck aria-hidden />Đã lưu kết quả {new Date(result.completedAt).toLocaleDateString("vi-VN")}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {submittedAnswers && (
@@ -564,9 +564,9 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
                 </div>
               </div>
               {!result.isFlatProfile && (
-                <div className="mt-4 rounded-xl border border-blue-100 bg-sky-50/70 px-4 py-3 text-sm leading-relaxed text-slate-700">
-                  <strong className="text-slate-900">Quy tắc đối chiếu 3 : 2 : 1:</strong> Hệ thống lấy 3 nhóm sở thích cao nhất trên danh thiếp (
-                  <span className="font-semibold text-blue-800">
+                <div className="mt-4 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-4 py-3 text-sm leading-relaxed text-slate-700">
+                  <strong className="text-[#073A3B]">Quy tắc đối chiếu 3 : 2 : 1:</strong> Hệ thống lấy 3 nhóm sở thích cao nhất trên danh thiếp (
+                  <span className="font-semibold text-[#0F4F50]">
                     {result.code.map((type, idx) => `${type}·${RIASEC_INFO[type].label} × ${3 - idx}`).join(", ")}
                   </span>
                   ) để tính chỉ số tương đồng với nhãn RIASEC của từng ngành và nhóm ngành đào tạo trong cơ sở dữ liệu.

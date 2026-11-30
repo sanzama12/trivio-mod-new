@@ -208,11 +208,11 @@ export function AboutTimelineNav({
             onClick={() => onSelect(index)}
             className={cn(
               "shrink-0 cursor-pointer text-base font-extrabold tracking-wide whitespace-nowrap transition-colors sm:text-lg",
-              index === active ? "text-blue-700" : "text-slate-400 hover:text-blue-500",
+              index === active ? "text-[#073A3B]" : "text-slate-400 hover:text-[#287E29]",
             )}
           >
             {item.year}
-            <span className={cn("mx-auto mt-2 block h-1 w-full origin-center rounded-full transition-transform", index === active ? "scale-x-100 bg-gradient-to-r from-sky-400 via-blue-500 to-yellow-400" : "scale-x-0 bg-blue-200")} aria-hidden />
+            <span className={cn("mx-auto mt-2 block h-1 w-full origin-center rounded-full transition-transform", index === active ? "scale-x-100 bg-gradient-to-r from-[#073A3B] via-[#57D061] to-[#96D962]" : "scale-x-0 bg-[#CFDFE2]")} aria-hidden />
           </button>
         ))}
       </div>

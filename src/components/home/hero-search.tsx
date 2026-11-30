@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -147,7 +148,14 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
               <GroupIcon group={groups.find((group) => group.id === major.groupId) ?? { icon: "book", tone: "slate" }} className="rounded-lg" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-slate-900">{major.name}</p>
-                <p className="mt-1 text-xs text-slate-500">{major.groupName || groups.find((group) => group.id === major.groupId)?.name}{major.code ? ` · Mã ${major.code}` : ""}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span>{major.groupName || groups.find((group) => group.id === major.groupId)?.name}</span>
+                  {major.code ? (
+                    <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 font-mono text-[11px] font-bold text-[#073A3B] tabular-nums">
+                      Mã ngành: {major.code}
+                    </span>
+                  ) : null}
+                </div>
               </div>
               <LuArrowRight className="size-4 shrink-0 text-primary-700" aria-hidden />
             </Link>

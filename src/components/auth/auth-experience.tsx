@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   LuArrowLeft,
+  LuCheck,
+  LuCopy,
   LuEye,
   LuEyeOff,
   LuMail,
+  LuShieldCheck,
   LuSparkles,
   LuUser,
 } from "react-icons/lu";
@@ -44,6 +47,7 @@ export function AuthExperience({
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [copiedCred, setCopiedCred] = useState<"email" | "password" | null>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState(oauthErrorMessage(error) ?? "");
   const [showRegistered, setShowRegistered] = useState(registered);
@@ -593,6 +597,68 @@ export function AuthExperience({
                 disabled={loading}
               />
             </div>
+
+            {!register && (
+              <div className="mt-4 rounded-xl border border-[#96D962] bg-[#F7FFF0] p-3 text-left text-xs text-[#073A3B]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0F4F50]">
+                    <LuShieldCheck className="size-3.5 text-[#41A336]" aria-hidden /> Tài khoản Admin test
+                  </span>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setForm((old) => ({
+                        ...old,
+                        email: "admin.test@trovio.vn",
+                        password: "Trovio@2026Admin",
+                      }));
+                      setErrors({});
+                      setMessage("");
+                    }}
+                    className="cursor-pointer rounded-lg bg-[#57D061] px-2.5 py-1 text-[11px] font-extrabold text-[#073A3B] transition hover:bg-[#96D962]"
+                  >
+                    Điền nhanh
+                  </button>
+                </div>
+                <div className="mt-2 space-y-1">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1">
+                    <span className="truncate font-mono text-[11.5px] font-bold">admin.test@trovio.vn</span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText("admin.test@trovio.vn");
+                          setCopiedCred("email");
+                          window.setTimeout(() => setCopiedCred(null), 1400);
+                        } catch {}
+                      }}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#287E29] hover:underline"
+                    >
+                      {copiedCred === "email" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
+                      {copiedCred === "email" ? "Đã chép" : "Chép"}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1">
+                    <span className="truncate font-mono text-[11.5px] font-bold">Trovio@2026Admin</span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText("Trovio@2026Admin");
+                          setCopiedCred("password");
+                          window.setTimeout(() => setCopiedCred(null), 1400);
+                        } catch {}
+                      }}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#287E29] hover:underline"
+                    >
+                      {copiedCred === "password" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
+                      {copiedCred === "password" ? "Đã chép" : "Chép"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <p className={styles.mobileSwitchHint}>
               {register ? "Đã có tài khoản? " : "Bạn chưa có tài khoản? "}

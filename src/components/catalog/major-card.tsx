@@ -51,14 +51,13 @@ export function MajorCard({ item }: { item: MajorListItem }) {
         </button>
       </div>
 
-      {/* Hàng 2: Thẻ nhóm ngành • Mã ngành • Số trường đào tạo */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-slate-600">
-        <span className="rounded-full bg-primary-100 px-2.5 py-0.5 text-[11px] font-bold text-primary-800">{group.name}</span>
+      {/* Hàng 2: Thẻ nhóm ngành • Mã ngành */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
+        <span className="rounded-full bg-[#E8FAE8] px-3 py-1 text-[11px] font-extrabold text-[#287E29]">{group.name}</span>
         {major.code ? (
-          <>
-            <span className="text-slate-300" aria-hidden>•</span>
-            <span className="font-mono text-xs text-slate-500">Mã {major.code}</span>
-          </>
+          <span className="inline-flex items-center rounded-lg border border-[#CFDFE2] bg-[#F3F9FA] px-3 py-1 font-mono text-xs font-extrabold tracking-wider text-[#073A3B] tabular-nums">
+            Mã ngành: {major.code}
+          </span>
         ) : null}
       </div>
 

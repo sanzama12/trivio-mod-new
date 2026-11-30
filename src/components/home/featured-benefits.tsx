@@ -189,7 +189,6 @@ export function FeaturedBenefits() {
         <header className={styles.header}>
           <span>HỆ SINH THÁI TROVIO</span>
           <h2 id="featured-benefits-title">Một điểm chạm, mở nhiều hướng đi</h2>
-          <p>Từ bóng đèn ý tưởng trung tâm, khám phá từng nhánh công cụ đồng hành cùng mùa tuyển sinh.</p>
         </header>
 
         <div className={styles.mindmapStage}>

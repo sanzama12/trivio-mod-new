@@ -1,10 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
-import { LuArrowUpRight, LuGraduationCap, LuBookOpen, LuHeartHandshake, LuQuote } from "react-icons/lu";
+import { LuArrowUpRight, LuQuote } from "react-icons/lu";
 import styles from "./community-testimonials.module.css";
 
 const voices = [
   {
-    icon: LuBookOpen,
+    avatar: "/images/home/avatar-student.jpg",
+    avatarAlt: "Chân dung học sinh lớp 12",
     name: "Góc nhìn học sinh",
     caption: "Đang tìm hiểu ngành học",
     question: "Điều gì giúp bạn rõ hướng hơn?",
@@ -12,7 +14,8 @@ const voices = [
     action: "Chia sẻ trải nghiệm học sinh",
   },
   {
-    icon: LuGraduationCap,
+    avatar: "/images/home/avatar-uni.jpg",
+    avatarAlt: "Chân dung sinh viên đại học",
     name: "Góc nhìn sinh viên",
     caption: "Đã trải qua mùa tuyển sinh",
     question: "Bạn muốn nhắn gì với người đi sau?",
@@ -20,7 +23,8 @@ const voices = [
     action: "Chia sẻ trải nghiệm sinh viên",
   },
   {
-    icon: LuHeartHandshake,
+    avatar: "/images/home/avatar-parent.jpg",
+    avatarAlt: "Chân dung phụ huynh đồng hành cùng con",
     name: "Góc nhìn phụ huynh",
     caption: "Cùng con cân nhắc lựa chọn",
     question: "Bạn đã cùng con lựa chọn thế nào?",
@@ -32,17 +36,34 @@ const voices = [
 export function CommunityTestimonials() {
   return (
     <section className={styles.section} aria-labelledby="community-testimonials-title">
-      <div className="container-page">
+      <Image
+        src="/images/home/aurora-backdrop.jpg"
+        alt=""
+        fill
+        sizes="100vw"
+        className={styles.bgImage}
+        aria-hidden="true"
+      />
+      <span className={styles.bgOverlay} aria-hidden="true" />
+      <div className={`container-page ${styles.inner}`}>
         <header className={styles.header}>
           <span>GÓP Ý CHO TROVIO</span>
           <h2 id="community-testimonials-title">Chia sẻ trải nghiệm</h2>
           <p>Ý kiến của học sinh, sinh viên và phụ huynh giúp cải thiện thông tin trên Trovio.</p>
         </header>
         <div className={styles.grid}>
-          {voices.map(({ icon: Icon, name, caption, question, description, action }) => (
+          {voices.map(({ avatar, avatarAlt, name, caption, question, description, action }) => (
             <article className={styles.card} key={name}>
-              <div className={styles.avatar} aria-hidden="true">
-                <span className={styles.avatarInner}><Icon /></span>
+              <div className={styles.avatar}>
+                <span className={styles.avatarInner}>
+                  <Image
+                    src={avatar}
+                    alt={avatarAlt}
+                    fill
+                    sizes="112px"
+                    className={styles.avatarPhoto}
+                  />
+                </span>
               </div>
               <div className={styles.identity}>
                 <h3>{name}</h3>

@@ -10,9 +10,9 @@ export interface SchoolCutoffChartProps {
 }
 
 const SCHOOL_COLORS = [
-  { stroke: "#2563EB", fill: "#3B82F6", light: "bg-blue-50 text-blue-700 border-blue-200" }, // Blue
-  { stroke: "#059669", fill: "#10B981", light: "bg-emerald-50 text-emerald-700 border-emerald-200" }, // Emerald
-  { stroke: "#D97706", fill: "#F59E0B", light: "bg-amber-50 text-amber-700 border-amber-200" }, // Amber
+  { stroke: "#0F4F50", fill: "#0F4F50", light: "bg-[#F3F9FA] text-[#073A3B] border-[#CFDFE2]" }, // Trovio Teal
+  { stroke: "#287E29", fill: "#57D061", light: "bg-[#E8FAE8] text-[#287E29] border-[#C9F7CE]" }, // Trovio Green
+  { stroke: "#D97706", fill: "#F59E0B", light: "bg-amber-50 text-amber-800 border-amber-200" }, // Amber
   { stroke: "#7C3AED", fill: "#8B5CF6", light: "bg-purple-50 text-purple-700 border-purple-200" }, // Violet
 ];
 
