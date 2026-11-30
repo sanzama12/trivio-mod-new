@@ -7,6 +7,7 @@ import {
   LuBadgeCheck,
   LuBrainCircuit,
   LuCheck,
+  LuChevronDown,
   LuCircleAlert,
   LuCompass,
   LuEye,
@@ -28,8 +29,24 @@ import { DonateLoadingBar } from "@/components/donate/donate-loading-bar";
 import { Breadcrumb } from "@/components/ui/misc";
 
 export const metadata: Metadata = {
-  title: "Giới thiệu về Trovio",
-  description: "Tìm hiểu kiến trúc dữ liệu, tâm lý chọn ngành và hệ sinh thái hướng nghiệp đại học minh bạch của Trovio.",
+  title: "Giới thiệu về Trovio — Nền tảng tra cứu tuyển sinh & hướng nghiệp đại học",
+  description:
+    "Tìm hiểu sứ mệnh, nguyên tắc minh bạch dữ liệu, bộ 60 câu trắc nghiệm Holland RIASEC và hệ sinh thái tra cứu điểm chuẩn, học phí, so sánh trường ngành miễn phí của Trovio.",
+  keywords: [
+    "giới thiệu Trovio",
+    "hướng nghiệp đại học",
+    "tra cứu điểm chuẩn đại học",
+    "trắc nghiệm Holland RIASEC",
+    "cách tính điểm xét tuyển THPT",
+  ],
+  alternates: { canonical: "/gioi-thieu" },
+  openGraph: {
+    title: "Giới thiệu về Trovio — Định hướng đại học minh bạch cho sĩ tử",
+    description:
+      "Khám phá nguyên tắc minh bạch nguồn dữ liệu, tâm lý chọn ngành và hệ sinh thái công cụ tra cứu tuyển sinh miễn phí của Trovio.",
+    url: "/gioi-thieu",
+    type: "website",
+  },
 };
 
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -198,14 +215,87 @@ const rules = [
   ["05", "Người học quyết định", "Trovio hỗ trợ thu hẹp lựa chọn, không đăng ký hay quyết định thay bạn."],
 ] as const;
 
-function SectionBand({ label, title, description }: { label: string; title: string; description?: string }) {
+const aboutFaqs = [
+  {
+    question: "Trovio là gì và phù hợp với ai?",
+    answer:
+      "Trovio là nền tảng tra cứu thông tin tuyển sinh đại học và định hướng nghề nghiệp miễn phí, phục vụ học sinh THPT, thí sinh tự do và phụ huynh tại Việt Nam trong quá trình tìm trường, chọn ngành và sắp xếp nguyện vọng.",
+  },
+  {
+    question: "Các công cụ trên Trovio có mất phí hay bắt buộc đăng nhập không?",
+    answer:
+      "Toàn bộ công cụ cốt lõi gồm tra cứu trường, ngành, tính điểm xét tuyển, trắc nghiệm Holland RIASEC 60 câu và so sánh trường/ngành đều mở miễn phí và có thể sử dụng ngay không cần đăng nhập.",
+  },
+  {
+    question: "Trovio tách bạch dữ liệu giữa các phương thức xét tuyển như thế nào?",
+    answer:
+      "Mọi ngưỡng điểm trên Trovio đều gắn liền với năm công bố, phương thức xét tuyển (THPT, học bạ, ĐGNL) và tổ hợp môn cụ thể, không trộn lẫn các thang điểm khác nhau và luôn hiển thị nhãn cảnh báo khi thông tin mang tính ước tính.",
+  },
+  {
+    question: "Kết quả gợi ý ngành và đánh giá nguyện vọng có đảm bảo trúng tuyển không?",
+    answer:
+      "Không. Trovio cung cấp thông tin đối chiếu minh bạch để hỗ trợ bạn thu hẹp lựa chọn và kiểm tra thứ tự nguyện vọng; quyết định cuối cùng và kết quả trúng tuyển phụ thuộc quy chế chính thức từng năm của Bộ GD&ĐT và cơ sở đào tạo.",
+  },
+] as const;
+
+const aboutJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      name: "Giới thiệu về Trovio",
+      url: "https://triovo.vn/gioi-thieu",
+      description:
+        "Thông tin tổng quan về sứ mệnh, nguyên tắc minh bạch dữ liệu và bộ công cụ định hướng tuyển sinh đại học Trovio.",
+    },
+    {
+      "@type": "Organization",
+      name: "Trovio",
+      url: "https://triovo.vn",
+      description: "Nền tảng tra cứu thông tin tuyển sinh đại học, điểm chuẩn, học phí và hướng nghiệp tại Việt Nam.",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Trang chủ", item: "https://triovo.vn/" },
+        { "@type": "ListItem", position: 2, name: "Giới thiệu", item: "https://triovo.vn/gioi-thieu" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: aboutFaqs.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
+
+function SectionBand({
+  label,
+  title,
+  description,
+  headingId,
+}: {
+  label: string;
+  title: string;
+  description?: string;
+  headingId?: string;
+}) {
   return (
     <header className="mx-auto flex max-w-2xl flex-col items-center">
       <div className="rounded-t-xl border border-b-0 border-[#57D061] bg-[#E8FAE8] px-4 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
         {label}
       </div>
       <div className="flex w-full items-center gap-4 border-t-2 border-[#073A3B] pt-4">
-        <h2 className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#073A3B] uppercase sm:text-4xl">
+        <h2
+          id={headingId}
+          className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#073A3B] uppercase sm:text-4xl"
+        >
           {title}
         </h2>
       </div>
@@ -216,11 +306,24 @@ function SectionBand({ label, title, description }: { label: string; title: stri
 
 export default function AboutPage() {
   return (
-    <div className="bg-white text-slate-900">
+    <div className="relative isolate min-h-screen bg-[#f4fbfb] text-slate-900">
+      {/* Ảnh nền huyền ảo toàn trang (giữ độ sáng dịu cho văn bản và thẻ kính mờ đọc rõ) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <Image
+          src="/images/about/about-ethereal-bg.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/45 via-white/30 to-[#f3f9fa]/65" />
+      </div>
+
       <DonateLoadingBar />
       <div className="h-1.5 bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#FF6531]" aria-hidden />
 
-      <div className="bg-gradient-to-b from-[#F7FFF0]/75 via-[#F3F9FA] to-white">
+      <div>
         <div className="container-page pt-6">
           <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu" }]} />
         </div>
@@ -228,29 +331,44 @@ export default function AboutPage() {
         <AboutBannerCenter />
 
         <main className="container-page pb-20">
-          {/* Tổng quan & Tầm nhìn / Sứ mệnh / Giá trị */}
+          {/* Tiêu đề SEO H1 & Tổng quan dự án */}
           <Reveal>
-            <section className="pt-16 sm:pt-20">
-              <SectionBand label="Về chúng tôi" title="Tổng quan dự án" />
-              <div className="mx-auto mt-8 max-w-4xl space-y-4 rounded-3xl border border-[#CFDFE2] bg-[#F7FFF0]/70 p-6 text-[15px] leading-8 text-slate-700 sm:p-8 sm:text-base">
+            <section className="pt-14 sm:pt-16" aria-labelledby="about-h1-title">
+              <header className="mx-auto max-w-4xl text-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9F7CE] bg-[#E8FAE8]/90 px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase backdrop-blur-xs">
+                  <LuSparkles className="size-3.5" aria-hidden /> Về nền tảng Trovio
+                </span>
+                <h1
+                  id="about-h1-title"
+                  className="mt-4 text-3xl leading-[1.2] font-extrabold tracking-tight text-[#073A3B] sm:text-4xl lg:text-[42px]"
+                >
+                  Giới thiệu Trovio — Cổng thông tin tuyển sinh đại học &amp; hướng nghiệp minh bạch
+                </h1>
+              </header>
+
+              <div className="mx-auto mt-7 max-w-4xl space-y-4 rounded-[24px] border border-white/80 bg-white/85 p-6 text-[15px] leading-8 text-slate-700 shadow-[0_14px_38px_rgba(7,58,59,0.06)] ring-1 ring-[#CFDFE2]/80 backdrop-blur-md sm:p-8 sm:text-base">
                 <p>
                   <strong className="text-[#073A3B]">Trovio</strong> là cổng định hướng đại học được xây dựng trên kiến
-                  trúc Next.js + PostgreSQL phân lớp, giúp học sinh THPT và phụ huynh tra cứu chương trình đào tạo, tính
-                  điểm theo nhiều phương thức xét tuyển, khám phá sở thích nghề nghiệp RIASEC và kiểm tra chiến lược sắp
-                  xếp nguyện vọng tại một nơi duy nhất.
+                  trúc Next.js và PostgreSQL phân lớp, giúp học sinh THPT và phụ huynh tra cứu chương trình đào tạo, tính
+                  điểm theo nhiều phương thức xét tuyển, khám phá sở thích nghề nghiệp Holland RIASEC và kiểm tra chiến
+                  lược sắp xếp nguyện vọng tại một nơi duy nhất.
                 </p>
                 <p>
-                  Thay vì hiển thị những con số rời rạc dễ gây hiểu nhầm, mọi dữ liệu trên Trovio đều tách bạch theo
-                  trường, ngành, năm công bố, tổ hợp môn và thang điểm. Các công cụ cốt lõi đều mở miễn phí và không bắt
-                  buộc đăng nhập mới dùng được.
+                  Thay vì hiển thị những con số rời rạc dễ gây hiểu nhầm, mọi dữ liệu trên Trovio đều tách bạch rõ ràng
+                  theo trường, ngành, năm công bố, tổ hợp môn và thang điểm. Các công cụ cốt lõi đều mở miễn phí và
+                  không bắt buộc đăng nhập mới sử dụng được.
                 </p>
               </div>
 
-              <div className="mt-10 grid gap-5 md:grid-cols-3">
+              <div className="mt-12">
+                <SectionBand label="Giá trị cốt lõi" title="Tầm nhìn, sứ mệnh & nguyên tắc" />
+              </div>
+
+              <div className="mt-8 grid gap-5 md:grid-cols-3">
                 {foundations.map(({ icon: Icon, title, description }) => (
                   <article
                     key={title}
-                    className="group flex min-h-[21rem] flex-col items-center rounded-[2rem] border border-[#CFDFE2] bg-white p-7 text-center shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg"
+                    className="group flex min-h-[21rem] flex-col items-center rounded-[2rem] border border-white/85 bg-white/88 p-7 text-center shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
                   >
                     <h3 className="text-2xl font-black text-[#073A3B]">{title}</h3>
                     <div className="mt-7 flex size-22 items-center justify-center rounded-3xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] shadow-xs transition-all duration-300 group-hover:scale-105 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
@@ -424,6 +542,37 @@ export default function AboutPage() {
             </section>
           </Reveal>
 
+          {/* Câu hỏi thường gặp chuẩn SEO FAQPage */}
+          <Reveal>
+            <section className="pt-16 sm:pt-20" aria-labelledby="about-faq-title">
+              <SectionBand
+                headingId="about-faq-title"
+                label="Giải đáp nhanh"
+                title="Câu hỏi thường gặp về Trovio"
+                description="Tổng hợp những thắc mắc phổ biến về dữ liệu tuyển sinh, quyền riêng tư và cách sử dụng các công cụ định hướng."
+              />
+              <div className="mx-auto mt-8 max-w-4xl space-y-3">
+                {aboutFaqs.map((faq) => (
+                  <details
+                    key={faq.question}
+                    className="group rounded-2xl border border-white/85 bg-white/88 px-5 py-4 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-colors open:border-[#57D061] open:bg-[#F7FFF0]/95"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-[#073A3B] sm:text-base">
+                      <h3>{faq.question}</h3>
+                      <LuChevronDown
+                        className="size-4 shrink-0 text-[#0F4F50] transition-transform duration-200 group-open:rotate-180"
+                        aria-hidden
+                      />
+                    </summary>
+                    <p className="mt-3 border-t border-[#E8F1F2] pt-3 text-sm leading-7 text-slate-700">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          </Reveal>
+
           {/* Final CTA Banner */}
           <section className="pt-16 sm:pt-20">
             <div className="relative overflow-hidden rounded-[2rem] border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#0A3132] px-6 py-10 text-white shadow-[0_24px_60px_rgba(7,58,59,0.25)] sm:px-10 sm:py-12">
@@ -459,6 +608,11 @@ export default function AboutPage() {
           </section>
         </main>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd).replace(/</g, "\\u003c") }}
+      />
     </div>
   );
 }

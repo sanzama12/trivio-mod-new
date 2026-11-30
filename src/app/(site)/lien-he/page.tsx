@@ -4,7 +4,10 @@ import Link from "next/link";
 import {
   LuArrowRight,
   LuArrowUpRight,
+  LuBadgeCheck,
   LuBookOpen,
+  LuChevronDown,
+  LuCircleAlert,
   LuCircleHelp,
   LuClock3,
   LuHandHeart,
@@ -12,18 +15,103 @@ import {
   LuMail,
   LuMapPin,
   LuNavigation,
+  LuSparkles,
 } from "react-icons/lu";
+import { Breadcrumb } from "@/components/ui/misc";
 import { EnterpriseContactForm } from "@/components/contact/contact-form";
 import { DonateLoadingBar } from "@/components/donate/donate-loading-bar";
 import { siteContact } from "@/lib/site-contact";
 
+/* ─── SEO Metadata ─── */
 export const metadata: Metadata = {
-  title: "Liên hệ",
-  description: "Thông tin liên hệ, bản đồ và kênh gửi câu hỏi góp ý về tuyển sinh cùng các công cụ của Trovio.",
+  title: "Liên hệ — Trovio | Gửi câu hỏi, góp ý & hợp tác tuyển sinh",
+  description:
+    "Liên hệ Trovio — kênh hỗ trợ tra cứu tuyển sinh đại học, gửi câu hỏi điểm chuẩn, chọn ngành, đối chiếu giao dịch ủng hộ hoặc đề xuất hợp tác dữ liệu giáo dục.",
+  keywords: [
+    "liên hệ Trovio",
+    "hỗ trợ tuyển sinh đại học",
+    "gửi câu hỏi điểm chuẩn",
+    "hợp tác giáo dục",
+    "tra cứu ngành học",
+    "RIASEC tư vấn hướng nghiệp",
+  ],
+  alternates: { canonical: "/lien-he" },
+  openGraph: {
+    title: "Liên hệ — Trovio | Gửi câu hỏi, góp ý & hợp tác",
+    description:
+      "Gửi câu hỏi, góp ý hoặc đề xuất hợp tác tuyển sinh. Trovio phản hồi trong 24 giờ làm việc qua email hoặc trợ lý AI 24/7.",
+    url: "/lien-he",
+    type: "website",
+  },
 };
 
 const MAP_QUERY_URL = "https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City,+Vietnam";
 const MAP_EMBED_URL = "https://maps.google.com/maps?q=Ho%20Chi%20Minh%20City%2C%20Vietnam&t=&z=13&ie=UTF8&iwloc=&output=embed";
+
+/* ─── FAQ chuẩn SEO ─── */
+const contactFaqs = [
+  {
+    question: "Trovio phản hồi email trong bao lâu?",
+    answer:
+      "Email gửi qua form liên hệ hoặc trực tiếp đến hộp thư hỗ trợ được phản hồi trong 24 giờ làm việc (Thứ 2 – Thứ 7, 08:00 – 21:00 giờ Việt Nam). Ngoài giờ hành chính, trợ lý AI trên nền tảng vẫn hỗ trợ tra cứu 24/7.",
+  },
+  {
+    question: "Tôi cần hỗ trợ đối chiếu giao dịch ủng hộ thì liên hệ ở đâu?",
+    answer:
+      "Chọn mục \"Ủng hộ & chuyển khoản\" trong form bên dưới và ghi mã tham chiếu giao dịch. Đội ngũ sẽ tra cứu và phản hồi trạng thái chuyển khoản qua email bạn cung cấp.",
+  },
+  {
+    question: "Doanh nghiệp hoặc trường đại học muốn hợp tác dữ liệu tuyển sinh thì bắt đầu từ đâu?",
+    answer:
+      "Chuyển sang tab \"Doanh nghiệp & Đối tác\" trong form liên hệ, chọn lĩnh vực phù hợp (API điểm chuẩn, số hóa đề án, ngày hội hướng nghiệp…) và mô tả ngắn nhu cầu. Trovio sẽ phản hồi đề xuất hợp tác trong 2 ngày làm việc.",
+  },
+  {
+    question: "Trovio có đường dây nóng hoặc số điện thoại tư vấn không?",
+    answer:
+      "Hiện tại Trovio hỗ trợ qua email và trợ lý AI trực tuyến. Chưa có tổng đài điện thoại — toàn bộ tra cứu điểm chuẩn, chọn ngành và trắc nghiệm RIASEC đều thao tác miễn phí trực tiếp trên nền tảng.",
+  },
+];
+
+/* ─── JSON-LD ─── */
+const contactJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: "Liên hệ Trovio",
+    description: "Kênh hỗ trợ tra cứu tuyển sinh đại học, gửi câu hỏi và đề xuất hợp tác dữ liệu giáo dục.",
+    url: "https://trovio.vn/lien-he",
+    mainEntity: {
+      "@type": "Organization",
+      name: "Trovio",
+      url: "https://trovio.vn",
+      email: "support@trovio.vn",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "support@trovio.vn",
+        availableLanguage: "Vietnamese",
+        areaServed: "VN",
+      },
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: "https://trovio.vn/" },
+      { "@type": "ListItem", position: 2, name: "Liên hệ", item: "https://trovio.vn/lien-he" },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: contactFaqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  },
+];
 
 export default function ContactPage() {
   const contactCards = [
@@ -55,100 +143,94 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="bg-white text-slate-900">
-      <DonateLoadingBar />
-
-      {/* Centered Atmospheric Hero Banner */}
-      <section
-        aria-labelledby="contact-title"
-        className="relative flex min-h-[210px] items-center justify-center overflow-hidden bg-[#073A3B] py-12 text-center sm:min-h-[245px] sm:py-16"
-      >
+    <div className="relative isolate min-h-screen bg-[#f4fbfb] text-slate-900">
+      {/* Ảnh nền huyền ảo toàn trang */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <Image
-          src="/images/about/students-guidance.webp"
-          alt="Không gian tư vấn và đồng hành học tập cùng Trovio"
+          src="/images/about/about-ethereal-bg.jpg"
+          alt=""
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center opacity-25"
+          className="object-cover object-center opacity-80"
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#073A3B]/80 via-[#0F4F50]/75 to-[#073A3B]/95"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[520px] -translate-x-1/2 rounded-full bg-[#57D061]/20 blur-3xl"
-        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-[#f4fbfb]/35 to-white/55" />
+      </div>
 
-        <div className="container-page relative z-10 animate-donate-enter">
+      <DonateLoadingBar />
+      <div className="h-1.5 bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#FF6531]" aria-hidden />
+
+      {/* Breadcrumb */}
+      <div className="container-page pt-6">
+        <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Liên hệ" }]} />
+      </div>
+
+      {/* Hero Section — compact, centered */}
+      <section aria-labelledby="contact-h1" className="container-page pt-10 pb-2 sm:pt-14">
+        <header className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9F7CE] bg-[#E8FAE8]/90 px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase backdrop-blur-xs">
+            <LuSparkles className="size-3.5" aria-hidden /> Kết nối với Trovio
+          </span>
           <h1
-            id="contact-title"
-            className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[50px]"
+            id="contact-h1"
+            className="mt-4 text-3xl leading-[1.2] font-extrabold tracking-tight text-[#073A3B] sm:text-4xl lg:text-[42px]"
           >
-            Liên hệ
+            Liên hệ — Gửi câu hỏi, góp ý & hợp tác tuyển sinh
           </h1>
-          <nav
-            aria-label="Đường dẫn"
-            className="mt-3.5 inline-flex items-center justify-center gap-2 text-xs font-medium text-[#D6F5E3] sm:text-sm"
-          >
-            <Link href="/" className="transition-colors hover:text-[#96D962]">
-              Trang chủ
-            </Link>
-            <span aria-hidden="true" className="text-white/40">/</span>
-            <span aria-current="page" className="font-bold text-[#96D962]">
-              Liên hệ
-            </span>
-          </nav>
-        </div>
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-slate-600 sm:text-base">
+            Có thắc mắc về điểm chuẩn, chọn ngành, tài khoản hay muốn đề xuất hợp tác dữ liệu?
+            Điền form hoặc gửi email trực tiếp — Trovio phản hồi trong 24 giờ làm việc.
+          </p>
+        </header>
       </section>
 
-      {/* Main 2-Column Section: Thông tin liên hệ + Form (Trái) & Bản đồ + Hỗ trợ (Phải) */}
-      <section className="relative bg-gradient-to-b from-[#F3F9FA] via-white to-white py-12 sm:py-16">
-        <div className="container-page">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-12">
-            {/* Left Column: Thông tin liên hệ 2x2 + Form gửi thắc mắc */}
-            <div className="animate-donate-enter grid min-w-0 gap-10">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#57D061] ring-4 ring-[#E8FAE8]" aria-hidden="true" />
-                  <span className="text-xs font-extrabold tracking-wider text-[#287E29] uppercase">Kết nối trực tiếp</span>
-                </div>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#073A3B] sm:text-3xl">
-                  Thông tin liên hệ
-                </h2>
+      {/* Main Content */}
+      <main className="container-page pb-20">
+        {/* Thông tin liên hệ — 4 cards */}
+        <section className="pt-10 sm:pt-12" aria-labelledby="contact-info-title">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#57D061] ring-4 ring-[#E8FAE8]" aria-hidden="true" />
+            <h2 id="contact-info-title" className="text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
+              Kết nối trực tiếp
+            </h2>
+          </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
-                  {contactCards.map(({ icon: Icon, title, line1, line2, href }) => (
-                    <div
-                      key={title}
-                      className="group flex items-start gap-4 rounded-[20px] border border-[#CFDFE2] bg-white p-4 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#57D061] hover:shadow-md"
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {contactCards.map(({ icon: Icon, title, line1, line2, href }) => (
+              <div
+                key={title}
+                className="group flex items-start gap-4 rounded-[20px] border border-white/85 bg-white/88 p-5 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#57D061] hover:bg-white hover:shadow-md"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:scale-105 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-extrabold text-[#073A3B]">{title}</h3>
+                  {href ? (
+                    <a
+                      href={href}
+                      className="mt-1 block text-sm font-bold break-all text-[#287E29] transition-colors hover:text-[#073A3B] hover:underline"
                     >
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:scale-105 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
-                        <Icon className="h-5 w-5" aria-hidden />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-extrabold text-[#073A3B]">{title}</h3>
-                        {href ? (
-                          <a
-                            href={href}
-                            className="mt-1 block text-sm font-bold break-all text-[#287E29] transition-colors hover:text-[#073A3B] hover:underline"
-                          >
-                            {line1}
-                          </a>
-                        ) : (
-                          <p className="mt-1 text-sm font-medium text-slate-700">{line1}</p>
-                        )}
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{line2}</p>
-                      </div>
-                    </div>
-                  ))}
+                      {line1}
+                    </a>
+                  ) : (
+                    <p className="mt-1 text-sm font-medium text-slate-700">{line1}</p>
+                  )}
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{line2}</p>
                 </div>
               </div>
+            ))}
+          </div>
+        </section>
 
-              {/* Form gửi thắc mắc cho chúng tôi */}
+        {/* 2-Column: Form + Map/Help */}
+        <section className="pt-12 sm:pt-14">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-12">
+            {/* Left: Form gửi thắc mắc */}
+            <div className="grid min-w-0 gap-10">
               <div
                 id="gui-thac-mac"
-                className="rounded-[20px] border border-[#CFDFE2] bg-white p-6 shadow-[0_18px_46px_rgba(7,58,59,0.06)] sm:p-8"
+                className="rounded-[24px] border border-white/80 bg-white/85 p-6 shadow-[0_14px_38px_rgba(7,58,59,0.06)] ring-1 ring-[#CFDFE2]/80 backdrop-blur-md sm:p-8"
               >
                 <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
                   Gửi thắc mắc cho chúng tôi
@@ -157,16 +239,16 @@ export default function ContactPage() {
                   Nếu bạn có thắc mắc về ngành học, điểm chuẩn, tài khoản hoặc cần đối chiếu khoản ủng hộ, hãy gửi lời
                   nhắn cho Trovio nhé!
                 </p>
-
                 <div className="mt-6">
                   <EnterpriseContactForm />
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Bản đồ trực quan + Card Trung tâm hỗ trợ */}
-            <div className="animate-donate-enter grid min-w-0 gap-6 lg:sticky lg:top-24">
-              <div className="relative overflow-hidden rounded-[20px] border border-[#CFDFE2] bg-[#F3F9FA] shadow-[0_20px_50px_rgba(7,58,59,0.1)]">
+            {/* Right: Map + Help panel */}
+            <div className="grid min-w-0 gap-6 lg:sticky lg:top-24">
+              {/* Map */}
+              <div className="relative overflow-hidden rounded-[24px] border border-white/80 bg-white/60 shadow-[0_20px_50px_rgba(7,58,59,0.1)] ring-1 ring-[#CFDFE2]/80 backdrop-blur-md">
                 <div className="relative h-[360px] w-full sm:h-[440px]">
                   <iframe
                     title="Bản đồ khu vực hỗ trợ Trovio tại TP. Hồ Chí Minh"
@@ -177,7 +259,7 @@ export default function ContactPage() {
                   />
                 </div>
 
-                {/* Floating Address Overlay Card */}
+                {/* Floating Address Overlay */}
                 <div className="top-4 left-4 z-10 m-3 rounded-xl border border-[#CFDFE2] bg-white/95 p-4 shadow-lg backdrop-blur-md sm:absolute sm:m-0 sm:max-w-[300px]">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8FAE8] px-2.5 py-0.5 text-[11px] font-extrabold text-[#287E29]">
                     <LuMapPin className="h-3 w-3 text-[#287E29]" aria-hidden /> Văn phòng điều phối
@@ -200,9 +282,10 @@ export default function ContactPage() {
                 </div>
               </div>
 
+              {/* Help Panel */}
               <aside
                 aria-labelledby="help-panel-title"
-                className="relative overflow-hidden rounded-[20px] border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#0A3132] p-6 text-white shadow-[0_18px_42px_rgba(7,58,59,0.2)] sm:p-7"
+                className="relative overflow-hidden rounded-[24px] border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#0A3132] p-6 text-white shadow-[0_18px_42px_rgba(7,58,59,0.2)] sm:p-7"
               >
                 <div
                   aria-hidden="true"
@@ -232,15 +315,72 @@ export default function ContactPage() {
               </aside>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Bottom Quick Channels Strip */}
-      <section aria-labelledby="channels-title" className="border-t border-[#CFDFE2] bg-[#F3F9FA] py-12 sm:py-16">
-        <div className="container-page">
+        {/* FAQ chuẩn SEO */}
+        <section className="pt-16 sm:pt-20" aria-labelledby="contact-faq-title">
+          <header className="mx-auto flex max-w-2xl flex-col items-center">
+            <div className="rounded-t-xl border border-b-0 border-[#57D061] bg-[#E8FAE8] px-4 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
+              Giải đáp nhanh
+            </div>
+            <div className="flex w-full items-center gap-4 border-t-2 border-[#073A3B] pt-4">
+              <h2
+                id="contact-faq-title"
+                className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#073A3B] uppercase sm:text-4xl"
+              >
+                Câu hỏi thường gặp
+              </h2>
+            </div>
+            <p className="mx-auto mt-3 max-w-3xl text-center text-sm leading-7 text-slate-600 sm:text-base">
+              Tổng hợp những thắc mắc phổ biến về cách liên hệ, thời gian phản hồi và hợp tác với Trovio.
+            </p>
+          </header>
+
+          <div className="mx-auto mt-8 max-w-4xl space-y-3">
+            {contactFaqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="group rounded-2xl border border-white/85 bg-white/88 px-5 py-4 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-colors open:border-[#57D061] open:bg-[#F7FFF0]/95"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-[#073A3B] sm:text-base">
+                  <h3>{faq.question}</h3>
+                  <LuChevronDown
+                    className="size-4 shrink-0 text-[#0F4F50] transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <p className="mt-3 border-t border-[#E8F1F2] pt-3 text-sm leading-7 text-slate-700">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Lưu ý quan trọng */}
+        <section className="pt-12 sm:pt-14">
+          <div className="grid gap-4 rounded-2xl border border-[#FCD9C4] bg-[#FFF8F4]/90 p-5 shadow-xs backdrop-blur-sm sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-[#FF6531] text-white">
+              <LuCircleAlert className="size-6" aria-hidden />
+            </div>
+            <div>
+              <h3 className="font-black text-[#073A3B]">Lưu ý khi liên hệ</h3>
+              <p className="mt-1 text-sm leading-6 text-slate-700">
+                Trovio không phải cổng đăng ký xét tuyển chính thức. Các thông tin điểm chuẩn, học phí và chỉ tiêu có
+                thể thay đổi sau thời điểm cập nhật. Vui lòng đối chiếu với nguồn công bố của trường trước khi ra quyết
+                định.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Quick Channels */}
+        <section aria-labelledby="channels-title" className="pt-16 sm:pt-20">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-extrabold tracking-wider text-[#287E29] uppercase">Các kênh tra cứu nhanh</span>
+              <span className="text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
+                Các kênh tra cứu nhanh
+              </span>
               <h2 id="channels-title" className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#073A3B]">
                 Đến đúng nơi bạn cần
               </h2>
@@ -256,7 +396,7 @@ export default function ContactPage() {
           <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
             <Link
               href="/tro-giup"
-              className="group rounded-[20px] border border-[#CFDFE2] bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg"
+              className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
             >
               <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
                 <LuCircleHelp className="h-5 w-5" aria-hidden />
@@ -272,7 +412,7 @@ export default function ContactPage() {
 
             <Link
               href="/ung-ho/lich-su"
-              className="group rounded-[20px] border border-[#CFDFE2] bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg"
+              className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
             >
               <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
                 <LuHandHeart className="h-5 w-5" aria-hidden />
@@ -288,7 +428,7 @@ export default function ContactPage() {
 
             <Link
               href="/chuong-trinh"
-              className="group rounded-[20px] border border-[#CFDFE2] bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:shadow-lg"
+              className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
             >
               <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
                 <LuBookOpen className="h-5 w-5" aria-hidden />
@@ -302,8 +442,48 @@ export default function ContactPage() {
               </span>
             </Link>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* Final CTA Banner */}
+        <section className="pt-16 sm:pt-20">
+          <div className="relative overflow-hidden rounded-[2rem] border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#0A3132] px-6 py-10 text-white shadow-[0_24px_60px_rgba(7,58,59,0.25)] sm:px-10 sm:py-12">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#57D061]/25 blur-3xl"
+            />
+            <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#57D061]/40 bg-[#57D061]/15 px-3.5 py-1 text-xs font-bold text-[#96D962]">
+                  <LuBadgeCheck className="size-4 text-[#96D962]" aria-hidden /> Miễn phí — không cần đăng ký
+                </div>
+                <h2 className="mt-3.5 max-w-3xl text-2xl font-black tracking-tight sm:text-3xl">
+                  Khám phá ngay trước khi hỏi — điểm chuẩn, chọn ngành & trắc nghiệm RIASEC đều sẵn sàng.
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/chuong-trinh"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-6 text-sm font-extrabold text-[#073A3B] shadow-[0_10px_28px_rgba(87,208,97,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#49BA52]"
+                >
+                  Tìm chương trình <LuArrowRight className="size-4" aria-hidden />
+                </Link>
+                <Link
+                  href="/gioi-thieu"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-all duration-200 hover:border-white/50 hover:bg-white/20"
+                >
+                  Về Trovio
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
+      />
     </div>
   );
 }

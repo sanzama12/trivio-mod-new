@@ -165,9 +165,9 @@ export function AboutBannerCenter() {
         </button>
       </div>
 
-      <h1 id="about-key-title" className="sr-only">
-        Giới thiệu về Trovio
-      </h1>
+      <h2 id="about-key-title" className="sr-only">
+        Không gian hoạt động học tập và hướng nghiệp cùng Trovio
+      </h2>
     </section>
   );
 }
