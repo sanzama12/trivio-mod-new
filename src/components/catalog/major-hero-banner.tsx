@@ -2,21 +2,23 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   LuBookOpen,
   LuCheck,
   LuChevronDown,
   LuCoins,
+  LuGraduationCap,
   LuLayers,
   LuMapPin,
   LuRotateCcw,
   LuSearch,
   LuX,
 } from "react-icons/lu";
-import type { Combo, MajorGroup, Region } from "@/domain/types";
+import type { Combo, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
 import {
   REGION_LABELS,
+  SCHOOL_TYPE_LABELS,
   TUITION_RANGES,
   serializeProgramFilters,
   type ProgramFilters,
@@ -28,8 +30,28 @@ interface MajorHeroBannerProps {
   filters: ProgramFilters;
   groups: MajorGroup[];
   combos: Combo[];
+  subjects: Subject[];
   totalMajors?: number;
 }
+
+const REGION_DESCRIPTIONS: Record<Region, string> = {
+  bac: "Hà Nội & các tỉnh phía Bắc",
+  trung: "Đà Nẵng, Huế & Miền Trung",
+  nam: "TP.HCM & các tỉnh phía Nam",
+};
+
+const SCHOOL_TYPE_DISPLAY: Record<SchoolType, { label: string; desc: string }> = {
+  "cong-lap": { label: "Trường công lập", desc: "Học phí theo khung Nhà nước" },
+  "tu-thuc": { label: "Trường tư thục", desc: "Đa dạng học bổng & chương trình" },
+  "quoc-te": { label: "Trường quốc tế", desc: "Liên kết & chuẩn đào tạo quốc tế" },
+};
+
+const TUITION_DISPLAY: Record<TuitionRange, string> = {
+  "duoi-15": "Dưới 15 triệu đồng / năm",
+  "15-30": "Từ 15 – 30 triệu đồng / năm",
+  "30-50": "Từ 30 – 50 triệu đồng / năm",
+  "tren-50": "Trên 50 triệu đồng / năm",
+};
 
 function PixelStar({ className }: { className?: string }) {
   return (
@@ -58,14 +80,28 @@ function PixelSparkle({ className }: { className?: string }) {
   );
 }
 
-export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorHeroBannerProps) {
+export function MajorHeroBanner({ filters, groups, combos, subjects, totalMajors }: MajorHeroBannerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
   const [query, setQuery] = useState(filters.q ?? "");
-  const [activeDropdown, setActiveDropdown] = useState<"group" | "region" | "combo" | "tuition" | null>(null);
+  const [activeDropdown, setActiveDropdown] = useState<"group" | "region" | "type" | "combo" | "tuition" | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
+
+  const formatComboSubjects = useCallback(
+    (subjectIds: readonly string[], mode: "name" | "short" = "name") =>
+      subjectIds
+        .map((id) => {
+          const s = subjectMap.get(id);
+          if (!s) return id;
+          return mode === "short" ? s.short : s.name;
+        })
+        .join(" · "),
+    [subjectMap],
+  );
 
   useEffect(() => {
     setQuery(filters.q ?? "");
@@ -121,6 +157,12 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
     applyPatch({ regions: next.length ? next : undefined });
   };
 
+  const toggleType = (t: SchoolType) => {
+    const current = filters.types ?? [];
+    const next = current.includes(t) ? current.filter((item) => item !== t) : [...current, t];
+    applyPatch({ types: next.length ? next : undefined });
+  };
+
   const toggleCombo = (code: string) => {
     const current = filters.combos ?? [];
     const next = current.includes(code) ? current.filter((c) => c !== code) : [...current, code];
@@ -146,19 +188,30 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
         ? REGION_LABELS[filters.regions![0]]
         : `${filters.regions!.length} khu vực`;
 
-  const comboLabel =
-    (filters.combos?.length ?? 0) === 0
-      ? "Tổ hợp môn"
-      : filters.combos!.length === 1
-        ? filters.combos![0]
-        : `${filters.combos!.length} tổ hợp`;
+  const typeLabel =
+    (filters.types?.length ?? 0) === 0
+      ? "Loại trường"
+      : filters.types!.length === 1
+        ? SCHOOL_TYPE_DISPLAY[filters.types![0]].label
+        : `${filters.types!.length} loại trường`;
 
-  const tuitionLabel = filters.tuition ? TUITION_RANGES[filters.tuition].label : "Học phí";
+  const comboLabel = (() => {
+    const selected = filters.combos ?? [];
+    if (selected.length === 0) return "Tổ hợp xét tuyển";
+    if (selected.length === 1) {
+      const c = combos.find((item) => item.code === selected[0]);
+      return c ? `${c.code} (${formatComboSubjects(c.subjects, "short")})` : selected[0];
+    }
+    return `${selected.length} tổ hợp (${selected.slice(0, 2).join(", ")}${selected.length > 2 ? "…" : ""})`;
+  })();
+
+  const tuitionLabel = filters.tuition ? TUITION_RANGES[filters.tuition].label : "Mức học phí";
 
   const hasAnyFilter =
     Boolean(filters.q) ||
     Boolean(filters.groups?.length) ||
     Boolean(filters.regions?.length) ||
+    Boolean(filters.types?.length) ||
     Boolean(filters.combos?.length) ||
     Boolean(filters.tuition);
 
@@ -175,7 +228,7 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-r from-[#073A3B] via-[#073A3B]/90 to-transparent lg:w-[62%]"
+          className="absolute inset-0 bg-gradient-to-r from-[#073A3B] via-[#073A3B]/92 to-transparent lg:w-[68%]"
         />
         <div
           aria-hidden
@@ -205,7 +258,7 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
       </div>
 
       <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-5">
-        <div className="flex flex-col justify-center lg:col-span-8">
+        <div className="flex flex-col justify-center lg:col-span-9">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[34px]">
               Tìm ngành học{" "}
@@ -233,7 +286,7 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                 name="q"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tên ngành hoặc mã ngành, VD: Công nghệ thông tin, 7480201, Y khoa…"
+                placeholder="Nhập tên ngành hoặc mã ngành, VD: Công nghệ thông tin, 7480201, Y khoa…"
                 className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm sm:text-base font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none"
               />
 
@@ -260,9 +313,9 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
               </button>
             </form>
 
-            {/* 4 nút lọc nhanh đồng bộ với /truong */}
+            {/* 5 nút lọc chuẩn nghiệp vụ tuyển sinh */}
             <div className="relative mt-2.5 flex flex-wrap items-center gap-2">
-              {/* 1. Filter Nhóm ngành */}
+              {/* 1. Nhóm ngành đào tạo */}
               <div className="static md:relative">
                 <button
                   type="button"
@@ -271,25 +324,39 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
                     filters.groups?.length
                       ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100",
+                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
                   )}
                 >
-                  <LuLayers className="size-3.5" />
+                  <LuLayers className="size-3.5 shrink-0" />
                   <span>{groupLabel}</span>
                   <LuChevronDown
                     className={cn(
-                      "size-3.5 transition-transform duration-200",
+                      "size-3.5 shrink-0 transition-transform duration-200",
                       activeDropdown === "group" && "rotate-180",
                     )}
                   />
                 </button>
 
                 {activeDropdown === "group" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
-                    <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
-                      ✦ Nhóm ngành đào tạo
-                    </p>
-                    <div className="max-h-64 overflow-y-auto">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-80 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                    <div className="flex items-center justify-between border-b border-slate-100 px-2.5 pb-2">
+                      <div>
+                        <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                          Nhóm ngành đào tạo
+                        </p>
+                        <p className="text-[11px] text-slate-500">Có thể chọn nhiều nhóm ngành</p>
+                      </div>
+                      {filters.groups?.length ? (
+                        <button
+                          type="button"
+                          onClick={() => applyPatch({ groups: undefined })}
+                          className="cursor-pointer text-[11px] font-bold text-rose-600 hover:underline"
+                        >
+                          Bỏ chọn
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5 max-h-64 space-y-1 overflow-y-auto pr-1">
                       {groups.map((g) => {
                         const isSelected = filters.groups?.includes(g.id);
                         return (
@@ -298,14 +365,14 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                             type="button"
                             onClick={() => toggleGroup(g.id)}
                             className={cn(
-                              "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm transition-colors",
                               isSelected
-                                ? "bg-amber-100 text-slate-900 font-black"
-                                : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                                ? "bg-[#E8FAE8] font-bold text-[#073A3B]"
+                                : "font-medium text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
                             )}
                           >
                             <span>{g.name}</span>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-slate-950" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
                           </button>
                         );
                       })}
@@ -314,57 +381,7 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                 )}
               </div>
 
-              {/* 2. Filter Khu vực trường */}
-              <div className="static md:relative">
-                <button
-                  type="button"
-                  onClick={() => setActiveDropdown((prev) => (prev === "region" ? null : "region"))}
-                  className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
-                    filters.regions?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100",
-                  )}
-                >
-                  <LuMapPin className="size-3.5" />
-                  <span>{regionLabel}</span>
-                  <LuChevronDown
-                    className={cn(
-                      "size-3.5 transition-transform duration-200",
-                      activeDropdown === "region" && "rotate-180",
-                    )}
-                  />
-                </button>
-
-                {activeDropdown === "region" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-52 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
-                    <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
-                      ✦ Khu vực có đào tạo
-                    </p>
-                    {(Object.keys(REGION_LABELS) as Region[]).map((reg) => {
-                      const isSelected = filters.regions?.includes(reg);
-                      return (
-                        <button
-                          key={reg}
-                          type="button"
-                          onClick={() => toggleRegion(reg)}
-                          className={cn(
-                            "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                            isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
-                              : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
-                          )}
-                        >
-                          <span>{REGION_LABELS[reg]}</span>
-                          {isSelected && <LuCheck className="size-4 shrink-0 text-slate-950" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Filter Tổ hợp môn */}
+              {/* 2. Tổ hợp môn xét tuyển */}
               <div className="static md:relative">
                 <button
                   type="button"
@@ -373,44 +390,70 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
                     filters.combos?.length
                       ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100",
+                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
                   )}
                 >
-                  <LuBookOpen className="size-3.5" />
+                  <LuBookOpen className="size-3.5 shrink-0" />
                   <span>{comboLabel}</span>
                   <LuChevronDown
                     className={cn(
-                      "size-3.5 transition-transform duration-200",
+                      "size-3.5 shrink-0 transition-transform duration-200",
                       activeDropdown === "combo" && "rotate-180",
                     )}
                   />
                 </button>
 
                 {activeDropdown === "combo" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-64 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
-                    <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
-                      ✦ Tổ hợp xét tuyển
-                    </p>
-                    <div className="max-h-64 overflow-y-auto">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-84 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                    <div className="flex items-center justify-between border-b border-slate-100 px-2.5 pb-2">
+                      <div>
+                        <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                          Tổ hợp môn xét tuyển
+                        </p>
+                        <p className="text-[11px] text-slate-500">Ngành có trường xét ít nhất 1 tổ hợp đã chọn</p>
+                      </div>
+                      {filters.combos?.length ? (
+                        <button
+                          type="button"
+                          onClick={() => applyPatch({ combos: undefined })}
+                          className="cursor-pointer text-[11px] font-bold text-rose-600 hover:underline"
+                        >
+                          Bỏ chọn
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5 max-h-72 space-y-1 overflow-y-auto pr-1">
                       {combos.map((c) => {
                         const isSelected = filters.combos?.includes(c.code);
+                        const subjectsText = formatComboSubjects(c.subjects, "name");
                         return (
                           <button
                             key={c.code}
                             type="button"
                             onClick={() => toggleCombo(c.code)}
                             className={cn(
-                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
+                              "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors",
                               isSelected
-                                ? "bg-amber-100 text-slate-900 font-black"
-                                : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                                ? "bg-[#E8FAE8] text-[#073A3B]"
+                                : "text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
                             )}
                           >
-                            <span className="truncate">
-                              <strong className="font-mono">{c.code}</strong>{" "}
-                              <span className="text-xs font-normal text-slate-500">({c.subjects.join(", ")})</span>
-                            </span>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-slate-950" />}
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span
+                                className={cn(
+                                  "inline-flex min-w-[46px] shrink-0 items-center justify-center rounded-lg border px-2 py-0.5 font-mono text-xs font-extrabold",
+                                  isSelected
+                                    ? "border-[#41A336] bg-[#57D061] text-[#073A3B]"
+                                    : "border-[#CFDFE2] bg-[#F3F9FA] text-[#073A3B]",
+                                )}
+                              >
+                                {c.code}
+                              </span>
+                              <span className={cn("truncate text-xs sm:text-[13px]", isSelected ? "font-bold" : "font-medium")}>
+                                {subjectsText}
+                              </span>
+                            </div>
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
                           </button>
                         );
                       })}
@@ -419,7 +462,128 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                 )}
               </div>
 
-              {/* 4. Filter Học phí */}
+              {/* 3. Khu vực trường đào tạo */}
+              <div className="static md:relative">
+                <button
+                  type="button"
+                  onClick={() => setActiveDropdown((prev) => (prev === "region" ? null : "region"))}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    filters.regions?.length
+                      ? "bg-amber-100 text-slate-900"
+                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                  )}
+                >
+                  <LuMapPin className="size-3.5 shrink-0" />
+                  <span>{regionLabel}</span>
+                  <LuChevronDown
+                    className={cn(
+                      "size-3.5 shrink-0 transition-transform duration-200",
+                      activeDropdown === "region" && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {activeDropdown === "region" && (
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                    <div className="border-b border-slate-100 px-2.5 pb-2">
+                      <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                        Khu vực trường đào tạo
+                      </p>
+                      <p className="text-[11px] text-slate-500">Chọn vùng có trường tuyển sinh ngành</p>
+                    </div>
+                    <div className="mt-1.5 space-y-1">
+                      {(Object.keys(REGION_LABELS) as Region[]).map((reg) => {
+                        const isSelected = filters.regions?.includes(reg);
+                        return (
+                          <button
+                            key={reg}
+                            type="button"
+                            onClick={() => toggleRegion(reg)}
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors",
+                              isSelected
+                                ? "bg-[#E8FAE8] text-[#073A3B]"
+                                : "text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                            )}
+                          >
+                            <div>
+                              <span className={cn("block text-xs sm:text-sm", isSelected ? "font-bold" : "font-semibold")}>
+                                {REGION_LABELS[reg]}
+                              </span>
+                              <span className="block text-[11px] text-slate-500">{REGION_DESCRIPTIONS[reg]}</span>
+                            </div>
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 4. Loại hình trường đào tạo */}
+              <div className="static md:relative">
+                <button
+                  type="button"
+                  onClick={() => setActiveDropdown((prev) => (prev === "type" ? null : "type"))}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    filters.types?.length
+                      ? "bg-amber-100 text-slate-900"
+                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                  )}
+                >
+                  <LuGraduationCap className="size-3.5 shrink-0" />
+                  <span>{typeLabel}</span>
+                  <LuChevronDown
+                    className={cn(
+                      "size-3.5 shrink-0 transition-transform duration-200",
+                      activeDropdown === "type" && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {activeDropdown === "type" && (
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                    <div className="border-b border-slate-100 px-2.5 pb-2">
+                      <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                        Loại hình trường
+                      </p>
+                      <p className="text-[11px] text-slate-500">Lọc theo khối trường mở ngành</p>
+                    </div>
+                    <div className="mt-1.5 space-y-1">
+                      {(Object.keys(SCHOOL_TYPE_LABELS) as SchoolType[]).map((t) => {
+                        const isSelected = filters.types?.includes(t);
+                        const info = SCHOOL_TYPE_DISPLAY[t];
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => toggleType(t)}
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors",
+                              isSelected
+                                ? "bg-[#E8FAE8] text-[#073A3B]"
+                                : "text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                            )}
+                          >
+                            <div>
+                              <span className={cn("block text-xs sm:text-sm", isSelected ? "font-bold" : "font-semibold")}>
+                                {info.label}
+                              </span>
+                              <span className="block text-[11px] text-slate-500">{info.desc}</span>
+                            </div>
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 5. Mức học phí / năm */}
               <div className="static md:relative">
                 <button
                   type="button"
@@ -428,54 +592,61 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
                     filters.tuition
                       ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100",
+                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
                   )}
                 >
-                  <LuCoins className="size-3.5" />
+                  <LuCoins className="size-3.5 shrink-0" />
                   <span>{tuitionLabel}</span>
                   <LuChevronDown
                     className={cn(
-                      "size-3.5 transition-transform duration-200",
+                      "size-3.5 shrink-0 transition-transform duration-200",
                       activeDropdown === "tuition" && "rotate-180",
                     )}
                   />
                 </button>
 
                 {activeDropdown === "tuition" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-56 max-w-full md:right-0 md:left-auto md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
-                    <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
-                      ✦ Mức học phí / năm
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setTuition(undefined)}
-                      className={cn(
-                        "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                        !filters.tuition ? "bg-amber-100 text-slate-900 font-black" : "text-slate-700 hover:bg-primary-50",
-                      )}
-                    >
-                      <span>Tất cả mức học phí</span>
-                      {!filters.tuition && <LuCheck className="size-4 text-slate-950" />}
-                    </button>
-                    {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((r) => {
-                      const isSelected = filters.tuition === r;
-                      return (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setTuition(r)}
-                          className={cn(
-                            "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                            isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
-                              : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
-                          )}
-                        >
-                          <span>{TUITION_RANGES[r].label}</span>
-                          {isSelected && <LuCheck className="size-4 shrink-0 text-slate-950" />}
-                        </button>
-                      );
-                    })}
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:right-0 md:left-auto md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                    <div className="border-b border-slate-100 px-2.5 pb-2">
+                      <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                        Học phí tham khảo / năm
+                      </p>
+                      <p className="text-[11px] text-slate-500">Tính theo mức công bố của chương trình</p>
+                    </div>
+                    <div className="mt-1.5 space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => setTuition(undefined)}
+                        className={cn(
+                          "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm transition-colors",
+                          !filters.tuition
+                            ? "bg-[#E8FAE8] font-bold text-[#073A3B]"
+                            : "font-medium text-slate-700 hover:bg-[#F3F9FA]",
+                        )}
+                      >
+                        <span>Tất cả mức học phí</span>
+                        {!filters.tuition && <LuCheck className="size-4 text-[#287E29]" />}
+                      </button>
+                      {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((r) => {
+                        const isSelected = filters.tuition === r;
+                        return (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setTuition(r)}
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm transition-colors",
+                              isSelected
+                                ? "bg-[#E8FAE8] font-bold text-[#073A3B]"
+                                : "font-medium text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                            )}
+                          >
+                            <span>{TUITION_DISPLAY[r]}</span>
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
@@ -490,6 +661,7 @@ export function MajorHeroBanner({ filters, groups, combos, totalMajors }: MajorH
                       q: undefined,
                       groups: undefined,
                       regions: undefined,
+                      types: undefined,
                       combos: undefined,
                       tuition: undefined,
                     });

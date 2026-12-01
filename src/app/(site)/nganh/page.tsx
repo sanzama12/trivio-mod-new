@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuSearchX } from "react-icons/lu";
-import { catalogService, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
+import { LuSearchX, LuX } from "react-icons/lu";
+import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
+import { REGION_LABELS, SCHOOL_TYPE_LABELS, TUITION_RANGES } from "@/services/program.filters";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
 import { MajorCard } from "@/components/catalog/major-card";
@@ -42,19 +43,62 @@ export default async function MajorsPage({ searchParams }: Props) {
     groups: sp.groups ?? sp.group,
     regions: sp.regions ?? sp.region,
     combos: sp.combos ?? sp.combo,
+    types: sp.types ?? sp.type,
   });
 
-  const [items, combos, groupDefs] = await Promise.all([
+  const [items, combos, subjects, groupDefs] = await Promise.all([
     programService.searchMajors(filters),
     catalogService.getCombos(),
+    catalogService.getSubjects(),
     catalogService.getGroups(),
   ]);
+
+  const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+  const comboLabel = (code: string) => {
+    const combo = combos.find((c) => c.code === code);
+    if (!combo) return `Tổ hợp ${code}`;
+    return `Tổ hợp ${combo.code} (${combo.subjects.map((id) => subjectMap.get(id) ?? id).join(" · ")})`;
+  };
 
   const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
   const start = (page - 1) * PAGE_SIZE;
   const pageItems = items.slice(start, start + PAGE_SIZE);
-  const href = (patch: Partial<typeof filters>) => `/nganh${serializeProgramFilters({ ...filters, ...patch })}`;
+  const href = (patch: Partial<typeof filters>) => `/nganh${serializeProgramFilters({ ...filters, ...patch, page: patch.page ?? undefined })}`;
+  const filtered = hasActiveFilters(filters);
+
+  const activeChips: { key: string; label: string; removeHref: string }[] = [
+    ...(filters.q ? [{ key: `q:${filters.q}`, label: `Từ khoá: “${filters.q}”`, removeHref: href({ q: undefined }) }] : []),
+    ...(filters.groups ?? []).map((id) => ({
+      key: `g:${id}`,
+      label: `Nhóm ngành: ${groupDefs.find((g) => g.id === id)?.name ?? id}`,
+      removeHref: href({ groups: filters.groups?.filter((x) => x !== id) }),
+    })),
+    ...(filters.combos ?? []).map((code) => ({
+      key: `c:${code}`,
+      label: comboLabel(code),
+      removeHref: href({ combos: filters.combos?.filter((x) => x !== code) }),
+    })),
+    ...(filters.regions ?? []).map((r) => ({
+      key: `r:${r}`,
+      label: `Khu vực: ${REGION_LABELS[r]}`,
+      removeHref: href({ regions: filters.regions?.filter((x) => x !== r) }),
+    })),
+    ...(filters.types ?? []).map((t) => ({
+      key: `t:${t}`,
+      label: `Loại trường: ${SCHOOL_TYPE_LABELS[t]}`,
+      removeHref: href({ types: filters.types?.filter((x) => x !== t) }),
+    })),
+    ...(filters.tuition
+      ? [
+          {
+            key: `tuition:${filters.tuition}`,
+            label: `Học phí: ${TUITION_RANGES[filters.tuition].label}`,
+            removeHref: href({ tuition: undefined }),
+          },
+        ]
+      : []),
+  ];
 
   const seoSections = [
     {
@@ -125,8 +169,29 @@ export default async function MajorsPage({ searchParams }: Props) {
       <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
       <div className="mx-auto max-w-[1440px] min-w-0 px-4 py-4 sm:px-6 md:py-5 lg:px-8">
         <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm ngành" }]} />
-        <MajorHeroBanner filters={filters} groups={groupDefs} combos={combos} totalMajors={items.length} />
+        <MajorHeroBanner filters={filters} groups={groupDefs} combos={combos} subjects={subjects} totalMajors={items.length} />
         <PersonalizedSuggestions query={filters.q} />
+
+        {filtered && activeChips.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#CFDFE2] bg-white px-4 py-2.5 shadow-2xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">Đang lọc:</span>
+              {activeChips.map((chip) => (
+                <Link
+                  key={chip.key}
+                  href={chip.removeHref}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3 py-1 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#d5f5d6]"
+                >
+                  <span>{chip.label}</span>
+                  <LuX className="size-3.5 text-[#287E29]" aria-hidden />
+                </Link>
+              ))}
+            </div>
+            <Link href="/nganh" className="text-xs font-bold text-rose-600 hover:underline">
+              Xoá tất cả bộ lọc
+            </Link>
+          </div>
+        )}
 
         <section aria-label="Kết quả tìm ngành" className="mt-5 min-w-0">
           {items.length === 0 ? (
