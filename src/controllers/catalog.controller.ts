@@ -53,6 +53,14 @@ export class CatalogController {
     return jsonWithTiming({ items }, CATALOG_CACHE_HEADERS, startedAt);
   }
 
+  static async compareMajors(req: NextRequest): Promise<Response> {
+    const startedAt = performance.now();
+    const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
+    if (ids.length === 0) return jsonWithTiming({ items: [] }, CATALOG_CACHE_HEADERS, startedAt);
+    const items = await catalogService.compareMajors(ids);
+    return jsonWithTiming({ items }, CATALOG_CACHE_HEADERS, startedAt);
+  }
+
   static async listMajors(req: NextRequest): Promise<Response> {
     const startedAt = performance.now();
     const sp = req.nextUrl.searchParams;

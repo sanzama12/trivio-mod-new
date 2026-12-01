@@ -8,8 +8,8 @@ import { firstLetterVi, matchesQuery } from "../lib/text";
 
 import { countBy } from '../lib/collections';
 
-import type { MajorGroupSummary, MajorListItem, SchoolCompareItem } from "../models/dtos";
-export type { MajorGroupSummary, MajorListItem, SchoolCompareItem };
+import type { MajorCompareItem, MajorGroupSummary, MajorListItem, SchoolCompareItem } from "../models/dtos";
+export type { MajorCompareItem, MajorGroupSummary, MajorListItem, SchoolCompareItem };
 
 export const catalogService = {
   async getDiscoveryPage(opts: { group?: string; q?: string; letter?: string } = {}) {
@@ -296,6 +296,146 @@ export const catalogService = {
         methods,
         cutoffsByYear,
         programs: programsFormatted,
+      });
+    }
+
+    return result;
+  },
+
+  /** So sánh từ 2 đến 4 ngành học chi tiết. */
+  async compareMajors(majorIds: string[]): Promise<MajorCompareItem[]> {
+    const safeIds = majorIds.slice(0, 4);
+    if (safeIds.length === 0) return [];
+
+    const [allMajors, allGroups, allSchools] = await Promise.all([
+      repositories.majors.findAll(),
+      repositories.majors.findGroups(),
+      repositories.schools.findAll(),
+    ]);
+    const majorMap = new Map(allMajors.map((m) => [m.id, m]));
+    const groupMap = new Map(allGroups.map((g) => [g.id, g]));
+    const schoolMap = new Map(allSchools.map((s) => [s.id, s]));
+    const defaultGroup: MajorGroup = { id: "khac", slug: "khac", name: "Khác", icon: "book", tone: "slate" };
+
+    const selected = safeIds
+      .map((id) => majorMap.get(id) ?? allMajors.find((m) => m.slug === id))
+      .filter((m): m is Major => !!m);
+
+    const programsByMajor = await Promise.all(selected.map((m) => repositories.programs.findByMajor(m.id)));
+    const result: MajorCompareItem[] = [];
+
+    for (const [index, major] of selected.entries()) {
+      const rawPrograms = programsByMajor[index];
+      const group = groupMap.get(major.groupId) ?? defaultGroup;
+
+      const tuitionMins = rawPrograms.map((p) => p.tuitionMin).filter((t) => t > 0);
+      const tuitionMaxs = rawPrograms.map((p) => p.tuitionMax).filter((t) => t > 0);
+      const tuitionMin = tuitionMins.length ? Math.min(...tuitionMins) : 0;
+      const tuitionMax = tuitionMaxs.length ? Math.max(...tuitionMaxs) : 0;
+
+      // Điểm chuẩn THPT chính thức gần nhất
+      const thptScores: number[] = [];
+      const hocbaScores: number[] = [];
+      const comboCounts = new Map<string, number>();
+      const yearScoresMap = new Map<number, number[]>();
+      const schoolsDict = new Map<
+        string,
+        {
+          id: string;
+          slug: string;
+          name: string;
+          shortName: string;
+          code: string;
+          region: Region;
+          type: SchoolType;
+          latestCutoff: number | null;
+          tuitionMin: number;
+          tuitionMax: number;
+        }
+      >();
+
+      for (const p of rawPrograms) {
+        const officialCutoffs = (p.cutoffs ?? []).filter((c) => !c.estimated && typeof c.score === "number" && c.score > 0);
+        const sortedCutoffs = [...officialCutoffs].sort((a, b) => b.year - a.year);
+        const latestThpt = sortedCutoffs[0]?.score ?? null;
+        if (latestThpt != null) thptScores.push(latestThpt);
+
+        for (const c of officialCutoffs) {
+          if (!yearScoresMap.has(c.year)) yearScoresMap.set(c.year, []);
+          yearScoresMap.get(c.year)!.push(c.score);
+        }
+
+        const hocbaCutoffs = (p.altCutoffs ?? [])
+          .filter((mc) => mc.method === "hocba" && !mc.estimated && typeof mc.score === "number" && mc.score > 0)
+          .sort((a, b) => b.year - a.year);
+        if (hocbaCutoffs[0]?.score != null) hocbaScores.push(hocbaCutoffs[0].score);
+
+        for (const code of p.combos ?? []) {
+          comboCounts.set(code, (comboCounts.get(code) ?? 0) + 1);
+        }
+
+        const school = schoolMap.get(p.schoolId);
+        if (school) {
+          const existing = schoolsDict.get(school.id);
+          if (!existing) {
+            schoolsDict.set(school.id, {
+              id: school.id,
+              slug: school.slug,
+              name: school.name,
+              shortName: school.shortName,
+              code: school.code,
+              region: school.region,
+              type: school.type,
+              latestCutoff: latestThpt,
+              tuitionMin: p.tuitionMin,
+              tuitionMax: p.tuitionMax,
+            });
+          } else {
+            if (latestThpt != null && (existing.latestCutoff == null || latestThpt > existing.latestCutoff)) {
+              existing.latestCutoff = latestThpt;
+            }
+            if (p.tuitionMin > 0 && (existing.tuitionMin === 0 || p.tuitionMin < existing.tuitionMin)) {
+              existing.tuitionMin = p.tuitionMin;
+            }
+            if (p.tuitionMax > existing.tuitionMax) {
+              existing.tuitionMax = p.tuitionMax;
+            }
+          }
+        }
+      }
+
+      const combos = Array.from(comboCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([code]) => code);
+
+      const cutoffsByYear = Array.from(yearScoresMap.entries())
+        .map(([year, scores]) => ({
+          year,
+          avgScore: Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100,
+          minScore: Math.min(...scores),
+          maxScore: Math.max(...scores),
+          count: scores.length,
+        }))
+        .sort((a, b) => a.year - b.year);
+
+      const schools = Array.from(schoolsDict.values()).sort(
+        (a, b) => (b.latestCutoff ?? 0) - (a.latestCutoff ?? 0),
+      );
+
+      result.push({
+        major,
+        group,
+        programCount: rawPrograms.length,
+        schoolCount: schools.length,
+        tuitionMin,
+        tuitionMax,
+        cutoffMin: thptScores.length ? Math.min(...thptScores) : null,
+        cutoffMax: thptScores.length ? Math.max(...thptScores) : null,
+        hocbaMin: hocbaScores.length ? Math.min(...hocbaScores) : null,
+        hocbaMax: hocbaScores.length ? Math.max(...hocbaScores) : null,
+        combos,
+        cutoffsByYear,
+        schools,
       });
     }
 

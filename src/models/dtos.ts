@@ -11,7 +11,9 @@ import type {
   Major,
   MajorGroup,
   Program,
+  Region,
   School,
+  SchoolType,
 } from "../domain/types";
 import type { ProgramFilters } from "../services/program.filters";
 
@@ -55,6 +57,33 @@ export interface SchoolCompareItem {
     combos: string[];
     methods: { name: string; tag: string }[];
     cutoffs: { year: number; score: number }[];
+  }[];
+}
+
+export interface MajorCompareItem {
+  major: Major;
+  group: MajorGroup;
+  programCount: number;
+  schoolCount: number;
+  tuitionMin: number;
+  tuitionMax: number;
+  cutoffMin: number | null;
+  cutoffMax: number | null;
+  hocbaMin: number | null;
+  hocbaMax: number | null;
+  combos: string[];
+  cutoffsByYear: { year: number; avgScore: number; minScore: number; maxScore: number; count: number }[];
+  schools: {
+    id: string;
+    slug: string;
+    name: string;
+    shortName: string;
+    code: string;
+    region: Region;
+    type: SchoolType;
+    latestCutoff: number | null;
+    tuitionMin: number;
+    tuitionMax: number;
   }[];
 }
 
@@ -178,6 +207,20 @@ export interface DonationRecord {
   updatedAt: string;
   paidAt: string | null;
   userId?: string | null;
+}
+
+export interface ExpiredDonationRecord {
+  id: string;
+  donorName: string;
+  donorEmail: string | null;
+  amount: number;
+  message: string | null;
+  orderInfo: string;
+  vnpTxnRef: string;
+  ipAddress: string | null;
+  userId: string | null;
+  createdAt: string;
+  expiredAt: string;
 }
 
 export interface DonationStats {

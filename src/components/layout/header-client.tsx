@@ -27,7 +27,7 @@ const COMPARE_ITEMS = [
     icon: LuBuilding2,
   },
   {
-    href: "/so-sanh?tab=chuong-trinh",
+    href: "/so-sanh?tab=nganh",
     label: "So sánh ngành",
     desc: "So sánh điểm chuẩn, học phí & tổ hợp",
     icon: LuGraduationCap,

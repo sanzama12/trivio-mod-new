@@ -7,6 +7,7 @@ import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
 import { MajorCard } from "@/components/catalog/major-card";
 import { MajorHeroBanner } from "@/components/catalog/major-hero-banner";
+import { MajorCompareBar, OpenMajorCompareButton } from "@/components/catalog/major-compare-actions";
 import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
@@ -193,7 +194,11 @@ export default async function MajorsPage({ searchParams }: Props) {
           </div>
         )}
 
-        <section aria-label="Kết quả tìm ngành" className="mt-5 min-w-0">
+        <div className="mt-3 flex items-center justify-end gap-3">
+          <OpenMajorCompareButton />
+        </div>
+
+        <section aria-label="Kết quả tìm ngành" className="mt-2 min-w-0">
           {items.length === 0 ? (
             <div className="rounded-2xl border-2 border-[#CFDFE2] bg-white">
               <EmptyState
@@ -238,6 +243,7 @@ export default async function MajorsPage({ searchParams }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </div>
+      <MajorCompareBar />
     </div>
   );
 }

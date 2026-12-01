@@ -2,71 +2,71 @@ import { config } from "dotenv";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
+import { databaseConnection } from "../tls";
 
 config({ path: ".env.local", quiet: true });
+
+const SQL_FILES = [
+  "01_schema_logic_algorithms.sql",
+  "02_reference_schools_majors.sql",
+  "03_programs_cutoffs_and_analytics.sql",
+] as const;
 
 async function setupDatabase() {
   const dbUrl = process.env.DATABASE_URL;
   if (!dbUrl) {
     console.error("❌ Không tìm thấy DATABASE_URL trong .env.local.");
-    console.log("👉 Vui lòng cấu hình DATABASE_URL trong file .env.local:");
-    console.log("   Ví dụ: DATABASE_URL=postgresql://postgres:password@localhost:5432/trovio");
     process.exit(1);
   }
 
-  const dumpPath = join(process.cwd(), "database", "dump_triovo_full.sql");
-  if (!existsSync(dumpPath)) {
-    console.error(`❌ Không tìm thấy file dump SQL: ${dumpPath}`);
-    console.log("👉 Vui lòng chạy lệnh: npm run db:dump trước.");
+  const root = process.cwd();
+  const paths = SQL_FILES.map((name) => join(root, "database", name));
+  const missing = paths.filter((p) => !existsSync(p));
+  if (missing.length > 0) {
+    console.error(`❌ Thiếu file SQL: ${missing.join(", ")}`);
+    console.log("👉 Vui lòng chạy lệnh: npm run db:dump để tạo đủ 3 file SQL trước.");
     process.exit(1);
   }
 
-  console.log("🚀 Bắt đầu thiết lập cơ sở dữ liệu TriOVO...");
+  console.log("🚀 Bắt đầu nạp 3 file SQL tổng hợp vào PostgreSQL...");
   console.log(`🔗 Chuỗi kết nối: ${dbUrl.replace(/:[^:@]+@/, ":***@")}`);
 
   const client = new Client({
-    connectionString: dbUrl,
-    ssl: dbUrl.includes("sslmode=require") || dbUrl.includes("neon.tech") || dbUrl.includes("supabase.co")
-      ? { rejectUnauthorized: false }
-      : undefined,
-    connectionTimeoutMillis: 20000,
+    ...databaseConnection(dbUrl),
+    connectionTimeoutMillis: 25000,
   });
 
   await client.connect();
 
   try {
-    console.log("📄 Đang đọc file SQL dump (Schema + Migrations + Data)...");
-    const sqlContent = readFileSync(dumpPath, "utf8");
+    for (const [idx, name] of SQL_FILES.entries()) {
+      const start = performance.now();
+      const sqlContent = readFileSync(paths[idx], "utf8");
+      console.log(`⚙️  [${idx + 1}/3] Đang nạp ${name}...`);
+      await client.query(sqlContent);
+      console.log(`   ✅ Hoàn tất ${name} trong ${(performance.now() - start).toFixed(0)}ms`);
+    }
 
-    console.log("⚙️  Đang thực thi các câu lệnh SQL khởi tạo...");
-    await client.query(sqlContent);
-
-    // Kiểm tra kết quả
     const { rows: stats } = await client.query<{ table_name: string }>(`
-      SELECT table_name 
-      FROM information_schema.tables 
+      SELECT table_name
+      FROM information_schema.tables
       WHERE table_schema = 'trovio' AND table_type = 'BASE TABLE'
       ORDER BY table_name;
     `);
 
-    console.log("\n✅ THIẾT LẬP CƠ SỞ DỮ LIỆU THÀNH CÔNG RỰC RỠ!");
-    console.log(`📊 Đã khởi tạo ${stats.length} bảng trong schema trovio:`);
-
+    console.log(`\n🎉 NẠP DATABASE THÀNH CÔNG (${stats.length} bảng trong schema trovio):`);
     for (const t of stats) {
-      const countRes = await client.query(`SELECT count(*)::int as c FROM trovio."${t.table_name}"`);
-      console.log(`   - trovio.${t.table_name.padEnd(28)} : ${countRes.rows[0].c} dòng`);
+      const countRes = await client.query<{ c: number }>(`SELECT count(*)::int AS c FROM trovio."${t.table_name}"`);
+      if (countRes.rows[0].c > 0) {
+        console.log(`   - trovio.${t.table_name.padEnd(28)} : ${countRes.rows[0].c} dòng`);
+      }
     }
-
-    console.log("\n🎉 Bạn có thể bắt đầu chạy ứng dụng với lệnh: npm run dev");
-  } catch (err) {
-    console.error("❌ Lỗi trong quá trình thiết lập CSDL:", err);
-    process.exit(1);
   } finally {
     await client.end();
   }
 }
 
 setupDatabase().catch((err) => {
-  console.error("❌ Lỗi ngoài ý muốn:", err);
+  console.error("❌ Lỗi khi thiết lập CSDL:", err);
   process.exit(1);
 });

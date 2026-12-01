@@ -9,7 +9,13 @@ export const metadata: Metadata = { title: "Kết quả ủng hộ", robots: { i
 export default async function DonationResultPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const txnRef = typeof params.txnRef === "string" ? params.txnRef : "";
-  const donation = /^[A-Za-z0-9_]{1,100}$/.test(txnRef) ? await donationService.getByTxnRef(txnRef) : null;
+  let donation = /^[A-Za-z0-9_]{1,100}$/.test(txnRef) ? await donationService.getByTxnRef(txnRef) : null;
+  if (!donation && /^[A-Za-z0-9_]{1,100}$/.test(txnRef)) {
+    const expired = await donationService.getExpiredByTxnRef(txnRef);
+    if (expired) {
+      donation = (await donationService.refreshExpiredQrPayment(expired)).donation;
+    }
+  }
   const success = donation?.status === "success";
   return (
     <section className="flex min-h-[65vh] items-center justify-center bg-paper-50 px-5 py-16">

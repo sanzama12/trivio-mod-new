@@ -1,6 +1,59 @@
 import { query, withTransaction } from "@database/client";
-import type { DonationRangeReport, DonationRecord, DonationStats } from "@/models/dtos";
-export type { DonationRangeReport, DonationRecord, DonationStats };
+import type { DonationRangeReport, DonationRecord, DonationStats, ExpiredDonationRecord } from "@/models/dtos";
+export type { DonationRangeReport, DonationRecord, DonationStats, ExpiredDonationRecord };
+
+let ensuredExpiredTable = false;
+
+async function ensureExpiredDonationsTable(
+  exec: { query: (sql: string, params?: unknown[]) => Promise<unknown> } = { query: (sql, params) => query(sql, params) },
+): Promise<void> {
+  if (ensuredExpiredTable) return;
+  await exec.query(`
+    CREATE TABLE IF NOT EXISTS trovio.expired_donations (
+      id UUID PRIMARY KEY,
+      donor_name TEXT NOT NULL,
+      donor_email TEXT,
+      amount NUMERIC(12, 2) NOT NULL,
+      message TEXT,
+      order_info TEXT NOT NULL,
+      vnp_txn_ref TEXT NOT NULL UNIQUE,
+      ip_address TEXT,
+      user_id UUID,
+      created_at TIMESTAMPTZ NOT NULL,
+      expired_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `);
+  await exec.query(`
+    DO $$
+    BEGIN
+      IF EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'donations_amount_check'
+          AND conrelid = 'trovio.donations'::regclass
+      ) THEN
+        ALTER TABLE trovio.donations DROP CONSTRAINT donations_amount_check;
+      END IF;
+      ALTER TABLE trovio.donations ADD CONSTRAINT donations_amount_check CHECK (amount >= 5000);
+    EXCEPTION WHEN duplicate_object THEN
+      NULL;
+    END $$;
+  `);
+  ensuredExpiredTable = true;
+}
+
+const expiredCols = `
+  id,
+  donor_name AS "donorName",
+  donor_email AS "donorEmail",
+  amount::float8 AS amount,
+  message,
+  order_info AS "orderInfo",
+  vnp_txn_ref AS "vnpTxnRef",
+  ip_address AS "ipAddress",
+  user_id AS "userId",
+  created_at::text AS "createdAt",
+  expired_at::text AS "expiredAt"
+`;
 
 const cols = `
   id,
@@ -72,6 +125,7 @@ export const postgresDonationsRepository = {
     ipAddress?: string | null;
     userId?: string | null;
   }): Promise<DonationRecord> {
+    await ensureExpiredDonationsTable();
     const rows = await query<DonationRecord>(
       `INSERT INTO trovio.donations (
         donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, status
@@ -275,6 +329,240 @@ export const postgresDonationsRepository = {
        LIMIT $1`,
       [Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 500)) : 8]
     );
+  },
+
+  /** Dọn toàn bộ đơn pending quá hạn (mặc định 60 phút): chuyển thông tin dự phòng sang expired_donations rồi XÓA khỏi trovio.donations. */
+  async expirePendingOlderThan(minutes = 60): Promise<{ deletedCount: number; refs: string[] }> {
+    const safeMinutes = Math.max(1, Math.floor(minutes));
+    return withTransaction(async (client) => {
+      await ensureExpiredDonationsTable(client);
+      const stale = await client.query<{ id: string; vnpTxnRef: string }>(
+        `SELECT id, vnp_txn_ref AS "vnpTxnRef"
+         FROM trovio.donations
+         WHERE status = 'pending'
+           AND created_at <= now() - ($1::int * interval '1 minute')
+         FOR UPDATE SKIP LOCKED`,
+        [safeMinutes],
+      );
+      if (stale.rows.length === 0) return { deletedCount: 0, refs: [] };
+      const ids = stale.rows.map((r) => r.id);
+      await client.query(
+        `INSERT INTO trovio.expired_donations (
+           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, created_at
+         )
+         SELECT id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, created_at
+         FROM trovio.donations
+         WHERE id = ANY($1::uuid[]) AND status = 'pending'
+         ON CONFLICT (vnp_txn_ref) DO NOTHING`,
+        [ids],
+      );
+      const del = await client.query<{ vnpTxnRef: string }>(
+        `DELETE FROM trovio.donations
+         WHERE id = ANY($1::uuid[]) AND status = 'pending'
+         RETURNING vnp_txn_ref AS "vnpTxnRef"`,
+        [ids],
+      );
+      return {
+        deletedCount: del.rows.length,
+        refs: del.rows.map((r) => r.vnpTxnRef),
+      };
+    });
+  },
+
+  /** Chuyển 1 đơn pending cụ thể quá hạn sang expired_donations rồi XÓA khỏi trovio.donations. */
+  async expireSingleIfStale(vnpTxnRef: string, minutes = 60): Promise<ExpiredDonationRecord | null> {
+    const safeMinutes = Math.max(1, Math.floor(minutes));
+    return withTransaction(async (client) => {
+      await ensureExpiredDonationsTable(client);
+      const row = await client.query<DonationRecord>(
+        `SELECT ${cols}
+         FROM trovio.donations
+         WHERE vnp_txn_ref = $1
+           AND status = 'pending'
+           AND created_at <= now() - ($2::int * interval '1 minute')
+         FOR UPDATE`,
+        [vnpTxnRef, safeMinutes],
+      );
+      const pending = row.rows[0];
+      if (!pending) return null;
+
+      await client.query(
+        `INSERT INTO trovio.expired_donations (
+           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, created_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz)
+         ON CONFLICT (vnp_txn_ref) DO NOTHING`,
+        [
+          pending.id,
+          pending.donorName,
+          pending.donorEmail ?? null,
+          pending.amount,
+          pending.message ?? null,
+          pending.orderInfo,
+          pending.vnpTxnRef,
+          pending.ipAddress ?? null,
+          pending.userId ?? null,
+          pending.createdAt,
+        ],
+      );
+
+      await client.query(`DELETE FROM trovio.donations WHERE id = $1 AND status = 'pending'`, [pending.id]);
+
+      const exp = await client.query<ExpiredDonationRecord>(
+        `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 LIMIT 1`,
+        [vnpTxnRef],
+      );
+      return exp.rows[0] ?? null;
+    });
+  },
+
+  async getExpiredByTxnRef(vnpTxnRef: string): Promise<ExpiredDonationRecord | null> {
+    await ensureExpiredDonationsTable();
+    const rows = await query<ExpiredDonationRecord>(
+      `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 LIMIT 1`,
+      [vnpTxnRef],
+    );
+    return rows[0] ?? null;
+  },
+
+  /** Khôi phục một đơn đã hết hạn (>60p) về trovio.donations với status = 'success' khi nhận được chuyển khoản muộn (VD: phút 61+). */
+  async restoreAndConfirmLateTransfer(
+    txnRef: string,
+    amount: number,
+    transactionNo: string,
+    bankCode: string,
+    truncatedReference?: string,
+  ): Promise<DonationRecord | null> {
+    return withTransaction(async (client) => {
+      await ensureExpiredDonationsTable(client);
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [transactionNo]);
+
+      const existingSuccess = await client.query<DonationRecord>(
+        `SELECT ${cols} FROM trovio.donations WHERE vnp_txn_ref = $1 LIMIT 1`,
+        [txnRef],
+      );
+      if (existingSuccess.rows[0]) {
+        return existingSuccess.rows[0].status === "success" ? existingSuccess.rows[0] : null;
+      }
+
+      const expRow = await client.query<ExpiredDonationRecord>(
+        `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 AND amount = $2 FOR UPDATE`,
+        [txnRef, amount],
+      );
+      const expired = expRow.rows[0];
+      if (!expired) return null;
+
+      // Chống dùng lại mã giao dịch ngân hàng hoặc trùng prefix rút gọn với đơn khác
+      const dupTxn = await client.query(
+        `SELECT 1 FROM trovio.donations WHERE vnp_transaction_no = $1 LIMIT 1`,
+        [transactionNo],
+      );
+      if (dupTxn.rows.length > 0) return null;
+
+      if (truncatedReference) {
+        const dupPrefix = await client.query(
+          `SELECT 1 FROM trovio.donations WHERE vnp_txn_ref LIKE $1 || '%' AND vnp_txn_ref <> $2 LIMIT 1`,
+          [truncatedReference, txnRef],
+        );
+        if (dupPrefix.rows.length > 0) return null;
+      }
+
+      const inserted = await client.query<DonationRecord>(
+        `INSERT INTO trovio.donations (
+           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref,
+           vnp_transaction_no, vnp_bank_code, vnp_response_code, status, ip_address, user_id, created_at, paid_at
+         ) VALUES (
+           $1, $2, $3, $4, $5, $6, $7,
+           $8, $9, '00', 'success', $10, $11, $12::timestamptz, now()
+         )
+         ON CONFLICT (vnp_txn_ref) DO UPDATE
+           SET status = 'success',
+               vnp_transaction_no = EXCLUDED.vnp_transaction_no,
+               vnp_bank_code = EXCLUDED.vnp_bank_code,
+               vnp_response_code = '00',
+               paid_at = COALESCE(trovio.donations.paid_at, now())
+         RETURNING ${cols}`,
+        [
+          expired.id,
+          expired.donorName,
+          expired.donorEmail ?? null,
+          expired.amount,
+          expired.message ?? null,
+          expired.orderInfo,
+          expired.vnpTxnRef,
+          transactionNo,
+          bankCode,
+          expired.ipAddress ?? null,
+          expired.userId ?? null,
+          expired.createdAt,
+        ],
+      );
+
+      await client.query(`DELETE FROM trovio.expired_donations WHERE vnp_txn_ref = $1`, [txnRef]);
+      return inserted.rows[0] ?? null;
+    });
+  },
+
+  /** Khôi phục một đơn VNPay đã hết hạn (>60p) về success nếu IPN/Return xác thực thanh toán thành công muộn. */
+  async restoreAndUpdateLateVnpay(
+    vnpTxnRef: string,
+    result: {
+      transactionNo?: string | null;
+      bankCode?: string | null;
+      cardType?: string | null;
+      payDate?: string | null;
+      responseCode?: string | null;
+    },
+  ): Promise<DonationRecord | null> {
+    return withTransaction(async (client) => {
+      await ensureExpiredDonationsTable(client);
+      const expRow = await client.query<ExpiredDonationRecord>(
+        `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 FOR UPDATE`,
+        [vnpTxnRef],
+      );
+      const expired = expRow.rows[0];
+      if (!expired) return null;
+
+      const inserted = await client.query<DonationRecord>(
+        `INSERT INTO trovio.donations (
+           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref,
+           vnp_transaction_no, vnp_bank_code, vnp_card_type, vnp_pay_date, vnp_response_code,
+           status, ip_address, user_id, created_at, paid_at
+         ) VALUES (
+           $1, $2, $3, $4, $5, $6, $7,
+           $8, $9, $10, CASE WHEN $11 IS NOT NULL THEN TO_TIMESTAMP($11, 'YYYYMMDDHH24MISS') ELSE NULL END, $12,
+           'success', $13, $14, $15::timestamptz, now()
+         )
+         ON CONFLICT (vnp_txn_ref) DO UPDATE
+           SET status = 'success',
+               vnp_transaction_no = COALESCE(EXCLUDED.vnp_transaction_no, trovio.donations.vnp_transaction_no),
+               vnp_bank_code = COALESCE(EXCLUDED.vnp_bank_code, trovio.donations.vnp_bank_code),
+               vnp_card_type = COALESCE(EXCLUDED.vnp_card_type, trovio.donations.vnp_card_type),
+               vnp_pay_date = COALESCE(EXCLUDED.vnp_pay_date, trovio.donations.vnp_pay_date),
+               vnp_response_code = COALESCE(EXCLUDED.vnp_response_code, trovio.donations.vnp_response_code),
+               paid_at = COALESCE(trovio.donations.paid_at, now())
+         RETURNING ${cols}`,
+        [
+          expired.id,
+          expired.donorName,
+          expired.donorEmail ?? null,
+          expired.amount,
+          expired.message ?? null,
+          expired.orderInfo,
+          expired.vnpTxnRef,
+          result.transactionNo ?? null,
+          result.bankCode ?? null,
+          result.cardType ?? null,
+          result.payDate ?? null,
+          result.responseCode ?? "00",
+          expired.ipAddress ?? null,
+          expired.userId ?? null,
+          expired.createdAt,
+        ],
+      );
+
+      await client.query(`DELETE FROM trovio.expired_donations WHERE vnp_txn_ref = $1`, [vnpTxnRef]);
+      return inserted.rows[0] ?? null;
+    });
   },
 };
 

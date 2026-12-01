@@ -1,8 +1,9 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { test } from "node:test";
 import { repositories, type DonationRecord } from "../repositories";
 import { donationService, DonationUnavailableError, DonationValidationError } from "../../src/services/donation.service";
 import { buildTransferQr, getDonationPaymentAvailability, transferMemo, verifySepayAuthorization } from "../../src/services/donation-payment.service";
+import { GET as getDonationStatus } from "../../src/app/api/donations/status/[txnRef]/route";
 
 process.env.DONATION_BANK_CODE = "TESTBANK";
 process.env.DONATION_ACCOUNT_NUMBER = "123456789";
@@ -143,4 +144,75 @@ test("short references embedded after donor names remain reconcilable", async (t
   await donationService.processSepayWebhook({ ...event, content: `VIET ${shortRef}`, code: "" });
   assert.equal(confirm.mock.callCount(), 1);
   assert.equal(confirm.mock.calls[0].arguments[0], shortRef);
+});
+
+test("pending donations older than 60 minutes are expired/deleted when unpaid", async (t) => {
+  const oldRef = "TQ1111222233334444";
+  const created61MinAgo = new Date(Date.now() - 61 * 60 * 1000).toISOString();
+  const stalePending = { ...record, vnpTxnRef: oldRef, status: "pending" as const, createdAt: created61MinAgo };
+  const expireMock = t.mock.method(repositories.donations, "expireSingleIfStale", async () => ({
+    id: stalePending.id,
+    donorName: "Tester",
+    donorEmail: null,
+    amount: 50000,
+    message: null,
+    orderInfo: "Ung ho Trovio",
+    vnpTxnRef: oldRef,
+    ipAddress: null,
+    userId: null,
+    createdAt: created61MinAgo,
+    expiredAt: new Date().toISOString(),
+  }));
+  const fetchEmpty = (async () => Response.json({ status: "success", TranList: [] })) as typeof fetch;
+
+  const checked = await donationService.refreshQrPayment(stalePending, fetchEmpty);
+  assert.equal(expireMock.mock.callCount(), 1);
+  assert.equal(checked.expired, true);
+  assert.equal(checked.donation.status, "failed");
+});
+
+test("late payment at minute 61 restores an expired donation to success for admin and user", async (t) => {
+  const lateRef = "TS9999888877776666";
+  const created61MinAgo = new Date(Date.now() - 61 * 60 * 1000).toISOString();
+  const expiredIntent = {
+    id: "exp-1",
+    donorName: "Minh",
+    donorEmail: null,
+    amount: 50000,
+    message: "Cam on",
+    orderInfo: `Ung ho Trovio ${lateRef}`,
+    vnpTxnRef: lateRef,
+    ipAddress: null,
+    userId: null,
+    createdAt: created61MinAgo,
+    expiredAt: new Date().toISOString(),
+  };
+
+  t.mock.method(repositories.donations, "getByTxnRef", async () => null);
+  t.mock.method(repositories.donations, "getExpiredByTxnRef", async () => expiredIntent);
+  const restore = t.mock.method(repositories.donations, "restoreAndConfirmLateTransfer", async () => ({
+    ...record,
+    vnpTxnRef: lateRef,
+    status: "success" as const,
+    paidAt: new Date().toISOString(),
+  }));
+
+  // 1) Status check khi chưa có tiền -> báo failed & expired: true
+  const beforeRes = await getDonationStatus(new Request(`http://localhost/api/donations/status/${lateRef}`), {
+    params: Promise.resolve({ txnRef: lateRef }),
+  });
+  const beforeJson = await beforeRes.json();
+  assert.equal(beforeRes.status, 200);
+  assert.equal(beforeJson.data.status, "failed");
+  assert.equal(beforeJson.data.expired, true);
+
+  // 2) Webhook phút 61 -> khôi phục vào trovio.donations với status = success
+  await donationService.processSepayWebhook({
+    ...event,
+    id: 7777,
+    content: lateRef,
+    code: lateRef,
+  });
+  assert.equal(restore.mock.callCount(), 1);
+  assert.deepEqual(restore.mock.calls[0].arguments, [lateRef, 50000, "SEPAY_7777", "TESTBANK"]);
 });

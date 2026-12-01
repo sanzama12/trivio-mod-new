@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuDownload, LuFileSpreadsheet } from "react-icons/lu";
+import { LuDownload } from "react-icons/lu";
 import { adminPage } from "@/lib/admin-page";
 import { importService } from "@/services/import.service";
 import { unifiedEntryService } from "@/services/unified-entry.service";
@@ -35,7 +35,7 @@ export default async function AdminImportPage() {
               download
               className={buttonClass({ variant: "outline", size: "sm" })}
             >
-              <LuDownload className="size-4" aria-hidden /> Tải mẫu Excel đầy đủ
+              <LuDownload className="size-4" aria-hidden /> Tải mẫu Excel (.xlsx)
             </a>
           </div>
         }

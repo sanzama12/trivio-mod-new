@@ -37,6 +37,7 @@ interface State {
   saved: string[];
   wishlist: WishlistItem[];
   compare: string[];
+  majorCompare: string[];
   profile: StoredProfile | null;
   riasec: RiasecResult | null;
   /** Mục tiêu đặt qua hội thoại. */
@@ -48,7 +49,7 @@ interface State {
   owner: string | null;
 }
 
-const initialState: State = { saved: [], wishlist: [], compare: [], profile: null, riasec: null, goal: null, preferences: null, owner: null };
+const initialState: State = { saved: [], wishlist: [], compare: [], majorCompare: [], profile: null, riasec: null, goal: null, preferences: null, owner: null };
 
 interface Store extends Omit<State, "owner"> {
   hydrated: boolean;
@@ -66,6 +67,9 @@ interface Store extends Omit<State, "owner"> {
   inCompare: (id: string) => boolean;
   toggleCompare: (id: string) => "added" | "removed" | "full";
   clearCompare: () => void;
+  inMajorCompare: (id: string) => boolean;
+  toggleMajorCompare: (id: string) => "added" | "removed" | "full";
+  clearMajorCompare: () => void;
   setProfile: (profile: StoredProfile | null) => void;
   setRiasec: (result: RiasecResult | null) => void;
   setGoal: (goal: Goal | null) => void;
@@ -101,6 +105,7 @@ function load(): State {
       saved: Array.isArray(s.saved) ? s.saved : [],
       wishlist: Array.isArray(s.wishlist) ? s.wishlist : [],
       compare: Array.isArray(s.compare) ? s.compare : [],
+      majorCompare: Array.isArray(s.majorCompare) ? s.majorCompare : [],
       goal: s.goal && typeof s.goal === "object" ? s.goal : null,
       preferences: s.preferences && typeof s.preferences === "object" ? s.preferences : null,
     };
@@ -298,6 +303,7 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       saved: state.saved,
       wishlist: state.wishlist,
       compare: state.compare,
+      majorCompare: state.majorCompare,
       profile: state.profile,
       riasec: state.riasec,
       goal: state.goal,
@@ -360,6 +366,17 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         return "added";
       },
       clearCompare: () => update((s) => ({ ...s, compare: [] })),
+      inMajorCompare: (id) => state.majorCompare.includes(id),
+      toggleMajorCompare: (id) => {
+        if (state.majorCompare.includes(id)) {
+          update((s) => ({ ...s, majorCompare: s.majorCompare.filter((x) => x !== id) }));
+          return "removed";
+        }
+        if (state.majorCompare.length >= MAX_COMPARE) return "full";
+        update((s) => ({ ...s, majorCompare: [...s.majorCompare, id] }));
+        return "added";
+      },
+      clearMajorCompare: () => update((s) => ({ ...s, majorCompare: [] })),
       setProfile: (profile) => update((s) => ({ ...s, profile })),
       setRiasec: (result) => update((s) => ({ ...s, riasec: sanitizeRiasecResult(result) })),
       setGoal: (goal) => update((s) => ({ ...s, goal })),

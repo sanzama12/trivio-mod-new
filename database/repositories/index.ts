@@ -72,7 +72,7 @@ export const repositories = {
 };
 
 export type Repositories = typeof repositories;
-export type { DonationRecord, DonationStats } from "./postgres-donations";
+export type { DonationRecord, DonationStats, ExpiredDonationRecord } from "./postgres-donations";
 export type {
   AuditRepository,
   CatalogRepository,

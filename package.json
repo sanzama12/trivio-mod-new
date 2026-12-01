@@ -29,7 +29,6 @@
     "db:smoke": "node --conditions=react-server --import tsx database/scripts/smoke.ts",
     "ship": "tsx scripts/ship.ts",
     "db:dump": "tsx database/scripts/export-full-sql.ts",
-    "db:dump:mysql": "tsx database/scripts/export-mysql-sql.ts",
     "db:setup": "tsx database/scripts/setup-db.ts",
     "test": "npm run db:test",
     "check": "npm run typecheck && npm run db:typecheck && npm test && npm run secrets:check",
@@ -38,7 +37,6 @@
     "verify:account-flows": "node --conditions=react-server --import tsx scripts/verify-account-flows.ts",
     "school-logos:quality": "node --import tsx database/scripts/check-school-logo-quality.mjs",
     "school-profiles:collect": "node --import tsx database/scripts/collect-school-profiles.mjs",
-    "db:import-legacy-json": "tsx database/scripts/import-legacy-json.ts",
     "verify:db-storage": "node --import tsx scripts/verify-db-storage.ts"
   },
   "dependencies": {

@@ -1,9 +1,18 @@
-import { repositories, type DonationRecord, type DonationStats } from "@database/repositories";
+import { repositories, type DonationRecord, type DonationStats, type ExpiredDonationRecord } from "@database/repositories";
 import { buildVnpayPaymentUrl, verifyVnpayCallback } from "./vnpay.service";
 import { randomUUID } from "node:crypto";
 import { emailError } from "@/lib/email-validation";
 import QRCode from "qrcode";
-import { ANONYMOUS_DONOR_NAME, publicDonorName, type DonationPayment, type DonationPaymentMethod } from "@/domain/donation";
+import {
+  ANONYMOUS_DONOR_NAME,
+  DONATION_EXPIRY_MINUTES,
+  DONATION_EXPIRY_MS,
+  DONATION_MAX_AMOUNT,
+  DONATION_MIN_AMOUNT,
+  publicDonorName,
+  type DonationPayment,
+  type DonationPaymentMethod,
+} from "@/domain/donation";
 import { buildTransferQr, getDonationPaymentAvailability, getTransferConfig, isDonationPaymentMethod } from "./donation-payment.service";
 import { fetchBankHistory, matchingBankReference } from "./bank-history.service";
 
@@ -53,35 +62,115 @@ export function invalidateDonationCache(): void {
   publicSummaryCachedAt = 0;
 }
 
+export function isDonationExpired(createdAt?: string | null, nowMs = Date.now()): boolean {
+  if (!createdAt) return false;
+  const createdMs = Date.parse(createdAt);
+  if (!Number.isFinite(createdMs)) return false;
+  return nowMs - createdMs >= DONATION_EXPIRY_MS;
+}
+
+async function cleanupExpiredPending(): Promise<void> {
+  const fn = repositories.donations.expirePendingOlderThan;
+  if (typeof fn !== "function") return;
+  const { deletedCount } = await fn(DONATION_EXPIRY_MINUTES);
+  if (deletedCount > 0) invalidateDonationCache();
+}
+
 export const donationService = {
   getByTxnRef: (txnRef: string) => repositories.donations.getByTxnRef(txnRef),
-  rangeReport(from: string, to: string) {
+  getExpiredByTxnRef: async (txnRef: string): Promise<ExpiredDonationRecord | null> => {
+    const fn = repositories.donations.getExpiredByTxnRef;
+    return typeof fn === "function" ? fn(txnRef) : null;
+  },
+  cleanupExpiredPending,
+  async rangeReport(from: string, to: string) {
+    await cleanupExpiredPending();
     return repositories.donations.rangeReport(from, to);
   },
   async refreshQrPayment(donation: DonationRecord, fetchImpl: typeof fetch = fetch) {
-    if (donation.status !== "pending" || !/^(?:TQ[A-F0-9]{12}(?:[A-F0-9]{4})?|TROVIOQR[A-F0-9]{32})$/.test(donation.vnpTxnRef)) {
-      return { donation, verificationUnavailable: false };
+    if (donation.status !== "pending") {
+      return { donation, verificationUnavailable: false, expired: false };
+    }
+    const isQrRef = /^(?:TQ[A-F0-9]{12}(?:[A-F0-9]{4})?|TROVIOQR[A-F0-9]{32})$/.test(donation.vnpTxnRef);
+    let verificationUnavailable = false;
+    if (isQrRef) {
+      const bank = getTransferConfig("qr");
+      const transfers = bank ? await fetchBankHistory(fetchImpl) : null;
+      if (!bank || !transfers) {
+        verificationUnavailable = true;
+      } else {
+        const matched = transfers.map((transfer) => ({
+          transfer,
+          reference: matchingBankReference(transfer, {
+            accountNumber: bank.accountNumber, amount: donation.amount, txnRef: donation.vnpTxnRef,
+          }),
+        })).find((item) => item.reference);
+        if (matched) {
+          const truncatedReference = matched.reference === donation.vnpTxnRef ? undefined : matched.reference;
+          const confirmed = truncatedReference
+            ? await repositories.donations.confirmBankTransfer(donation.vnpTxnRef, donation.amount, matched.transfer.transactionId, bank.bankCode, truncatedReference)
+            : await repositories.donations.confirmBankTransfer(donation.vnpTxnRef, donation.amount, matched.transfer.transactionId, bank.bankCode);
+          if (confirmed) {
+            invalidateDonationCache();
+            return { donation: confirmed, verificationUnavailable: false, expired: false };
+          }
+          return {
+            donation: await repositories.donations.getByTxnRef(donation.vnpTxnRef) ?? donation,
+            verificationUnavailable: false,
+            expired: false,
+          };
+        }
+      }
+    }
+
+    if (isDonationExpired(donation.createdAt)) {
+      const expireFn = repositories.donations.expireSingleIfStale;
+      if (typeof expireFn === "function") {
+        await expireFn(donation.vnpTxnRef, DONATION_EXPIRY_MINUTES);
+      }
+      invalidateDonationCache();
+      return {
+        donation: { ...donation, status: "failed" as const },
+        verificationUnavailable,
+        expired: true,
+      };
+    }
+
+    return { donation, verificationUnavailable, expired: false };
+  },
+  async refreshExpiredQrPayment(expired: ExpiredDonationRecord, fetchImpl: typeof fetch = fetch) {
+    const isQrRef = /^(?:TQ[A-F0-9]{12}(?:[A-F0-9]{4})?|TROVIOQR[A-F0-9]{32})$/.test(expired.vnpTxnRef);
+    if (!isQrRef) {
+      return { donation: null as DonationRecord | null, verificationUnavailable: false, expired: true };
     }
     const bank = getTransferConfig("qr");
-    if (!bank) return { donation, verificationUnavailable: true };
+    if (!bank) return { donation: null as DonationRecord | null, verificationUnavailable: true, expired: true };
     const transfers = await fetchBankHistory(fetchImpl);
-    if (!transfers) return { donation, verificationUnavailable: true };
+    if (!transfers) return { donation: null as DonationRecord | null, verificationUnavailable: true, expired: true };
     const matched = transfers.map((transfer) => ({
       transfer,
       reference: matchingBankReference(transfer, {
-        accountNumber: bank.accountNumber, amount: donation.amount, txnRef: donation.vnpTxnRef,
+        accountNumber: bank.accountNumber, amount: expired.amount, txnRef: expired.vnpTxnRef,
       }),
     })).find((item) => item.reference);
-    if (!matched) return { donation, verificationUnavailable: false };
-    const truncatedReference = matched.reference === donation.vnpTxnRef ? undefined : matched.reference;
-    const confirmed = truncatedReference
-      ? await repositories.donations.confirmBankTransfer(donation.vnpTxnRef, donation.amount, matched.transfer.transactionId, bank.bankCode, truncatedReference)
-      : await repositories.donations.confirmBankTransfer(donation.vnpTxnRef, donation.amount, matched.transfer.transactionId, bank.bankCode);
-    if (confirmed) {
+    if (!matched) return { donation: null as DonationRecord | null, verificationUnavailable: false, expired: true };
+
+    const truncatedReference = matched.reference === expired.vnpTxnRef ? undefined : matched.reference;
+    const restoreFn = repositories.donations.restoreAndConfirmLateTransfer;
+    const restored = typeof restoreFn === "function"
+      ? (truncatedReference
+        ? await restoreFn(expired.vnpTxnRef, expired.amount, matched.transfer.transactionId, bank.bankCode, truncatedReference)
+        : await restoreFn(expired.vnpTxnRef, expired.amount, matched.transfer.transactionId, bank.bankCode))
+      : null;
+    if (restored) {
       invalidateDonationCache();
-      return { donation: confirmed, verificationUnavailable: false };
+      return { donation: restored, verificationUnavailable: false, expired: false };
     }
-    return { donation: await repositories.donations.getByTxnRef(donation.vnpTxnRef) ?? donation, verificationUnavailable: false };
+    const existing = await repositories.donations.getByTxnRef(expired.vnpTxnRef);
+    if (existing?.status === "success") {
+      return { donation: existing, verificationUnavailable: false, expired: false };
+    }
+    return { donation: null as DonationRecord | null, verificationUnavailable: false, expired: true };
   },
   /**
    * Khởi tạo giao dịch ủng hộ và tạo link thanh toán VNPay
@@ -92,10 +181,10 @@ export const donationService = {
     userId?: string | null
   ): Promise<CreateDonationResult> {
     const rawAmount = Number(input.amount);
-    if (!Number.isSafeInteger(rawAmount) || rawAmount < 10000) {
-      throw new DonationValidationError("Số tiền ủng hộ tối thiểu là 10.000 VNĐ.");
+    if (!Number.isSafeInteger(rawAmount) || rawAmount < DONATION_MIN_AMOUNT) {
+      throw new DonationValidationError(`Số tiền ủng hộ tối thiểu là ${DONATION_MIN_AMOUNT.toLocaleString("vi-VN")} VNĐ.`);
     }
-    if (rawAmount > 100000000) {
+    if (rawAmount > DONATION_MAX_AMOUNT) {
       throw new DonationValidationError("Số tiền ủng hộ tối đa cho mỗi lượt là 100.000.000 VNĐ.");
     }
     const amount = Math.round(rawAmount);
@@ -149,7 +238,11 @@ export const donationService = {
           ipAddress: clientIp ?? null,
           userId: userId ?? null,
         });
-        return { donationId: donation.id, txnRef, paymentUrl, amount, method, ...payment };
+        const createdMs = donation.createdAt && Number.isFinite(Date.parse(donation.createdAt))
+          ? Date.parse(donation.createdAt)
+          : Date.now();
+        const expiresAt = new Date(createdMs + DONATION_EXPIRY_MS).toISOString();
+        return { donationId: donation.id, txnRef, paymentUrl, amount, method, expiresAt, ...payment };
       } catch (error) {
         if ((error as { code?: string })?.code !== "23505" || attempt === 2) throw error;
       }
@@ -173,7 +266,17 @@ export const donationService = {
       throw new DonationValidationError("Tài khoản nhận tiền không khớp.");
     }
     const existing = await repositories.donations.getByTxnRef(txnRef);
-    if (!existing) return;
+    if (!existing) {
+      const expired = await donationService.getExpiredByTxnRef(txnRef);
+      if (!expired) return;
+      if (expired.amount !== amount) throw new DonationValidationError("Số tiền không khớp với giao dịch.");
+      const restoreFn = repositories.donations.restoreAndConfirmLateTransfer;
+      if (typeof restoreFn === "function") {
+        await restoreFn(txnRef, amount, `SEPAY_${transactionId}`, config.bankCode);
+        invalidateDonationCache();
+      }
+      return;
+    }
     if (existing.amount !== amount) throw new DonationValidationError("Số tiền không khớp với giao dịch.");
     if (existing.status !== "pending") return;
     await repositories.donations.confirmBankTransfer(txnRef, amount, `SEPAY_${transactionId}`, config.bankCode);
@@ -199,9 +302,40 @@ export const donationService = {
 
     const existing = await repositories.donations.getByTxnRef(verified.txnRef);
     if (!existing) {
+      const expired = await donationService.getExpiredByTxnRef(verified.txnRef);
+      if (!expired) {
+        return {
+          success: false,
+          message: "Không tìm thấy thông tin đơn giao dịch trong hệ thống.",
+          donation: null,
+        };
+      }
+      if (Number(expired.amount) !== verified.amount) {
+        return { success: false, message: "Số tiền xác thực không khớp với giao dịch.", donation: null };
+      }
+      if (verified.isSuccess) {
+        const restoreVnpay = repositories.donations.restoreAndUpdateLateVnpay;
+        const restored = typeof restoreVnpay === "function"
+          ? await restoreVnpay(verified.txnRef, {
+              transactionNo: verified.transactionNo,
+              bankCode: verified.bankCode,
+              cardType: verified.cardType,
+              payDate: verified.payDate,
+              responseCode: verified.responseCode,
+            })
+          : null;
+        if (restored) {
+          invalidateDonationCache();
+          return {
+            success: true,
+            message: "Thanh toán ủng hộ thành công! Chân thành cảm ơn tấm lòng hảo tâm của bạn.",
+            donation: restored,
+          };
+        }
+      }
       return {
         success: false,
-        message: "Không tìm thấy thông tin đơn giao dịch trong hệ thống.",
+        message: "Đơn thanh toán đã hết hạn (quá 60 phút) và chưa ghi nhận thanh toán.",
         donation: null,
       };
     }
@@ -258,7 +392,27 @@ export const donationService = {
 
     const existing = await repositories.donations.getByTxnRef(verified.txnRef);
     if (!existing) {
-      return { RspCode: "01", Message: "Order Not Found" };
+      const expired = await donationService.getExpiredByTxnRef(verified.txnRef);
+      if (!expired) return { RspCode: "01", Message: "Order Not Found" };
+      if (Math.round(expired.amount) !== verified.amount) {
+        return { RspCode: "04", Message: "Invalid Amount" };
+      }
+      if (!verified.isSuccess) {
+        return { RspCode: "00", Message: "Order Expired" };
+      }
+      const restoreVnpay = repositories.donations.restoreAndUpdateLateVnpay;
+      const restored = typeof restoreVnpay === "function"
+        ? await restoreVnpay(verified.txnRef, {
+            transactionNo: verified.transactionNo,
+            bankCode: verified.bankCode,
+            cardType: verified.cardType,
+            payDate: verified.payDate,
+            responseCode: verified.responseCode,
+          })
+        : null;
+      if (!restored) return { RspCode: "99", Message: "Confirmation not saved" };
+      invalidateDonationCache();
+      return { RspCode: "00", Message: "Confirm Success" };
     }
 
     // Kiểm tra số tiền khớp
@@ -299,6 +453,7 @@ export const donationService = {
    */
   /** Lịch sử đóng góp của chính tài khoản đang đăng nhập (không chứa IP hay mã nội bộ của cổng thanh toán). */
   async listForUser(userId: string): Promise<Array<Pick<DonationRecord, "id" | "amount" | "status" | "message" | "vnpTxnRef" | "vnpBankCode" | "vnpTransactionNo" | "createdAt" | "paidAt">>> {
+    await cleanupExpiredPending();
     const rows = await repositories.donations.listByUser(userId);
     return rows.map(({ id, amount, status, message, vnpTxnRef, vnpBankCode, vnpTransactionNo, createdAt, paidAt }) => ({
       id, amount, status, message, vnpTxnRef, vnpBankCode, vnpTransactionNo, createdAt, paidAt,
@@ -306,6 +461,7 @@ export const donationService = {
   },
 
   async getAdminStats(forceRefresh = false): Promise<DonationStats> {
+    await cleanupExpiredPending();
     const now = Date.now();
     if (!forceRefresh && cachedStats && now - statsCachedAt < STATS_CACHE_TTL_MS) {
       return cachedStats;
@@ -325,6 +481,7 @@ export const donationService = {
     page?: number;
     limit?: number;
   }): Promise<{ items: DonationRecord[]; total: number }> {
+    await cleanupExpiredPending();
     return repositories.donations.list(params);
   },
 

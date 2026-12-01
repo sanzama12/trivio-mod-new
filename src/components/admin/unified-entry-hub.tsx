@@ -13,7 +13,6 @@ import {
   LuCheck,
   LuCircleAlert,
   LuCloudUpload,
-  LuDownload,
   LuFileSpreadsheet,
   LuFilter,
   LuLandmark,
@@ -602,121 +601,146 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
         </div>
       )}
 
-      {/* ── Thống kê tổng quan ────────────────────────────────────────────── */}
+      {/* ── Thống kê tổng quan (Bento KPI Cards) ─────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div
+        <button
+          type="button"
           onClick={() => {
             setFilterStatus("all");
             setActiveTab("list");
           }}
-          className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition hover:border-primary-400"
+          className={cn(
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#57D061] hover:shadow-md",
+            activeTab === "list" && filterStatus === "all" ? "border-[#073A3B] ring-2 ring-[#073A3B]/10" : "border-slate-200/90",
+          )}
         >
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wider">Tổng CTĐT</span>
-            <LuBookOpen className="size-5 text-primary-600" />
+            <span className="text-[11px] font-extrabold tracking-wider uppercase">Tổng CTĐT</span>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-[#F3F9FA] text-[#073A3B] transition-colors group-hover:bg-[#E8FAE8] group-hover:text-[#287E29]">
+              <LuBookOpen className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums sm:text-3xl">{stats.total}</p>
-          <p className="mt-1 text-xs text-slate-500">Nhấn để xem toàn bộ danh sách</p>
-        </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-[#073A3B] tabular-nums sm:text-3xl">{stats.total}</p>
+          <p className="mt-1 text-xs text-slate-500">Xem toàn bộ danh sách</p>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => {
             setFilterStatus("missing_score");
             setActiveTab("list");
           }}
-          className="cursor-pointer rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-card transition hover:border-amber-400"
+          className={cn(
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md",
+            activeTab === "list" && filterStatus === "missing_score" ? "border-amber-500 ring-2 ring-amber-200" : "border-amber-200/80",
+          )}
         >
           <div className="flex items-center justify-between text-amber-700">
-            <span className="text-xs font-bold uppercase tracking-wider">Chờ điểm chuẩn</span>
-            <LuCircleAlert className="size-5 text-amber-600" />
+            <span className="text-[11px] font-extrabold tracking-wider uppercase">Chờ điểm chuẩn</span>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <LuCircleAlert className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-amber-700 tabular-nums sm:text-3xl">{stats.missingScore}</p>
-          <p className="mt-1 text-xs text-amber-600">Đã lưu, cần bổ sung điểm khi có</p>
-        </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-amber-700 tabular-nums sm:text-3xl">{stats.missingScore}</p>
+          <p className="mt-1 text-xs text-amber-700/80">Cần bổ sung điểm khi có</p>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => {
             setFilterStatus("missing_tuition");
             setActiveTab("list");
           }}
-          className="cursor-pointer rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-card transition hover:border-amber-400"
+          className={cn(
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md",
+            activeTab === "list" && filterStatus === "missing_tuition" ? "border-amber-500 ring-2 ring-amber-200" : "border-amber-200/80",
+          )}
         >
           <div className="flex items-center justify-between text-amber-700">
-            <span className="text-xs font-bold uppercase tracking-wider">Chờ học phí</span>
-            <LuCircleAlert className="size-5 text-amber-600" />
+            <span className="text-[11px] font-extrabold tracking-wider uppercase">Chờ học phí</span>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <LuCircleAlert className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-amber-700 tabular-nums sm:text-3xl">{stats.missingTuition}</p>
-          <p className="mt-1 text-xs text-amber-600">Đã lưu, cần bổ sung học phí</p>
-        </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-amber-700 tabular-nums sm:text-3xl">{stats.missingTuition}</p>
+          <p className="mt-1 text-xs text-amber-700/80">Cần bổ sung mức học phí</p>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => {
             setFilterStatus("complete");
             setActiveTab("list");
           }}
-          className="cursor-pointer rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-card transition hover:border-emerald-400"
+          className={cn(
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#57D061] hover:shadow-md",
+            activeTab === "list" && filterStatus === "complete" ? "border-[#41A336] ring-2 ring-[#C9F7CE]" : "border-emerald-200/80",
+          )}
         >
-          <div className="flex items-center justify-between text-emerald-700">
-            <span className="text-xs font-bold uppercase tracking-wider">Đầy đủ dữ liệu</span>
-            <LuCheck className="size-5 text-emerald-600" />
+          <div className="flex items-center justify-between text-[#287E29]">
+            <span className="text-[11px] font-extrabold tracking-wider uppercase">Đầy đủ dữ liệu</span>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-[#E8FAE8] text-[#287E29]">
+              <LuCheck className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-emerald-700 tabular-nums sm:text-3xl">{stats.complete}</p>
-          <p className="mt-1 text-xs text-emerald-600">Có cả điểm & học phí chuẩn</p>
-        </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-[#287E29] tabular-nums sm:text-3xl">{stats.complete}</p>
+          <p className="mt-1 text-xs text-[#287E29]/80">Đủ cả điểm &amp; học phí</p>
+        </button>
       </div>
 
-      {/* ── Thanh chuyển Tab chức năng ─────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2">
-        <div className="flex flex-wrap gap-2">
+      {/* ── Thanh chuyển Tab chức năng (1 icon chuẩn · không trùng lặp) ────── */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Chức năng nhập liệu"
+          className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/85 p-1.5"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "quick"}
             onClick={() => setActiveTab("quick")}
             className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition",
+              "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               activeTab === "quick"
-                ? "bg-primary-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                ? "bg-[#073A3B] text-white shadow-xs"
+                : "text-slate-600 hover:bg-white/80 hover:text-[#073A3B]",
             )}
           >
-            <LuPlus className="size-4" /> ⚡ Nhập nhanh 1 bản ghi
+            <LuPlus className="size-4" aria-hidden />
+            <span>Nhập nhanh 1 bản ghi</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "import"}
             onClick={() => setActiveTab("import")}
             className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition",
+              "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               activeTab === "import"
-                ? "bg-primary-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                ? "bg-[#073A3B] text-white shadow-xs"
+                : "text-slate-600 hover:bg-white/80 hover:text-[#073A3B]",
             )}
           >
-            <LuFileSpreadsheet className="size-4" /> 📁 Nhập danh sách Excel / CSV
+            <LuFileSpreadsheet className="size-4" aria-hidden />
+            <span>Nhập file Excel / CSV</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "list"}
             onClick={() => setActiveTab("list")}
             className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition",
+              "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               activeTab === "list"
-                ? "bg-primary-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                ? "bg-[#073A3B] text-white shadow-xs"
+                : "text-slate-600 hover:bg-white/80 hover:text-[#073A3B]",
             )}
           >
-            <LuFilter className="size-4" /> 📋 Danh sách & Bổ sung thông tin
+            <LuFilter className="size-4" aria-hidden />
+            <span>Danh sách &amp; Bổ sung</span>
           </button>
         </div>
-
-        {activeTab === "import" && (
-          <div className="flex items-center gap-2">
-            <a
-              href="/api/admin/import?format=xlsx"
-              download
-              className="flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700 hover:bg-primary-100"
-            >
-              <LuDownload className="size-3.5" /> Tải mẫu Excel đầy đủ
-            </a>
-          </div>
-        )}
       </div>
 
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -747,15 +771,8 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <LuLandmark className="size-4 text-primary-600" /> 1. Thông tin Trường & Cơ sở đào tạo
+                  <LuLandmark className="size-4 text-primary-600" /> 1. Thông tin Trường &amp; Cơ sở đào tạo
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setIsNewSchoolMode(!isNewSchoolMode)}
-                  className="text-xs font-bold text-primary-600 hover:underline"
-                >
-                  {isNewSchoolMode ? "← Chọn trường có sẵn trong hệ thống" : "+ Thêm trường hoàn toàn mới"}
-                </button>
               </div>
 
               {!isNewSchoolMode ? (
@@ -1117,13 +1134,6 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                     <Button size="sm" onClick={() => document.getElementById("file-upload")?.click()} disabled={busy}>
                       Chọn file từ máy
                     </Button>
-                    <a
-                      href="/api/admin/import?format=xlsx"
-                      download
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <LuDownload className="size-3.5" /> Tải file mẫu Excel (.xlsx)
-                    </a>
                   </div>
                 </>
               )}
@@ -1397,7 +1407,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                   filterStatus === "missing_score" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 hover:bg-amber-100",
                 )}
               >
-                ⚠️ Chờ điểm chuẩn ({stats.missingScore})
+                Chờ điểm chuẩn ({stats.missingScore})
               </button>
               <button
                 type="button"
@@ -1407,7 +1417,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                   filterStatus === "missing_tuition" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 hover:bg-amber-100",
                 )}
               >
-                ⚠️ Chờ học phí ({stats.missingTuition})
+                Chờ học phí ({stats.missingTuition})
               </button>
               <button
                 type="button"
@@ -1417,7 +1427,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                   filterStatus === "complete" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
                 )}
               >
-                ✅ Đầy đủ ({stats.complete})
+                Đầy đủ ({stats.complete})
               </button>
             </div>
 

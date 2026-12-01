@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { LuArrowUpRight, LuBuilding2, LuHeart } from "react-icons/lu";
+import { LuArrowUpRight, LuHeart, LuScale } from "react-icons/lu";
 import type { MajorListItem } from "@/services/catalog.service";
-import { useTrovio } from "@/stores/trovio-store";
+import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { GroupIcon } from "@/components/ui/group-icon";
 
 export function MajorCard({ item }: { item: MajorListItem }) {
   const { major, group, schoolCount, programCount } = item;
-  const { isInterestedMajor, toggleInterestedMajor, hydrated } = useTrovio();
+  const { isInterestedMajor, toggleInterestedMajor, inMajorCompare, toggleMajorCompare, hydrated } = useTrovio();
   const toast = useToast();
   const saved = hydrated && isInterestedMajor(major.id);
+  const comparing = hydrated && inMajorCompare(major.id);
 
   const handleToggleHeart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -21,8 +22,22 @@ export function MajorCard({ item }: { item: MajorListItem }) {
     toast(added ? `Đã thêm ${major.name} vào ngành quan tâm` : `Đã bỏ ${major.name} khỏi ngành quan tâm`, "success");
   };
 
+  const handleCompare = () => {
+    const result = toggleMajorCompare(major.id);
+    if (result === "added") toast(`Đã thêm ${major.name} vào bảng so sánh ngành`, "success");
+    else if (result === "removed") toast(`Đã bỏ ${major.name} khỏi so sánh ngành`, "info");
+    else if (result === "full") toast(`Đã chọn tối đa ${MAX_COMPARE} ngành để so sánh.`, "warning");
+  };
+
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md sm:p-5">
+    <article
+      className={cn(
+        "group flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-4 shadow-xs transition-all duration-150 sm:p-5",
+        comparing
+          ? "border-primary-500 ring-2 ring-primary-100"
+          : "border-slate-200/90 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md",
+      )}
+    >
       {/* Hàng trên: Badge nhóm ngành + Nút lưu */}
       <div className="flex items-center justify-between gap-2">
         <span className="truncate rounded-md bg-primary-50 px-2 py-1 text-[10.5px] font-extrabold tracking-wider text-primary-700 uppercase">
@@ -87,15 +102,21 @@ export function MajorCard({ item }: { item: MajorListItem }) {
         </div>
       </dl>
 
-      {/* Chân thẻ: Xem trường + Xem chi tiết */}
+      {/* Chân thẻ: So sánh + Xem chi tiết (y hệt SchoolCard) */}
       <div className="mt-auto flex items-center gap-2 pt-4">
-        <Link
-          href={`/chuong-trinh?majors=${encodeURIComponent(major.id)}`}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50"
+        <button
+          type="button"
+          onClick={handleCompare}
+          className={cn(
+            "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors",
+            comparing
+              ? "border-primary-600 bg-primary-50 text-primary-700"
+              : "border-slate-200 text-slate-600 hover:bg-slate-50",
+          )}
         >
-          <LuBuilding2 className="size-4" aria-hidden />
-          <span>Tìm trường</span>
-        </Link>
+          <LuScale className="size-4" aria-hidden />
+          <span>{comparing ? "Đang so sánh" : "So sánh"}</span>
+        </button>
 
         <Link
           href={`/nganh/${major.slug}`}

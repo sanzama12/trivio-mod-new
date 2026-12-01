@@ -1,5 +1,13 @@
 export type DonationPaymentMethod = "qr" | "vnpay" | "sepay";
 
+/** Mức ủng hộ tối thiểu & tối đa (VNĐ). */
+export const DONATION_MIN_AMOUNT = 5000;
+export const DONATION_MAX_AMOUNT = 100000000;
+
+/** Thời hạn hiệu lực của một đơn ủng hộ trước khi hết hạn và bị xóa khỏi hệ thống (60 phút). */
+export const DONATION_EXPIRY_MINUTES = 60;
+export const DONATION_EXPIRY_MS = DONATION_EXPIRY_MINUTES * 60 * 1000;
+
 export const ANONYMOUS_DONOR_NAME = "Người ủng hộ ẩn danh";
 
 export function publicDonorName(raw: string): string {
@@ -27,4 +35,5 @@ export interface DonationPayment {
   accountNumber?: string;
   accountName?: string;
   transferContent?: string;
+  expiresAt?: string;
 }

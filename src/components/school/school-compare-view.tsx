@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useModal } from "@/components/ui/use-modal";
 import Link from "next/link";
 import {
@@ -8,6 +8,7 @@ import {
   LuCheck,
   LuCoins,
   LuExternalLink,
+  LuEye,
   LuGraduationCap,
   LuHeart,
   LuHistory,
@@ -67,6 +68,7 @@ const schoolToneStyles = [
 
 export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProps) {
   const searchInputId = useId();
+  const [diffOnly, setDiffOnly] = useState(false);
   const {
     selectedIds,
     items,
@@ -92,6 +94,30 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
 
   const modalRef = useRef<HTMLDivElement>(null);
   useModal(modalRef, isAddOpen, () => setIsAddOpen(false));
+
+  const schoolInsights = useMemo(() => {
+    if (items.length < 2) return null;
+    const withTuition = items.filter((it) => hasTuitionData(it.tuitionMin, it.tuitionMax));
+    const lowestTuition = withTuition.length ? [...withTuition].sort((a, b) => a.tuitionMin - b.tuitionMin)[0] : null;
+    const mostDiverse = [...items].sort((a, b) => b.majors.length - a.majors.length || b.programCount - a.programCount)[0];
+    const withScore = items.filter((it) => it.cutoffsByYear.length > 0);
+    const widestScore = withScore.length
+      ? [...withScore].sort((a, b) => {
+          const aMin = a.cutoffsByYear[a.cutoffsByYear.length - 1].minScore;
+          const bMin = b.cutoffsByYear[b.cutoffsByYear.length - 1].minScore;
+          return aMin - bMin;
+        })[0]
+      : null;
+    return {
+      lowestTuitionId: lowestTuition?.school.id ?? null,
+      lowestTuition,
+      mostDiverseId: mostDiverse?.majors.length ? mostDiverse.school.id : null,
+      mostDiverse,
+      widestScoreId: widestScore?.school.id ?? null,
+      widestScore,
+      widestScoreMin: widestScore ? widestScore.cutoffsByYear[widestScore.cutoffsByYear.length - 1].minScore : null,
+    };
+  }, [items]);
 
   return (
     <div className="space-y-8">
@@ -310,43 +336,114 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
       ) : loading ? (
         <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6">
+          {/* TÓM TẮT ĐIỂM NỔI BẬT (SMART INSIGHTS) */}
+          {schoolInsights && (
+            <section aria-label="Tóm tắt điểm nổi bật giữa các trường" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {schoolInsights.lowestTuition && (
+                <div className="rounded-2xl border border-[#C9F7CE] bg-white p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-[#287E29] uppercase">
+                    <LuCoins className="size-4 shrink-0" />
+                    <span>Học phí khởi điểm mềm nhất</span>
+                  </div>
+                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">
+                    {schoolInsights.lowestTuition.school.shortName || schoolInsights.lowestTuition.school.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Từ{" "}
+                    <strong className="text-[#073A3B]">
+                      {formatTuition(schoolInsights.lowestTuition.tuitionMin, schoolInsights.lowestTuition.tuitionMin)}
+                    </strong>
+                    /năm.
+                  </p>
+                </div>
+              )}
+
+              {schoolInsights.mostDiverse && (
+                <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-amber-700 uppercase">
+                    <LuGraduationCap className="size-4 shrink-0" />
+                    <span>Đa dạng ngành đào tạo nhất</span>
+                  </div>
+                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">
+                    {schoolInsights.mostDiverse.school.shortName || schoolInsights.mostDiverse.school.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    <strong className="text-[#073A3B]">{schoolInsights.mostDiverse.majors.length} ngành</strong> ({schoolInsights.mostDiverse.programCount} chương trình).
+                  </p>
+                </div>
+              )}
+
+              {schoolInsights.widestScore && schoolInsights.widestScoreMin != null && (
+                <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-sky-700 uppercase">
+                    <LuTrendingUp className="size-4 shrink-0" />
+                    <span>Ngưỡng điểm vào rộng nhất</span>
+                  </div>
+                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">
+                    {schoolInsights.widestScore.school.shortName || schoolInsights.widestScore.school.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Ngành có điểm chuẩn khởi điểm từ{" "}
+                    <strong className="text-[#073A3B]">{schoolInsights.widestScoreMin.toFixed(2)} điểm</strong>.
+                  </p>
+                </div>
+              )}
+            </section>
+          )}
+
           {/* A. BẢNG SO SÁNH TỔNG QUAN CHI TIẾT THEO CỘT */}
           <div className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-4 sm:px-6">
               <div>
                 <h3 className="text-base font-extrabold text-[#073A3B] sm:text-lg">
-                  Bảng so sánh chi tiết các trường ({items.length} trường)
+                  Bảng đối chiếu chi tiết ({items.length} trường)
                 </h3>
                 <p className="mt-0.5 text-xs text-[#4A6B6E]">
-                  Các tiêu chí có giá trị khác nhau được tô màu riêng theo từng trường để bạn dễ đối chiếu nhanh.
+                  Nhãn <span className="font-bold text-[#287E29]">màu xanh lá</span> đánh dấu thế mạnh nổi bật ở từng tiêu chí để bạn dễ quét nhanh.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                {items.map((it, i) => {
-                  const t = schoolToneStyles[i % schoolToneStyles.length];
-                  return (
-                    <span key={it.school.id} className="inline-flex items-center gap-1.5 font-semibold text-[#073A3B]">
-                      <span className={cn("size-2.5 rounded-full", t.dot)} />
-                      <span>{it.school.code || it.school.shortName}</span>
-                    </span>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => setDiffOnly((v) => !v)}
+                  aria-pressed={diffOnly}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors",
+                    diffOnly
+                      ? "border-[#41A336] bg-[#E8FAE8] text-[#073A3B]"
+                      : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-slate-50",
+                  )}
+                >
+                  <LuEye className="size-3.5 text-[#287E29]" />
+                  <span>{diffOnly ? "Đang lọc: Chỉ điểm khác biệt" : "Chỉ xem điểm khác biệt"}</span>
+                </button>
+                <div className="hidden sm:flex items-center gap-3">
+                  {items.map((it, i) => {
+                    const t = schoolToneStyles[i % schoolToneStyles.length];
+                    return (
+                      <span key={it.school.id} className="inline-flex items-center gap-1.5 font-semibold text-[#073A3B]">
+                        <span className={cn("size-2.5 rounded-full", t.dot)} />
+                        <span>{it.school.code || it.school.shortName}</span>
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] table-fixed border-collapse text-left text-sm">
+              <table className="w-full min-w-[740px] table-fixed border-collapse text-left text-sm">
                 <colgroup>
-                  <col className="w-48" />
+                  <col className="w-52" />
                   {items.map((item) => (
                     <col key={item.school.id} />
                   ))}
                 </colgroup>
                 <thead>
                   <tr className="border-b border-[#CFDFE2] bg-white align-top">
-                    <th scope="col" className="p-4 text-xs font-extrabold tracking-wider text-[#4A6B6E] uppercase sm:p-5">
-                      Tiêu chí
+                    <th scope="col" className="bg-[#F8FBFC] p-4 text-xs font-extrabold tracking-wider text-[#4A6B6E] uppercase sm:p-5">
+                      Tiêu chí đối chiếu
                     </th>
                     {items.map((item, idx) => {
                       const sSaved = hydrated && isSaved(`school:${item.school.id}`);
@@ -366,7 +463,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                                 onClick={() => handleToggleFavorite(item.school.id, item.school.shortName || item.school.name)}
                                 className={cn(
                                   "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors",
-                                  sSaved ? "bg-primary-50 text-primary-700" : "text-slate-500 hover:bg-slate-100"
+                                  sSaved ? "bg-rose-50 text-rose-500" : "text-slate-400 hover:bg-slate-100 hover:text-rose-500"
                                 )}
                                 title="Lưu trường yêu thích"
                               >
@@ -376,7 +473,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                                 aria-label="Xóa trường khỏi so sánh"
                                 type="button"
                                 onClick={() => handleRemoveSchool(item.school.id, item.school.shortName || item.school.name)}
-                                className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                                className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                                 title="Xóa trường khỏi so sánh"
                               >
                                 <LuX className="size-4" />
@@ -385,7 +482,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                           </div>
                           <Link
                             href={`/truong/${item.school.slug}`}
-                            className="mt-3 block text-sm font-bold leading-snug text-[#073A3B] hover:text-primary-700 hover:underline sm:text-base"
+                            className="mt-3 block text-sm font-extrabold leading-snug text-[#073A3B] hover:text-primary-700 hover:underline sm:text-base"
                           >
                             {item.school.name}{" "}
                             <span className="inline-block rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 text-[11px] font-extrabold text-[#0F4F50]">
@@ -397,28 +494,24 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                     })}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-xs sm:text-sm">
+                <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                   {/* 1. Loại hình đào tạo */}
                   {(() => {
                     const isDiff = new Set(items.map((it) => it.school.type)).size > 1;
+                    if (diffOnly && !isDiff) return null;
                     return (
-                      <tr>
-                        <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span>Loại hình trường</span>
-                            {isDiff && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">Khác biệt</span>}
-                          </div>
+                      <tr className="transition-colors hover:bg-slate-50/70">
+                        <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                          <span className="font-bold text-[#073A3B]">Loại hình trường</span>
+                          <p className="mt-0.5 text-[11px] font-normal text-slate-500">Công lập, tư thục hay quốc tế</p>
                         </th>
-                        {items.map((item, colIdx) => {
-                          const tone = schoolToneStyles[colIdx % schoolToneStyles.length];
-                          return (
-                            <td key={item.school.id} className={cn("border-l border-slate-100 p-4 sm:px-5", isDiff ? tone.box : "text-slate-800")}>
-                              <span className="inline-flex rounded-md bg-white px-2.5 py-1 text-xs font-extrabold text-[#0F4F50] border border-[#CFDFE2] uppercase">
-                                {item.school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[item.school.type] || "Trường công lập")}
-                              </span>
-                            </td>
-                          );
-                        })}
+                        {items.map((item) => (
+                          <td key={item.school.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
+                            <span className="inline-flex rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-1 text-xs font-extrabold text-[#0F4F50] uppercase">
+                              {item.school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[item.school.type] || "Trường công lập")}
+                            </span>
+                          </td>
+                        ))}
                       </tr>
                     );
                   })()}
@@ -426,30 +519,28 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                   {/* 2. Địa điểm & Khu vực */}
                   {(() => {
                     const isDiff = new Set(items.map((it) => `${it.school.city || ""}_${it.school.region || ""}`)).size > 1;
+                    if (diffOnly && !isDiff) return null;
                     return (
-                      <tr>
-                        <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5"><LuMapPin className="size-4 text-[#41A336]" /> Địa điểm</span>
-                            {isDiff && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">Khác biệt</span>}
-                          </div>
+                      <tr className="transition-colors hover:bg-slate-50/70">
+                        <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-[#073A3B]">
+                            <LuMapPin className="size-4 text-[#287E29]" /> Địa điểm &amp; cơ sở
+                          </span>
+                          <p className="mt-0.5 text-[11px] font-normal text-slate-500">Thành phố và vùng tuyển sinh</p>
                         </th>
-                        {items.map((item, colIdx) => {
-                          const tone = schoolToneStyles[colIdx % schoolToneStyles.length];
-                          return (
-                            <td key={item.school.id} className={cn("border-l border-slate-100 p-4 align-top sm:px-5", isDiff ? tone.box : "text-slate-800")}>
-                              <p className="font-bold text-slate-900">{item.school.city || "Toàn quốc"}</p>
-                              <p className="mt-0.5 text-xs text-slate-600">{REGION_LABELS[item.school.region]}</p>
-                              {item.school.campuses && item.school.campuses.length > 0 && (
-                                <ul className="mt-2 space-y-0.5 text-xs text-slate-600">
-                                  {item.school.campuses.slice(0, 3).map((c, i) => (
-                                    <li key={i}>• {c}</li>
-                                  ))}
-                                </ul>
-                              )}
-                            </td>
-                          );
-                        })}
+                        {items.map((item) => (
+                          <td key={item.school.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
+                            <p className="font-extrabold text-[#073A3B]">{item.school.city || "Toàn quốc"}</p>
+                            <p className="mt-0.5 text-xs text-slate-500">{REGION_LABELS[item.school.region]}</p>
+                            {item.school.campuses && item.school.campuses.length > 0 && (
+                              <ul className="mt-2 space-y-0.5 text-xs text-slate-600">
+                                {item.school.campuses.slice(0, 2).map((c, i) => (
+                                  <li key={i}>• {c}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </td>
+                        ))}
                       </tr>
                     );
                   })()}
@@ -457,25 +548,33 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                   {/* 3. Học phí / năm */}
                   {(() => {
                     const isDiff = new Set(items.map((it) => `${it.tuitionMin}_${it.tuitionMax}`)).size > 1;
+                    if (diffOnly && !isDiff) return null;
                     return (
-                      <tr>
-                        <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5"><LuCoins className="size-4 text-[#41A336]" /> Học phí / năm</span>
-                            {isDiff && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">Khác biệt</span>}
-                          </div>
+                      <tr className="transition-colors hover:bg-slate-50/70">
+                        <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-[#073A3B]">
+                            <LuCoins className="size-4 text-[#287E29]" /> Học phí / năm
+                          </span>
+                          <p className="mt-0.5 text-[11px] font-normal text-slate-500">Mức tham khảo giữa các chương trình</p>
                         </th>
-                        {items.map((item, colIdx) => {
-                          const tone = schoolToneStyles[colIdx % schoolToneStyles.length];
+                        {items.map((item) => {
+                          const isBest = schoolInsights?.lowestTuitionId === item.school.id;
                           return (
-                            <td key={item.school.id} className={cn("border-l border-slate-100 p-4 align-top sm:px-5", isDiff ? tone.box : "text-slate-800")}>
-                              <p className="font-extrabold text-[#073A3B]">
-                                {hasTuitionData(item.tuitionMin, item.tuitionMax)
-                                  ? formatTuition(item.tuitionMin, item.tuitionMax)
-                                  : "Chưa công bố"}
-                              </p>
+                            <td key={item.school.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-extrabold text-[#073A3B] tabular-nums">
+                                  {hasTuitionData(item.tuitionMin, item.tuitionMax)
+                                    ? formatTuition(item.tuitionMin, item.tuitionMax)
+                                    : "Chưa công bố"}
+                                </p>
+                                {isBest && (
+                                  <span className="rounded-full bg-[#E8FAE8] px-2 py-0.5 text-[10.5px] font-extrabold text-[#287E29]">
+                                    ✦ Tiết kiệm nhất
+                                  </span>
+                                )}
+                              </div>
                               {item.school.scholarships && (
-                                <p className="mt-1.5 text-xs text-slate-600 line-clamp-3">
+                                <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">
                                   <strong>Học bổng:</strong> {item.school.scholarships}
                                 </p>
                               )}
@@ -489,24 +588,34 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                   {/* 4. Quy mô & Chương trình đào tạo */}
                   {(() => {
                     const isDiff = new Set(items.map((it) => `${it.programCount}_${it.majors.length}`)).size > 1;
+                    if (diffOnly && !isDiff) return null;
                     return (
-                      <tr>
-                        <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5"><LuGraduationCap className="size-4 text-[#41A336]" /> Quy mô đào tạo</span>
-                            {isDiff && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">Khác biệt</span>}
-                          </div>
+                      <tr className="transition-colors hover:bg-slate-50/70">
+                        <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-[#073A3B]">
+                            <LuGraduationCap className="size-4 text-[#287E29]" /> Quy mô đào tạo
+                          </span>
+                          <p className="mt-0.5 text-[11px] font-normal text-slate-500">Số ngành, chương trình &amp; sinh viên</p>
                         </th>
-                        {items.map((item, colIdx) => {
-                          const tone = schoolToneStyles[colIdx % schoolToneStyles.length];
+                        {items.map((item) => {
+                          const isBest = schoolInsights?.mostDiverseId === item.school.id;
                           return (
-                            <td key={item.school.id} className={cn("border-l border-slate-100 p-4 align-top sm:px-5", isDiff ? tone.box : "text-slate-800")}>
-                              <p className="font-bold text-slate-900">{item.programCount} chương trình ({item.majors.length} ngành)</p>
+                            <td key={item.school.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-extrabold text-[#073A3B] tabular-nums">
+                                  {item.majors.length} ngành ({item.programCount} CT)
+                                </p>
+                                {isBest && (
+                                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-700">
+                                    ✦ Đa dạng nhất
+                                  </span>
+                                )}
+                              </div>
                               {item.school.students ? (
-                                <p className="mt-1 text-xs text-slate-600">Quy mô: ~{formatNumber(item.school.students)} sinh viên</p>
+                                <p className="mt-1 text-xs text-slate-500">Quy mô: ~{formatNumber(item.school.students)} sinh viên</p>
                               ) : null}
                               {item.school.founded ? (
-                                <p className="mt-0.5 text-xs text-slate-600">Thành lập năm {item.school.founded}</p>
+                                <p className="mt-0.5 text-xs text-slate-500">Thành lập năm {item.school.founded}</p>
                               ) : null}
                             </td>
                           );
@@ -518,58 +627,64 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                   {/* 5. Phương thức xét tuyển */}
                   {(() => {
                     const isDiff = new Set(items.map((it) => it.methods.map((m) => m.name).sort().join(","))).size > 1;
+                    if (diffOnly && !isDiff) return null;
                     return (
-                      <tr>
-                        <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5"><LuLayers className="size-4 text-[#41A336]" /> Phương thức</span>
-                            {isDiff && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">Khác biệt</span>}
-                          </div>
+                      <tr className="transition-colors hover:bg-slate-50/70">
+                        <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-[#073A3B]">
+                            <LuLayers className="size-4 text-[#287E29]" /> Phương thức xét tuyển
+                          </span>
+                          <p className="mt-0.5 text-[11px] font-normal text-slate-500">Các cách thức xét đầu vào của trường</p>
                         </th>
-                        {items.map((item, colIdx) => {
-                          const tone = schoolToneStyles[colIdx % schoolToneStyles.length];
-                          return (
-                            <td key={item.school.id} className={cn("border-l border-slate-100 p-4 align-top sm:px-5", isDiff ? tone.box : "text-slate-800")}>
-                              {item.methods.length > 0 ? (
-                                <div className="flex flex-wrap gap-1.5">
-                                  {item.methods.map((m, i) => (
-                                    <span key={i} className="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-800">
-                                      {m.name}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-xs text-slate-500 italic">Đang cập nhật</span>
-                              )}
-                            </td>
-                          );
-                        })}
+                        {items.map((item) => (
+                          <td key={item.school.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
+                            {item.methods.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {item.methods.map((m, i) => (
+                                  <span key={i} className="inline-flex items-center rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 text-xs font-semibold text-[#073A3B]">
+                                    {m.name}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-slate-400 italic">Đang cập nhật</span>
+                            )}
+                          </td>
+                        ))}
                       </tr>
                     );
                   })()}
 
                   {/* 6. Điểm chuẩn TB từng năm */}
-                  <tr>
-                    <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                      <span className="inline-flex items-center gap-1.5"><LuHistory className="size-4 text-[#41A336]" /> Điểm chuẩn TB</span>
+                  <tr className="transition-colors hover:bg-slate-50/70">
+                    <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[#073A3B]">
+                        <LuHistory className="size-4 text-[#287E29]" /> Điểm chuẩn các năm
+                      </span>
+                      <p className="mt-0.5 text-[11px] font-normal text-slate-500">Trung bình &amp; biên độ thấp–cao</p>
                     </th>
-                    {items.map((item, colIdx) => {
-                      const tone = schoolToneStyles[colIdx % schoolToneStyles.length];
+                    {items.map((item) => {
+                      const isBest = schoolInsights?.widestScoreId === item.school.id;
                       return (
                         <td key={item.school.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
+                          {isBest && (
+                            <span className="mb-2 inline-block rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-extrabold text-sky-700">
+                              ✦ Ngưỡng vào rộng
+                            </span>
+                          )}
                           {item.cutoffsByYear.length > 0 ? (
                             <div className="space-y-1.5">
                               {item.cutoffsByYear.map((c) => (
-                                <div key={c.year} className={cn("flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs", tone.box)}>
-                                  <span className="font-bold">Năm {c.year}</span>
-                                  <span className="font-extrabold">
-                                    {c.avgScore.toFixed(2)} <span className="font-normal opacity-75">({c.minScore.toFixed(1)}–{c.maxScore.toFixed(1)})</span>
+                                <div key={c.year} className="flex items-center justify-between rounded-xl border border-slate-100 bg-paper-50 px-3 py-1.5 text-xs">
+                                  <span className="font-bold text-slate-600">{c.year}</span>
+                                  <span className="font-extrabold text-[#073A3B] tabular-nums">
+                                    TB {c.avgScore.toFixed(2)} <span className="font-normal text-slate-500">({c.minScore.toFixed(1)}–{c.maxScore.toFixed(1)})</span>
                                   </span>
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-500 italic">Chưa có điểm chuẩn</span>
+                            <span className="text-xs text-slate-400 italic">Chưa có điểm chuẩn</span>
                           )}
                         </td>
                       );
@@ -577,9 +692,9 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                   </tr>
 
                   {/* 7. Thế mạnh & Liên kết */}
-                  <tr>
-                    <th scope="row" className="bg-slate-50/70 p-4 font-bold text-[#073A3B] sm:px-5">
-                      Điểm nổi bật
+                  <tr className="transition-colors hover:bg-slate-50/70">
+                    <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:px-5">
+                      <span className="font-bold text-[#073A3B]">Điểm nổi bật</span>
                     </th>
                     {items.map((item) => (
                       <td key={item.school.id} className="border-l border-slate-100 p-4 align-top text-xs text-slate-600 sm:px-5">

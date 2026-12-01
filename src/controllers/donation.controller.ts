@@ -199,15 +199,50 @@ export class DonationController {
     const wait = await rateLimit(`donation:status:${clientIp(request)}`, 120, 60);
     if (wait) return tooMany(wait);
     const donation = await donationService.getByTxnRef(txnRef);
-    if (!donation) return NextResponse.json({ ok: false }, { status: 404, headers: STATUS_NO_STORE_HEADERS });
+    if (!donation) {
+      const expiredRecord = await donationService.getExpiredByTxnRef(txnRef);
+      if (!expiredRecord) return NextResponse.json({ ok: false }, { status: 404, headers: STATUS_NO_STORE_HEADERS });
+      const late = await donationService.refreshExpiredQrPayment(expiredRecord);
+      if (late.donation?.status === "success") {
+        return NextResponse.json(
+          {
+            ok: true,
+            data: {
+              status: "success",
+              expired: false,
+              amount: late.donation.amount,
+              paidAt: late.donation.paidAt,
+              verificationUnavailable: false,
+            },
+          },
+          { headers: STATUS_NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json(
+        {
+          ok: true,
+          data: {
+            status: "failed",
+            expired: true,
+            amount: expiredRecord.amount,
+            paidAt: null,
+            verificationUnavailable: late.verificationUnavailable,
+          },
+        },
+        { headers: STATUS_NO_STORE_HEADERS },
+      );
+    }
+
     const checked = await donationService.refreshQrPayment(donation);
+    const isExpired = "expired" in checked && Boolean(checked.expired);
     return NextResponse.json(
       {
         ok: true,
         data: {
-          status: checked.donation.status,
+          status: isExpired ? "failed" : checked.donation.status,
+          expired: isExpired,
           amount: checked.donation.amount,
-          paidAt: checked.donation.paidAt,
+          paidAt: isExpired ? null : checked.donation.paidAt,
           verificationUnavailable: checked.verificationUnavailable,
         },
       },

@@ -74,10 +74,16 @@ test("IPN never acknowledges an update that left the donation pending", async (t
   });
 });
 
-test("donations validate amounts and email before creating a payment", async () => {
-  for (const amount of [NaN, 0, 9999, 100000001]) {
+test("donations validate amounts and email before creating a payment", async (t) => {
+  t.mock.method(repositories.donations, "create", async (data: { amount: number }) => ({
+    ...record,
+    amount: data.amount,
+  }));
+  for (const amount of [NaN, 0, 4999, 100000001]) {
     await assert.rejects(() => donationService.createDonation({ amount }), DonationValidationError);
   }
+  const minAccepted = await donationService.createDonation({ amount: 5000, bankCode: "VNPAYQR" });
+  assert.equal(minAccepted.amount, 5000);
   await assert.rejects(() => donationService.createDonation({ amount: 50000, donorEmail: "invalid" }), DonationValidationError);
 });
 

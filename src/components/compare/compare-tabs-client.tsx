@@ -1,21 +1,34 @@
 "use client";
 
-import type { School } from "@/domain/types";
+import type { Combo, Major, MajorGroup, School, Subject } from "@/domain/types";
 import { SchoolCompareView } from "@/components/school/school-compare-view";
+import { MajorCompareView } from "@/components/catalog/major-compare-view";
 import { CompareView } from "@/components/program/compare-view";
+
+export type CompareTab = "truong" | "nganh" | "chuong-trinh";
 
 export interface CompareTabsClientProps {
   schools: School[];
-  initialTab?: "truong" | "chuong-trinh";
+  majors: Major[];
+  groups: MajorGroup[];
+  combos: Combo[];
+  subjects: Subject[];
+  initialTab?: CompareTab;
 }
 
 export function CompareTabsClient({
   schools,
-  initialTab = "chuong-trinh",
+  majors,
+  groups,
+  combos,
+  subjects,
+  initialTab = "truong",
 }: CompareTabsClientProps) {
-  return initialTab === "truong" ? (
-    <SchoolCompareView initialSchools={schools} />
-  ) : (
-    <CompareView />
-  );
+  if (initialTab === "truong") {
+    return <SchoolCompareView initialSchools={schools} />;
+  }
+  if (initialTab === "nganh") {
+    return <MajorCompareView initialMajors={majors} groups={groups} combos={combos} subjects={subjects} />;
+  }
+  return <CompareView />;
 }

@@ -7,15 +7,24 @@ import {
   LuArrowRight,
   LuArrowUpRight,
   LuCheck,
+  LuClock3,
+  LuCoins,
   LuCopy,
   LuCreditCard,
   LuHeart,
   LuLockKeyhole,
   LuQrCode,
-  LuCoins,
+  LuRefreshCw,
 } from "react-icons/lu";
 import { Input, Label } from "@/components/ui/field";
-import type { DonationPayment, DonationPaymentAvailability, DonationPaymentMethod } from "@/domain/donation";
+import {
+  DONATION_EXPIRY_MS,
+  DONATION_MAX_AMOUNT,
+  DONATION_MIN_AMOUNT,
+  type DonationPayment,
+  type DonationPaymentAvailability,
+  type DonationPaymentMethod,
+} from "@/domain/donation";
 import { DONATION_TIERS } from "./donation-tiers";
 import { formatVndInput, parseVndInput } from "@/lib/vnd-amount";
 import styles from "./donate-form.module.css";
@@ -46,6 +55,10 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
   const [error, setError] = useState("");
   const [payment, setPayment] = useState<DonationPayment | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("pending");
+  const [expiresAtMs, setExpiresAtMs] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(Math.floor(DONATION_EXPIRY_MS / 1000));
+  const [isExpired, setIsExpired] = useState(false);
+  const [rechecking, setRechecking] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
   const [pollingError, setPollingError] = useState(false);
@@ -61,14 +74,38 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
     if (demoPayment) demoPanelRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [demoPayment]);
 
+  const formatCountdown = (totalSeconds: number) => {
+    const mins = Math.floor(Math.max(0, totalSeconds) / 60);
+    const secs = Math.max(0, totalSeconds) % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
   useEffect(() => {
     if (paymentStatus !== "success" || !payment) return;
     setConfirmedAt((previous) => previous ?? new Date().toISOString());
+    setIsExpired(false);
     setShowSuccess(true);
   }, [paymentStatus, payment]);
 
+  // Đồng hồ đếm ngược hiệu lực 60 phút
   useEffect(() => {
-    if (!payment || paymentStatus !== "pending") return;
+    if (!payment || !expiresAtMs || paymentStatus !== "pending") return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [payment, expiresAtMs, paymentStatus]);
+
+  // Tự động kiểm tra trạng thái: mỗi 10s khi đang chờ, và mỗi 30s (tối đa 30 phút) sau khi quá 60p để bắt thanh toán muộn (VD: phút 61+)
+  useEffect(() => {
+    if (!payment) return;
+    const isLateReconcile = paymentStatus === "failed" && isExpired;
+    if (paymentStatus !== "pending" && !isLateReconcile) return;
+    if (isLateReconcile && expiresAtMs && Date.now() - expiresAtMs > 30 * 60 * 1000) return;
+
     const controller = new AbortController();
     let inFlight = false;
     async function checkStatus() {
@@ -82,9 +119,15 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
         const result = await response.json();
         if (controller.signal.aborted) return;
         if (!response.ok || !result.ok) throw new Error("Không kiểm tra được giao dịch.");
+        if (result.data?.expired === true) {
+          setIsExpired(true);
+        }
         if (["pending", "success", "failed", "cancelled"].includes(result.data?.status)) {
           setPaymentStatus(result.data.status);
-          if (result.data.status === "success") setConfirmedAt(result.data.paidAt ?? new Date().toISOString());
+          if (result.data.status === "success") {
+            setIsExpired(false);
+            setConfirmedAt(result.data.paidAt ?? new Date().toISOString());
+          }
         }
         setPollingError(result.data?.verificationUnavailable === true);
       } catch {
@@ -94,7 +137,8 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
       }
     }
     void checkStatus();
-    const timer = setInterval(() => void checkStatus(), 10000);
+    const intervalMs = isLateReconcile ? 30_000 : 10_000;
+    const timer = setInterval(() => void checkStatus(), intervalMs);
     const onVisible = () => { if (document.visibilityState === "visible") void checkStatus(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -102,13 +146,61 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [payment, paymentStatus]);
+  }, [payment, paymentStatus, isExpired, expiresAtMs]);
+
+  // Ngay khi đếm ngược về 00:00, kích hoạt kiểm tra lần cuối với server để dọn đơn hết hạn và báo thất bại
+  useEffect(() => {
+    if (!payment || paymentStatus !== "pending" || secondsLeft > 0) return;
+    let cancelled = false;
+    fetch(`/api/donations/status/${payment.txnRef}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((result) => {
+        if (cancelled) return;
+        if (result?.data?.status === "success") {
+          setPaymentStatus("success");
+          setIsExpired(false);
+          setConfirmedAt(result.data.paidAt ?? new Date().toISOString());
+        } else {
+          setIsExpired(true);
+          setPaymentStatus("failed");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsExpired(true);
+          setPaymentStatus("failed");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [payment, paymentStatus, secondsLeft]);
+
+  async function recheckLatePayment() {
+    if (!payment || rechecking) return;
+    setRechecking(true);
+    try {
+      const response = await fetch(`/api/donations/status/${payment.txnRef}`, { cache: "no-store" });
+      const result = await response.json();
+      if (response.ok && result?.ok && result.data?.status === "success") {
+        setIsExpired(false);
+        setPaymentStatus("success");
+        setConfirmedAt(result.data.paidAt ?? new Date().toISOString());
+      } else {
+        setPollingError(result?.data?.verificationUnavailable === true);
+      }
+    } catch {
+      setPollingError(true);
+    } finally {
+      setRechecking(false);
+    }
+  }
 
   async function createPayment(nextValue: number, nextMethod: DonationPaymentMethod, donor: { donorName: string; message: string }): Promise<boolean> {
     if (!availability[nextMethod] || loading) return false;
     setError("");
-    if (!Number.isSafeInteger(nextValue) || nextValue < 10000 || nextValue > 100000000) {
-      setError("Nhập số tiền từ 10.000 đến 100.000.000 ₫.");
+    if (!Number.isSafeInteger(nextValue) || nextValue < DONATION_MIN_AMOUNT || nextValue > DONATION_MAX_AMOUNT) {
+      setError("Nhập số tiền từ 5.000 đến 100.000.000 ₫.");
       return false;
     }
     setLoading(true);
@@ -129,6 +221,11 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
         throw new Error(result.message || "Chưa tạo được mã thanh toán. Vui lòng thử lại.");
       }
       setPaymentStatus("pending");
+      setIsExpired(false);
+      const parsedExp = result.data.expiresAt ? Date.parse(result.data.expiresAt) : NaN;
+      const nextExpMs = Number.isFinite(parsedExp) ? parsedExp : Date.now() + DONATION_EXPIRY_MS;
+      setExpiresAtMs(nextExpMs);
+      setSecondsLeft(Math.max(0, Math.ceil((nextExpMs - Date.now()) / 1000)));
       setShowSuccess(false);
       setConfirmedAt(null);
       setQrFailed(false);
@@ -148,8 +245,8 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
     event.preventDefault();
     if (!enabled || loading) return;
     if (isDemoChoice) {
-      if (!Number.isSafeInteger(selectedAmount) || selectedAmount < 10000 || selectedAmount > 100000000) {
-        setError("Nhập số tiền từ 10.000 đến 100.000.000 ₫.");
+      if (!Number.isSafeInteger(selectedAmount) || selectedAmount < DONATION_MIN_AMOUNT || selectedAmount > DONATION_MAX_AMOUNT) {
+        setError("Nhập số tiền từ 5.000 đến 100.000.000 ₫.");
         return;
       }
       setError("");
@@ -212,7 +309,7 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
               <button type="button" aria-pressed={custom} className={styles.customToggle}
                 onClick={() => { setCustom(true); setError(""); }}>
                 <strong>Số tiền khác</strong>
-                <small>Từ 10.000 ₫</small>
+                <small>Từ 5.000 ₫</small>
               </button>
             </div>
             {custom && (
@@ -296,9 +393,26 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
 
       {payment && (
         <section className={styles.payment} aria-label="Thông tin thanh toán" aria-live="polite">
-          <div className={styles.paymentState} data-status={paymentStatus}>
-            <span className={styles.stateDot} />
-            {paymentStatus === "pending" ? "Đang chờ thanh toán" : paymentStatus === "success" ? "Đã xác nhận" : "Chưa hoàn tất"}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className={styles.paymentState} data-status={paymentStatus}>
+              <span className={styles.stateDot} />
+              {paymentStatus === "pending"
+                ? "Đang chờ thanh toán"
+                : paymentStatus === "success"
+                  ? "Đã xác nhận thành công"
+                  : isExpired
+                    ? "Thanh toán thất bại (hết hạn 60 phút)"
+                    : "Thanh toán thất bại"}
+            </div>
+            {paymentStatus === "pending" && (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-xs font-bold text-amber-800 tabular-nums"
+                title="Đơn thanh toán chỉ có giá trị trong vòng 60 phút"
+              >
+                <LuClock3 className="size-3.5 shrink-0" aria-hidden />
+                Hiệu lực: {formatCountdown(secondsLeft)}
+              </span>
+            )}
           </div>
           {paymentStatus === "success" ? (
             <div className={styles.success} role="status"><LuCheck aria-hidden />Đã nhận {money(payment.amount)}. Cảm ơn bạn đã đồng hành! <button type="button" onClick={() => setShowSuccess(true)}>Xem xác nhận</button></div>
@@ -368,9 +482,31 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
               </div>
             </>
           ) : (
-            <p className={styles.error} role="status">Giao dịch chưa hoàn tất. Bạn có thể tạo mã thanh toán khác.</p>
+            <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-900" role="status">
+              <p className="font-bold">
+                {isExpired
+                  ? "Thanh toán thất bại: Giao dịch đã quá thời hạn 60 phút và đã bị xóa khỏi danh sách chờ."
+                  : "Giao dịch chưa hoàn tất. Bạn có thể tạo mã thanh toán khác."}
+              </p>
+              {isExpired && (
+                <div className="space-y-2.5 text-xs text-rose-800">
+                  <p>
+                    Nếu bạn vừa chuyển khoản sau khi hết 60 phút (ví dụ phút 61+), hệ thống vẫn tự động đối chiếu ngân hàng mỗi 30 giây và sẽ ghi nhận thành công lên trang Quản trị &amp; tài khoản của bạn ngay khi nhận được tiền.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void recheckLatePayment()}
+                    disabled={rechecking}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 font-bold text-rose-900 transition hover:bg-rose-100 disabled:opacity-60"
+                  >
+                    <LuRefreshCw className={`size-3.5 ${rechecking ? "animate-spin" : ""}`} aria-hidden />
+                    <span>{rechecking ? "Đang kiểm tra giao dịch..." : "Đã chuyển khoản sau 60 phút? Kiểm tra ngay"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           )}
-          <button type="button" className={styles.changePayment} onClick={() => setPayment(null)}>
+          <button type="button" className={styles.changePayment} onClick={() => { setPayment(null); setExpiresAtMs(null); setIsExpired(false); setPaymentStatus("pending"); }}>
             Quay lại thông tin đóng góp
           </button>
         </section>
