@@ -29,6 +29,7 @@ import { postgresAdminDashboardRepository } from "./postgres-admin-dashboard";
 
 import { postgresProgramAdminRepository } from "./postgres-program-admin";
 import { postgresDonationsRepository } from "./postgres-donations";
+import { postgresChatbotKbRepository } from "./postgres-chatbot-kb";
 import {
   postgresAiSourceRepository,
   postgresInterestRepository,
@@ -39,6 +40,7 @@ import {
 
 export const repositories = {
   donations: postgresDonationsRepository,
+  chatbotKb: postgresChatbotKbRepository,
   aiSources: postgresAiSourceRepository,
   interests: postgresInterestRepository,
   majorCareers: postgresMajorCareerRepository,
@@ -73,6 +75,7 @@ export const repositories = {
 
 export type Repositories = typeof repositories;
 export type { DonationRecord, DonationStats, ExpiredDonationRecord } from "./postgres-donations";
+export type { ChatbotDbStats, ChatbotKbRecord, ChatbotLexiconEntry } from "./postgres-chatbot-kb";
 export type {
   AuditRepository,
   CatalogRepository,

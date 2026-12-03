@@ -182,3 +182,68 @@ Do not claim you searched, verified an official source, changed an account, conf
   if (params.evidence && !allowBroad && !isFaithful(answer, params.evidence)) return null;
   return answer;
 }
+
+/**
+ * Tư vấn nâng cao & phân tích chuyên sâu qua AI ngoài nhưng giữ nghiêm quy tắc chuyên môn của nền tảng Trovio:
+ * - Neo chặt số liệu trường/ngành vào `systemFacts` từ hệ thống Trovio + Database `trovio_chatbot`
+ * - Không dự đoán điểm chuẩn tương lai, không cam kết đỗ, không bịa con số tuyển sinh
+ * - Giữ đúng phạm vi chuyên môn Giáo dục – Đại học – Ngành nghề – Hướng nghiệp của web.
+ */
+export async function answerDeepDomainWithWusRouter(
+  params: {
+    question: string;
+    systemFacts?: string;
+    externalEvidence?: string;
+    domainRules?: string[];
+    history?: Array<{ role: "user" | "assistant"; text: string }>;
+  },
+  fetchImpl: typeof fetch = fetch,
+): Promise<string | null> {
+  if (!isWusRouterConfigured()) return null;
+
+  const rulesBlock = params.domainRules?.length
+    ? params.domainRules.map((r, idx) => `${idx + 1}. ${r}`).join("\n")
+    : "1. Giữ vững vai trò Cố vấn Tuyển sinh & Hướng nghiệp Đại học của Trovio.\n2. Chỉ dùng số liệu điểm chuẩn, học phí, chỉ tiêu có trong VERIFIED WEBSITE FACTS; tuyệt đối không tự bịa số liệu hay cam kết tỷ lệ đỗ.\n3. Nếu câu hỏi hoàn toàn lạc đề ngoài giáo dục, học tập, ngành nghề và định hướng đại học, từ chối lịch sự trong 1–2 câu và gợi ý quay lại chuyên môn của Trovio.";
+
+  const systemContent = [
+    buildLlmSystemPrompt({
+      specificFacts: params.systemFacts,
+      evidence: params.externalEvidence,
+    }),
+    `## CHẾ ĐỘ CỐ VẤN CHUYÊN SÂU TRIOVO (DEEP DOMAIN EXPERT)
+Bạn là Cố vấn Học thuật, Tuyển sinh & Hướng nghiệp Đại học cao cấp của nền tảng Trovio.
+Hãy tuân thủ nghiêm ngặt các quy tắc chuyên môn sau:
+${rulesBlock}
+
+## HƯỚNG DẪN TRẢ LỜI
+- Trả lời trực tiếp bằng tiếng Việt chuẩn mực, rõ ràng, súc tích và sâu sắc (khoảng 3–6 câu hoặc gạch đầu dòng ngắn gọn dễ đọc cho học sinh THPT và phụ huynh).
+- Nếu có VERIFIED WEBSITE FACTS ở trên (về trường, ngành, điểm chuẩn, học phí, tổ hợp, cơ hội nghề nghiệp trên Trovio), hãy kết hợp chính xác các dữ kiện đó vào phần phân tích và không bao giờ tự chế thêm con số điểm chuẩn hay học phí khác.
+- Nếu câu hỏi yêu cầu phân tích nâng cao (so sánh chiều sâu ngành học, lộ trình kỹ năng 4 năm đại học, cơ hội nghề nghiệp thực tế, cách cân đối sở thích RIASEC và năng lực môn học), hãy phân tích khách quan, thực tế tại Việt Nam.
+- Nếu câu hỏi hoàn toàn không liên quan đến giáo dục, môn học, kỳ thi, trường đại học, ngành nghề hay phát triển bản thân của người học, hãy lịch sự thông báo trợ lý Trovio chỉ chuyên sâu về tuyển sinh đại học & định hướng nghề nghiệp, đồng thời mời người dùng đặt câu hỏi liên quan đến trường hoặc ngành học.
+- Không chào hỏi rườm rà, không dùng emoji, không tự viết đường dẫn URL thô trong văn bản.`,
+  ].join("\n\n");
+
+  const messages: WusRouterMessage[] = [{ role: "system", content: systemContent }];
+
+  if (params.history?.length) {
+    for (const h of params.history.slice(-4)) {
+      if ((h.role === "user" || h.role === "assistant") && h.text) {
+        messages.push({ role: h.role, content: h.text });
+      }
+    }
+  }
+
+  messages.push({ role: "user", content: params.question });
+
+  const answer = await sendWusRouterChat(
+    messages,
+    {
+      temperature: 0.25,
+      maxTokens: 650,
+    },
+    fetchImpl,
+  );
+
+  if (!answer || !isUsableGeneralAnswer(answer)) return null;
+  return answer;
+}

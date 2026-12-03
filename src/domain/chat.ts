@@ -1,7 +1,7 @@
 /**
  * DOMAIN — kiểu dữ liệu dùng chung giữa chatbot (server) và khung chat (client). Không phụ thuộc framework.
  */
-export const MAX_QUESTION = 300;
+export const MAX_QUESTION = 500;
 
 export type ChatKind = "answer" | "refusal" | "clarify" | "unknown";
 

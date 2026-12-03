@@ -22,7 +22,15 @@ export default async function AdminChatbotPage({ searchParams }: { searchParams:
   const params = await searchParams;
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const page = Math.max(1, Math.min(10000, Number.parseInt(params.page ?? "1", 10) || 1));
-  const [stats, aliases, majors, schools, aiSources, users] = await Promise.all([chatbotService.stats(500), chatbotService.listAliases(), catalogService.listMajors(), catalogService.listSchools(), aiSourceService.list(), chatbotService.adminUsers(search, page)]);
+  const [stats, kbStats, aliases, majors, schools, aiSources, users] = await Promise.all([
+    chatbotService.stats(500),
+    chatbotService.kbStats(),
+    chatbotService.listAliases(),
+    catalogService.listMajors(),
+    catalogService.listSchools(),
+    aiSourceService.list(),
+    chatbotService.adminUsers(search, page),
+  ]);
   const rated = stats.positive + stats.negative;
   return (
     <>
@@ -37,6 +45,28 @@ export default async function AdminChatbotPage({ searchParams }: { searchParams:
         <StatTile label="Chưa có dữ liệu / hỏi lại" value={stats.unknown} />
         <StatTile label="Đánh giá có ích" value={rated ? `${stats.positive}/${rated}` : "—"} />
         <StatTile label="Bị đánh giá chưa đúng" value={stats.negative} />
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-sky-50/60 p-5 shadow-2xs" aria-label="Kho cơ sở dữ liệu Chatbot chuyên biệt">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800">
+              SCHEMA: trovio_chatbot · {kbStats.initialized ? "ĐANG HOẠT ĐỘNG" : "DỰ PHÒNG RAM"}
+            </span>
+            <h2 className="mt-1.5 text-base font-extrabold text-slate-900">
+              Kho Cơ Sở Dữ Liệu Tri Thức Chatbot Chuyên Biệt
+            </h2>
+          </div>
+          <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+            AI Chuyên sâu (WusRouter): <b className={isWusRouterConfigured() ? "text-emerald-700" : "text-amber-700"}>{isWusRouterConfigured() ? "SẴN SÀNG" : "CHƯA CẤU HÌNH"}</b>
+          </span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatTile label="Bản ghi Bách khoa (kb_entries)" value={kbStats.kbEntries.toLocaleString("vi-VN")} tone="primary" />
+          <StatTile label="Từ điển thực thể (entity_lexicon)" value={kbStats.lexiconEntries.toLocaleString("vi-VN")} />
+          <StatTile label="Quy tắc chuyên môn (domain_rules)" value={kbStats.domainRules.toLocaleString("vi-VN")} />
+          <StatTile label="Bộ nhớ đệm AI (ai_answer_cache)" value={kbStats.cachedAnswers.toLocaleString("vi-VN")} />
+        </div>
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -61,17 +91,13 @@ export default async function AdminChatbotPage({ searchParams }: { searchParams:
             )}
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
-            <h2 className="text-base font-bold text-slate-900">Cơ chế kiểm soát</h2>
+            <h2 className="text-base font-bold text-slate-900">Quy tắc định tuyến Hybrid 3 tầng</h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">
-              <li>Chỉ trả lời từ dữ liệu có cấu trúc; mọi con số kèm năm và nguồn/link kiểm tra.</li>
-              <li>Từ chối dự đoán điểm chuẩn, cam kết đỗ, nội dung gian lận.</li>
-              <li>Dữ liệu minh hoạ luôn được gắn nhãn “MINH HOẠ”.</li>
-              <li>Không đủ dữ liệu → nói rõ “Trovio chưa có…”, không đoán.</li>
-              <li>Giới hạn 20 câu/phút và 300 câu/ngày mỗi IP; câu hỏi tối đa 300 ký tự.</li>
+              <li><b>Tầng 1 — Hệ thống &amp; Database `trovio_chatbot`:</b> Mọi câu hỏi về trường, ngành, mã ngành 7 số, điểm chuẩn, học phí, chỉ tiêu, tổ hợp môn, quy chế ưu tiên đều trả lời trực tiếp từ dữ liệu hệ thống kèm link gốc.</li>
+              <li><b>Tầng 2 — AI Chuyên sâu ngoài (`ai-deep-advisor`):</b> Các câu hỏi phân tích nâng cao (lộ trình 4 năm, kỹ năng nghề nghiệp, xu hướng nhân lực, cân nhắc chọn ngành/trường sâu) được chuyển sang AI Gateway kèm dữ liệu thật của hệ thống để phân tích sâu nhưng vẫn giữ nghiêm chuyên môn giáo dục của web.</li>
+              <li><b>Tầng An toàn:</b> Từ chối gian lận thi cử, không đoán điểm chuẩn năm chưa công bố, không cam kết tỷ lệ đỗ và từ chối lịch sự các chủ đề lạc đề ngoài giáo dục – hướng nghiệp.</li>
+              <li>Giới hạn 20 câu/phút và 300 câu/ngày mỗi IP; câu hỏi tối đa 500 ký tự.</li>
             </ul>
-            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs">
-              Tra cứu tài liệu ngoài bằng AI: <b>{isWusRouterConfigured() ? "ĐANG BẬT" : "đang tắt"}</b>. Trợ lý chỉ dùng tài liệu ngoài khi website chưa có câu trả lời và hiển thị liên kết nguồn.
-            </p>
           </section>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { isFaithful } from '../../src/services/chatbot-llm';
 import { cleanChatAnswer, cleanChatText, safeChatHref } from '../../src/domain/chat';
 import { findExternalEvidence } from '../../src/services/external-evidence.service';
 import { findMarkdownAnswer, parseMarkdownFaq } from '../../src/services/chatbot-markdown';
-import { answerWithWusRouter, sendWusRouterChat } from '../../src/services/wusrouter-llm';
+import { answerDeepDomainWithWusRouter, answerWithWusRouter, sendWusRouterChat } from '../../src/services/wusrouter-llm';
 import { repositories } from '../repositories';
 
 test('chatbot analytics log masks contact details', () => {
@@ -274,6 +274,96 @@ test('unrelated outside questions allow broad external knowledge and higher toke
     assert.match(answer ?? '', /1991/);
     assert.equal(request?.max_tokens, 700);
     assert.match(request!.messages[0].content, /OUTSIDE WEBSITE/);
+  } finally {
+    if (previous === undefined) delete process.env.WUSROUTER_API_KEY;
+    else process.env.WUSROUTER_API_KEY = previous;
+  }
+});
+
+test('dedicated chatbot KB answers major comparisons and policy topics directly from system knowledge', async () => {
+  const original = {
+    majors: repositories.majors.findAll,
+    schools: repositories.schools.findAll,
+    programs: repositories.programs.findAll,
+    aliases: repositories.chatAliases.list,
+  };
+  try {
+    repositories.majors.findAll = async () => [
+      {
+        id: 'cong-nghe-thong-tin',
+        slug: 'cong-nghe-thong-tin',
+        code: '7480201',
+        name: 'Công nghệ thông tin',
+        groupId: 'may-tinh',
+        riasec: ['I', 'R', 'C'],
+        summary: 'Đào tạo phát triển phần mềm và hạ tầng số.',
+        description: '',
+      },
+    ];
+    repositories.schools.findAll = async () => [];
+    repositories.programs.findAll = async () => [];
+    repositories.chatAliases.list = async () => [];
+
+    // 1. Mã ngành 7 chữ số Bộ GD&ĐT nhận diện trực tiếp từ hệ thống
+    const byCode = await answerQuestion('Mã ngành 7480201 là gì?');
+    assert.equal(byCode.kind, 'answer');
+    assert.equal(byCode.intent, 'major-info');
+    assert.match(byCode.text, /Công nghệ thông tin/);
+
+    // 2. Câu hỏi phân biệt cặp ngành trả lời từ kho bách khoa `trovio_chatbot`
+    const cmp = await answerQuestion('Phân biệt Công nghệ thông tin, Khoa học máy tính và Kỹ thuật phần mềm?');
+    assert.equal(cmp.kind, 'answer');
+    assert.equal(cmp.intent, 'chatbot-kb');
+    assert.match(cmp.text, /Khoa học máy tính/);
+    assert.match(cmp.text, /Kỹ thuật phần mềm/);
+  } finally {
+    repositories.majors.findAll = original.majors;
+    repositories.schools.findAll = original.schools;
+    repositories.programs.findAll = original.programs;
+    repositories.chatAliases.list = original.aliases;
+  }
+});
+
+test('answerDeepDomainWithWusRouter injects verified system facts and enforces domain guardrails', async () => {
+  const previous = process.env.WUSROUTER_API_KEY;
+  process.env.WUSROUTER_API_KEY = 'test-key';
+  const captured: { maxTokens?: number; systemPrompt?: string } = {};
+
+  const fetchMock = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const parsed = JSON.parse(String(init?.body)) as {
+      max_tokens?: number;
+      messages?: Array<{ content?: string }>;
+    };
+    captured.maxTokens = parsed.max_tokens;
+    captured.systemPrompt = parsed.messages?.[0]?.content;
+    return Response.json({
+      choices: [
+        {
+          message: {
+            content:
+              'Sinh viên năm nhất ngành Trí tuệ nhân tạo nên củng cố Đại số tuyến tính, Xác suất thống kê và kỹ năng lập trình Python trước khi học Học máy.',
+          },
+        },
+      ],
+    });
+  }) as typeof fetch;
+
+  try {
+    const out = await answerDeepDomainWithWusRouter(
+      {
+        question: 'Lộ trình năm nhất ngành Trí tuệ nhân tạo cần chuẩn bị những kỹ năng gì?',
+        systemFacts: '• [Ngành Trí tuệ nhân tạo (7480107)]: Đào tạo tại 28 trường, điểm chuẩn THPT 24–28,8 điểm.',
+        domainRules: ['Giữ nghiêm chuyên môn tuyển sinh và hướng nghiệp đại học của Trovio.'],
+      },
+      fetchMock,
+    );
+
+    assert.match(out ?? '', /Đại số tuyến tính/);
+    assert.equal(captured.maxTokens, 650);
+    const systemPrompt = captured.systemPrompt ?? '';
+    assert.match(systemPrompt, /VERIFIED WEBSITE FACTS/);
+    assert.match(systemPrompt, /7480107/);
+    assert.match(systemPrompt, /CHẾ ĐỘ CỐ VẤN CHUYÊN SÂU TRIOVO/);
   } finally {
     if (previous === undefined) delete process.env.WUSROUTER_API_KEY;
     else process.env.WUSROUTER_API_KEY = previous;

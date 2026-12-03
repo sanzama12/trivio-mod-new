@@ -1,0 +1,441 @@
+import { createHash } from "node:crypto";
+import { chatbotQuery } from "@database/chatbot-db";
+import {
+  CURATED_DOMAIN_RULES,
+  CURATED_ENCYCLOPEDIA_ENTRIES,
+  ensureChatbotDatabaseSchema,
+  syncMassiveChatbotDatabase,
+  type ChatbotDomainRuleRow,
+  type ChatbotKbCategory,
+} from "@database/chatbot-kb-seed";
+import type { ChatSource } from "@/domain/chat";
+import { normalizeVi } from "@/lib/text";
+
+export interface ChatbotKbRecord {
+  id: string;
+  category: ChatbotKbCategory;
+  entityKind: string | null;
+  entityId: string | null;
+  title: string;
+  questionPatterns: string[];
+  keywords: string[];
+  answerSummary: string;
+  structuredFacts: Record<string, unknown>;
+  sourceLabel: string | null;
+  sourceHref: string | null;
+  priority: number;
+  hits: number;
+}
+
+export interface ChatbotLexiconEntry {
+  aliasNorm: string;
+  aliasRaw: string;
+  entityKind: "school" | "major" | "combo" | "group";
+  entityId: string;
+  weight: number;
+}
+
+export interface ChatbotDbStats {
+  initialized: boolean;
+  kbEntries: number;
+  lexiconEntries: number;
+  domainRules: number;
+  cachedAnswers: number;
+  byCategory: Array<{ category: string; count: number }>;
+}
+
+interface ChatbotRamSnapshot {
+  loadedAt: number;
+  entries: ChatbotKbRecord[];
+  byEntity: Map<string, ChatbotKbRecord>;
+  lexicon: ChatbotLexiconEntry[];
+  rules: ChatbotDomainRuleRow[];
+}
+
+const SNAPSHOT_TTL_MS = 2 * 60 * 1000;
+const AI_CACHE_TTL_DAYS = 7;
+
+let ramSnapshot: ChatbotRamSnapshot | null = null;
+let loadingPromise: Promise<ChatbotRamSnapshot> | null = null;
+
+const norm = (s: string) =>
+  ` ${normalizeVi(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()} `;
+
+function buildFallbackSnapshot(): ChatbotRamSnapshot {
+  const entries: ChatbotKbRecord[] = CURATED_ENCYCLOPEDIA_ENTRIES.map((row) => ({
+    ...row,
+    hits: 0,
+  }));
+  const byEntity = new Map<string, ChatbotKbRecord>();
+  for (const e of entries) {
+    if (e.entityKind && e.entityId) {
+      byEntity.set(`${e.entityKind}:${e.entityId}`, e);
+    }
+  }
+  return {
+    loadedAt: Date.now(),
+    entries,
+    byEntity,
+    lexicon: [],
+    rules: CURATED_DOMAIN_RULES,
+  };
+}
+
+async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
+  await ensureChatbotDatabaseSchema();
+  const countRows = await chatbotQuery<{ total: number }>(
+    `SELECT COUNT(*)::int AS total FROM trovio_chatbot.kb_entries WHERE enabled = TRUE`,
+  );
+  if ((countRows[0]?.total ?? 0) < 50) {
+    await syncMassiveChatbotDatabase();
+  }
+
+  const [entryRows, lexiconRows, ruleRows] = await Promise.all([
+    chatbotQuery<{
+      id: string;
+      category: ChatbotKbCategory;
+      entityKind: string | null;
+      entityId: string | null;
+      title: string;
+      questionPatterns: string[] | null;
+      keywords: string[] | null;
+      answerSummary: string;
+      structuredFacts: Record<string, unknown> | null;
+      sourceLabel: string | null;
+      sourceHref: string | null;
+      priority: number;
+      hits: number;
+    }>(
+      `SELECT
+         id,
+         category,
+         entity_kind AS "entityKind",
+         entity_id AS "entityId",
+         title,
+         question_patterns AS "questionPatterns",
+         keywords,
+         answer_summary AS "answerSummary",
+         structured_facts AS "structuredFacts",
+         source_label AS "sourceLabel",
+         source_href AS "sourceHref",
+         priority::int AS priority,
+         hits::int AS hits
+       FROM trovio_chatbot.kb_entries
+       WHERE enabled = TRUE
+       ORDER BY priority DESC, id ASC`,
+    ),
+    chatbotQuery<ChatbotLexiconEntry>(
+      `SELECT
+         alias_norm AS "aliasNorm",
+         alias_raw AS "aliasRaw",
+         entity_kind AS "entityKind",
+         entity_id AS "entityId",
+         weight::int AS weight
+       FROM trovio_chatbot.entity_lexicon
+       ORDER BY char_length(alias_norm) DESC, weight DESC`,
+    ),
+    chatbotQuery<ChatbotDomainRuleRow>(
+      `SELECT
+         rule_code AS "ruleCode",
+         tier,
+         title,
+         trigger_keywords AS "triggerKeywords",
+         system_instruction AS "systemInstruction",
+         priority::int AS priority
+       FROM trovio_chatbot.domain_rules
+       WHERE enabled = TRUE
+       ORDER BY priority DESC, rule_code ASC`,
+    ),
+  ]);
+
+  const entries: ChatbotKbRecord[] = entryRows.map((r) => ({
+    ...r,
+    questionPatterns: r.questionPatterns ?? [],
+    keywords: r.keywords ?? [],
+    structuredFacts: r.structuredFacts ?? {},
+  }));
+
+  const byEntity = new Map<string, ChatbotKbRecord>();
+  for (const e of entries) {
+    if (e.entityKind && e.entityId) {
+      byEntity.set(`${e.entityKind}:${e.entityId}`, e);
+    }
+  }
+
+  return {
+    loadedAt: Date.now(),
+    entries,
+    byEntity,
+    lexicon: lexiconRows,
+    rules: ruleRows.length > 0 ? ruleRows : CURATED_DOMAIN_RULES,
+  };
+}
+
+async function getSnapshot(): Promise<ChatbotRamSnapshot> {
+  if (ramSnapshot && Date.now() - ramSnapshot.loadedAt < SNAPSHOT_TTL_MS) {
+    return ramSnapshot;
+  }
+  if (loadingPromise) return loadingPromise;
+
+  const task = fetchSnapshotFromDb()
+    .then((snap) => {
+      ramSnapshot = snap;
+      return snap;
+    })
+    .catch(() => {
+      const fallback = buildFallbackSnapshot();
+      ramSnapshot = fallback;
+      return fallback;
+    })
+    .finally(() => {
+      if (loadingPromise === task) loadingPromise = null;
+    });
+
+  loadingPromise = task;
+  return ramSnapshot ?? task;
+}
+
+function buildCacheKey(normalizedQuestion: string, majorId?: string | null, schoolId?: string | null): string {
+  return createHash("sha256")
+    .update(`${normalizedQuestion.trim()}|m:${majorId ?? ""}|s:${schoolId ?? ""}`)
+    .digest("hex");
+}
+
+export const postgresChatbotKbRepository = {
+  invalidateCache(): void {
+    ramSnapshot = null;
+    loadingPromise = null;
+  },
+
+  async syncFromSystemCatalog(): Promise<{ kbCount: number; lexiconCount: number; ruleCount: number }> {
+    const res = await syncMassiveChatbotDatabase();
+    this.invalidateCache();
+    return res;
+  },
+
+  async listLexicon(): Promise<ChatbotLexiconEntry[]> {
+    const snap = await getSnapshot();
+    return snap.lexicon;
+  },
+
+  async listDomainRules(): Promise<ChatbotDomainRuleRow[]> {
+    const snap = await getSnapshot();
+    return snap.rules;
+  },
+
+  async getEntityEntry(entityKind: "school" | "major" | "combo" | "group", entityId: string): Promise<ChatbotKbRecord | null> {
+    const snap = await getSnapshot();
+    return snap.byEntity.get(`${entityKind}:${entityId}`) ?? null;
+  },
+
+  /**
+   * Truy vấn Kho Tri Thức Chuyên Đề (`major_comparison`, `admission_policy`, `tuition_scholarship`, `career_roadmap`, `riasec_guide`, `study_skills`).
+   * Chấm điểm theo độ khớp cụm câu hỏi chuẩn hoá + tổ hợp từ khoá chuyên ngành.
+   */
+  async findBestTopicMatch(question: string): Promise<{ entry: ChatbotKbRecord; score: number } | null> {
+    const snap = await getSnapshot();
+    const q = norm(question);
+    const qTokens = new Set(q.trim().split(" ").filter((w) => w.length >= 3));
+    if (qTokens.size === 0) return null;
+
+    let best: { entry: ChatbotKbRecord; score: number } | null = null;
+
+    for (const entry of snap.entries) {
+      // Hồ sơ đơn lẻ của trường/ngành đã có bộ trả lời cấu trúc riêng xử lý chi tiết theo từng intent
+      if (entry.category === "school_profile" || entry.category === "major_profile") continue;
+
+      let score = 0;
+      for (const pat of entry.questionPatterns) {
+        if (!pat) continue;
+        if (q.includes(` ${pat} `)) {
+          score += 14 + pat.split(" ").length * 2;
+        } else {
+          const patWords = pat.split(" ").filter((w) => w.length >= 3);
+          const hitCount = patWords.filter((w) => qTokens.has(w)).length;
+          if (patWords.length >= 3 && hitCount / patWords.length >= 0.75) {
+            score += 9 + hitCount;
+          }
+        }
+      }
+
+      let matchedKw = 0;
+      for (const kw of entry.keywords) {
+        if (!kw || kw.length < 2) continue;
+        if (q.includes(` ${kw} `)) {
+          matchedKw++;
+          score += 3 + Math.min(4, kw.split(" ").length);
+        }
+      }
+
+      // Bài so sánh cặp ngành cần ít nhất 2 từ khoá khớp để không bắt nhầm câu hỏi 1 ngành đơn lẻ
+      if (entry.category === "major_comparison" && matchedKw < 2 && score < 14) {
+        continue;
+      }
+
+      score += Math.floor(entry.priority / 3);
+      if (score >= 10 && (!best || score > best.score)) {
+        best = { entry, score };
+      }
+    }
+
+    if (best) {
+      void chatbotQuery(`UPDATE trovio_chatbot.kb_entries SET hits = hits + 1 WHERE id = $1`, [best.entry.id]).catch(
+        () => undefined,
+      );
+    }
+
+    return best;
+  },
+
+  /**
+   * Thu thập gói ngữ cảnh sự thật đã xác minh từ `trovio_chatbot` để truyền vào AI ngoài khi trả lời câu nâng cao.
+   */
+  async buildGroundedContextForAi(params: {
+    question: string;
+    majorIds?: string[];
+    schoolIds?: string[];
+  }): Promise<{ factsText: string; sources: ChatSource[] }> {
+    const snap = await getSnapshot();
+    const snippets: string[] = [];
+    const sources: ChatSource[] = [];
+    const seenHref = new Set<string>();
+
+    const addEntry = (entry: ChatbotKbRecord | undefined | null) => {
+      if (!entry) return;
+      const factsJson = Object.keys(entry.structuredFacts).length
+        ? ` | Dữ liệu hệ thống: ${JSON.stringify(entry.structuredFacts)}`
+        : "";
+      snippets.push(`• [${entry.title}]: ${entry.answerSummary}${factsJson}`);
+      if (entry.sourceHref && entry.sourceLabel && !seenHref.has(entry.sourceHref)) {
+        seenHref.add(entry.sourceHref);
+        sources.push({
+          label: entry.sourceLabel,
+          href: entry.sourceHref,
+          external: entry.sourceHref.startsWith("https://"),
+        });
+      }
+    };
+
+    for (const mid of (params.majorIds ?? []).slice(0, 3)) {
+      addEntry(snap.byEntity.get(`major:${mid}`));
+    }
+    for (const sid of (params.schoolIds ?? []).slice(0, 3)) {
+      addEntry(snap.byEntity.get(`school:${sid}`));
+    }
+
+    const topicMatch = await this.findBestTopicMatch(params.question);
+    if (topicMatch) {
+      addEntry(topicMatch.entry);
+    }
+
+    return {
+      factsText: snippets.slice(0, 5).join("\n"),
+      sources: sources.slice(0, 4),
+    };
+  },
+
+  async getCachedAiAnswer(
+    normalizedQuestion: string,
+    majorId?: string | null,
+    schoolId?: string | null,
+  ): Promise<{ answerText: string; sources: ChatSource[] } | null> {
+    try {
+      const key = buildCacheKey(normalizedQuestion, majorId, schoolId);
+      const rows = await chatbotQuery<{ answerText: string; sources: ChatSource[] | null }>(
+        `UPDATE trovio_chatbot.ai_answer_cache
+         SET hits = hits + 1
+         WHERE cache_key = $1 AND expires_at > NOW()
+         RETURNING answer_text AS "answerText", sources`,
+        [key],
+      );
+      if (!rows[0]) return null;
+      return {
+        answerText: rows[0].answerText,
+        sources: Array.isArray(rows[0].sources) ? rows[0].sources : [],
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  async saveCachedAiAnswer(input: {
+    normalizedQuestion: string;
+    majorId?: string | null;
+    schoolId?: string | null;
+    answerText: string;
+    sources: ChatSource[];
+  }): Promise<void> {
+    try {
+      const key = buildCacheKey(input.normalizedQuestion, input.majorId, input.schoolId);
+      await chatbotQuery(
+        `INSERT INTO trovio_chatbot.ai_answer_cache (
+           cache_key, normalized_question, major_id, school_id, answer_text, sources, hits, created_at, expires_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, 1, NOW(), NOW() + ($7 || ' days')::interval)
+         ON CONFLICT (cache_key) DO UPDATE SET
+           answer_text = EXCLUDED.answer_text,
+           sources = EXCLUDED.sources,
+           expires_at = EXCLUDED.expires_at`,
+        [
+          key,
+          input.normalizedQuestion.slice(0, 500),
+          input.majorId ?? null,
+          input.schoolId ?? null,
+          input.answerText,
+          JSON.stringify(input.sources),
+          String(AI_CACHE_TTL_DAYS),
+        ],
+      );
+    } catch {
+      // Cache là lớp tăng tốc tuỳ chọn; không làm gián đoạn phản hồi người dùng.
+    }
+  },
+
+  async getStats(): Promise<ChatbotDbStats> {
+    try {
+      await getSnapshot();
+      const [counts, categories] = await Promise.all([
+        chatbotQuery<{
+          kbEntries: number;
+          lexiconEntries: number;
+          domainRules: number;
+          cachedAnswers: number;
+        }>(
+          `SELECT
+             (SELECT COUNT(*)::int FROM trovio_chatbot.kb_entries WHERE enabled = TRUE) AS "kbEntries",
+             (SELECT COUNT(*)::int FROM trovio_chatbot.entity_lexicon) AS "lexiconEntries",
+             (SELECT COUNT(*)::int FROM trovio_chatbot.domain_rules WHERE enabled = TRUE) AS "domainRules",
+             (SELECT COUNT(*)::int FROM trovio_chatbot.ai_answer_cache WHERE expires_at > NOW()) AS "cachedAnswers"`,
+        ),
+        chatbotQuery<{ category: string; count: number }>(
+          `SELECT category, COUNT(*)::int AS count
+           FROM trovio_chatbot.kb_entries
+           WHERE enabled = TRUE
+           GROUP BY category
+           ORDER BY count DESC`,
+        ),
+      ]);
+
+      return {
+        initialized: true,
+        kbEntries: counts[0]?.kbEntries ?? 0,
+        lexiconEntries: counts[0]?.lexiconEntries ?? 0,
+        domainRules: counts[0]?.domainRules ?? 0,
+        cachedAnswers: counts[0]?.cachedAnswers ?? 0,
+        byCategory: categories,
+      };
+    } catch {
+      return {
+        initialized: false,
+        kbEntries: CURATED_ENCYCLOPEDIA_ENTRIES.length,
+        lexiconEntries: 0,
+        domainRules: CURATED_DOMAIN_RULES.length,
+        cachedAnswers: 0,
+        byCategory: [],
+      };
+    }
+  },
+};
