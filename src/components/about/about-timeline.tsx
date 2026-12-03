@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import styles from "./about-animations.module.css";
 import { AboutTimelineNav } from "./about-banner-center";
-import { LuFactory, LuRocket, LuSchool, LuVideo } from "react-icons/lu";
+import { LuBookOpenCheck, LuCompass, LuDatabase, LuRocket } from "react-icons/lu";
 
 const milestones = [
   {
     year: "Năm 2025",
-    icon: LuSchool,
+    icon: LuCompass,
     image: "/images/about/students-planning.webp",
     alt: "Ý tưởng Trovio khởi đầu từ nhu cầu định hướng nguyện vọng",
     title: "Trovio bắt đầu từ một nỗi lo quen thuộc của sĩ tử",
@@ -18,8 +18,8 @@ const milestones = [
   },
   {
     year: "Bước đầu",
-    icon: LuVideo,
-    image: "/images/about/students-guidance.webp",
+    icon: LuDatabase,
+    image: "/images/about/students-library.jpg",
     alt: "Xây dựng bộ dữ liệu chương trình có nguồn gốc rõ ràng",
     title: "Xây nền dữ liệu chuẩn nguồn, tách bạch thang điểm",
     description:
@@ -32,12 +32,12 @@ const milestones = [
     alt: "Hệ sinh thái tra cứu, tính điểm và gợi ý nguyện vọng",
     title: "Hệ sinh thái định hướng & tâm lý chọn ngành minh bạch",
     description:
-      "Kết hợp trắc nghiệm 60 câu Holland RIASEC chống hồ sơ phẳng, tính điểm quy đổi theo quy chế mới nhất, phân tầng cơ hội An toàn / Vừa sức / Thử sức, kiểm tra chiến lược nguyện vọng và chia sẻ an toàn tới phụ huynh — không cần tài khoản vẫn bắt đầu được.",
+      "Kết hợp bộ trắc nghiệm Holland RIASEC, Big Five và khung năng lực chọn trường chống hồ sơ phẳng, tính điểm quy đổi theo quy chế mới nhất, phân tầng cơ hội An toàn / Vừa sức / Thử sức và chia sẻ an toàn tới phụ huynh.",
   },
   {
     year: "Tiếp theo",
-    icon: LuFactory,
-    image: "/images/about/students-guidance.webp",
+    icon: LuBookOpenCheck,
+    image: "/images/about/students-workshop.jpg",
     alt: "Mở rộng dữ liệu và cải tiến gợi ý minh bạch",
     title: "Mở rộng độ phủ mùa tuyển sinh và giải thích sâu hơn",
     description:
@@ -51,7 +51,7 @@ export function AboutTimeline() {
 
   useEffect(() => {
     if (paused) return;
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % milestones.length), 3500);
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % milestones.length), 4200);
     return () => window.clearInterval(timer);
   }, [paused]);
 
@@ -60,25 +60,26 @@ export function AboutTimeline() {
 
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <header className="mx-auto flex max-w-2xl flex-col items-center">
-        <div className="rounded-t-xl border border-b-0 border-[#57D061] bg-[#E8FAE8] px-4 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
-          Cột mốc
-        </div>
-        <div className="flex w-full items-center gap-4 border-t-2 border-[#073A3B] pt-4">
-          <h2 className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#073A3B] uppercase sm:text-4xl">
-            Lịch sử phát triển
-          </h2>
-        </div>
+      <header className="mx-auto max-w-2xl text-center">
+        <span className="text-[11px] font-extrabold tracking-[0.17em] text-[#287E29] uppercase">
+          Cột mốc hình thành
+        </span>
+        <h2 className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#073A3B] sm:text-3xl lg:text-[36px]">
+          Hành trình xây dựng cổng dữ liệu mở
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-[#486668] sm:text-base">
+          Từng bước hoàn thiện để dữ liệu tuyển sinh ngày càng rõ nguồn gốc, dễ hiểu và đáng tin cậy hơn.
+        </p>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-7">
         <AboutTimelineNav milestones={milestones} active={active} onSelect={setActive} />
       </div>
 
       <div key={active} className={styles.timelinePane}>
-        <div className="mt-8 flex flex-col items-center gap-8 rounded-[20px] border border-[#CFDFE2] bg-gradient-to-br from-[#F3F9FA] via-white to-[#F7FFF0] p-6 shadow-sm sm:p-10 lg:flex-row lg:gap-12">
+        <div className="mt-7 flex flex-col items-center gap-7 rounded-[24px] border border-[#D4E4E6] bg-white p-6 shadow-[0_16px_40px_-20px_rgba(7,58,59,0.12)] sm:p-9 lg:flex-row lg:gap-11">
           <div className="w-full max-w-sm shrink-0">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#CFDFE2] bg-[#E8F1F2] shadow-sm">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#DCE9EA] bg-[#EAF3F4]">
               <Image
                 src={item.image}
                 alt={item.alt}
@@ -88,12 +89,24 @@ export function AboutTimeline() {
               />
             </div>
           </div>
+
           <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
-              <Icon className="size-4 text-[#0F4F50]" aria-hidden /> {item.year}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#CBE2E0] bg-[#EAF5F4] px-3.5 py-1 text-xs font-bold text-[#0F4F50]">
+                <Icon className="size-3.5 text-[#287E29]" aria-hidden />
+                <span>{item.year}</span>
+              </span>
+              <span className="font-mono text-xs font-bold text-[#6A888A] tabular-nums">
+                Mốc 0{active + 1} / 0{milestones.length}
+              </span>
             </div>
-            <h3 className="mt-4 text-xl leading-snug font-extrabold text-[#073A3B] sm:text-2xl">{item.title}</h3>
-            <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">{item.description}</p>
+
+            <h3 className="mt-4 text-xl leading-snug font-extrabold tracking-[-0.015em] text-[#073A3B] sm:text-2xl">
+              {item.title}
+            </h3>
+            <p className="mt-3 max-w-[68ch] text-sm leading-7 text-[#456365] sm:text-[15.5px]">
+              {item.description}
+            </p>
           </div>
         </div>
       </div>

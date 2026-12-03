@@ -24,34 +24,16 @@ import {
   type CuratedAssessmentSlug,
 } from "@/domain/curated-assessments";
 import type { MajorGroup, Region, SchoolType } from "@/domain/types";
+import type { CatalogMajorBrief, CatalogSchoolBrief } from "@/models/dtos";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { ConfirmRestartDialog } from "./confirm-restart-dialog";
+import { QuizProgressCard } from "./quiz-progress-card";
 
-export interface CatalogSchoolBrief {
-  id: string;
-  slug: string;
-  code: string;
-  name: string;
-  shortName?: string;
-  region: Region;
-  city: string;
-  type: SchoolType;
-}
-
-export interface CatalogMajorBrief {
-  id: string;
-  slug: string;
-  code: string;
-  name: string;
-  groupId: string;
-  groupName: string;
-  programCount: number;
-  schoolCount: number;
-}
+export type { CatalogMajorBrief, CatalogSchoolBrief };
 
 export interface CuratedAssessmentStudioProps {
   slug: CuratedAssessmentSlug;
@@ -293,10 +275,6 @@ export function CuratedAssessmentStudio({
     else toast("Danh sách so sánh tối đa 4 ngành cùng lúc", "warning");
   };
 
-  const ringRadius = 26;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference - (progressPct / 100) * ringCircumference;
-
   return (
     <div className="mt-4 space-y-6">
       {/* PANEL 1: BỐ CỤC LÀM BÀI 2 CỘT */}
@@ -427,80 +405,27 @@ export function CuratedAssessmentStudio({
 
           {/* Cột phải ghim cố định */}
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-[24px] border border-[#CFDFE2] bg-white/95 p-5 shadow-[0_12px_34px_rgba(7,58,59,0.06)] backdrop-blur-md">
-              <div className="flex items-center gap-4">
-                <div className="relative flex size-16 shrink-0 items-center justify-center">
-                  <svg className="size-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
-                    <circle cx="32" cy="32" r={ringRadius} fill="none" stroke="#E9F3F4" strokeWidth="6" />
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r={ringRadius}
-                      fill="none"
-                      stroke="#41A336"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={ringCircumference}
-                      strokeDashoffset={ringOffset}
-                      className="transition-all duration-300"
-                    />
-                  </svg>
-                  <span className="absolute font-mono text-xs font-extrabold text-[#073A3B] tabular-nums">
-                    {progressPct}%
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-500">Tiến độ bài đánh giá</p>
-                  <p className="mt-0.5 text-xl font-extrabold text-[#073A3B] tabular-nums">
-                    {completed}{" "}
-                    <span className="text-sm font-semibold text-slate-400">
-                      / {assessment.questions.length} câu
-                    </span>
-                  </p>
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#287E29]">
-                    <LuCheck className="size-3.5" aria-hidden />
-                    Thời lượng {assessment.minutes}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 border-t border-[#E9F3F4] pt-4">
-                <div className="flex items-center justify-between text-xs font-bold text-[#073A3B]">
-                  <span>Chuyển nhanh các phần</span>
-                  <span className="font-mono text-slate-400 tabular-nums">
-                    {page + 1}/{pageCount}
-                  </span>
-                </div>
-
-                <div className="mt-2.5 grid grid-cols-4 gap-2">
-                  {Array.from({ length: pageCount }, (_, pIdx) => {
-                    const pQuestions = assessment.questions.slice(pIdx * PAGE_SIZE, (pIdx + 1) * PAGE_SIZE);
-                    const pDone = pQuestions.every((q) => Number.isInteger(answers[q.id]));
-                    const isCur = pIdx === page;
-                    return (
-                      <button
-                        key={pIdx}
-                        type="button"
-                        onClick={() => moveTo(pIdx)}
-                        aria-current={isCur ? "page" : undefined}
-                        className={cn(
-                          "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl border font-mono text-xs font-bold transition-colors tabular-nums",
-                          isCur
-                            ? "border-[#073A3B] bg-[#073A3B] text-white"
-                            : pDone
-                              ? "border-[#C9F7CE] bg-[#E8FAE8] text-[#1D6320]"
-                              : "border-[#DCE8EA] bg-white text-slate-600 hover:border-[#57D061]",
-                        )}
-                      >
-                        <span>{pIdx + 1}</span>
-                        {pDone && !isCur && <LuCheck className="size-3" aria-hidden />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            <QuizProgressCard
+              completedCount={completed}
+              totalQuestions={assessment.questions.length}
+              page={page}
+              pageCount={pageCount}
+              gridColsClass="grid-cols-4"
+              mapLabel="Chuyển nhanh các phần"
+              disabled={!loaded}
+              statusNode={
+                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#287E29]">
+                  <LuCheck className="size-3.5" aria-hidden />
+                  Thời lượng {assessment.minutes}
+                </span>
+              }
+              isPageCompleted={(pIdx) =>
+                assessment.questions
+                  .slice(pIdx * PAGE_SIZE, (pIdx + 1) * PAGE_SIZE)
+                  .every((q) => Number.isInteger(answers[q.id]))
+              }
+              onSelectPage={(pIdx) => moveTo(pIdx)}
+            />
 
             <div className="rounded-[20px] border border-[#CFDFE2] bg-white/90 p-4 text-xs leading-relaxed text-slate-600 backdrop-blur-md">
               <strong className="block font-bold text-[#073A3B]">Khung tham chiếu chuẩn mở</strong>

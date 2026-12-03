@@ -1,30 +1,25 @@
 /**
- * HTML & Plain-text Email Templates cho hệ thống Trovio.
- * Hỗ trợ thiết kế giao diện (bảng màu, bộ chữ cái / font chữ, huy hiệu, lời chào, chữ ký, định dạng an toàn).
- * Mọi nội dung nhập từ người dùng đều được escape HTML trước khi chuyển đổi định dạng an toàn.
+ * HTML & Plain-text Email Template — Mẫu Thư Chúc Mừng & Cảm Ơn Ủng Hộ Làm Sẵn Duy Nhất.
+ * Thiết kế Phong Bì Hoàng Gia Đêm Trăng & Giấy Thư Ngà Nhũ Vàng cố định:
+ * - Vương miện hoàng gia, chữ nghệ thuật phát sáng ("Thư Chúc Mừng / Cảm Ơn Bạn!")
+ * - Dải ruy-băng nhũ vàng ("♥ Đã Ủng Hộ (Donate) Cho Trang Web ♥")
+ * - Trang giấy thư ngà viền kép, huy hiệu xanh sapphire [[donate (ủng hộ)]] & đường ngăn kim cương (---)
+ * - Huy chương sao trung tâm ("Cảm ơn bạn / vì đã đồng hành cùng chúng tôi!")
+ * - Nắp gập phong bì chữ V viền vàng kim & Ấn sáp trái tim phát sáng ở đáy thư.
+ * Mọi nội dung động đều được escape HTML nghiêm ngặt trước khi render.
  */
 
-export type CongratulationPresetKey = "donation" | "admission" | "milestone" | "custom";
-export type EmailDesignTheme = "emerald" | "gold" | "royal" | "rose";
-export type EmailFontFamily = "sans" | "serif" | "rounded" | "mono";
-
-export interface EmailDesignOptions {
-  theme?: EmailDesignTheme;
-  fontFamily?: EmailFontFamily;
-  badgeText?: string | null;
-  greetingText?: string | null;
-  footerSignature?: string | null;
-  ctaLabel?: string | null;
-}
-
-export interface CongratulationEmailInput extends EmailDesignOptions {
+export interface CongratulationEmailInput {
   recipientName?: string | null;
   recipientEmail?: string | null;
-  title: string;
-  body: string;
+  title?: string | null;
+  body?: string | null;
   ctaUrl?: string | null;
+  ctaLabel?: string | null;
   highlightLabel?: string | null;
   highlightValue?: string | null;
+  badgeText?: string | null;
+  heroHeading?: string | null;
 }
 
 export interface AnnouncementEmailInput {
@@ -34,169 +29,49 @@ export interface AnnouncementEmailInput {
   ctaUrl?: string | null;
 }
 
-export const EMAIL_THEMES: Record<
-  EmailDesignTheme,
-  {
-    label: string;
-    swatch: string;
-    headerGradient: string;
-    badgeBg: string;
-    badgeBorder: string;
-    badgeColor: string;
-    ctaBg: string;
-    ctaColor: string;
-    cardBg: string;
-    cardBorder: string;
-    cardLabelColor: string;
-    accentColor: string;
-  }
-> = {
-  emerald: {
-    label: "Ngọc lục bảo Trovio",
-    swatch: "#073A3B",
-    headerGradient: "linear-gradient(135deg,#073A3B 0%,#0E5A5B 100%)",
-    badgeBg: "rgba(87,208,97,0.18)",
-    badgeBorder: "rgba(87,208,97,0.45)",
-    badgeColor: "#96D962",
-    ctaBg: "#57D061",
-    ctaColor: "#073A3B",
-    cardBg: "#F0FDF4",
-    cardBorder: "#BBF7D0",
-    cardLabelColor: "#15803D",
-    accentColor: "#073A3B",
-  },
-  gold: {
-    label: "Vàng kim vinh danh",
-    swatch: "#92400E",
-    headerGradient: "linear-gradient(135deg,#1F2937 0%,#78350F 100%)",
-    badgeBg: "rgba(251,191,36,0.18)",
-    badgeBorder: "rgba(251,191,36,0.5)",
-    badgeColor: "#FDE68A",
-    ctaBg: "#F59E0B",
-    ctaColor: "#1F2937",
-    cardBg: "#FFFBEB",
-    cardBorder: "#FDE68A",
-    cardLabelColor: "#B45309",
-    accentColor: "#78350F",
-  },
-  royal: {
-    label: "Xanh học thuật",
-    swatch: "#1E3A8A",
-    headerGradient: "linear-gradient(135deg,#0F172A 0%,#1E3A8A 100%)",
-    badgeBg: "rgba(56,189,248,0.18)",
-    badgeBorder: "rgba(56,189,248,0.45)",
-    badgeColor: "#BAE6FD",
-    ctaBg: "#38BDF8",
-    ctaColor: "#0F172A",
-    cardBg: "#F0F9FF",
-    cardBorder: "#BAE6FD",
-    cardLabelColor: "#0369A1",
-    accentColor: "#1E3A8A",
-  },
-  rose: {
-    label: "Tri ân ấm áp",
-    swatch: "#881337",
-    headerGradient: "linear-gradient(135deg,#4C0519 0%,#881337 100%)",
-    badgeBg: "rgba(251,113,133,0.2)",
-    badgeBorder: "rgba(251,113,133,0.5)",
-    badgeColor: "#FECDD3",
-    ctaBg: "#FB7185",
-    ctaColor: "#FFFFFF",
-    cardBg: "#FFF1F2",
-    cardBorder: "#FECDD3",
-    cardLabelColor: "#BE123C",
-    accentColor: "#881337",
-  },
-};
+export const DEFAULT_CONGRATULATION_TEMPLATE = {
+  badge: "Thư Chúc Mừng",
+  heroHeading: "Cảm Ơn Bạn!",
+  title: "Đã Ủng Hộ (Donate) Cho Trang Web",
+  greeting: "Xin chào {ten}! ♡",
+  body:
+    "Chúng tôi xin gửi lời cảm ơn chân thành và sâu sắc nhất\nvì bạn đã [[donate (ủng hộ)]] cho trang web.\n\n---\n\nSự ủng hộ của bạn là nguồn động lực vô cùng to lớn,\ngiúp chúng tôi duy trì hoạt động, nâng cấp hệ thống\nvà không ngừng cải thiện để mang đến những trải nghiệm\ntốt hơn, nhiều tính năng hữu ích hơn trong tương lai.",
+  medallionTitle: "Cảm ơn bạn",
+  medallionSubtitle: "vì đã đồng hành cùng chúng tôi!",
+  closingText: "Chúng tôi rất trân trọng sự đóng góp này! ♡",
+  ctaLabel: "Xem bảng vinh danh ủng hộ",
+  defaultHref: "/ung-ho",
+  signature: "Đội ngũ Trovio – Định hướng đại học Việt Nam",
+} as const;
 
-export const EMAIL_FONTS: Record<
-  EmailFontFamily,
-  { label: string; sample: string; stack: string }
-> = {
-  sans: {
-    label: "Bộ chữ Hiện đại (Sans)",
-    sample: "Aa Bb · Rõ nét",
-    stack: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  },
-  serif: {
-    label: "Bộ chữ Thư mời (Serif)",
-    sample: "Aa Bb · Trang trọng",
-    stack: "Georgia, 'Times New Roman', Cambria, serif",
-  },
-  rounded: {
-    label: "Bộ chữ Thân thiện (Rounded)",
-    sample: "Aa Bb · Mềm mại",
-    stack: "'Trebuchet MS', 'Segoe UI', Verdana, sans-serif",
-  },
-  mono: {
-    label: "Bộ chữ Kỹ thuật (Mono)",
-    sample: "Aa Bb · Chuẩn xác",
-    stack: "Consolas, 'Courier New', monospace",
-  },
-};
+const PALETTE = {
+  skyBg: "#081026",
+  skyBackdrop:
+    "radial-gradient(circle at 83% 14%,rgba(218,234,255,0.34) 0%,rgba(147,184,255,0.12) 15%,transparent 34%),radial-gradient(circle at 14% 16%,rgba(196,181,253,0.26) 0%,transparent 30%),radial-gradient(circle at 92% 44%,rgba(251,191,36,0.22) 0%,transparent 26%),linear-gradient(180deg,#09122B 0%,#12214B 48%,#091126 100%)",
+  envelopeWall: "#10204A",
+  envelopeDark: "#0A1432",
+  envelopeFlapLight: "#1B3270",
+  crestBg:
+    "radial-gradient(circle at 50% 0%,rgba(246,211,139,0.24) 0%,transparent 52%),linear-gradient(180deg,#0D1A3D 0%,#162A60 62%,#10204A 100%)",
+  goldPrimary: "#E6C17A",
+  goldLight: "#FFF1CC",
+  goldDeep: "#9F6E24",
+  ribbonGradient: "linear-gradient(90deg,#C99746 0%,#F6E2B8 20%,#FFF9EA 50%,#F6E2B8 80%,#C99746 100%)",
+  ribbonText: "#43260B",
+  pillBgFallback: "#234CC6",
+  pillGradient: "linear-gradient(180deg,#3E73FF 0%,#1B42B5 100%)",
+  pillBorder: "#9EC2FF",
+  medallionFallback: "#213573",
+  medallionGradient:
+    "radial-gradient(circle at 22% 28%,rgba(255,255,255,0.2) 0%,transparent 22%),radial-gradient(circle at 80% 72%,rgba(246,209,138,0.24) 0%,transparent 25%),linear-gradient(135deg,#182759 0%,#334E9B 50%,#19285C 100%)",
+  sealGradient: "radial-gradient(circle,#35509E 0%,#1A2B63 65%,#0F1A40 100%)",
+  sealHeartColor: "#FFD6E7",
+  inkColor: "#172342",
+  accentColor: "#1D3B8B",
+} as const;
 
-export const CONGRATULATION_PRESETS: Record<
-  CongratulationPresetKey,
-  {
-    label: string;
-    badge: string;
-    theme: EmailDesignTheme;
-    fontFamily: EmailFontFamily;
-    defaultGreeting: string;
-    defaultTitle: string;
-    defaultBody: string;
-    defaultHref: string;
-    defaultCtaLabel: string;
-  }
-> = {
-  donation: {
-    label: "Chúc mừng ủng hộ thành công",
-    badge: "XÁC NHẬN & TRI ÂN ĐÓNG GÓP",
-    theme: "emerald",
-    fontFamily: "sans",
-    defaultGreeting: "Xin chào {ten},",
-    defaultTitle: "Chúc mừng & Cảm ơn bạn đã ủng hộ Trovio thành công!",
-    defaultBody:
-      "Hệ thống Trovio đã ghi nhận khoản đóng góp của bạn thành công vào ngày {ngay}.\n\n## Giá trị bạn vừa lan toả\n- Giúp duy trì dữ liệu điểm chuẩn, học phí và công cụ hướng nghiệp hoàn toàn miễn phí\n- Tiếp sức cho hàng trăm nghìn học sinh tự tin chọn đúng ngành, đúng trường\n\n**Chúc bạn thật nhiều sức khoẻ, bình an và thành công rực rỡ!**",
-    defaultHref: "/ung-ho",
-    defaultCtaLabel: "Xem bảng vinh danh Trovio",
-  },
-  admission: {
-    label: "Chúc mừng trúng tuyển / Đạt mục tiêu",
-    badge: "CHÚC MỪNG THÀNH TÍCH MỚI",
-    theme: "gold",
-    fontFamily: "serif",
-    defaultGreeting: "Thân gửi {ten},",
-    defaultTitle: "Chúc mừng bạn đã xuất sắc chinh phục mục tiêu đại học!",
-    defaultBody:
-      "Trovio xin gửi lời chúc mừng nồng nhiệt nhất tới **{ten}** trên cột mốc đáng tự hào này.\n\n- Mọi nỗ lực bền bỉ của bạn suốt thời gian qua đã được đền đáp xứng đáng\n- Chúc bạn bước vào giảng đường đại học với thật nhiều niềm vui, tri thức mới và trải nghiệm rực rỡ!",
-    defaultHref: "/nganh",
-    defaultCtaLabel: "Khám phá lộ trình ngành học",
-  },
-  milestone: {
-    label: "Chúc mừng hoàn thành hồ sơ / Khảo sát",
-    badge: "HOÀN THÀNH CỘT MỐC",
-    theme: "royal",
-    fontFamily: "rounded",
-    defaultGreeting: "Chào bạn {ten},",
-    defaultTitle: "Chúc mừng bạn đã hoàn thành lộ trình định hướng tại Trovio!",
-    defaultBody:
-      "Hồ sơ năng lực và sở thích RIASEC của **{ten}** đã được cập nhật đầy đủ.\n\n- Hệ thống đã tổng hợp nhóm ngành phù hợp nhất với điểm số và sở thích của bạn\n- Hãy mở bảng **So sánh ngành & trường** để tự tin chốt thứ tự nguyện vọng tối ưu!",
-    defaultHref: "/so-sanh?tab=nganh",
-    defaultCtaLabel: "Mở bảng so sánh ngành",
-  },
-  custom: {
-    label: "Thư chúc mừng tuỳ chỉnh",
-    badge: "THƯ CHÚC MỪNG TỪ TRIOVO",
-    theme: "emerald",
-    fontFamily: "sans",
-    defaultGreeting: "Xin chào {ten},",
-    defaultTitle: "",
-    defaultBody: "",
-    defaultHref: "/",
-    defaultCtaLabel: "Khám phá ngay trên Trovio",
-  },
-};
+const BODY_FONT_STACK = "'Cormorant Garamond', Georgia, 'Palatino Linotype', 'Times New Roman', serif";
+const SCRIPT_FONT_STACK = "'Great Vibes', 'Palatino Linotype', 'Book Antiqua', Georgia, cursive, serif";
 
 function escapeHtml(value: string): string {
   return value
@@ -205,6 +80,19 @@ function escapeHtml(value: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function normalizeRecipientDisplayName(raw?: string | null): string {
+  const trimmed = raw?.trim() ?? "";
+  if (
+    !trimmed ||
+    trimmed === "Người ủng hộ ẩn danh" ||
+    trimmed === "Nhà hảo tâm" ||
+    trimmed === "Quý khách"
+  ) {
+    return "bạn";
+  }
+  return trimmed;
 }
 
 function applyPlaceholders(
@@ -217,13 +105,30 @@ function applyPlaceholders(
     .replaceAll("{ngay}", ctx.today);
 }
 
-function formatInlineSafeHtml(escapedLine: string, accentColor: string): string {
+function formatInlineSafeHtml(escapedLine: string): string {
   return escapedLine
-    .replace(/\*\*([^*]+)\*\*/g, `<strong style="color:${accentColor};font-weight:700;">$1</strong>`)
-    .replace(/\*([^*]+)\*/g, `<em>$1</em>`);
+    .replace(
+      /\[\[([^\]]+)\]\]/g,
+      `<span style="display:inline-block;margin:1px 3px;padding:2px 14px 3px;border-radius:999px;background-color:${PALETTE.pillBgFallback};background-image:${PALETTE.pillGradient};border:1px solid ${PALETTE.pillBorder};color:#ffffff;font-weight:700;font-size:0.95em;line-height:1.45;box-shadow:0 3px 10px rgba(20,44,120,0.28);">$1</span>`,
+    )
+    .replace(/\*\*([^*]+)\*\*/g, `<strong style="color:${PALETTE.accentColor};font-weight:700;">$1</strong>`)
+    .replace(/\*([^*]+)\*/g, `<em style="color:#334155;">$1</em>`);
 }
 
-function formatRichBodyHtml(text: string, accentColor: string): string {
+function buildOrnamentalDividerHtml(): string {
+  return `
+    <table role="presentation" width="68%" cellspacing="0" cellpadding="0" align="center" style="margin:14px auto 16px;">
+      <tr>
+        <td style="border-bottom:1px solid #d5c3a1;font-size:0;line-height:0;">&nbsp;</td>
+        <td width="38" align="center" valign="middle" style="font-size:14px;line-height:1;color:${PALETTE.accentColor};">
+          &middot; &#10022; &middot;
+        </td>
+        <td style="border-bottom:1px solid #d5c3a1;font-size:0;line-height:0;">&nbsp;</td>
+      </tr>
+    </table>`;
+}
+
+function formatRichBodyHtml(text: string): string {
   const lines = text.trim().split(/\r?\n/);
   const blocks: string[] = [];
   let listItems: string[] = [];
@@ -232,9 +137,11 @@ function formatRichBodyHtml(text: string, accentColor: string): string {
   const flushParagraph = () => {
     if (!paragraphLines.length) return;
     const joined = paragraphLines
-      .map((line) => formatInlineSafeHtml(escapeHtml(line), accentColor))
+      .map((line) => formatInlineSafeHtml(escapeHtml(line)))
       .join("<br/>");
-    blocks.push(`<p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#1e293b;">${joined}</p>`);
+    blocks.push(
+      `<p style="margin:0 0 14px;font-size:16px;line-height:1.78;color:${PALETTE.inkColor};text-align:center;">${joined}</p>`,
+    );
     paragraphLines = [];
   };
 
@@ -243,10 +150,15 @@ function formatRichBodyHtml(text: string, accentColor: string): string {
     const itemsHtml = listItems
       .map(
         (item) =>
-          `<li style="margin:0 0 6px;line-height:1.6;color:#1e293b;">${formatInlineSafeHtml(escapeHtml(item), accentColor)}</li>`,
+          `<tr>
+            <td valign="top" style="padding:0 10px 8px 0;font-size:13px;line-height:1.68;color:${PALETTE.goldDeep};font-weight:800;">&#10022;</td>
+            <td valign="top" style="padding:0 0 8px;font-size:15.5px;line-height:1.68;color:${PALETTE.inkColor};text-align:left;">${formatInlineSafeHtml(escapeHtml(item))}</td>
+          </tr>`,
       )
       .join("");
-    blocks.push(`<ul style="margin:0 0 16px;padding-left:20px;font-size:15px;">${itemsHtml}</ul>`);
+    blocks.push(
+      `<table role="presentation" width="92%" cellspacing="0" cellpadding="0" align="center" style="margin:6px auto 16px;">${itemsHtml}</table>`,
+    );
     listItems = [];
   };
 
@@ -257,12 +169,18 @@ function formatRichBodyHtml(text: string, accentColor: string): string {
       flushList();
       continue;
     }
+    if (line === "---" || line === "***") {
+      flushParagraph();
+      flushList();
+      blocks.push(buildOrnamentalDividerHtml());
+      continue;
+    }
     if (line.startsWith("## ")) {
       flushParagraph();
       flushList();
-      const headingText = formatInlineSafeHtml(escapeHtml(line.slice(3).trim()), accentColor);
+      const headingText = formatInlineSafeHtml(escapeHtml(line.slice(3).trim()));
       blocks.push(
-        `<h2 style="margin:18px 0 8px;font-size:16px;line-height:1.4;font-weight:800;color:${accentColor};">${headingText}</h2>`,
+        `<div style="margin:18px auto 10px;padding-bottom:5px;border-bottom:1px dashed #DFC99B;font-size:13.5px;line-height:1.4;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${PALETTE.accentColor};text-align:center;">&#10022; ${headingText} &#10022;</div>`,
       );
       continue;
     }
@@ -272,7 +190,7 @@ function formatRichBodyHtml(text: string, accentColor: string): string {
       continue;
     }
     flushList();
-    paragraphLines.push(rawLine);
+    paragraphLines.push(line);
   }
 
   flushParagraph();
@@ -282,48 +200,52 @@ function formatRichBodyHtml(text: string, accentColor: string): string {
 
 function stripMarkdownForText(raw: string): string {
   return raw
+    .replace(/^---+$/gm, "────────────────")
     .replace(/^##\s+/gm, "")
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/\*([^*]+)\*/g, "$1");
 }
 
-export function buildCongratulationEmail(input: CongratulationEmailInput): {
+export function buildCongratulationEmail(input: CongratulationEmailInput = {}): {
   subject: string;
   text: string;
   html: string;
 } {
-  const today = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const now = new Date();
+  const today = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }).format(now);
+
   const ctx = {
-    name: input.recipientName?.trim() || "bạn",
+    name: normalizeRecipientDisplayName(input.recipientName),
     email: input.recipientEmail?.trim() || "",
     today,
   };
 
-  const theme = EMAIL_THEMES[input.theme ?? "emerald"] ?? EMAIL_THEMES.emerald;
-  const font = EMAIL_FONTS[input.fontFamily ?? "sans"] ?? EMAIL_FONTS.sans;
-
-  const badge = applyPlaceholders(input.badgeText?.trim() || "CHÚC MỪNG TỪ TRIOVO", ctx);
-  const greeting = applyPlaceholders(input.greetingText?.trim() || `Xin chào {ten},`, ctx);
-  const title = applyPlaceholders(input.title.trim(), ctx);
-  const body = applyPlaceholders(input.body.trim(), ctx);
-  const ctaLabel = applyPlaceholders(input.ctaLabel?.trim() || "Khám phá ngay trên Trovio", ctx);
-  const signature = applyPlaceholders(
-    input.footerSignature?.trim() || "Đội ngũ Trovio – Định hướng đại học Việt Nam",
-    ctx,
-  );
+  const badge = applyPlaceholders(input.badgeText?.trim() || DEFAULT_CONGRATULATION_TEMPLATE.badge, ctx);
+  const heroHeading = applyPlaceholders(input.heroHeading?.trim() || DEFAULT_CONGRATULATION_TEMPLATE.heroHeading, ctx);
+  const greeting = applyPlaceholders(DEFAULT_CONGRATULATION_TEMPLATE.greeting, ctx);
+  const title = applyPlaceholders(input.title?.trim() || DEFAULT_CONGRATULATION_TEMPLATE.title, ctx);
+  const body = applyPlaceholders(input.body?.trim() || DEFAULT_CONGRATULATION_TEMPLATE.body, ctx);
+  const medallionTitle = DEFAULT_CONGRATULATION_TEMPLATE.medallionTitle;
+  const medallionSubtitle = DEFAULT_CONGRATULATION_TEMPLATE.medallionSubtitle;
+  const closingText = DEFAULT_CONGRATULATION_TEMPLATE.closingText;
+  const ctaLabel = applyPlaceholders(input.ctaLabel?.trim() || DEFAULT_CONGRATULATION_TEMPLATE.ctaLabel, ctx);
+  const signature = DEFAULT_CONGRATULATION_TEMPLATE.signature;
   const ctaUrl = input.ctaUrl?.trim() || null;
 
   const subject = `Trovio – ${title}`;
   const textParts = [
-    greeting,
-    "",
+    `${badge} — ${heroHeading}`,
     title,
+    "",
+    greeting,
     "",
     stripMarkdownForText(body),
   ];
   if (input.highlightLabel && input.highlightValue) {
     textParts.push("", `${input.highlightLabel}: ${input.highlightValue}`);
   }
+  textParts.push("", `${medallionTitle} — ${medallionSubtitle}`, closingText);
   if (ctaUrl) {
     textParts.push("", `${ctaLabel}: ${ctaUrl}`);
   }
@@ -331,49 +253,171 @@ export function buildCongratulationEmail(input: CongratulationEmailInput): {
 
   const highlightHtml =
     input.highlightLabel && input.highlightValue
-      ? `<div style="margin:18px 0;border:1px solid ${theme.cardBorder};background:${theme.cardBg};border-radius:14px;padding:14px 18px;">
-           <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${theme.cardLabelColor};">${escapeHtml(input.highlightLabel)}</div>
-           <div style="margin-top:4px;font-size:20px;font-weight:800;color:${theme.accentColor};">${escapeHtml(input.highlightValue)}</div>
-         </div>`
+      ? `<table role="presentation" width="90%" cellspacing="0" cellpadding="0" align="center" style="margin:16px auto 18px;border:1px solid #DFC48C;background-color:#FFFDF8;border-radius:14px;">
+           <tr>
+             <td align="center" style="padding:11px 16px;">
+               <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${PALETTE.goldDeep};">
+                 &#10022; ${escapeHtml(input.highlightLabel.trim())} &#10022;
+               </div>
+               <div style="margin-top:4px;font-size:20px;line-height:1.3;font-weight:800;color:${PALETTE.accentColor};">
+                 ${escapeHtml(input.highlightValue.trim())}
+               </div>
+             </td>
+           </tr>
+         </table>`
       : "";
 
   const ctaHtml = ctaUrl
-    ? `<div style="margin-top:24px;">
-         <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;background:${theme.ctaBg};color:${theme.ctaColor};text-decoration:none;font-weight:800;font-size:14px;padding:12px 22px;border-radius:12px;">
-           ${escapeHtml(ctaLabel)}
-         </a>
-       </div>`
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:16px;">
+         <tr>
+           <td align="center">
+             <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:11px 26px;border-radius:999px;background-color:${PALETTE.goldPrimary};background-image:${PALETTE.ribbonGradient};border:1px solid ${PALETTE.goldPrimary};color:${PALETTE.ribbonText};text-decoration:none;font-size:13.5px;font-weight:800;letter-spacing:0.04em;box-shadow:0 6px 16px rgba(15,23,42,0.16);">
+               &#10022;&nbsp; ${escapeHtml(ctaLabel)} &nbsp;&rarr;
+             </a>
+           </td>
+         </tr>
+       </table>`
     : "";
+
+  const recipientMailLine = ctx.email
+    ? `<div style="margin-top:4px;font-size:11.5px;color:#9FB2D9;">Thư điện tử gửi tới: <strong style="color:${PALETTE.goldLight};">${escapeHtml(ctx.email)}</strong> &middot; ${escapeHtml(today)}</div>`
+    : `<div style="margin-top:4px;font-size:11.5px;color:#9FB2D9;">Phát hành ngày ${escapeHtml(today)}</div>`;
 
   const html = `<!doctype html>
 <html lang="vi">
-  <body style="margin:0;padding:24px 12px;background:#f4f8f9;font-family:${font.stack};">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #d7e6e8;font-family:${font.stack};">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>${escapeHtml(subject)}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Great+Vibes&display=swap" rel="stylesheet" />
+  </head>
+  <body style="margin:0;padding:26px 10px 34px;background-color:${PALETTE.skyBg};background-image:${PALETTE.skyBackdrop};font-family:${BODY_FONT_STACK};-webkit-font-smoothing:antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" align="center" style="max-width:610px;margin:0 auto;background-color:${PALETTE.envelopeWall};border-radius:28px;overflow:hidden;border:2px solid ${PALETTE.goldPrimary};box-shadow:0 26px 64px rgba(3,7,22,0.68),0 0 36px rgba(230,193,122,0.18);font-family:${BODY_FONT_STACK};">
       <tr>
-        <td style="background:${theme.headerGradient};padding:26px 28px;color:#ffffff;">
-          <div style="display:inline-block;background:${theme.badgeBg};border:1px solid ${theme.badgeBorder};color:${theme.badgeColor};font-size:11px;font-weight:800;letter-spacing:0.08em;padding:5px 12px;border-radius:999px;">
+        <td style="height:5px;background-color:${PALETTE.goldPrimary};background-image:${PALETTE.ribbonGradient};font-size:0;line-height:0;">&nbsp;</td>
+      </tr>
+
+      <!-- Vương miện & Chữ nghệ thuật phát sáng -->
+      <tr>
+        <td align="center" style="padding:24px 20px 22px;background-color:${PALETTE.envelopeDark};background-image:${PALETTE.crestBg};border-bottom:1px solid rgba(230,193,122,0.32);">
+          <div style="font-size:12px;letter-spacing:0.28em;color:${PALETTE.goldPrimary};">
+            &#10048; &middot; &#10022; &middot; <span style="font-size:22px;vertical-align:-2px;color:${PALETTE.goldLight};text-shadow:0 0 14px rgba(255,241,204,0.65);">&#9819;</span> &middot; &#10022; &middot; &#10048;
+          </div>
+
+          <div style="margin-top:8px;font-size:16px;font-weight:700;letter-spacing:0.06em;color:${PALETTE.goldLight};">
             ${escapeHtml(badge)}
           </div>
-          <h1 style="margin:14px 0 0;font-size:22px;line-height:1.35;font-weight:800;color:#ffffff;">
-            ${escapeHtml(title)}
-          </h1>
+
+          <div style="margin:6px 0 4px;font-family:${SCRIPT_FONT_STACK};font-size:48px;line-height:1.18;font-weight:400;color:${PALETTE.goldLight};text-shadow:0 2px 16px rgba(246,196,105,0.58),0 0 30px rgba(255,241,204,0.28);">
+            <span style="font-size:20px;vertical-align:middle;color:${PALETTE.goldPrimary};">&#10022;</span>
+            &nbsp;${escapeHtml(heroHeading)}&nbsp;<span style="font-size:30px;vertical-align:middle;color:${PALETTE.goldPrimary};">&#9825;</span>
+            <span style="font-size:20px;vertical-align:middle;color:${PALETTE.goldPrimary};">&#10022;</span>
+          </div>
+
+          <!-- Dải ruy-băng vàng kim -->
+          <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:12px auto 0;max-width:94%;">
+            <tr>
+              <td align="center" style="padding:9px 24px;border-radius:999px;background-color:${PALETTE.goldPrimary};background-image:${PALETTE.ribbonGradient};border:1.5px solid ${PALETTE.goldLight};box-shadow:0 8px 20px rgba(5,10,28,0.45);">
+                <span style="font-size:15px;line-height:1.4;font-weight:800;letter-spacing:0.02em;color:${PALETTE.ribbonText};">
+                  &#9829;&nbsp;&nbsp;${escapeHtml(title)}&nbsp;&nbsp;&#9829;
+                </span>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
+
+      <!-- Trang giấy thư ngà -->
       <tr>
-        <td style="padding:28px;">
-          <p style="margin:0 0 14px;font-size:15px;font-weight:700;color:${theme.accentColor};">
-            ${escapeHtml(greeting)}
-          </p>
-          ${formatRichBodyHtml(body, theme.accentColor)}
-          ${highlightHtml}
-          ${ctaHtml}
+        <td style="padding:18px 16px 0;background-color:${PALETTE.envelopeWall};">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF5EB;background-image:linear-gradient(180deg,#FCF9F2 0%,#F6EFE2 60%,#EFE5D4 100%);border:2px solid ${PALETTE.goldPrimary};border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px rgba(5,10,28,0.28);">
+            <tr>
+              <td style="padding:10px 10px 0;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid rgba(198,154,75,0.48);border-bottom:0;border-radius:14px 14px 0 0;">
+                  <tr>
+                    <td style="padding:22px 24px 20px;">
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:8px;">
+                        <tr>
+                          <td align="left" style="font-size:13px;color:${PALETTE.goldDeep};letter-spacing:0.12em;">&#9556;&#9552; &#10022;</td>
+                          <td align="right" style="font-size:13px;color:${PALETTE.goldDeep};letter-spacing:0.12em;">&#10022; &#9552;&#9559;</td>
+                        </tr>
+                      </table>
+
+                      <div style="margin:0 0 14px;font-size:19px;line-height:1.45;font-weight:800;color:${PALETTE.inkColor};text-align:left;">
+                        ${escapeHtml(greeting)}
+                      </div>
+
+                      ${formatRichBodyHtml(body)}
+
+                      ${highlightHtml}
+
+                      <!-- Huy chương sao trung tâm -->
+                      <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:20px auto 16px;max-width:94%;">
+                        <tr>
+                          <td valign="middle" style="padding-right:8px;font-size:18px;color:${PALETTE.goldDeep};">&#10087;</td>
+                          <td align="center" style="padding:12px 30px 14px;border-radius:999px;background-color:${PALETTE.medallionFallback};background-image:${PALETTE.medallionGradient};border:2px solid ${PALETTE.goldPrimary};box-shadow:0 10px 24px rgba(16,28,68,0.26);">
+                            <div style="font-family:${SCRIPT_FONT_STACK};font-size:34px;line-height:1.12;color:${PALETTE.goldLight};text-shadow:0 2px 10px rgba(246,196,105,0.45);">
+                              &#10022; ${escapeHtml(medallionTitle)} &#10022;
+                            </div>
+                            <div style="margin-top:3px;font-size:14.5px;line-height:1.4;font-weight:700;color:#ffffff;letter-spacing:0.01em;">
+                              ${escapeHtml(medallionSubtitle)}
+                            </div>
+                          </td>
+                          <td valign="middle" style="padding-left:8px;font-size:18px;color:${PALETTE.goldDeep};">&#10087;</td>
+                        </tr>
+                      </table>
+
+                      <div style="margin-top:8px;font-size:16px;line-height:1.6;font-weight:700;color:${PALETTE.inkColor};text-align:center;">
+                        ${escapeHtml(closingText)}
+                      </div>
+
+                      ${ctaHtml}
+
+                      <div style="margin-top:14px;text-align:center;font-size:12px;letter-spacing:0.24em;color:${PALETTE.goldDeep};">
+                        &middot; &#9670; &#10022; &#9670; &middot;
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
+
+      <!-- Nắp gập phong bì chữ V & Ấn sáp trái tim phát sáng -->
       <tr>
-        <td style="border-top:1px solid #eef2f6;background:#f8fbfc;padding:18px 28px;font-size:12px;line-height:1.6;color:#64748b;">
-          <strong style="color:${theme.accentColor};">${escapeHtml(signature)}</strong><br/>
-          Cổng tra cứu tuyển sinh &amp; định hướng ngành học Việt Nam · Trovio.
+        <td align="center" style="padding:10px 16px 22px;background-color:${PALETTE.envelopeDark};background-image:linear-gradient(19deg,${PALETTE.envelopeDark} 0%,${PALETTE.envelopeFlapLight} 48%,${PALETTE.goldPrimary} 48.7%,${PALETTE.goldLight} 49.6%,transparent 50.4%),linear-gradient(-19deg,${PALETTE.envelopeDark} 0%,${PALETTE.envelopeFlapLight} 48%,${PALETTE.goldPrimary} 48.7%,${PALETTE.goldLight} 49.6%,transparent 50.4%),linear-gradient(180deg,#EFE5D4 0%,#EFE5D4 58%,${PALETTE.envelopeDark} 58.5%);">
+          <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:12px auto 0;">
+            <tr>
+              <td valign="middle" align="right" style="padding-right:6px;font-size:15px;color:${PALETTE.goldPrimary};">
+                &#10022; &#9552;&#9552;
+              </td>
+              <td align="center" valign="middle">
+                <div style="width:68px;height:68px;line-height:68px;border-radius:999px;background-color:${PALETTE.envelopeWall};background-image:${PALETTE.sealGradient};border:3px solid ${PALETTE.goldPrimary};box-shadow:0 0 0 4px rgba(230,193,122,0.22),0 10px 24px rgba(4,8,24,0.65);text-align:center;">
+                  <span style="font-size:30px;line-height:68px;color:${PALETTE.sealHeartColor};text-shadow:0 0 14px rgba(255,214,231,0.88);">&#9825;</span>
+                </div>
+              </td>
+              <td valign="middle" align="left" style="padding-left:6px;font-size:15px;color:${PALETTE.goldPrimary};">
+                &#9552;&#9552; &#10022;
+              </td>
+            </tr>
+          </table>
+
+          <div style="margin-top:6px;font-size:14px;color:${PALETTE.goldPrimary};letter-spacing:0.18em;">
+            &#9586; &#9670; &#9585;
+          </div>
+          <div style="margin-top:8px;font-size:13.5px;font-weight:700;color:${PALETTE.goldLight};letter-spacing:0.02em;">
+            &#10022; ${escapeHtml(signature)} &#10022;
+          </div>
+          ${recipientMailLine}
         </td>
+      </tr>
+
+      <tr>
+        <td style="height:4px;background-color:${PALETTE.goldPrimary};background-image:${PALETTE.ribbonGradient};font-size:0;line-height:0;">&nbsp;</td>
       </tr>
     </table>
   </body>
@@ -389,6 +433,7 @@ export function buildAdminAnnouncementEmail(input: AnnouncementEmailInput) {
     body: input.body,
     ctaUrl: input.ctaUrl,
     ctaLabel: "Xem chi tiết trên Trovio",
-    badgeText: "THÔNG BÁO TỪ TRIOVO",
+    badgeText: "Thông Báo Từ Hệ Thống",
+    heroHeading: "Thông Báo Mới!",
   });
 }

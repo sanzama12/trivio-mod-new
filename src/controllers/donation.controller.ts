@@ -49,7 +49,7 @@ export class DonationController {
         ok: true,
         data: result,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof DonationUnavailableError) {
         return NextResponse.json({ ok: false, message: err.message }, { status: 503 });
       }

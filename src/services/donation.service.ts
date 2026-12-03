@@ -15,7 +15,7 @@ import {
 } from "@/domain/donation";
 import { buildTransferQr, getDonationPaymentAvailability, getTransferConfig, isDonationPaymentMethod } from "./donation-payment.service";
 import { fetchBankHistory, matchingBankReference } from "./bank-history.service";
-import { buildCongratulationEmail } from "./email-templates";
+import { buildCongratulationEmail, DEFAULT_CONGRATULATION_TEMPLATE } from "./email-templates";
 import { isMailerConfigured, sendMail } from "./mailer";
 
 export interface CreateDonationInput {
@@ -90,13 +90,10 @@ function dispatchDonationSuccessMail(donation?: DonationRecord | null): void {
   const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const mail = buildCongratulationEmail({
     recipientName: donation.donorName,
-    title: "Chúc mừng & Cảm ơn bạn đã ủng hộ Trovio thành công!",
-    body: "Trovio đã xác nhận thành công giao dịch ủng hộ của bạn. Cảm ơn bạn đã tiếp sức cho dự án giúp học sinh Việt Nam tra cứu tuyển sinh và định hướng ngành học hoàn toàn miễn phí.",
-    highlightLabel: `Mã giao dịch ${donation.vnpTxnRef}`,
+    recipientEmail: donation.donorEmail,
+    highlightLabel: `Mã xác nhận ${donation.vnpTxnRef}`,
     highlightValue: amountText,
-    ctaLabel: "Xem bảng vinh danh ủng hộ",
-    ctaUrl: `${appUrl}/ung-ho`,
-    badgeText: "CHÚC MỪNG & TRI ÂN ĐÓNG GÓP",
+    ctaUrl: `${appUrl}${DEFAULT_CONGRATULATION_TEMPLATE.defaultHref}`,
   });
 
   void sendMail({

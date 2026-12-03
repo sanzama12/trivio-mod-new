@@ -1,16 +1,6 @@
-/* Đục & port từ dungmori.com/ve-dungmori (cdn.dungmori.com/assets/css/styles.css + plugins.css/slick)
- * slick config gốc: centerMode:true, centerPadding:'0px', variableWidth:true, infinite, speed:500, autoplay 4000
- * CSS gốc: .center img{opacity:.8; transform:scale(.75)} / .slick-center img{scale(.95); opacity:1}
- * slide-arrow: 240x480, prev/next opacity 0 — hiện khi hover slider.
- * Port sang React thuần, giữ token màu Trovio. */
+/* Hiệu ứng chuyển động 60fps cho trang Giới thiệu (Collage Marquee, Timeline & Scroll Reveal). */
 
-/* ===== Banner — slick ".center" centerMode: các slide ĐỨNG CẠNH NHAU, không đè ===== */
-.bannerStage {
-  position: relative;
-  /* phủ hit-zone mũi tên như slide-arrow 240x480 của dungmori */
-}
-
-/* ===== Asymmetric Bento Photo Strip ("cắt khúc" chạy mượt 60fps phong cách Dungmori) ===== */
+/* ===== Asymmetric Bento Photo Strip ===== */
 .collageSection {
   margin-top: 0.85rem;
 }
@@ -61,18 +51,26 @@
 .collageTile {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
-  background: #e9f3f4;
-  border: 1.5px solid #cfdfe2;
-  box-shadow: 0 6px 20px rgba(7, 58, 59, 0.08);
+  border-radius: 18px;
+  background: #e6f1f2;
+  border: 1px solid rgba(207, 223, 226, 0.9);
+  box-shadow: 0 12px 28px -14px rgba(7, 58, 59, 0.18);
   min-height: 0;
   height: 100%;
+}
+
+.collageTile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 58, 59, 0.04) 0%, transparent 45%, rgba(7, 58, 59, 0.18) 100%);
 }
 
 .collagePhoto {
   object-fit: cover;
   object-position: center;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collageTile:hover .collagePhoto {
@@ -87,22 +85,24 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 34px;
   border-radius: 9999px;
-  border: 1px solid #cfdfe2;
-  background: rgba(255, 255, 255, 0.92);
-  padding: 6px 12px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #073a3b;
-  box-shadow: 0 4px 12px rgba(7, 58, 59, 0.14);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(150, 217, 98, 0.38);
+  background: rgba(7, 58, 59, 0.84);
+  padding: 6px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f2fbf6;
+  box-shadow: 0 8px 20px rgba(7, 58, 59, 0.24);
+  backdrop-filter: blur(10px);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .collageToggle:hover {
-  background: #f7fff0;
-  border-color: #57d061;
+  background: #073a3b;
+  border-color: #96d962;
+  transform: translateY(-1px);
 }
 
 @media (max-width: 640px) {
@@ -133,48 +133,7 @@
   }
 }
 
-.bannerSlide {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(72vw, 26rem);
-  margin-left: calc(min(72vw, 26rem) / -2);
-  transition:
-    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.5s ease;
-  will-change: transform, opacity;
-}
-
-/* slide trung tâm — slick-center */
-.bannerSlideActive {
-  transform: translateX(0) scale(1);
-  opacity: 1;
-  z-index: 2;
-}
-
-/* slide bên — dịch hẳn sang hai phía, scale .75, mờ .8 (tách khỏi slide giữa) */
-.bannerSlideSide {
-  transform: translateX(var(--slot)) scale(0.75);
-  opacity: 0.8;
-  z-index: 1;
-}
-
-/* slot ngoài cùng (xa hơn 1 vị trí) — trượt ra ngoài khung */
-.bannerSlideFar {
-  transform: translateX(var(--slot)) scale(0.75);
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 640px) {
-  .bannerSlideSide,
-  .bannerSlideFar {
-    transform: translateX(var(--slot)) scale(0.6);
-    opacity: 0.45;
-  }
-}
-
-/* ===== Timeline — slider-x đổi slide (fade + trượt ngang như sl-item slick) ===== */
+/* ===== Timeline ===== */
 .timelinePane {
   animation: dmTimelineIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
@@ -190,7 +149,6 @@
   }
 }
 
-/* Nav — .slider-nav của slick: chữ năm cuộn ngang, thanh trượt ẩn */
 .navStrip {
   scrollbar-width: none;
   -ms-overflow-style: none;

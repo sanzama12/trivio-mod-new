@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import type { RiasecStudyGroup } from "@/domain/riasec-guidance";
 import type { RiasecResult, RiasecType } from "@/domain/types";
 import { ConfirmRestartDialog } from "./confirm-restart-dialog";
+import { QuizProgressCard } from "./quiz-progress-card";
 import { RiasecStudyGuidance } from "./riasec-study-guidance";
 import { RiasecMajorSuggestions } from "./riasec-major-suggestions";
 import { RiasecResultCard } from "./riasec-result-card";
@@ -391,11 +392,6 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
 
   const requestRestart = () => setConfirmRestartOpen(true);
 
-  // Vòng tròn SVG hiển thị phần trăm hoàn thành ở cột phải
-  const ringRadius = 26;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference - (progressPct / 100) * ringCircumference;
-
   return (
     <div className="mt-4 space-y-6">
       {/* PANEL 1: LÀM TRẮC NGHIỆM — BỐ CỤC 2 CỘT BẤT ĐỐI XỨNG CHUẨN PROMAX */}
@@ -662,94 +658,32 @@ export function RiasecQuiz({ groups }: { groups: RiasecStudyGroup[] }) {
 
           {/* Cột phải ghim cố định: Tiến độ trực quan + Bản đồ 10 trang + Liên kết khảo sát bổ trợ */}
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-[24px] border border-[#CFDFE2] bg-white/95 p-5 shadow-[0_12px_34px_rgba(7,58,59,0.06)] backdrop-blur-md">
-              <div className="flex items-center gap-4">
-                <div className="relative flex size-16 shrink-0 items-center justify-center">
-                  <svg className="size-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
-                    <circle cx="32" cy="32" r={ringRadius} fill="none" stroke="#E9F3F4" strokeWidth="6" />
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r={ringRadius}
-                      fill="none"
-                      stroke="#41A336"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={ringCircumference}
-                      strokeDashoffset={ringOffset}
-                      className="transition-all duration-300 motion-reduce:transition-none"
-                    />
-                  </svg>
-                  <span className="absolute font-mono text-xs font-extrabold text-[#073A3B] tabular-nums">
-                    {progressPct}%
+            <QuizProgressCard
+              completedCount={completed}
+              totalQuestions={RIASEC_QUESTIONS.length}
+              page={page}
+              pageCount={PAGE_COUNT}
+              gridColsClass="grid-cols-5"
+              mapLabel="Bản đồ 10 trang câu hỏi"
+              disabled={!draftLoaded}
+              statusNode={
+                lastSavedAt !== null && completed > 0 ? (
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#287E29]">
+                    <LuCheck className="size-3.5" aria-hidden />
+                    Đã tự động lưu nháp
                   </span>
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-500">Tiến độ hoàn thành</p>
-                  <p className="mt-0.5 text-xl font-extrabold text-[#073A3B] tabular-nums">
-                    {completed} <span className="text-sm font-semibold text-slate-400">/ 60 câu</span>
-                  </p>
-                  {lastSavedAt !== null && completed > 0 ? (
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#287E29]">
-                      <LuCheck className="size-3.5" aria-hidden />
-                      Đã tự động lưu nháp
-                    </span>
-                  ) : (
-                    <span className="mt-1 block text-xs text-slate-500">Tự động lưu khi bạn chọn</span>
-                  )}
-                </div>
-              </div>
-
-              <progress
-                value={completed}
-                max={60}
-                aria-label="Tiến độ trả lời trắc nghiệm"
-                className="sr-only"
-              />
-
-              <div className="mt-5 border-t border-[#E9F3F4] pt-4">
-                <div className="flex items-center justify-between text-xs font-bold text-[#073A3B]">
-                  <span>Bản đồ 10 trang câu hỏi</span>
-                  <span className="font-mono text-slate-400 tabular-nums">
-                    Trang {page + 1}/{PAGE_COUNT}
-                  </span>
-                </div>
-
-                <div
-                  className="mt-2.5 grid grid-cols-5 gap-2"
-                  role="group"
-                  aria-label="Chọn nhanh trang câu hỏi để kiểm tra hoặc sửa"
-                >
-                  {Array.from({ length: PAGE_COUNT }, (_, pageIndex) => {
-                    const pageQuestions = RIASEC_QUESTIONS.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE);
-                    const pageDone = pageQuestions.every((question) => Number.isInteger(answers[question.id]));
-                    const isCurrent = pageIndex === page && !showReview;
-                    return (
-                      <button
-                        key={pageIndex}
-                        type="button"
-                        disabled={!draftLoaded}
-                        onClick={() => moveTo(pageIndex)}
-                        aria-current={isCurrent ? "page" : undefined}
-                        title={`Chuyển tới trang ${pageIndex + 1}${pageDone ? " (đã trả lời đủ)" : ""}`}
-                        className={cn(
-                          "inline-flex min-h-10 cursor-pointer items-center justify-center gap-0.5 rounded-xl border font-mono text-xs font-bold transition-colors tabular-nums",
-                          isCurrent
-                            ? "border-[#073A3B] bg-[#073A3B] text-white shadow-2xs"
-                            : pageDone
-                              ? "border-[#C9F7CE] bg-[#E8FAE8] text-[#1D6320] hover:border-[#57D061]"
-                              : "border-[#DCE8EA] bg-white text-slate-600 hover:border-[#57D061] hover:text-[#073A3B]",
-                        )}
-                      >
-                        <span>{pageIndex + 1}</span>
-                        {pageDone && !isCurrent && <LuCheck className="size-3" aria-hidden />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+                ) : (
+                  <span className="mt-1 block text-xs text-slate-500">Tự động lưu khi bạn chọn</span>
+                )
+              }
+              isPageCompleted={(pageIndex) =>
+                RIASEC_QUESTIONS.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE).every((question) =>
+                  Number.isInteger(answers[question.id]),
+                )
+              }
+              isPageCurrent={(pageIndex) => pageIndex === page && !showReview}
+              onSelectPage={(pageIndex) => moveTo(pageIndex)}
+            />
 
             {/* Liên kết bổ trợ đồng bộ cùng hệ sinh thái định hướng của dự án */}
             <Link

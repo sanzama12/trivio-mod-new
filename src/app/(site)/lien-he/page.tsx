@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   LuArrowRight,
@@ -18,6 +17,7 @@ import {
   LuSparkles,
 } from "react-icons/lu";
 import { Breadcrumb } from "@/components/ui/misc";
+import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { EnterpriseContactForm } from "@/components/contact/contact-form";
 import { DonateLoadingBar } from "@/components/donate/donate-loading-bar";
 import { siteContact } from "@/lib/site-contact";
@@ -144,18 +144,7 @@ export default function ContactPage() {
 
   return (
     <div className="relative min-h-screen text-slate-900">
-      {/* Ảnh nền huyền ảo toàn trang */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f4fbfb]">
-        <Image
-          src="/images/about/about-ethereal-bg.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-[#f4fbfb]/35 to-white/55" />
-      </div>
+      <EtherealBackdrop />
 
       <DonateLoadingBar />
       <div className="h-1.5 bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#FF6531]" aria-hidden />

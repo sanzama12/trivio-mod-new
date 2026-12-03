@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { repositories } from "../repositories";
 import { notificationService, parseManualEmailList } from "../../src/services/notification.service";
-import { buildCongratulationEmail } from "../../src/services/email-templates";
+import { buildCongratulationEmail, DEFAULT_CONGRATULATION_TEMPLATE } from "../../src/services/email-templates";
 import { getMailerStatus } from "../../src/services/mailer";
 import type { AdminNotificationBatch, AppNotification, PublicUser } from "../../src/domain/types";
 
@@ -105,6 +105,24 @@ test("buildCongratulationEmail escapes HTML safely and includes highlight detail
   assert.ok(mail.text.includes("Mã GD TQ123: 50.000 ₫"));
 });
 
+test("buildCongratulationEmail renders single ready-made Royal Moonlight Envelope template and escapes custom fields", () => {
+  const mail = buildCongratulationEmail({
+    recipientName: "Người ủng hộ ẩn danh",
+    recipientEmail: "donor@example.com",
+    heroHeading: `${DEFAULT_CONGRATULATION_TEMPLATE.heroHeading} <img src=x>`,
+    ctaUrl: "https://triovo.vn/ung-ho",
+  });
+
+  assert.ok(mail.html.includes("Thư Chúc Mừng"));
+  assert.ok(mail.html.includes("Đã Ủng Hộ (Donate) Cho Trang Web"));
+  assert.ok(mail.html.includes("Xin chào bạn! ♡"));
+  assert.ok(mail.html.includes("donate (ủng hộ)"));
+  assert.ok(!mail.html.includes("[[donate"));
+  assert.ok(mail.html.includes("vì đã đồng hành cùng chúng tôi!"));
+  assert.ok(mail.html.includes("Cảm Ơn Bạn! &lt;img src=x&gt;"));
+  assert.ok(!mail.html.includes("<img src=x>"));
+});
+
 test("parseManualEmailList parses valid emails, deduplicates, and flags invalid ones", () => {
   const parsed = parseManualEmailList("An <an@example.com>, an@example.com\nbinh@example.com; bad-email");
   assert.equal(parsed.recipients.length, 2);
@@ -176,10 +194,6 @@ test("notificationService.sendCongratulationEmails sends manual emails and bell 
     const result = await notificationService.sendCongratulationEmails(adminActor, {
       recipientMode: "manual",
       manualEmails: "an@example.com, khachmoi@example.com",
-      title: "Chúc mừng khách hàng thân thiết",
-      body: "Cảm ơn bạn đã luôn đồng hành cùng Trovio trong mùa tuyển sinh 2026.",
-      href: "/nganh",
-      preset: "admission",
       sendBell: true,
     });
 

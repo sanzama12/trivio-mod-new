@@ -9,4 +9,7 @@ export * from "../domain/chat";
 export * from "../domain/provinces";
 export * from "../domain/audit-labels";
 export * from "../domain/sus";
+export * from "../domain/riasec";
+export * from "../domain/riasec-guidance";
+export * from "../domain/curated-assessments";
 export * from "./dtos";

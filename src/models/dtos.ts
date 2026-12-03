@@ -15,6 +15,7 @@ import type {
   School,
   SchoolType,
 } from "../domain/types";
+import type { CuratedAssessment } from "../domain/curated-assessments";
 import type { ProgramFilters } from "../services/program.filters";
 
 // ==========================================
@@ -40,6 +41,15 @@ export interface SchoolCompareItem {
   unverifiedProgramCount?: number;
   tuitionMin: number;
   tuitionMax: number;
+  cutoffMin: number | null;
+  cutoffMax: number | null;
+  hocbaMin: number | null;
+  hocbaMax: number | null;
+  topCombos: string[];
+  trainingTypes: string[];
+  durationMin: number | null;
+  durationMax: number | null;
+  totalQuota: number;
   programCount: number;
   majors: { id: string; name: string; code: string; latestCutoff: number | null }[];
   methods: { name: string; tag: string }[];
@@ -65,6 +75,8 @@ export interface MajorCompareItem {
   group: MajorGroup;
   programCount: number;
   schoolCount: number;
+  publicSchoolCount: number;
+  regionCounts: Record<Region, number>;
   tuitionMin: number;
   tuitionMax: number;
   cutoffMin: number | null;
@@ -72,6 +84,14 @@ export interface MajorCompareItem {
   hocbaMin: number | null;
   hocbaMax: number | null;
   combos: string[];
+  methods: string[];
+  trainingTypes: string[];
+  durationMin: number | null;
+  durationMax: number | null;
+  totalQuota: number;
+  careers: string[];
+  knowledge: string;
+  careerOrientation: string;
   cutoffsByYear: { year: number; avgScore: number; minScore: number; maxScore: number; count: number }[];
   schools: {
     id: string;
@@ -241,4 +261,38 @@ export interface DonationRangeReport {
   pending: number;
   average: number;
   daily: { day: string; amount: number; count: number }[];
+}
+
+// ==========================================
+// 6. QUIZ & CAREER ASSESSMENT DTOs
+// ==========================================
+
+export interface CatalogSchoolBrief {
+  id: string;
+  slug: string;
+  code: string;
+  name: string;
+  shortName?: string;
+  region: Region;
+  city: string;
+  type: SchoolType;
+}
+
+export interface CatalogMajorBrief {
+  id: string;
+  slug: string;
+  code: string;
+  name: string;
+  groupId: string;
+  groupName: string;
+  programCount: number;
+  schoolCount: number;
+}
+
+export interface CuratedAssessmentPageData {
+  assessment: CuratedAssessment;
+  groups: MajorGroup[];
+  schools: CatalogSchoolBrief[];
+  majors: CatalogMajorBrief[];
+  schoolIdsByGroup: Record<string, string[]>;
 }

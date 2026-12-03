@@ -3,7 +3,7 @@ node_modules
 out
 *.tsbuildinfo
 next-env.d.ts
-.env*.local
+.env*
 !.env.example
 .DS_Store
 .data
@@ -11,7 +11,6 @@ dev.log
 .next-dev.*.log
 .next-trovio-dev*.log
 .worktrees
-
 .vercel
 scratch
 .claude
@@ -21,6 +20,3 @@ database/local/
 database/backups/
 database/dump*.sql
 database/audit-report.json
-
-.vercel
-.env*

@@ -27,3 +27,7 @@ export { interestService, validateInterest, validateCareerInfo, slugifyInterest 
 export { aiSourceService, matchAiSource, validateAiSource } from "./ai-source.service";
 export { trendService } from "./trend.service";
 export type { ProgramTrendRow, MajorTrendRow } from "./trend.service";
+export { quizPageService } from "./quiz-page.service";
+export { getRiasecMajorSuggestions } from "./riasec-major-suggestion.service";
+export { notificationService } from "./notification.service";
+export { donationService } from "./donation.service";

@@ -5,50 +5,34 @@ import type { Region, School } from "@/domain/types";
 import type { SchoolCompareItem } from "@/models/dtos";
 import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
+import { normalizeVi } from "@/lib/text";
 
 export interface UseSchoolCompareOptions {
   initialSchools?: School[];
 }
 
 export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOptions = {}) {
-  const { compare, isSaved, toggleSaved, hydrated } = useTrovio();
+  const { compare, toggleCompare, isSaved, toggleSaved, hydrated } = useTrovio();
   const toast = useToast();
 
-  // Selected school IDs (2-4 schools)
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [items, setItems] = useState<SchoolCompareItem[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Search states for adding more schools
   const [searchQuery, setSearchQuery] = useState("");
   const [searchRegion, setSearchRegion] = useState<Region | "all">("all");
-  const [searchResults, setSearchResults] = useState<School[]>([]);
-  const [searching, setSearching] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
-
-  // Chart major filter
   const [selectedChartMajorId, setSelectedChartMajorId] = useState<string>("");
 
-  // Initialize selected school IDs from store or initialSchools
+  const schoolIdSet = useMemo(() => new Set(initialSchools.map((s) => s.id)), [initialSchools]);
+
+  // Chỉ đồng bộ các trường người dùng đã chọn thực tế (không tự ý chọn sẵn 3 trường khi trống)
   useEffect(() => {
     if (!hydrated) return;
+    const pickedSchoolIds = compare.filter((id) => schoolIdSet.has(id)).slice(0, MAX_COMPARE);
+    setSelectedIds(pickedSchoolIds);
+  }, [hydrated, compare, schoolIdSet]);
 
-    // Filter IDs from compare store that match school format
-    const fromStore = compare.filter((id) => !id.startsWith("prog_") && id.length < 25);
-
-    if (fromStore.length >= 2) {
-      setSelectedIds(fromStore.slice(0, MAX_COMPARE));
-    } else if (initialSchools.length >= 2) {
-      setSelectedIds(initialSchools.slice(0, 3).map((s) => s.id));
-    } else if (fromStore.length === 1 && initialSchools.length > 1) {
-      const remaining = initialSchools.filter((s) => s.id !== fromStore[0]);
-      setSelectedIds([fromStore[0], remaining[0].id]);
-    } else if (initialSchools.length >= 2) {
-      setSelectedIds(initialSchools.slice(0, 2).map((s) => s.id));
-    }
-  }, [hydrated, compare, initialSchools]);
-
-  // Fetch school comparison details whenever selectedIds changes
   useEffect(() => {
     if (selectedIds.length === 0) {
       setItems([]);
@@ -58,7 +42,9 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     const controller = new AbortController();
     setLoading(true);
 
-    fetch(`/api/schools/compare?ids=${selectedIds.join(",")}`, { signal: controller.signal })
+    fetch(`/api/schools/compare?ids=${selectedIds.map(encodeURIComponent).join(",")}`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((data: { items?: SchoolCompareItem[] }) => {
         setItems(Array.isArray(data.items) ? data.items : []);
@@ -75,38 +61,18 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     return () => controller.abort();
   }, [selectedIds]);
 
-  // Search schools dynamically
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (!q && searchRegion === "all") {
-      setSearchResults(initialSchools.slice(0, 8));
-      return;
-    }
-
-    const controller = new AbortController();
-    setSearching(true);
-
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (searchRegion !== "all") params.set("region", searchRegion);
-    params.set("limit", "12");
-
-    fetch(`/api/schools?${params.toString()}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((data: { items?: School[] }) => {
-        setSearchResults(Array.isArray(data.items) ? data.items : []);
-      })
-      .catch((err) => {
-        if ((err as { name?: string }).name !== "AbortError") {
-          setSearchResults([]);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setSearching(false);
-      });
-
-    return () => controller.abort();
-  }, [searchQuery, searchRegion, initialSchools]);
+  // Lọc nhanh trên danh sách 153 trường trong RAM (0ms độ trễ)
+  const searchResults = useMemo(() => {
+    const qNorm = normalizeVi(searchQuery.trim());
+    return initialSchools
+      .filter((s) => searchRegion === "all" || s.region === searchRegion)
+      .filter(
+        (s) =>
+          !qNorm ||
+          normalizeVi(`${s.name} ${s.shortName} ${s.code} ${s.city}`).includes(qNorm),
+      )
+      .slice(0, 18);
+  }, [initialSchools, searchQuery, searchRegion]);
 
   const handleAddSchool = (school: School) => {
     if (selectedIds.includes(school.id)) {
@@ -117,14 +83,22 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
       toast(`Chỉ có thể so sánh tối đa ${MAX_COMPARE} trường cùng lúc`, "warning");
       return;
     }
+    const res = toggleCompare(school.id);
+    if (res === "full") {
+      toast("Danh sách so sánh đang đầy (tối đa 4 mục). Hãy bỏ bớt trước khi thêm mới.", "warning");
+      return;
+    }
     setSelectedIds((cur) => [...cur, school.id]);
     setIsAddOpen(false);
-    toast(`Đã thêm ${school.shortName || school.name} vào so sánh`, "success");
+    toast(`Đã thêm ${school.shortName || school.name} vào bàn cân so sánh`, "success");
   };
 
   const handleRemoveSchool = (schoolId: string, schoolName: string) => {
+    if (compare.includes(schoolId)) {
+      toggleCompare(schoolId);
+    }
     setSelectedIds((cur) => cur.filter((id) => id !== schoolId));
-    toast(`Đã bỏ ${schoolName} khỏi danh sách so sánh`, "info");
+    toast(`Đã bỏ ${schoolName} khỏi bàn cân so sánh`, "info");
   };
 
   const handleToggleFavorite = (schoolId: string, schoolName: string) => {
@@ -133,11 +107,13 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
   };
 
   const handleClearAll = () => {
+    for (const id of selectedIds) {
+      if (compare.includes(id)) toggleCompare(id);
+    }
     setSelectedIds([]);
-    toast("Đã làm trống danh sách so sánh", "info");
+    toast("Đã xoá danh sách trường đang so sánh", "info");
   };
 
-  // Find all distinct majors across all compared schools
   const commonMajors = useMemo(() => {
     const map = new Map<string, { id: string; name: string; code: string; count: number }>();
     for (const item of items) {
@@ -153,7 +129,6 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
 
   return {
     selectedIds,
-    setSelectedIds,
     items,
     loading,
     searchQuery,
@@ -161,7 +136,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     searchRegion,
     setSearchRegion,
     searchResults,
-    searching,
+    searching: false,
     isAddOpen,
     setIsAddOpen,
     selectedChartMajorId,
@@ -173,6 +148,5 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     commonMajors,
     isSaved,
     hydrated,
-    isSchoolSaved: (schoolId: string) => hydrated && isSaved(`school:${schoolId}`),
   };
 }

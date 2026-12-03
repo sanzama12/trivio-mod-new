@@ -127,12 +127,8 @@ export function DonationsManager({
         body: JSON.stringify({
           recipientMode: "manual",
           manualEmails,
-          preset: "donation",
-          title: "Chúc mừng & Cảm ơn bạn đã ủng hộ Trovio thành công!",
-          body: `Trovio đã ghi nhận thành công khoản ủng hộ trị giá ${formatVnd(txn.amount)} (Mã đơn: ${txn.vnpTxnRef}). Chân thành cảm ơn tấm lòng của bạn đã tiếp sức cho cộng đồng học sinh Việt Nam!`,
-          highlightLabel: `Mã giao dịch ${txn.vnpTxnRef}`,
+          highlightLabel: `Mã xác nhận ${txn.vnpTxnRef}`,
           highlightValue: formatVnd(txn.amount),
-          href: "/ung-ho",
           sendBell: true,
         }),
       });

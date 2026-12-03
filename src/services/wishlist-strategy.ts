@@ -408,21 +408,30 @@ export function simulateDelta(items: StrategyItem[], profile: ProfileLike, delta
   });
 }
 
+export type WishlistStrategyProfileInput =
+  | (Omit<ProfileLike, "admission"> & {
+      admission?: Pick<AdmissionScore, "rawTotal">;
+      scores?: Record<string, number>;
+    })
+  | null;
+
 /** Wrapper phân tích chiến lược nguyện vọng theo chuẩn GIAI ĐOẠN 2 */
 export function analyzeWishlistStrategy(
   items: StrategyItem[],
-  profile: any,
+  profile: WishlistStrategyProfileInput,
   season: number = 2026
 ) {
-  let p = profile;
-  if (profile && !profile.admission && profile.scores) {
-    const rawTotal = Object.values(profile.scores as Record<string, number>).reduce((a, b) => a + b, 0);
-    p = {
+  let normalizedProfile: ProfileLike | null = null;
+  if (profile?.admission) {
+    normalizedProfile = { ...profile, admission: profile.admission };
+  } else if (profile?.scores) {
+    const rawTotal = Object.values(profile.scores).reduce((a, b) => a + b, 0);
+    normalizedProfile = {
       ...profile,
       admission: { rawTotal },
     };
   }
-  const report = analyzeWishlist(items, p, 0, season);
+  const report = analyzeWishlist(items, normalizedProfile, 0, season);
   const riskBandLabels: Record<string, string> = {
     "an-toan": "An toàn",
     "vua-suc": "Vừa sức",

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from "react-icons/lu";
+import { LuPause, LuPlay } from "react-icons/lu";
 import styles from "./about-animations.module.css";
 import { cn } from "@/lib/cn";
 
@@ -196,34 +196,45 @@ export function AboutTimelineNav({
   }, [active]);
 
   return (
-    <div className="relative">
-      <div ref={stripRef} className={cn("flex items-center gap-8 overflow-x-auto py-3 lg:justify-center", styles.navStrip)} role="tablist" aria-label="Chọn mốc thời gian">
-        {milestones.map((item, index) => (
-          <button
-            key={item.year}
-            data-index={index}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            onClick={() => onSelect(index)}
-            className={cn(
-              "shrink-0 cursor-pointer text-base font-extrabold tracking-wide whitespace-nowrap transition-colors sm:text-lg",
-              index === active ? "text-[#073A3B]" : "text-slate-400 hover:text-[#287E29]",
-            )}
-          >
-            {item.year}
-            <span className={cn("mx-auto mt-2 block h-1 w-full origin-center rounded-full transition-transform", index === active ? "scale-x-100 bg-gradient-to-r from-[#073A3B] via-[#57D061] to-[#96D962]" : "scale-x-0 bg-[#CFDFE2]")} aria-hidden />
-          </button>
-        ))}
+    <div className="flex justify-center">
+      <div
+        ref={stripRef}
+        className={cn(
+          "inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#D4E4E6] bg-[#EBF4F4]/90 p-1.5",
+          styles.navStrip,
+        )}
+        role="tablist"
+        aria-label="Chọn mốc thời gian"
+      >
+        {milestones.map((item, index) => {
+          const isCurrent = index === active;
+          return (
+            <button
+              key={item.year}
+              data-index={index}
+              type="button"
+              role="tab"
+              aria-selected={isCurrent}
+              onClick={() => onSelect(index)}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap transition-all sm:px-5",
+                isCurrent
+                  ? "bg-[#073A3B] text-white shadow-xs"
+                  : "text-[#486668] hover:bg-white/80 hover:text-[#073A3B]",
+              )}
+            >
+              <span
+                className={cn(
+                  "size-2 rounded-full transition-colors",
+                  isCurrent ? "bg-[#96D962]" : "bg-[#B8D0D2]",
+                )}
+                aria-hidden
+              />
+              <span>{item.year}</span>
+            </button>
+          );
+        })}
       </div>
-
-      {/* chevron pull-left / pull-right — top 25% như CSS gốc */}
-      <span className="pointer-events-none absolute top-1/2 left-0 hidden size-8 -translate-y-1/2 items-center justify-center bg-gradient-to-r from-white to-transparent text-slate-400 sm:flex" aria-hidden>
-        <LuChevronLeft className="size-5" />
-      </span>
-      <span className="pointer-events-none absolute top-1/2 right-0 hidden size-8 -translate-y-1/2 items-center justify-center bg-gradient-to-l from-white to-transparent text-slate-400 sm:flex" aria-hidden>
-        <LuChevronRight className="size-5" />
-      </span>
     </div>
   );
 }

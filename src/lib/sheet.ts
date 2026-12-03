@@ -127,11 +127,21 @@ const colIndex = (ref: string) => {
 
 const cleanXml = (xml: string) => xml.replace(/<(\/)?([a-zA-Z0-9]+:)([a-zA-Z0-9_]+)/g, "<$1$3");
 
+interface ExcelRichTextRun {
+  text?: string;
+}
+
+interface ExcelCellObjectValue {
+  result?: unknown;
+  richText?: ExcelRichTextRun[];
+  text?: string;
+}
+
 export async function parseXlsx(buf: Buffer): Promise<string[][]> {
   try {
     const workbook = new ExcelJS.Workbook();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await workbook.xlsx.load(buf as any);
+    type XlsxLoadBuffer = Parameters<ExcelJS.Workbook["xlsx"]["load"]>[0];
+    await workbook.xlsx.load(buf as unknown as XlsxLoadBuffer);
 
     // Tìm sheet đầu tiên có dữ liệu
     const worksheet = workbook.worksheets[0];
@@ -147,13 +157,11 @@ export async function parseXlsx(buf: Buffer): Promise<string[][]> {
         let text = "";
         if (cell.value != null) {
           if (typeof cell.value === "object") {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const v = cell.value as any;
+            const v = cell.value as ExcelCellObjectValue;
             if (v.result != null) {
               text = String(v.result);
             } else if (Array.isArray(v.richText)) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              text = v.richText.map((t: any) => t.text || "").join("");
+              text = v.richText.map((t) => t.text || "").join("");
             } else if (typeof v.text === "string") {
               text = v.text;
             } else if (cell.value instanceof Date) {

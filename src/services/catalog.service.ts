@@ -222,9 +222,41 @@ export const catalogService = {
       const tuitionMin = tuitionMins.length ? Math.min(...tuitionMins) : 0;
       const tuitionMax = tuitionMaxs.length ? Math.max(...tuitionMaxs) : 0;
 
+      const latestThptScores: number[] = [];
+      const latestHocbaScores: number[] = [];
+      const comboCounts = new Map<string, number>();
+      const trainingTypeSet = new Set<string>();
+      const durations: number[] = [];
+      let totalQuota = 0;
+
       // Unique methods
       const methodMap = new Map<string, string>();
       for (const p of rawPrograms) {
+        if (p.trainingType) trainingTypeSet.add(p.trainingType);
+        if (typeof p.durationYears === "number" && p.durationYears > 0) {
+          durations.push(p.durationYears);
+        }
+        if (typeof p.quota === "number" && p.quota > 0) {
+          totalQuota += p.quota;
+        }
+        for (const code of p.combos ?? []) {
+          comboCounts.set(code, (comboCounts.get(code) ?? 0) + 1);
+        }
+
+        const officialThpt = (p.cutoffs ?? [])
+          .filter((c) => !c.estimated && typeof c.score === "number" && c.score > 0)
+          .sort((a, b) => b.year - a.year);
+        if (officialThpt[0]?.score != null) {
+          latestThptScores.push(officialThpt[0].score);
+        }
+
+        const officialHocba = (p.altCutoffs ?? [])
+          .filter((mc) => mc.method === "hocba" && !mc.estimated && typeof mc.score === "number" && mc.score > 0)
+          .sort((a, b) => b.year - a.year);
+        if (officialHocba[0]?.score != null) {
+          latestHocbaScores.push(officialHocba[0].score);
+        }
+
         for (const m of p.methods || []) {
           if (!methodMap.has(m.name)) {
             methodMap.set(m.name, m.tag);
@@ -232,6 +264,10 @@ export const catalogService = {
         }
       }
       const methods = Array.from(methodMap.entries()).map(([name, tag]) => ({ name, tag }));
+      const topCombos = Array.from(comboCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([code]) => code);
 
       // Unique majors & latest cutoffs
       const majorsDict = new Map<string, { id: string; name: string; code: string; latestCutoff: number | null }>();
@@ -239,7 +275,10 @@ export const catalogService = {
         const m = majorMap.get(p.majorId);
         const mName = m?.name ?? p.name;
         const mCode = m?.code ?? p.admissionCode;
-        const latest = p.cutoffs?.[0]?.score ?? null;
+        const sortedCutoffs = [...(p.cutoffs ?? [])]
+          .filter((c) => typeof c.score === "number" && c.score > 0)
+          .sort((a, b) => b.year - a.year);
+        const latest = sortedCutoffs[0]?.score ?? null;
         if (!majorsDict.has(p.majorId)) {
           majorsDict.set(p.majorId, {
             id: p.majorId,
@@ -283,7 +322,10 @@ export const catalogService = {
         tuitionMax: p.tuitionMax,
         combos: p.combos ?? [],
         methods: (p.methods ?? []).map((m) => ({ name: m.name, tag: m.tag })),
-        cutoffs: (p.cutoffs ?? []).map((c) => ({ year: c.year, score: c.score })),
+        cutoffs: [...(p.cutoffs ?? [])]
+          .filter((c) => typeof c.score === "number" && c.score > 0)
+          .sort((a, b) => b.year - a.year)
+          .map((c) => ({ year: c.year, score: c.score })),
       }));
 
       result.push({
@@ -291,6 +333,15 @@ export const catalogService = {
         unverifiedProgramCount,
         tuitionMin,
         tuitionMax,
+        cutoffMin: latestThptScores.length ? Math.min(...latestThptScores) : null,
+        cutoffMax: latestThptScores.length ? Math.max(...latestThptScores) : null,
+        hocbaMin: latestHocbaScores.length ? Math.min(...latestHocbaScores) : null,
+        hocbaMax: latestHocbaScores.length ? Math.max(...latestHocbaScores) : null,
+        topCombos,
+        trainingTypes: [...trainingTypeSet],
+        durationMin: durations.length ? Math.min(...durations) : null,
+        durationMax: durations.length ? Math.max(...durations) : null,
+        totalQuota,
         programCount: rawPrograms.length,
         majors,
         methods,
@@ -321,22 +372,33 @@ export const catalogService = {
       .map((id) => majorMap.get(id) ?? allMajors.find((m) => m.slug === id))
       .filter((m): m is Major => !!m);
 
-    const programsByMajor = await Promise.all(selected.map((m) => repositories.programs.findByMajor(m.id)));
+    const [programsByMajor, careerRows] = await Promise.all([
+      Promise.all(selected.map((m) => repositories.programs.findByMajor(m.id))),
+      typeof repositories.majorCareers?.getMany === "function"
+        ? repositories.majorCareers.getMany(selected.map((m) => m.id)).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+    const careerMap = new Map(careerRows.map((c) => [c.majorId, c]));
     const result: MajorCompareItem[] = [];
 
     for (const [index, major] of selected.entries()) {
       const rawPrograms = programsByMajor[index];
       const group = groupMap.get(major.groupId) ?? defaultGroup;
+      const careerInfo = careerMap.get(major.id);
 
       const tuitionMins = rawPrograms.map((p) => p.tuitionMin).filter((t) => t > 0);
       const tuitionMaxs = rawPrograms.map((p) => p.tuitionMax).filter((t) => t > 0);
       const tuitionMin = tuitionMins.length ? Math.min(...tuitionMins) : 0;
       const tuitionMax = tuitionMaxs.length ? Math.max(...tuitionMaxs) : 0;
 
-      // Điểm chuẩn THPT chính thức gần nhất
+      // Điểm chuẩn THPT & các thuộc tính học thuật thực tế
       const thptScores: number[] = [];
       const hocbaScores: number[] = [];
       const comboCounts = new Map<string, number>();
+      const methodCounts = new Map<string, number>();
+      const trainingTypeSet = new Set<string>();
+      const durations: number[] = [];
+      let totalQuota = 0;
       const yearScoresMap = new Map<number, number[]>();
       const schoolsDict = new Map<
         string,
@@ -355,6 +417,17 @@ export const catalogService = {
       >();
 
       for (const p of rawPrograms) {
+        if (p.trainingType) trainingTypeSet.add(p.trainingType);
+        if (typeof p.durationYears === "number" && p.durationYears > 0) {
+          durations.push(p.durationYears);
+        }
+        if (typeof p.quota === "number" && p.quota > 0) {
+          totalQuota += p.quota;
+        }
+        for (const m of p.methods ?? []) {
+          if (m.name) methodCounts.set(m.name, (methodCounts.get(m.name) ?? 0) + 1);
+        }
+
         const officialCutoffs = (p.cutoffs ?? []).filter((c) => !c.estimated && typeof c.score === "number" && c.score > 0);
         const sortedCutoffs = [...officialCutoffs].sort((a, b) => b.year - a.year);
         const latestThpt = sortedCutoffs[0]?.score ?? null;
@@ -408,6 +481,11 @@ export const catalogService = {
         .sort((a, b) => b[1] - a[1])
         .map(([code]) => code);
 
+      const methods = Array.from(methodCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([name]) => name);
+
       const cutoffsByYear = Array.from(yearScoresMap.entries())
         .map(([year, scores]) => ({
           year,
@@ -422,11 +500,20 @@ export const catalogService = {
         (a, b) => (b.latestCutoff ?? 0) - (a.latestCutoff ?? 0),
       );
 
+      const regionCounts: Record<Region, number> = { bac: 0, trung: 0, nam: 0 };
+      let publicSchoolCount = 0;
+      for (const s of schools) {
+        if (s.type === "cong-lap") publicSchoolCount += 1;
+        if (s.region in regionCounts) regionCounts[s.region] += 1;
+      }
+
       result.push({
         major,
         group,
         programCount: rawPrograms.length,
         schoolCount: schools.length,
+        publicSchoolCount,
+        regionCounts,
         tuitionMin,
         tuitionMax,
         cutoffMin: thptScores.length ? Math.min(...thptScores) : null,
@@ -434,6 +521,14 @@ export const catalogService = {
         hocbaMin: hocbaScores.length ? Math.min(...hocbaScores) : null,
         hocbaMax: hocbaScores.length ? Math.max(...hocbaScores) : null,
         combos,
+        methods,
+        trainingTypes: [...trainingTypeSet],
+        durationMin: durations.length ? Math.min(...durations) : null,
+        durationMax: durations.length ? Math.max(...durations) : null,
+        totalQuota,
+        careers: careerInfo?.careers ?? [],
+        knowledge: careerInfo?.knowledge ?? "",
+        careerOrientation: careerInfo?.careerOrientation ?? "",
         cutoffsByYear,
         schools,
       });
