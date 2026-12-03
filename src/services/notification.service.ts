@@ -8,7 +8,8 @@ import { emailError } from "@/lib/email-validation";
 import {
   buildAdminAnnouncementEmail,
   buildCongratulationEmail,
-  DEFAULT_CONGRATULATION_TEMPLATE,
+  READY_EMAIL_TEMPLATES,
+  type ReadyEmailTemplateKey,
 } from "./email-templates";
 import { getMailerStatus, sendMail, type MailProvider } from "./mailer";
 
@@ -40,6 +41,7 @@ export interface DonorEmailRecipient {
 }
 
 export interface AdminCongratulationEmailInput {
+  template?: ReadyEmailTemplateKey;
   recipientMode: "users" | "donors" | "manual";
   sendToAll?: boolean;
   userIds?: string[];
@@ -158,12 +160,9 @@ export const notificationService = {
     actor: PublicUser,
     input: AdminBroadcastInput,
   ): Promise<{ ok: true; batch: AdminNotificationBatch } | { ok: false; status: number; field?: string; message: string }> {
-    const title = (input.title ?? "").trim() || DEFAULT_CONGRATULATION_TEMPLATE.title;
-    const body = (input.body ?? "").trim() || DEFAULT_CONGRATULATION_TEMPLATE.body;
-    const rawHref =
-      typeof input.href === "string" && input.href.trim()
-        ? input.href.trim()
-        : DEFAULT_CONGRATULATION_TEMPLATE.defaultHref;
+    const title = (input.title ?? "").trim();
+    const body = (input.body ?? "").trim();
+    const rawHref = typeof input.href === "string" ? input.href.trim() : "";
 
     if (title.length < 3 || title.length > 140) {
       return { ok: false, status: 400, field: "title", message: "Tiêu đề thông báo cần từ 3 đến 140 ký tự." };
@@ -322,12 +321,14 @@ export const notificationService = {
       }
     | { ok: false; status: number; field?: string; message: string }
   > {
-    const title = (input.title ?? "").trim() || DEFAULT_CONGRATULATION_TEMPLATE.title;
-    const body = (input.body ?? "").trim() || DEFAULT_CONGRATULATION_TEMPLATE.body;
+    const templateKey: ReadyEmailTemplateKey = input.template === "birthday" ? "birthday" : "donation";
+    const tpl = READY_EMAIL_TEMPLATES[templateKey];
+    const title = (input.title ?? "").trim() || tpl.title;
+    const body = (input.body ?? "").trim() || tpl.body;
     const rawHref =
       typeof input.href === "string" && input.href.trim()
         ? input.href.trim()
-        : DEFAULT_CONGRATULATION_TEMPLATE.defaultHref;
+        : tpl.defaultHref;
 
     if (title.length < 3 || title.length > 140) {
       return { ok: false, status: 400, field: "title", message: "Tiêu đề email chúc mừng cần từ 3 đến 140 ký tự." };
@@ -382,8 +383,8 @@ export const notificationService = {
           email: donor.email,
           name: donor.name,
           userId: matchedUser?.id,
-          highlightLabel: input.highlightLabel || "Khoản đóng góp đã xác nhận",
-          highlightValue: input.highlightValue || formatVnd(donor.amount),
+          highlightLabel: input.highlightLabel || (templateKey === "donation" ? "Khoản đóng góp đã xác nhận" : null),
+          highlightValue: input.highlightValue || (templateKey === "donation" ? formatVnd(donor.amount) : null),
         });
       }
       if (!resolvedMap.size) {
@@ -419,6 +420,7 @@ export const notificationService = {
     const ctaUrl = href ? `${appUrl()}${href}` : null;
     const sendResult = await sendInChunks(recipients, 5, async (recipient) => {
       const emailPayload = buildCongratulationEmail({
+        template: templateKey,
         recipientName: recipient.name,
         recipientEmail: recipient.email,
         title,

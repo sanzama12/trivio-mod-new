@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LuArrowRight, LuArrowUpRight, LuCheck } from "react-icons/lu";
 import { catalogService } from "@/services";
+import { buildHomeSeo, serializeJsonLd } from "@/lib/site-seo";
 import { HeroSearch } from "@/components/home/hero-search";
 import { JourneySteps } from "@/components/home/journey-steps";
 import { GroupIcon } from "@/components/ui/group-icon";
@@ -11,7 +13,24 @@ import { MajorGroupMotif } from "@/components/home/major-group-motif";
 import { MethodShowcase } from "@/components/home/method-showcase";
 import { CommunityTestimonials } from "@/components/home/community-testimonials";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
+import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import styles from "./landing.module.css";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Trovio — Tra cứu điểm chuẩn đại học, học phí & chọn ngành",
+  },
+  description:
+    "Tra cứu điểm chuẩn đại học, học phí, mã ngành và tổ hợp xét tuyển toàn quốc. Tính điểm THPT, học bạ, so sánh trường và làm trắc nghiệm Holland RIASEC miễn phí.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Trovio — Tra cứu điểm chuẩn đại học, học phí & chọn ngành",
+    description:
+      "Đối chiếu điểm chuẩn đại học nhiều năm, học phí, tổ hợp môn, so sánh trường – ngành và khám phá sở thích nghề nghiệp Holland RIASEC miễn phí.",
+    url: "/",
+    type: "website",
+  },
+};
 
 export default async function HomePage() {
   const [groups, schools, majors] = await Promise.all([
@@ -24,18 +43,27 @@ export default async function HomePage() {
     ...schools.filter(school => !priorityCodes.includes(school.code)),
   ].filter(school => school.logoUrl).slice(0, 24);
 
+  const homeSeo = buildHomeSeo({
+    schoolCount: schools.length,
+    majorCount: majors.length,
+    groupCount: groups.length,
+  });
+
   return (
     <div className={styles.landing}>
       <section className="relative isolate z-40 overflow-visible bg-[#073A3B]" aria-labelledby="landing-title">
-        <Image src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75" alt="Sân trường đại học mùa tuyển sinh" fill priority className="object-cover opacity-80" />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/80 via-[#073A3B]/45 to-[#0F4F50]/20" />
+        <Image src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75" alt="Khuôn viên trường đại học Việt Nam mùa tuyển sinh" fill priority className="object-cover opacity-80" />
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/82 via-[#073A3B]/50 to-[#0F4F50]/22" />
         <div className="container-page relative flex min-h-[290px] flex-col justify-center py-12 sm:min-h-[340px] sm:py-16 lg:min-h-[370px]">
           <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-lg bg-[#96D962] px-3 py-1 text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
-            Trovio Hub
+            Cổng dữ liệu tuyển sinh đại học
           </div>
-          <h1 id="landing-title" className="mb-4 text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl">
-            Tra cứu trường &amp; ngành
+          <h1 id="landing-title" className="mb-2 max-w-3xl text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl lg:text-[34px]">
+            Tra cứu điểm chuẩn đại học, trường &amp; ngành đào tạo
           </h1>
+          <p className="mb-4 max-w-2xl text-xs leading-relaxed text-[#E3F5EC] sm:text-sm">
+            Tìm nhanh theo tên trường, mã ngành, tổ hợp môn xét tuyển, học phí và đối chiếu điểm chuẩn nhiều năm trên toàn quốc.
+          </p>
           <div className="max-w-2xl rounded-2xl border-2 border-[#CFDFE2] bg-white p-3 shadow-2xl sm:p-4">
             <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
           </div>
@@ -75,17 +103,33 @@ export default async function HomePage() {
       </section>
       <CommunityTestimonials />
       <PersonalizedSuggestions />
-      <div className={`container-page ${styles.progress}`}><details><summary>Xem các bước lập nguyện vọng <LuArrowRight aria-hidden /></summary><JourneySteps /></details></div>
+      <div className={`container-page ${styles.progress}`}><details><summary>Xem quy trình 4 bước lập nguyện vọng đại học <LuArrowRight aria-hidden /></summary><JourneySteps /></details></div>
+
+      <div className="container-page pb-12">
+        <SchoolSeoArticle
+          kicker="CẨM NANG TUYỂN SINH ĐẠI HỌC"
+          title="Tra cứu điểm chuẩn, so sánh trường đại học và định hướng nghề nghiệp trên Trovio"
+          sections={homeSeo.sections}
+          faqs={homeSeo.faqs}
+          showQuickLinks
+        />
+      </div>
+
       <section className={styles.finalSection} aria-labelledby="start-title">
         <Image src="/images/home/moonlight-banner.jpg" alt="" fill sizes="100vw" className={styles.finalBgImage} aria-hidden="true" />
         <div className={`container-page ${styles.finalInner}`}>
-          <span className={styles.eyebrow}>BẮT ĐẦU TỪ BẠN</span>
-          <h2 id="start-title">Chưa biết chọn ngành?<br /><span>Khám phá điều bạn thích.</span></h2>
-          <p>Trắc nghiệm sở thích giúp bạn có thêm nhóm ngành để tìm hiểu.</p>
-          <Link href="/trac-nghiem" className={styles.primaryButton}>Làm trắc nghiệm <LuArrowUpRight aria-hidden /></Link>
-          <Link href="/chuong-trinh" className={styles.finalLink}>Xem chương trình <LuArrowRight aria-hidden /></Link>
+          <span className={styles.eyebrow}>ĐỊNH HƯỚNG NGHỀ NGHIỆP</span>
+          <h2 id="start-title">Chưa biết chọn ngành đại học nào?<br /><span>Khám phá sở thích cùng Holland RIASEC.</span></h2>
+          <p>Bài trắc nghiệm 60 câu đối chiếu trực tiếp mã sở thích của bạn với danh mục ngành và trường đại học thực tế.</p>
+          <Link href="/trac-nghiem" className={styles.primaryButton}>Làm trắc nghiệm hướng nghiệp <LuArrowUpRight aria-hidden /></Link>
+          <Link href="/chuong-trinh" className={styles.finalLink}>Tra cứu chương trình đào tạo <LuArrowRight aria-hidden /></Link>
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeSeo.jsonLd) }}
+      />
     </div>
   );
 }

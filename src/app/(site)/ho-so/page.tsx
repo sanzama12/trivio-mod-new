@@ -6,7 +6,10 @@ import { isFirebaseServerConfigured } from "@/services/firebase-auth.service";
 import { Breadcrumb } from "@/components/ui/misc";
 import { ProfileClient } from "@/components/profile/profile-client";
 
-export const metadata: Metadata = { title: "Hồ sơ cá nhân" };
+export const metadata: Metadata = {
+  title: "Hồ sơ cá nhân",
+  robots: { index: false, follow: false },
+};
 
 type Props = { searchParams: Promise<{ linked?: string; error?: string }> };
 

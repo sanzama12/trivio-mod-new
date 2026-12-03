@@ -25,23 +25,25 @@ import {
 import { AboutBannerCenter, Reveal } from "@/components/about/about-banner-center";
 import { AboutTimeline } from "@/components/about/about-timeline";
 import { Breadcrumb } from "@/components/ui/misc";
+import { getSiteUrl, serializeJsonLd } from "@/lib/site-seo";
 
 export const metadata: Metadata = {
-  title: "Giới thiệu về Trovio — Nền tảng tra cứu tuyển sinh & hướng nghiệp đại học",
+  title: "Giới thiệu Trovio — Tra cứu điểm chuẩn đại học, học phí & hướng nghiệp",
   description:
-    "Tìm hiểu sứ mệnh, nguyên tắc minh bạch dữ liệu, bộ trắc nghiệm hướng nghiệp và hệ sinh thái tra cứu điểm chuẩn, học phí, so sánh trường ngành miễn phí của Trovio.",
+    "Giới thiệu Trovio — cổng tra cứu điểm chuẩn đại học, học phí, mã ngành, so sánh trường đại học và trắc nghiệm hướng nghiệp Holland RIASEC miễn phí cho học sinh Việt Nam.",
   keywords: [
     "giới thiệu Trovio",
-    "hướng nghiệp đại học",
     "tra cứu điểm chuẩn đại học",
-    "trắc nghiệm Holland RIASEC",
+    "học phí các trường đại học",
+    "trắc nghiệm hướng nghiệp Holland RIASEC",
+    "so sánh trường đại học và ngành học",
     "cách tính điểm xét tuyển THPT",
   ],
   alternates: { canonical: "/gioi-thieu" },
   openGraph: {
-    title: "Giới thiệu về Trovio — Định hướng đại học minh bạch cho sĩ tử",
+    title: "Giới thiệu Trovio — Nền tảng tra cứu điểm chuẩn & hướng nghiệp đại học",
     description:
-      "Khám phá nguyên tắc minh bạch nguồn dữ liệu, tâm lý chọn ngành và hệ sinh thái công cụ tra cứu tuyển sinh miễn phí của Trovio.",
+      "Tìm hiểu sứ mệnh minh bạch dữ liệu tuyển sinh, bộ trắc nghiệm hướng nghiệp Holland RIASEC và hệ sinh thái tra cứu điểm chuẩn, học phí miễn phí của Trovio.",
     url: "/gioi-thieu",
     type: "website",
   },
@@ -265,27 +267,30 @@ const aboutFaqs = [
   },
 ] as const;
 
+const SITE_BASE = getSiteUrl();
+
 const aboutJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "AboutPage",
-      name: "Giới thiệu về Trovio",
-      url: "https://triovo.vn/gioi-thieu",
+      name: "Giới thiệu Trovio — Cổng tra cứu điểm chuẩn đại học & hướng nghiệp",
+      url: `${SITE_BASE}/gioi-thieu`,
+      inLanguage: "vi-VN",
       description:
-        "Thông tin tổng quan về sứ mệnh, nguyên tắc minh bạch dữ liệu và bộ công cụ định hướng tuyển sinh đại học Trovio.",
+        "Thông tin tổng quan về sứ mệnh, tiêu chuẩn minh bạch dữ liệu điểm chuẩn, học phí và bộ công cụ trắc nghiệm hướng nghiệp đại học Trovio.",
     },
     {
-      "@type": "Organization",
+      "@type": "EducationalOrganization",
       name: "Trovio",
-      url: "https://triovo.vn",
-      description: "Nền tảng tra cứu thông tin tuyển sinh đại học, điểm chuẩn, học phí và hướng nghiệp tại Việt Nam.",
+      url: SITE_BASE,
+      description: "Nền tảng tra cứu điểm chuẩn đại học, học phí, mã ngành, so sánh trường và định hướng nghề nghiệp tại Việt Nam.",
     },
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Trang chủ", item: "https://triovo.vn/" },
-        { "@type": "ListItem", position: 2, name: "Giới thiệu", item: "https://triovo.vn/gioi-thieu" },
+        { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE_BASE}/` },
+        { "@type": "ListItem", position: 2, name: "Giới thiệu", item: `${SITE_BASE}/gioi-thieu` },
       ],
     },
     {
@@ -350,10 +355,46 @@ export default function AboutPage() {
           <SectionHeader
             as="h1"
             headingId="about-h1-title"
-            kicker="Giá trị nền tảng"
-            title="Tầm nhìn, sứ mệnh và nguyên tắc vận hành"
-            description="Đặt sự rõ ràng của dữ liệu và quyền tự quyết của người học lên trên mọi thuật toán gợi ý."
+            kicker="Về nền tảng Trovio"
+            title="Giới thiệu Trovio — Cổng tra cứu điểm chuẩn, học phí & hướng nghiệp đại học"
+            description="Trovio chuẩn hoá dữ liệu điểm chuẩn THPT, học bạ, mã ngành, học phí và bộ trắc nghiệm hướng nghiệp Holland RIASEC trên cùng một hệ thống rõ nguồn gốc — giúp học sinh THPT và phụ huynh tự tin chọn đúng ngành, đúng trường."
           />
+
+          <nav
+            aria-label="Lối tắt các công cụ tuyển sinh cốt lõi"
+            className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2 text-xs font-bold"
+          >
+            <Link
+              href="/truong"
+              className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
+            >
+              Tra cứu trường đại học
+            </Link>
+            <Link
+              href="/nganh"
+              className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
+            >
+              Danh mục mã ngành học
+            </Link>
+            <Link
+              href="/diem-cua-toi"
+              className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
+            >
+              Tính điểm xét tuyển THPT &amp; học bạ
+            </Link>
+            <Link
+              href="/trac-nghiem"
+              className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
+            >
+              Trắc nghiệm Holland RIASEC
+            </Link>
+            <Link
+              href="/so-sanh?tab=truong"
+              className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
+            >
+              So sánh trường &amp; ngành
+            </Link>
+          </nav>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {foundations.map(({ icon: Icon, accentBar, badgeTone, title, description }) => (
@@ -378,8 +419,8 @@ export default function AboutPage() {
         <Reveal className="container-page">
           <SectionHeader
             kicker="Thấu hiểu người học"
-            title="Hiểu tâm lý sĩ tử trước kỳ xét tuyển"
-            description="Mỗi công cụ trên Trovio đều được thiết kế để tháo gỡ một rào cản tâm lý có thật của học sinh và gia đình."
+            title="Giải quyết 4 bài toán chọn ngành, chọn trường đại học"
+            description="Mỗi công cụ tra cứu điểm chuẩn, tính điểm ưu tiên và xếp nguyện vọng trên Trovio đều bắt nguồn từ nhu cầu thực tế của sĩ tử."
           />
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -607,7 +648,7 @@ export default function AboutPage() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutJsonLd) }}
       />
     </div>
   );

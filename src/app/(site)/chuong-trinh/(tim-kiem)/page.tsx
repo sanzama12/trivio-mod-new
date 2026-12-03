@@ -11,8 +11,29 @@ import { FilterPanel } from "@/components/search/filter-panel";
 import { ProgramCard } from "@/components/program/program-card";
 import { OpenCompareButton } from "@/components/program/program-actions";
 import { SavedScoreHint } from "@/components/search/saved-score-hint";
+import { SchoolSeoArticle } from "@/components/school/school-seo-article";
+import { buildProgramsDirectorySeo, serializeJsonLd } from "@/lib/site-seo";
 
-export const metadata: Metadata = { title: "Tìm chương trình đào tạo" };
+export const metadata: Metadata = {
+  title: "Tra cứu chương trình đào tạo đại học — Điểm chuẩn, tổ hợp & học phí",
+  description:
+    "Tìm kiếm và lọc chương trình đào tạo đại học toàn quốc theo điểm chuẩn THPT, học bạ, mã xét tuyển, tổ hợp môn, hệ đào tạo, khu vực và mức học phí trên Trovio.",
+  keywords: [
+    "chương trình đào tạo đại học",
+    "tra cứu điểm chuẩn theo tổ hợp",
+    "lọc trường theo điểm thi THPT",
+    "học phí chương trình chất lượng cao",
+    "mã xét tuyển đại học",
+  ],
+  alternates: { canonical: "/chuong-trinh" },
+  openGraph: {
+    title: "Tra cứu chương trình đào tạo đại học — Điểm chuẩn & học phí | Trovio",
+    description:
+      "Lọc nhanh hàng nghìn chương trình tuyển sinh đại học theo điểm chuẩn, tổ hợp môn, khu vực và khung học phí.",
+    url: "/chuong-trinh",
+    type: "website",
+  },
+};
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -26,6 +47,8 @@ export default async function SearchPage({ searchParams }: Props) {
   ]);
   const href = (patch: Partial<typeof filters>) => `/chuong-trinh${serializeProgramFilters({ ...filters, ...patch })}`;
   const filtered = hasActiveFilters(filters);
+
+  const seo = buildProgramsDirectorySeo(result.total);
 
   return (
     <div className="bg-paper-50">
@@ -115,6 +138,19 @@ export default async function SearchPage({ searchParams }: Props) {
           )}
         </section>
       </div>
+
+      <SchoolSeoArticle
+        kicker="CẨM NANG CHƯƠNG TRÌNH ĐÀO TẠO"
+        title="Cách tra cứu và lọc chương trình tuyển sinh đại học sát năng lực điểm số"
+        sections={seo.sections}
+        faqs={seo.faqs}
+        showQuickLinks
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(seo.jsonLd) }}
+      />
     </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import {
   LuBellRing,
+  LuCake,
   LuCheck,
   LuExternalLink,
   LuEye,
@@ -23,7 +24,8 @@ import type { AdminNotificationBatch } from "@/domain/types";
 import type { NotificationRecipient } from "@/models";
 import {
   buildCongratulationEmail,
-  DEFAULT_CONGRATULATION_TEMPLATE,
+  READY_EMAIL_TEMPLATES,
+  type ReadyEmailTemplateKey,
 } from "@/services/email-templates";
 import type { MailerStatus } from "@/services/mailer";
 import type { DonorEmailRecipient } from "@/services/notification.service";
@@ -66,7 +68,8 @@ export function NotificationManager({
   const [href, setHref] = useState("");
   const [sendEmail, setSendEmail] = useState(false);
 
-  // Ready-made congratulation email recipient states (1 fixed template)
+  // Ready-made congratulation email states (2 fixed templates: donation & birthday)
+  const [templateKey, setTemplateKey] = useState<ReadyEmailTemplateKey>("donation");
   const [recipientMode, setRecipientMode] = useState<"donors" | "users" | "manual">(
     donors.length > 0 ? "donors" : "manual",
   );
@@ -112,8 +115,8 @@ export function NotificationManager({
         return {
           name: picked.name,
           email: picked.email,
-          hLabel: `Mã xác nhận ${picked.txnRef}`,
-          hValue: formatVnd(picked.amount),
+          hLabel: templateKey === "donation" ? `Mã xác nhận ${picked.txnRef}` : null,
+          hValue: templateKey === "donation" ? formatVnd(picked.amount) : null,
         };
       }
     }
@@ -148,6 +151,7 @@ export function NotificationManager({
       hValue: null,
     };
   }, [
+    templateKey,
     recipientMode,
     donors,
     selectedDonorEmails,
@@ -156,16 +160,19 @@ export function NotificationManager({
     manualEmails,
   ]);
 
+  const activeTemplate = READY_EMAIL_TEMPLATES[templateKey];
+
   const previewEmail = useMemo(
     () =>
       buildCongratulationEmail({
+        template: templateKey,
         recipientName: sampleRecipient.name,
         recipientEmail: sampleRecipient.email,
-        ctaUrl: `https://triovo.vn${DEFAULT_CONGRATULATION_TEMPLATE.defaultHref}`,
+        ctaUrl: `https://triovo.vn${activeTemplate.defaultHref}`,
         highlightLabel: sampleRecipient.hLabel,
         highlightValue: sampleRecipient.hValue,
       }),
-    [sampleRecipient],
+    [templateKey, activeTemplate.defaultHref, sampleRecipient],
   );
 
   const toggleUser = (id: string) => {
@@ -246,14 +253,15 @@ export function NotificationManager({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          template: templateKey,
           recipientMode,
           sendToAll,
           userIds: recipientMode === "users" ? selectedUserIds : undefined,
           donorEmails: recipientMode === "donors" ? selectedDonorEmails : undefined,
           manualEmails: recipientMode === "manual" ? manualEmails : undefined,
-          title: DEFAULT_CONGRATULATION_TEMPLATE.title,
-          body: DEFAULT_CONGRATULATION_TEMPLATE.body,
-          href: DEFAULT_CONGRATULATION_TEMPLATE.defaultHref,
+          title: activeTemplate.title,
+          body: activeTemplate.body,
+          href: activeTemplate.defaultHref,
           sendBell: sendBellAlso,
         }),
       });
@@ -355,7 +363,7 @@ export function NotificationManager({
           )}
         >
           <LuMail className="size-4 text-[#E6C17A]" aria-hidden />
-          <span>Gửi Thư Chúc Mừng (1 Mẫu Làm Sẵn)</span>
+          <span>Gửi Thư Chúc Mừng (Mẫu Làm Sẵn)</span>
         </button>
         <button
           type="button"
@@ -380,22 +388,69 @@ export function NotificationManager({
         {mode === "congratulate" ? (
           <Panel className="p-5 sm:p-6 lg:self-start">
             <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#132557] text-[#FFF1CC]">
-                <LuSparkles className="size-5" aria-hidden />
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-xl text-[#FFF1CC]",
+                  templateKey === "birthday" ? "bg-[#4E1E6E]" : "bg-[#132557]",
+                )}
+              >
+                {templateKey === "birthday" ? <LuCake className="size-5" aria-hidden /> : <LuSparkles className="size-5" aria-hidden />}
               </span>
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                  Gửi Mẫu Thư Cảm Ơn Ủng Hộ Làm Sẵn
+                  Chọn Mẫu Thư Làm Sẵn &amp; Gửi Ngay
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                  Chỉ cần chọn người nhận và bấm gửi — hệ thống tự gắn tên khách và dùng cố định mẫu thư bên phải.
+                  Chọn 1 trong 2 mẫu thiệp cố định (Cảm ơn ủng hộ hoặc Sinh nhật), chọn người nhận và bấm gửi.
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleSubmitCongratulation} className="mt-5 space-y-5">
               <div>
-                <span className="block text-sm font-semibold text-slate-800">Chọn người nhận thư</span>
+                <span className="block text-sm font-semibold text-slate-800">1. Chọn mẫu thư làm sẵn</span>
+                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {(["donation", "birthday"] as const).map((key) => {
+                    const tpl = READY_EMAIL_TEMPLATES[key];
+                    const active = templateKey === key;
+                    const isBirthday = key === "birthday";
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setTemplateKey(key);
+                          if (key === "birthday" && recipientMode === "donors" && activeRecipients.length > 0) {
+                            setRecipientMode("users");
+                          }
+                          setStatusMsg(null);
+                        }}
+                        className={cn(
+                          "flex cursor-pointer flex-col rounded-xl border p-3 text-left transition-all",
+                          active
+                            ? isBirthday
+                              ? "border-[#6B288F] bg-[#FAF5FF] text-[#3B1754] ring-1 ring-[#EC4899]/35"
+                              : "border-[#162A60] bg-[#F4F7FF] text-[#10204A] ring-1 ring-[#E6C17A]/65"
+                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                        )}
+                      >
+                        <span className="flex items-center gap-2 text-xs font-extrabold">
+                          {isBirthday ? (
+                            <LuCake className="size-4 shrink-0 text-[#BE185D]" aria-hidden />
+                          ) : (
+                            <LuHandHeart className="size-4 shrink-0 text-[#1D3B8B]" aria-hidden />
+                          )}
+                          <span>{tpl.name}</span>
+                        </span>
+                        <span className="mt-1 text-[11px] leading-relaxed text-slate-500">{tpl.shortDesc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-sm font-semibold text-slate-800">2. Chọn người nhận thư</span>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <button
                     type="button"
@@ -887,13 +942,21 @@ export function NotificationManager({
           </div>
 
           {mode === "congratulate" && rightTab === "preview" ? (
-            <div className="mt-4 flex justify-center overflow-hidden rounded-2xl border border-[#1E316B] bg-[#081026] p-2 shadow-inner">
+            <div
+              className={cn(
+                "mt-4 flex justify-center overflow-hidden rounded-2xl border p-2 shadow-inner transition-colors",
+                templateKey === "birthday"
+                  ? "border-[#59237A] bg-[#190B28]"
+                  : "border-[#1E316B] bg-[#081026]",
+              )}
+            >
               <iframe
-                title="Mẫu email Thư Chúc Mừng làm sẵn"
+                title={`Mẫu email ${activeTemplate.name}`}
                 srcDoc={previewEmail.html}
                 sandbox=""
                 className={cn(
-                  "h-[780px] rounded-xl border-0 bg-[#081026] transition-all duration-300",
+                  "h-[780px] rounded-xl border-0 transition-all duration-300",
+                  templateKey === "birthday" ? "bg-[#190B28]" : "bg-[#081026]",
                   previewViewport === "mobile" ? "w-[375px] shadow-xl" : "w-full",
                 )}
               />

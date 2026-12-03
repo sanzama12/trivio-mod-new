@@ -1,13 +1,30 @@
 import type { Metadata } from "next";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { Breadcrumb } from "@/components/ui/misc";
+import { SchoolSeoArticle } from "@/components/school/school-seo-article";
+import { buildCompareSeo, serializeJsonLd } from "@/lib/site-seo";
 import { catalogService } from "@/services";
 import { CompareTabsClient, type CompareTab } from "@/components/compare/compare-tabs-client";
 
 export const metadata: Metadata = {
-  title: "So sánh trường đại học, ngành học & chương trình đào tạo",
+  title: "So sánh trường đại học, ngành học & điểm chuẩn trực quan",
   description:
-    "So sánh trực quan từ 2 đến 4 trường đại học, ngành đào tạo hoặc chương trình tuyển sinh theo điểm chuẩn, học phí, tổ hợp môn, thời gian học và cơ hội nghề nghiệp.",
+    "So sánh trực quan từ 2 đến 4 trường đại học, ngành đào tạo hoặc chương trình tuyển sinh theo điểm chuẩn THPT, học bạ, học phí trọn khoá, tổ hợp môn và cơ hội nghề nghiệp.",
+  keywords: [
+    "so sánh trường đại học",
+    "so sánh ngành học",
+    "so sánh điểm chuẩn đại học",
+    "đối chiếu học phí đại học",
+    "nên học trường nào",
+  ],
+  alternates: { canonical: "/so-sanh" },
+  openGraph: {
+    title: "So sánh trường đại học, ngành học & chương trình đào tạo — Trovio",
+    description:
+      "Đặt song song tối đa 4 trường đại học hoặc ngành học để đối chiếu điểm chuẩn, học phí trọn khoá, tổ hợp xét tuyển và đầu ra nghề nghiệp.",
+    url: "/so-sanh",
+    type: "website",
+  },
 };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -32,6 +49,8 @@ export default async function ComparePage({ searchParams }: Props) {
     catalogService.getSubjects(),
   ]);
 
+  const seo = buildCompareSeo(schools.length, majors.length);
+
   return (
     <div className="relative min-h-screen pb-20 text-slate-900">
       <EtherealBackdrop />
@@ -43,6 +62,9 @@ export default async function ComparePage({ searchParams }: Props) {
             { label: BREADCRUMB_LABELS[tab] },
           ]}
         />
+        <h1 className="sr-only">
+          So sánh trường đại học, ngành đào tạo và chương trình tuyển sinh theo điểm chuẩn, học phí
+        </h1>
 
         <div className="mt-4">
           <CompareTabsClient
@@ -54,7 +76,20 @@ export default async function ComparePage({ searchParams }: Props) {
             initialTab={tab}
           />
         </div>
+
+        <SchoolSeoArticle
+          kicker="CẨM NANG SO SÁNH TUYỂN SINH"
+          title="Cách so sánh trường đại học và ngành đào tạo khách quan, đúng thang điểm"
+          sections={seo.sections}
+          faqs={seo.faqs}
+          showQuickLinks
+        />
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(seo.jsonLd) }}
+      />
     </div>
   );
 }

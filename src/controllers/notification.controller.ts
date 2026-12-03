@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
+import type { ReadyEmailTemplateKey } from "@/services/email-templates";
 import { getMailerStatus } from "@/services/mailer";
 import {
   notificationService,
@@ -26,7 +27,10 @@ function parseCongratulationInput(payload: Record<string, unknown>): AdminCongra
         ? "manual"
         : "users";
 
+  const template: ReadyEmailTemplateKey = payload.template === "birthday" ? "birthday" : "donation";
+
   return {
+    template,
     recipientMode,
     sendToAll: payload.sendToAll === true,
     userIds: toStringArray(payload.userIds),

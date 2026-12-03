@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { repositories } from "../repositories";
 import { notificationService, parseManualEmailList } from "../../src/services/notification.service";
-import { buildCongratulationEmail, DEFAULT_CONGRATULATION_TEMPLATE } from "../../src/services/email-templates";
+import {
+  buildBirthdayEmail,
+  buildCongratulationEmail,
+  DEFAULT_CONGRATULATION_TEMPLATE,
+} from "../../src/services/email-templates";
 import { getMailerStatus } from "../../src/services/mailer";
 import type { AdminNotificationBatch, AppNotification, PublicUser } from "../../src/domain/types";
 
@@ -121,6 +125,23 @@ test("buildCongratulationEmail renders single ready-made Royal Moonlight Envelop
   assert.ok(mail.html.includes("vì đã đồng hành cùng chúng tôi!"));
   assert.ok(mail.html.includes("Cảm Ơn Bạn! &lt;img src=x&gt;"));
   assert.ok(!mail.html.includes("<img src=x>"));
+});
+
+test("buildBirthdayEmail renders Celestial Birthday Envelope template with personalized wishes", () => {
+  const mail = buildBirthdayEmail({
+    recipientName: "Minh Anh",
+    recipientEmail: "minhanh@example.com",
+    ctaUrl: "https://triovo-main.vercel.app/trac-nghiem",
+  });
+
+  assert.equal(mail.subject, "Trovio – Chúc Mừng Tuổi Mới Rực Rỡ & Đầy Ước Mơ");
+  assert.ok(mail.html.includes("Thiệp Chúc Mừng Sinh Nhật"));
+  assert.ok(mail.html.includes("Sinh Nhật Vui Vẻ!"));
+  assert.ok(mail.html.includes("Chúc mừng sinh nhật Minh Anh! ♡"));
+  assert.ok(mail.html.includes("sinh nhật tuổi mới"));
+  assert.ok(!mail.html.includes("[[sinh nhật"));
+  assert.ok(mail.html.includes("Tuổi mới rực rỡ"));
+  assert.ok(mail.html.includes("Tuổi Mới Tỏa Sáng · Vững Bước Tương Lai"));
 });
 
 test("parseManualEmailList parses valid emails, deduplicates, and flags invalid ones", () => {

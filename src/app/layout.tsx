@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth";
+import { getSiteUrl, SITE_NAME } from "@/lib/site-seo";
 import { Providers } from "./providers";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -27,8 +28,50 @@ const serifFont = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  description: "Cổng định hướng đại học: tra cứu chương trình đào tạo, so sánh điểm chuẩn, học phí và trắc nghiệm sở thích nghề nghiệp RIASEC.",
+  metadataBase: new URL(getSiteUrl()),
+  applicationName: SITE_NAME,
+  title: {
+    default: "Trovio — Tra cứu điểm chuẩn đại học, học phí & hướng nghiệp RIASEC",
+    template: "%s | Trovio",
+  },
+  description:
+    "Tra cứu điểm chuẩn đại học, học phí, mã ngành và tổ hợp xét tuyển toàn quốc. Tính điểm THPT, học bạ, so sánh trường và làm trắc nghiệm Holland RIASEC miễn phí.",
+  keywords: [
+    "tra cứu điểm chuẩn đại học",
+    "điểm chuẩn đại học 2026",
+    "học phí đại học",
+    "tra cứu mã ngành đại học",
+    "so sánh trường đại học",
+    "tính điểm xét tuyển THPT",
+    "trắc nghiệm hướng nghiệp Holland RIASEC",
+    "Trovio",
+  ],
   icons: { icon: "/logo-mark.svg" },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: SITE_NAME,
+    title: "Trovio — Tra cứu điểm chuẩn đại học, học phí & hướng nghiệp RIASEC",
+    description:
+      "Cổng dữ liệu điểm chuẩn đại học, học phí, tổ hợp môn, so sánh trường – ngành và trắc nghiệm sở thích nghề nghiệp Holland RIASEC miễn phí.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Trovio — Tra cứu điểm chuẩn đại học, học phí & hướng nghiệp RIASEC",
+    description:
+      "Tra cứu điểm chuẩn đại học, học phí, so sánh trường – ngành và làm trắc nghiệm hướng nghiệp Holland RIASEC miễn phí.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export const viewport: Viewport = {
