@@ -15,6 +15,8 @@ import {
 } from "@/domain/donation";
 import { buildTransferQr, getDonationPaymentAvailability, getTransferConfig, isDonationPaymentMethod } from "./donation-payment.service";
 import { fetchBankHistory, matchingBankReference } from "./bank-history.service";
+import { buildCongratulationEmail } from "./email-templates";
+import { isMailerConfigured, sendMail } from "./mailer";
 
 export interface CreateDonationInput {
   amount: number;
@@ -76,6 +78,36 @@ async function cleanupExpiredPending(): Promise<void> {
   if (deletedCount > 0) invalidateDonationCache();
 }
 
+const notifiedDonations = new Set<string>();
+
+function dispatchDonationSuccessMail(donation?: DonationRecord | null): void {
+  if (!donation || donation.status !== "success" || !donation.donorEmail || !isMailerConfigured()) return;
+  if (notifiedDonations.has(donation.vnpTxnRef)) return;
+  if (notifiedDonations.size > 500) notifiedDonations.clear();
+  notifiedDonations.add(donation.vnpTxnRef);
+
+  const amountText = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(donation.amount);
+  const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const mail = buildCongratulationEmail({
+    recipientName: donation.donorName,
+    title: "Chúc mừng & Cảm ơn bạn đã ủng hộ Trovio thành công!",
+    body: "Trovio đã xác nhận thành công giao dịch ủng hộ của bạn. Cảm ơn bạn đã tiếp sức cho dự án giúp học sinh Việt Nam tra cứu tuyển sinh và định hướng ngành học hoàn toàn miễn phí.",
+    highlightLabel: `Mã giao dịch ${donation.vnpTxnRef}`,
+    highlightValue: amountText,
+    ctaLabel: "Xem bảng vinh danh ủng hộ",
+    ctaUrl: `${appUrl}/ung-ho`,
+    badgeText: "CHÚC MỪNG & TRI ÂN ĐÓNG GÓP",
+  });
+
+  void sendMail({
+    to: donation.donorEmail,
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html,
+    idempotencyKey: `donation-congrats-${donation.vnpTxnRef}`,
+  }).catch(() => undefined);
+}
+
 export const donationService = {
   getByTxnRef: (txnRef: string) => repositories.donations.getByTxnRef(txnRef),
   getExpiredByTxnRef: async (txnRef: string): Promise<ExpiredDonationRecord | null> => {
@@ -112,6 +144,7 @@ export const donationService = {
             : await repositories.donations.confirmBankTransfer(donation.vnpTxnRef, donation.amount, matched.transfer.transactionId, bank.bankCode);
           if (confirmed) {
             invalidateDonationCache();
+            dispatchDonationSuccessMail(confirmed);
             return { donation: confirmed, verificationUnavailable: false, expired: false };
           }
           return {
@@ -164,6 +197,7 @@ export const donationService = {
       : null;
     if (restored) {
       invalidateDonationCache();
+      dispatchDonationSuccessMail(restored);
       return { donation: restored, verificationUnavailable: false, expired: false };
     }
     const existing = await repositories.donations.getByTxnRef(expired.vnpTxnRef);
@@ -272,15 +306,17 @@ export const donationService = {
       if (expired.amount !== amount) throw new DonationValidationError("Số tiền không khớp với giao dịch.");
       const restoreFn = repositories.donations.restoreAndConfirmLateTransfer;
       if (typeof restoreFn === "function") {
-        await restoreFn(txnRef, amount, `SEPAY_${transactionId}`, config.bankCode);
+        const restored = await restoreFn(txnRef, amount, `SEPAY_${transactionId}`, config.bankCode);
         invalidateDonationCache();
+        dispatchDonationSuccessMail(restored);
       }
       return;
     }
     if (existing.amount !== amount) throw new DonationValidationError("Số tiền không khớp với giao dịch.");
     if (existing.status !== "pending") return;
-    await repositories.donations.confirmBankTransfer(txnRef, amount, `SEPAY_${transactionId}`, config.bankCode);
+    const confirmed = await repositories.donations.confirmBankTransfer(txnRef, amount, `SEPAY_${transactionId}`, config.bankCode);
     invalidateDonationCache();
+    dispatchDonationSuccessMail(confirmed);
   },
 
   /**
@@ -326,6 +362,7 @@ export const donationService = {
           : null;
         if (restored) {
           invalidateDonationCache();
+          dispatchDonationSuccessMail(restored);
           return {
             success: true,
             message: "Thanh toán ủng hộ thành công! Chân thành cảm ơn tấm lòng hảo tâm của bạn.",
@@ -359,6 +396,7 @@ export const donationService = {
       invalidateDonationCache();
 
       const confirmed = updated ?? await repositories.donations.getByTxnRef(verified.txnRef) ?? existing;
+      dispatchDonationSuccessMail(confirmed);
       return {
         success: confirmed.status === "success",
         message: confirmed.status === "success"
@@ -412,6 +450,7 @@ export const donationService = {
         : null;
       if (!restored) return { RspCode: "99", Message: "Confirmation not saved" };
       invalidateDonationCache();
+      dispatchDonationSuccessMail(restored);
       return { RspCode: "00", Message: "Confirm Success" };
     }
 
@@ -444,6 +483,7 @@ export const donationService = {
 
     // Cập nhật doanh thu ngay tức thì
     invalidateDonationCache();
+    dispatchDonationSuccessMail(updated);
 
     return { RspCode: "00", Message: "Confirm Success" };
   },

@@ -1,0 +1,90 @@
+"use client";
+
+import { useId, useRef } from "react";
+import { LuRotateCcw, LuX } from "react-icons/lu";
+import { useModal } from "@/components/ui/use-modal";
+
+export interface ConfirmRestartDialogProps {
+  open: boolean;
+  title?: string;
+  description?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+export function ConfirmRestartDialog({
+  open,
+  title = "Bạn chắc chắn muốn làm lại từ đầu?",
+  description = "Toàn bộ các câu trả lời đã chọn trong bài này sẽ được xoá để bạn bắt đầu lại từ câu đầu tiên.",
+  onCancel,
+  onConfirm,
+}: ConfirmRestartDialogProps) {
+  const titleId = useId();
+  const descId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModal(dialogRef, open, onCancel);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#052A2B]/55 p-4 backdrop-blur-xs"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        className="w-full max-w-md rounded-[24px] border border-[#CFDFE2] bg-white p-6 shadow-[0_24px_60px_rgba(7,58,59,0.24)]"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700">
+            <LuRotateCcw className="size-5" aria-hidden />
+          </span>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Đóng thông báo xác nhận"
+            className="cursor-pointer rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          >
+            <LuX className="size-4.5" aria-hidden />
+          </button>
+        </div>
+
+        <h3 id={titleId} className="mt-4 text-lg font-extrabold tracking-tight text-[#073A3B]">
+          {title}
+        </h3>
+        <p id={descId} className="mt-1.5 text-sm leading-relaxed text-slate-600">
+          {description}
+        </p>
+
+        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            data-autofocus
+            onClick={onCancel}
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white px-4 py-2.5 text-sm font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
+          >
+            Giữ lại bài đang làm
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onConfirm();
+              onCancel();
+            }}
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-danger-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-danger-700"
+          >
+            <LuRotateCcw className="size-4" aria-hidden />
+            <span>Chắc chắn làm lại</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { useTrovio } from "@/stores/trovio-store";
+import { ConfirmRestartDialog } from "@/components/quiz/confirm-restart-dialog";
 import { InterestPicker, useInterests } from "./interest-picker";
 
 const STEPS = [
@@ -38,6 +39,7 @@ export function CareerSurvey({ groups, subjects }: { groups: MajorGroup[]; subje
   const [results, setResults] = useState<MajorRecommendation[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmRestartOpen, setConfirmRestartOpen] = useState(false);
 
   const toggle = (set: (fn: (cur: string[]) => string[]) => void) => (id: string) => set((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(0, 20)));
   const hasKind = (kind: "interest" | "field") => interests.some((i) => i.kind === kind);
@@ -79,7 +81,15 @@ export function CareerSurvey({ groups, subjects }: { groups: MajorGroup[]; subje
     toast("Đã lưu lựa chọn vào hồ sơ. Gợi ý ngành ở các trang khác sẽ dùng thông tin này.", "success");
   };
 
-  const restart = () => { setResults(null); setStep(0); setInterestIds([]); setFieldIds([]); setSubjectIds([]); setGroupIds([]); };
+  const restart = () => {
+    setResults(null);
+    setStep(0);
+    setInterestIds([]);
+    setFieldIds([]);
+    setSubjectIds([]);
+    setGroupIds([]);
+    toast("Đã đặt lại khảo sát từ đầu", "info");
+  };
 
   if (results) {
     return (
@@ -88,7 +98,7 @@ export function CareerSurvey({ groups, subjects }: { groups: MajorGroup[]; subje
           <h2 className="text-xl font-bold text-slate-900">Ngành gợi ý cho bạn</h2>
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" onClick={saveToProfile}><LuSave className="size-4" aria-hidden /> Lưu vào hồ sơ</Button>
-            <Button type="button" size="sm" variant="secondary" onClick={restart}><LuRotateCcw className="size-4" aria-hidden /> Làm lại</Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setConfirmRestartOpen(true)}><LuRotateCcw className="size-4" aria-hidden /> Làm lại</Button>
           </div>
         </div>
         {results.length === 0 ? (
@@ -119,6 +129,12 @@ export function CareerSurvey({ groups, subjects }: { groups: MajorGroup[]; subje
           </ol>
         )}
         <p className="text-xs text-slate-600">Gợi ý dựa trên lựa chọn của bạn và các liên kết do Trovio biên soạn, chỉ để tham khảo; không phải kết quả đánh giá năng lực hay tính cách.</p>
+        <ConfirmRestartDialog
+          open={confirmRestartOpen}
+          description="Toàn bộ các mục sở thích và môn học bạn vừa chọn trong khảo sát sẽ được xoá để chọn lại từ bước 1."
+          onCancel={() => setConfirmRestartOpen(false)}
+          onConfirm={restart}
+        />
       </div>
     );
   }

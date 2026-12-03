@@ -40,6 +40,8 @@ export function DonationsManager({
   const [search, setSearch] = useState(currentSearch);
   const [status, setStatus] = useState(currentStatus);
   const [selectedTxn, setSelectedTxn] = useState<DonationRecord | null>(null);
+  const [sendingMailId, setSendingMailId] = useState<string | null>(null);
+  const [mailFeedback, setMailFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const formatVnd = (num: number) => {
     return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(num);
@@ -109,6 +111,57 @@ export function DonationsManager({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const handleSendCongratulation = async (txn: DonationRecord) => {
+    if (!txn.donorEmail || sendingMailId) return;
+    setSendingMailId(txn.id);
+    setMailFeedback(null);
+    const cleanName = txn.donorName && txn.donorName !== "Người ủng hộ ẩn danh" ? txn.donorName.replace(/[<>]/g, "") : "";
+    const manualEmails = cleanName ? `${cleanName} <${txn.donorEmail}>` : txn.donorEmail;
+
+    try {
+      const response = await fetch("/api/admin/notifications/congratulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientMode: "manual",
+          manualEmails,
+          preset: "donation",
+          title: "Chúc mừng & Cảm ơn bạn đã ủng hộ Trovio thành công!",
+          body: `Trovio đã ghi nhận thành công khoản ủng hộ trị giá ${formatVnd(txn.amount)} (Mã đơn: ${txn.vnpTxnRef}). Chân thành cảm ơn tấm lòng của bạn đã tiếp sức cho cộng đồng học sinh Việt Nam!`,
+          highlightLabel: `Mã giao dịch ${txn.vnpTxnRef}`,
+          highlightValue: formatVnd(txn.amount),
+          href: "/ung-ho",
+          sendBell: true,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { ok: true; emailSentCount: number; emailFailedCount: number; provider: string; firstError?: string | null }
+        | { ok: false; message?: string }
+        | null;
+
+      if (!response.ok || !data?.ok || data.emailSentCount === 0) {
+        setMailFeedback({
+          kind: "err",
+          text:
+            (data && !data.ok && data.message) ||
+            (data && data.ok && data.firstError) ||
+            "Không gửi được email chúc mừng lúc này.",
+        });
+        return;
+      }
+
+      const via = data.provider === "nodemailer" ? "Nodemailer SMTP" : data.provider === "resend" ? "Resend API" : "Dev Log";
+      setMailFeedback({
+        kind: "ok",
+        text: `Đã gửi email chúc mừng tới ${txn.donorEmail} qua ${via}.`,
+      });
+    } catch {
+      setMailFeedback({ kind: "err", text: "Lỗi kết nối khi gửi email chúc mừng." });
+    } finally {
+      setSendingMailId(null);
+    }
   };
 
   const successRate =
@@ -188,6 +241,23 @@ export function DonationsManager({
       </div>
 
       {/* Thanh tác vụ: Tìm kiếm, Bộ lọc trạng thái & Xuất file */}
+      {mailFeedback && (
+        <div
+          role={mailFeedback.kind === "err" ? "alert" : "status"}
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm font-medium",
+            mailFeedback.kind === "ok"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-rose-200 bg-rose-50 text-rose-900",
+          )}
+        >
+          <span>{mailFeedback.text}</span>
+          <button type="button" onClick={() => setMailFeedback(null)} className="text-xs font-bold opacity-70 hover:opacity-100">
+            Đóng
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <form onSubmit={handleSearchSubmit} className="relative w-full max-w-md">
           <Input
@@ -343,13 +413,27 @@ export function DonationsManager({
                       </div>
                     </td>
                     <td className="px-4 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTxn(item)}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-                      >
-                        Xem
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {item.donorEmail && item.status === "success" && (
+                          <button
+                            type="button"
+                            onClick={() => handleSendCongratulation(item)}
+                            disabled={sendingMailId === item.id}
+                            title={`Gửi mail chúc mừng tới ${item.donorEmail}`}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
+                          >
+                            <LuMail className="size-3.5" />
+                            <span>{sendingMailId === item.id ? "Đang gửi..." : "Chúc mừng"}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTxn(item)}
+                          className="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                        >
+                          Xem
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -451,11 +535,22 @@ export function DonationsManager({
               )}
             </div>
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+              {selectedTxn.donorEmail && (
+                <button
+                  type="button"
+                  onClick={() => handleSendCongratulation(selectedTxn)}
+                  disabled={sendingMailId === selectedTxn.id}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  <LuMail className="size-4" />
+                  <span>{sendingMailId === selectedTxn.id ? "Đang gửi email..." : "Gửi mail chúc mừng"}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setSelectedTxn(null)}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+                className="cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 Đóng
               </button>

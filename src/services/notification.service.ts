@@ -1,11 +1,17 @@
 /**
- * SERVICE LAYER — thông báo trong web (chuông trên thanh menu) + email kèm theo.
- * Email đi qua `mailer.ts` (bản demo in ra terminal; production nối dịch vụ email).
+ * SERVICE LAYER — thông báo trong web (chuông trên thanh menu) + email qua Node.js Mail (Nodemailer / Resend).
  */
 import { randomUUID } from "node:crypto";
 import type { AdminNotificationBatch, AppNotification, NotificationKind, PublicUser } from "../domain/types";
 import { repositories } from "@database/repositories";
-import { sendMail } from "./mailer";
+import { emailError } from "@/lib/email-validation";
+import {
+  buildAdminAnnouncementEmail,
+  buildCongratulationEmail,
+  type CongratulationPresetKey,
+  type EmailDesignOptions,
+} from "./email-templates";
+import { getMailerStatus, sendMail, type MailProvider } from "./mailer";
 
 export interface NotifyInput {
   userId: string;
@@ -26,11 +32,97 @@ export interface AdminBroadcastInput {
   sendEmail?: boolean;
 }
 
+export interface DonorEmailRecipient {
+  email: string;
+  name: string;
+  amount: number;
+  txnRef: string;
+  paidAt: string | null;
+}
+
+export interface AdminCongratulationEmailInput {
+  recipientMode: "users" | "donors" | "manual";
+  sendToAll?: boolean;
+  userIds?: string[];
+  donorEmails?: string[];
+  manualEmails?: string;
+  title: string;
+  body: string;
+  href?: string | null;
+  preset?: CongratulationPresetKey;
+  sendBell?: boolean;
+  highlightLabel?: string | null;
+  highlightValue?: string | null;
+  design?: EmailDesignOptions;
+}
+
+interface ResolvedRecipient {
+  email: string;
+  name: string;
+  userId?: string;
+  highlightLabel?: string | null;
+  highlightValue?: string | null;
+}
+
 const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const cleanHref = (href?: string | null) =>
   typeof href === "string" && href.trim().startsWith("/") && !href.trim().startsWith("//")
     ? href.trim().slice(0, 200)
     : null;
+
+const formatVnd = (amount: number) =>
+  new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
+
+export function parseManualEmailList(raw: string): { recipients: Array<{ email: string; name: string }>; invalid: string[] } {
+  const tokens = raw
+    .split(/[\n,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 120);
+
+  const seen = new Set<string>();
+  const recipients: Array<{ email: string; name: string }> = [];
+  const invalid: string[] = [];
+
+  for (const token of tokens) {
+    const bracketMatch = token.match(/^([^<]+)<\s*([^>]+)\s*>$/);
+    const name = bracketMatch ? bracketMatch[1].trim() : "";
+    const email = (bracketMatch ? bracketMatch[2] : token).trim();
+    if (emailError(email)) {
+      invalid.push(token);
+      continue;
+    }
+    const norm = email.toLowerCase();
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    recipients.push({ email, name: name || email.split("@")[0] });
+  }
+
+  return { recipients, invalid };
+}
+
+async function sendInChunks<T>(items: T[], chunkSize: number, worker: (item: T) => Promise<void>): Promise<{ sent: number; failed: number; firstError: string | null }> {
+  let sent = 0;
+  let failed = 0;
+  let firstError: string | null = null;
+
+  for (let i = 0; i < items.length; i += chunkSize) {
+    const chunk = items.slice(i, i + chunkSize);
+    const results = await Promise.allSettled(chunk.map((item) => worker(item)));
+    for (const res of results) {
+      if (res.status === "fulfilled") {
+        sent++;
+      } else {
+        failed++;
+        if (!firstError) {
+          firstError = res.reason instanceof Error ? res.reason.message : "Không thể gửi email tới một số người nhận.";
+        }
+      }
+    }
+  }
+
+  return { sent, failed, firstError };
+}
 
 export const notificationService = {
   async notify(input: NotifyInput): Promise<AppNotification | null> {
@@ -48,10 +140,18 @@ export const notificationService = {
     };
     await repositories.notifications.add(n);
     if (input.email && user.verified) {
+      const fullUrl = n.href ? `${appUrl()}${n.href}` : null;
+      const mail = buildAdminAnnouncementEmail({
+        recipientName: user.name,
+        title: n.title,
+        body: n.body,
+        ctaUrl: fullUrl,
+      });
       await sendMail({
         to: user.email,
-        subject: `Trovio – ${n.title}`,
-        text: `${n.body}${n.href ? `\n\nXem chi tiết: ${appUrl()}${n.href}` : ""}\n\n— Trovio`,
+        subject: mail.subject,
+        text: mail.text,
+        html: mail.html,
       }).catch(() => undefined);
     }
     return n;
@@ -113,6 +213,28 @@ export const notificationService = {
       await Promise.all(notifications.map((n) => repositories.notifications.add(n)));
     }
 
+    let emailStats: { sent: number; failed: number; provider: MailProvider } | null = null;
+    if (input.sendEmail) {
+      const verifiedRecipients = targets.filter((u) => u.verified);
+      const ctaUrl = href ? `${appUrl()}${href}` : null;
+      const mailerStatus = getMailerStatus();
+      const res = await sendInChunks(verifiedRecipients, 5, async (recipient) => {
+        const mail = buildAdminAnnouncementEmail({
+          recipientName: recipient.name,
+          title,
+          body,
+          ctaUrl,
+        });
+        await sendMail({
+          to: recipient.email,
+          subject: mail.subject,
+          text: mail.text,
+          html: mail.html,
+        });
+      });
+      emailStats = { sent: res.sent, failed: res.failed, provider: mailerStatus.provider };
+    }
+
     const batch: AdminNotificationBatch = {
       id: randomUUID(),
       title,
@@ -125,6 +247,14 @@ export const notificationService = {
           ? [`Tất cả người dùng (${targets.length})`]
           : targets.slice(0, 5).map((u) => (u.name ? `${u.name} (${u.email})` : u.email)),
       sendEmail: Boolean(input.sendEmail),
+      kind: "announcement",
+      ...(emailStats
+        ? {
+            emailProvider: emailStats.provider,
+            emailSentCount: emailStats.sent,
+            emailFailedCount: emailStats.failed,
+          }
+        : {}),
       createdAt,
       createdBy: actor.id,
       createdByName: actor.name || actor.email,
@@ -148,20 +278,255 @@ export const notificationService = {
       ],
     });
 
-    if (input.sendEmail) {
-      const verifiedRecipients = targets.filter((u) => u.verified);
-      await Promise.allSettled(
-        verifiedRecipients.map((recipient) =>
-          sendMail({
-            to: recipient.email,
-            subject: `Trovio – ${title}`,
-            text: `${body}${href ? `\n\nXem chi tiết: ${appUrl()}${href}` : ""}\n\n— Trovio`,
-          }),
-        ),
-      );
+    return { ok: true, batch };
+  },
+
+  async listDonorRecipients(limit = 100): Promise<DonorEmailRecipient[]> {
+    const listDonations = repositories.donations.list;
+    if (typeof listDonations !== "function") return [];
+    const { items } = await listDonations({ status: "success", page: 1, limit: Math.max(limit * 2, 100) });
+    const seen = new Set<string>();
+    const donors: DonorEmailRecipient[] = [];
+
+    for (const item of items) {
+      const email = item.donorEmail?.trim();
+      if (!email || emailError(email)) continue;
+      const norm = email.toLowerCase();
+      if (seen.has(norm)) continue;
+      seen.add(norm);
+      donors.push({
+        email,
+        name: item.donorName?.trim() || "Nhà hảo tâm",
+        amount: item.amount,
+        txnRef: item.vnpTxnRef,
+        paidAt: item.paidAt ?? item.createdAt,
+      });
+      if (donors.length >= limit) break;
     }
 
-    return { ok: true, batch };
+    return donors;
+  },
+
+  async sendCongratulationEmails(
+    actor: PublicUser,
+    input: AdminCongratulationEmailInput,
+  ): Promise<
+    | {
+        ok: true;
+        batch: AdminNotificationBatch;
+        emailSentCount: number;
+        emailFailedCount: number;
+        provider: MailProvider;
+        bellCount: number;
+        firstError: string | null;
+      }
+    | { ok: false; status: number; field?: string; message: string }
+  > {
+    const title = (input.title ?? "").trim();
+    const body = (input.body ?? "").trim();
+    const rawHref = typeof input.href === "string" ? input.href.trim() : "";
+
+    if (title.length < 3 || title.length > 140) {
+      return { ok: false, status: 400, field: "title", message: "Tiêu đề email chúc mừng cần từ 3 đến 140 ký tự." };
+    }
+    if (body.length < 3 || body.length > 1000) {
+      return { ok: false, status: 400, field: "body", message: "Nội dung thư chúc mừng cần từ 3 đến 1000 ký tự." };
+    }
+    if (rawHref && !cleanHref(rawHref)) {
+      return { ok: false, status: 400, field: "href", message: "Đường dẫn nội bộ phải bắt đầu bằng / (ví dụ: /nganh hoặc /ung-ho)." };
+    }
+
+    const href = cleanHref(rawHref);
+    const allUsers = repositories.notifications.listRecipients
+      ? await repositories.notifications.listRecipients()
+      : [];
+    const activeUsers = allUsers.filter((u) => !u.disabled);
+    const userByEmail = new Map(activeUsers.map((u) => [u.email.toLowerCase(), u]));
+
+    const resolvedMap = new Map<string, ResolvedRecipient>();
+
+    if (input.recipientMode === "users") {
+      const selectedSet = new Set(Array.isArray(input.userIds) ? input.userIds : []);
+      const targets = input.sendToAll
+        ? activeUsers
+        : activeUsers.filter((u) => selectedSet.has(u.id));
+
+      for (const user of targets) {
+        if (!user.email || emailError(user.email)) continue;
+        resolvedMap.set(user.email.toLowerCase(), {
+          email: user.email,
+          name: user.name || user.email.split("@")[0],
+          userId: user.id,
+          highlightLabel: input.highlightLabel,
+          highlightValue: input.highlightValue,
+        });
+      }
+      if (!resolvedMap.size) {
+        return { ok: false, status: 400, field: "userIds", message: "Hãy chọn ít nhất 1 tài khoản khách hàng có email hợp lệ." };
+      }
+    } else if (input.recipientMode === "donors") {
+      const donors = await this.listDonorRecipients(120);
+      const selectedEmails = new Set(
+        (Array.isArray(input.donorEmails) ? input.donorEmails : []).map((e) => e.trim().toLowerCase()),
+      );
+      const targets = input.sendToAll
+        ? donors
+        : donors.filter((d) => selectedEmails.has(d.email.toLowerCase()));
+
+      for (const donor of targets) {
+        const matchedUser = userByEmail.get(donor.email.toLowerCase());
+        resolvedMap.set(donor.email.toLowerCase(), {
+          email: donor.email,
+          name: donor.name,
+          userId: matchedUser?.id,
+          highlightLabel: input.highlightLabel || "Khoản đóng góp đã xác nhận",
+          highlightValue: input.highlightValue || formatVnd(donor.amount),
+        });
+      }
+      if (!resolvedMap.size) {
+        return { ok: false, status: 400, field: "donorEmails", message: "Chưa chọn nhà hảo tâm nào có email hợp lệ." };
+      }
+    } else {
+      const parsed = parseManualEmailList(input.manualEmails ?? "");
+      if (parsed.invalid.length > 0) {
+        return {
+          ok: false,
+          status: 400,
+          field: "manualEmails",
+          message: `Email không hợp lệ: ${parsed.invalid.slice(0, 3).join(", ")}`,
+        };
+      }
+      if (!parsed.recipients.length) {
+        return { ok: false, status: 400, field: "manualEmails", message: "Hãy nhập ít nhất 1 địa chỉ email khách hàng." };
+      }
+      for (const entry of parsed.recipients) {
+        const matchedUser = userByEmail.get(entry.email.toLowerCase());
+        resolvedMap.set(entry.email.toLowerCase(), {
+          email: entry.email,
+          name: matchedUser?.name || entry.name,
+          userId: matchedUser?.id,
+          highlightLabel: input.highlightLabel,
+          highlightValue: input.highlightValue,
+        });
+      }
+    }
+
+    const recipients = [...resolvedMap.values()];
+    const mailerStatus = getMailerStatus();
+    const ctaUrl = href ? `${appUrl()}${href}` : null;
+    const badgeMap: Record<CongratulationPresetKey, string> = {
+      donation: "CHÚC MỪNG & TRI ÂN ĐÓNG GÓP",
+      admission: "CHÚC MỪNG THÀNH TÍCH",
+      milestone: "CHÚC MỪNG HOÀN THÀNH",
+      custom: "THƯ CHÚC MỪNG TỪ TRIOVO",
+    };
+    const badgeText = input.design?.badgeText?.trim() || badgeMap[input.preset ?? "custom"];
+
+    const sendResult = await sendInChunks(recipients, 5, async (recipient) => {
+      const emailPayload = buildCongratulationEmail({
+        recipientName: recipient.name,
+        recipientEmail: recipient.email,
+        title,
+        body,
+        ctaUrl,
+        badgeText,
+        theme: input.design?.theme,
+        fontFamily: input.design?.fontFamily,
+        greetingText: input.design?.greetingText,
+        footerSignature: input.design?.footerSignature,
+        ctaLabel: input.design?.ctaLabel,
+        highlightLabel: recipient.highlightLabel,
+        highlightValue: recipient.highlightValue,
+      });
+      await sendMail({
+        to: recipient.email,
+        subject: emailPayload.subject,
+        text: emailPayload.text,
+        html: emailPayload.html,
+      });
+    });
+
+    const createdAt = new Date().toISOString();
+    let bellCount = 0;
+    if (input.sendBell !== false) {
+      const bellTargets = recipients.filter((r): r is ResolvedRecipient & { userId: string } => Boolean(r.userId));
+      if (bellTargets.length > 0) {
+        const bellNotes: AppNotification[] = bellTargets.map((r) => ({
+          id: randomUUID(),
+          userId: r.userId,
+          kind: "admin-announcement",
+          title: title.slice(0, 140),
+          body: body.slice(0, 600),
+          href,
+          createdAt,
+          read: false,
+        }));
+        if (repositories.notifications.addBatch) {
+          await repositories.notifications.addBatch(bellNotes);
+        } else {
+          await Promise.all(bellNotes.map((n) => repositories.notifications.add(n)));
+        }
+        bellCount = bellNotes.length;
+      }
+    }
+
+    const batch: AdminNotificationBatch = {
+      id: randomUUID(),
+      title,
+      body: body.slice(0, 600),
+      href,
+      target:
+        input.recipientMode === "users"
+          ? input.sendToAll
+            ? "all"
+            : "user"
+          : input.recipientMode,
+      recipientCount: recipients.length,
+      recipientLabels:
+        input.recipientMode === "users" && input.sendToAll
+          ? [`Tất cả người dùng (${recipients.length})`]
+          : recipients.slice(0, 5).map((r) => (r.name ? `${r.name} (${r.email})` : r.email)),
+      sendEmail: true,
+      kind: "congratulation",
+      emailProvider: mailerStatus.provider,
+      emailSentCount: sendResult.sent,
+      emailFailedCount: sendResult.failed,
+      createdAt,
+      createdBy: actor.id,
+      createdByName: actor.name || actor.email,
+    };
+
+    if (repositories.notifications.addAdminBatch) {
+      await repositories.notifications.addAdminBatch(batch);
+    }
+
+    await repositories.audit.append({
+      id: randomUUID(),
+      at: createdAt,
+      actorId: actor.id,
+      actorEmail: actor.email,
+      programId: batch.id,
+      targetType: "notification",
+      action: "create",
+      changes: [
+        {
+          field: "congratulation_email",
+          before: "—",
+          after: `${sendResult.sent}/${recipients.length} email (${mailerStatus.provider})`,
+        },
+        { field: "title", before: "—", after: title },
+      ],
+    });
+
+    return {
+      ok: true,
+      batch,
+      emailSentCount: sendResult.sent,
+      emailFailedCount: sendResult.failed,
+      provider: mailerStatus.provider,
+      bellCount,
+      firstError: sendResult.firstError,
+    };
   },
 
   listAdminBatches(limit = 30) {

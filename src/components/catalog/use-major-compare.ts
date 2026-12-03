@@ -27,18 +27,11 @@ export function useMajorCompare({ initialMajors = [], groups = [] }: UseMajorCom
 
   const groupMap = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
 
-  // Đồng bộ danh sách từ store (nếu user chọn từ trang /nganh) hoặc gợi ý 3 ngành đầu nếu store trống
+  // Chỉ đồng bộ danh sách ngành người dùng đã chủ động chọn (không tự chọn sẵn khi trống)
   useEffect(() => {
     if (!hydrated) return;
-    if (majorCompare.length >= 2) {
-      setSelectedIds(majorCompare.slice(0, MAX_COMPARE));
-    } else if (majorCompare.length === 1 && initialMajors.length > 1) {
-      const other = initialMajors.find((m) => m.id !== majorCompare[0]);
-      setSelectedIds(other ? [majorCompare[0], other.id] : [majorCompare[0]]);
-    } else if (initialMajors.length >= 2) {
-      setSelectedIds(initialMajors.slice(0, 3).map((m) => m.id));
-    }
-  }, [hydrated, majorCompare, initialMajors]);
+    setSelectedIds(majorCompare.slice(0, MAX_COMPARE));
+  }, [hydrated, majorCompare]);
 
   // Tải chi tiết đối chiếu qua /api/majors/compare
   useEffect(() => {
@@ -86,11 +79,7 @@ export function useMajorCompare({ initialMajors = [], groups = [] }: UseMajorCom
       toast(`Chỉ có thể so sánh tối đa ${MAX_COMPARE} ngành cùng lúc`, "warning");
       return;
     }
-    if (!majorCompare.includes(major.id) && majorCompare.length < MAX_COMPARE) {
-      toggleMajorCompare(major.id);
-    } else {
-      setSelectedIds((cur) => [...cur, major.id]);
-    }
+    toggleMajorCompare(major.id);
     setIsAddOpen(false);
     toast(`Đã thêm ${major.name} vào so sánh`, "success");
   };

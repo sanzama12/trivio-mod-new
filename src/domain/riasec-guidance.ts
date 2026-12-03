@@ -1,10 +1,23 @@
-import type { Major, RiasecResult, RiasecType } from "./types";
+import type { Major, Region, RiasecResult, RiasecType, SchoolType } from "./types";
 import { matchMajor } from "./riasec";
+
+export interface RiasecSuggestedSchool {
+  id: string;
+  slug: string;
+  code: string;
+  name: string;
+  shortName?: string;
+  region: Region;
+  type: SchoolType;
+}
 
 export interface RiasecStudyGroup {
   id: string;
   name: string;
   riasec: [RiasecType, RiasecType, RiasecType];
+  majorCount?: number;
+  programCount?: number;
+  schoolCount?: number;
 }
 
 export function rankRiasecStudyGroups(
@@ -26,6 +39,7 @@ export interface RiasecMajorSuggestion {
   basis: "major" | "group";
   programCount: number;
   schoolCount: number;
+  schools?: RiasecSuggestedSchool[];
 }
 
 export function suggestRiasecMajors(

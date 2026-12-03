@@ -40,10 +40,12 @@
     "verify:db-storage": "node --import tsx scripts/verify-db-storage.ts"
   },
   "dependencies": {
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "exceljs": "^4.4.0",
     "firebase": "^13.4.0",
     "next": "^16.4.6",
+    "nodemailer": "^10.6.2",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

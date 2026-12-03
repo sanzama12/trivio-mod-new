@@ -505,10 +505,14 @@ export interface AdminNotificationBatch {
   title: string;
   body: string;
   href: string | null;
-  target: "all" | "user";
+  target: "all" | "user" | "donors" | "manual";
   recipientCount: number;
   recipientLabels: string[];
   sendEmail: boolean;
+  kind?: "announcement" | "congratulation";
+  emailProvider?: "nodemailer" | "resend" | "log";
+  emailSentCount?: number;
+  emailFailedCount?: number;
   createdAt: string;
   createdBy: string;
   createdByName: string;

@@ -10,6 +10,7 @@
  * để HTML ban đầu không bao giờ tràn ngang).
  */
 import Link from "next/link";
+import { CareerMenu } from "./career-menu";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LuBookmark, LuBuilding2, LuChevronDown, LuDatabase, LuGraduationCap, LuHandHeart, LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
@@ -38,7 +39,7 @@ const NAV = [
   { href: "/diem-cua-toi", label: "Nhập điểm", match: ["/diem-cua-toi"] },
   { href: "/truong", label: "Tìm trường", match: ["/truong"] },
   { href: "/nganh", label: "Tìm ngành", match: ["/nganh"] },
-  { href: "/trac-nghiem", label: "Trắc nghiệm RIASEC", match: ["/trac-nghiem"] },
+  { href: "/trac-nghiem", label: "Trắc nghiệm", match: ["/trac-nghiem", "/dinh-huong-nghe-nghiep"] },
   { href: "/so-sanh", label: "So sánh", match: ["/so-sanh"] },
   { href: "/gioi-thieu", label: "Giới thiệu", match: ["/gioi-thieu"] },
   { href: "/lien-he", label: "Liên hệ", match: ["/lien-he"] },
@@ -164,7 +165,9 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
             <Logo compact={!showTagline} taglineFromSm />
             <nav aria-label="Điều hướng chính" className={cn("items-center whitespace-nowrap", navVisible, navText, navGap)}>
               {NAV.map((n) =>
-                n.href === "/so-sanh" ? (
+                n.href === "/trac-nghiem" ? (
+                  <CareerMenu key={n.href} active={isActive(n.match)} />
+                ) : n.href === "/so-sanh" ? (
                   <div key={n.href} ref={compareRef} className="relative">
                     <button
                       type="button"
@@ -299,7 +302,9 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
           <nav id="menu-di-dong" aria-label="Menu di động" className="border-t border-slate-200 bg-white">
             <div className="container-page grid gap-1 py-2 sm:grid-cols-2">
               {NAV.map((n) =>
-                n.href === "/so-sanh" ? (
+                n.href === "/trac-nghiem" ? (
+                  <CareerMenu key={n.href} active={isActive(n.match)} mobile onNavigate={() => setOpen(false)} />
+                ) : n.href === "/so-sanh" ? (
                   <div key={n.href} className="sm:col-span-2">
                     <button
                       type="button"

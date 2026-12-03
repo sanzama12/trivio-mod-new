@@ -2133,10 +2133,24 @@ CREATE TABLE IF NOT EXISTS trovio.expired_donations (
   order_info TEXT NOT NULL,
   vnp_txn_ref TEXT NOT NULL UNIQUE,
   ip_address TEXT,
-  user_id UUID,
+  user_id TEXT,
   created_at TIMESTAMPTZ NOT NULL,
   expired_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'trovio'
+      AND table_name = 'expired_donations'
+      AND column_name = 'user_id'
+      AND data_type <> 'text'
+  ) THEN
+    ALTER TABLE trovio.expired_donations
+      ALTER COLUMN user_id TYPE TEXT USING user_id::text;
+  END IF;
+END $$;
 
 -- Cập nhật mức ủng hộ tối thiểu >= 5.000 VNĐ
 DO $$

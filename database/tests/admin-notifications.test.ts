@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { repositories } from "../repositories";
-import { notificationService } from "../../src/services/notification.service";
+import { notificationService, parseManualEmailList } from "../../src/services/notification.service";
+import { buildCongratulationEmail } from "../../src/services/email-templates";
+import { getMailerStatus } from "../../src/services/mailer";
 import type { AdminNotificationBatch, AppNotification, PublicUser } from "../../src/domain/types";
 
 const adminActor: PublicUser = {
@@ -83,5 +85,124 @@ test("notificationService.sendFromAdmin sends batch notifications to all active 
     repositories.notifications.addBatch = original.addBatch;
     repositories.notifications.addAdminBatch = original.addAdminBatch;
     repositories.audit.append = original.auditAppend;
+  }
+});
+
+test("buildCongratulationEmail escapes HTML safely and includes highlight details", () => {
+  const mail = buildCongratulationEmail({
+    recipientName: "<script>alert(1)</script> Minh",
+    title: "Chúc mừng ủng hộ thành công!",
+    body: "Cảm ơn bạn đã ủng hộ <b>Trovio</b>.",
+    highlightLabel: "Mã GD TQ123",
+    highlightValue: "50.000 ₫",
+    ctaUrl: "https://triovo.vn/ung-ho",
+  });
+
+  assert.equal(mail.subject, "Trovio – Chúc mừng ủng hộ thành công!");
+  assert.ok(!mail.html.includes("<script>"));
+  assert.ok(mail.html.includes("&lt;script&gt;alert(1)&lt;/script&gt; Minh"));
+  assert.ok(mail.html.includes("50.000 ₫"));
+  assert.ok(mail.text.includes("Mã GD TQ123: 50.000 ₫"));
+});
+
+test("parseManualEmailList parses valid emails, deduplicates, and flags invalid ones", () => {
+  const parsed = parseManualEmailList("An <an@example.com>, an@example.com\nbinh@example.com; bad-email");
+  assert.equal(parsed.recipients.length, 2);
+  assert.deepEqual(parsed.recipients[0], { email: "an@example.com", name: "An" });
+  assert.deepEqual(parsed.recipients[1], { email: "binh@example.com", name: "binh" });
+  assert.deepEqual(parsed.invalid, ["bad-email"]);
+});
+
+test("getMailerStatus detects Nodemailer SMTP config from env without leaking secrets", () => {
+  const saved = {
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    SMTP_PORT: process.env.SMTP_PORT,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    MAIL_FROM: process.env.MAIL_FROM,
+  };
+  try {
+    delete process.env.SMTP_HOST;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.MAIL_FROM;
+    process.env.SMTP_USER = "trovio.support@gmail.com";
+    process.env.SMTP_PASS = "app-secret-password";
+    process.env.SMTP_PORT = "465";
+
+    const status = getMailerStatus();
+    assert.equal(status.configured, true);
+    assert.equal(status.provider, "nodemailer");
+    assert.equal(status.host, "smtp.gmail.com:465");
+    assert.equal(status.from, "Trovio <trovio.support@gmail.com>");
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
+test("notificationService.sendCongratulationEmails sends manual emails and bell alerts for registered users", async () => {
+  const original = {
+    listRecipients: repositories.notifications.listRecipients,
+    addBatch: repositories.notifications.addBatch,
+    addAdminBatch: repositories.notifications.addAdminBatch,
+    auditAppend: repositories.audit.append,
+    smtpUser: process.env.SMTP_USER,
+    smtpPass: process.env.SMTP_PASS,
+    resendKey: process.env.RESEND_API_KEY,
+  };
+
+  let bellSaved: AppNotification[] = [];
+  const savedBatches: AdminNotificationBatch[] = [];
+
+  try {
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    delete process.env.RESEND_API_KEY;
+
+    repositories.notifications.listRecipients = async () => [
+      { id: "u-1", name: "Khách An", email: "an@example.com", verified: true, disabled: false },
+    ];
+    repositories.notifications.addBatch = async (items) => {
+      bellSaved = items;
+    };
+    repositories.notifications.addAdminBatch = async (batch) => {
+      savedBatches.push(batch);
+    };
+    repositories.audit.append = async () => undefined;
+
+    const result = await notificationService.sendCongratulationEmails(adminActor, {
+      recipientMode: "manual",
+      manualEmails: "an@example.com, khachmoi@example.com",
+      title: "Chúc mừng khách hàng thân thiết",
+      body: "Cảm ơn bạn đã luôn đồng hành cùng Trovio trong mùa tuyển sinh 2026.",
+      href: "/nganh",
+      preset: "admission",
+      sendBell: true,
+    });
+
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.emailSentCount, 2);
+      assert.equal(result.emailFailedCount, 0);
+      assert.equal(result.bellCount, 1);
+      assert.equal(result.batch.kind, "congratulation");
+      assert.equal(savedBatches[0]?.recipientCount, 2);
+      assert.equal(bellSaved.length, 1);
+      assert.equal(bellSaved[0]?.userId, "u-1");
+    }
+  } finally {
+    repositories.notifications.listRecipients = original.listRecipients;
+    repositories.notifications.addBatch = original.addBatch;
+    repositories.notifications.addAdminBatch = original.addAdminBatch;
+    repositories.audit.append = original.auditAppend;
+    if (original.smtpUser === undefined) delete process.env.SMTP_USER;
+    else process.env.SMTP_USER = original.smtpUser;
+    if (original.smtpPass === undefined) delete process.env.SMTP_PASS;
+    else process.env.SMTP_PASS = original.smtpPass;
+    if (original.resendKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = original.resendKey;
   }
 });

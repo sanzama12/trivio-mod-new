@@ -64,12 +64,13 @@
 
 @layer base {
   html {
+    @apply bg-paper-50;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
   }
   body {
-    @apply bg-paper-50 font-sans text-slate-900 antialiased;
+    @apply font-sans text-slate-900 antialiased;
     overflow-x: clip;
     min-width: 0;
   }

@@ -306,9 +306,9 @@ function SectionBand({
 
 export default function AboutPage() {
   return (
-    <div className="relative isolate min-h-screen bg-[#f4fbfb] text-slate-900">
+    <div className="relative min-h-screen text-slate-900">
       {/* Ảnh nền huyền ảo toàn trang (giữ độ sáng dịu cho văn bản và thẻ kính mờ đọc rõ) */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f4fbfb]">
         <Image
           src="/images/about/about-ethereal-bg.jpg"
           alt=""

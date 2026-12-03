@@ -34,7 +34,7 @@ const cols = [
 
 export function SiteFooter() {
   return (
-    <footer data-site-footer className="bg-[#073A3B] pb-24 text-[#C6DFDC]">
+    <footer data-site-footer className="relative z-10 isolate bg-[#073A3B] pb-24 text-[#C6DFDC]">
       <div className="relative isolate overflow-hidden">
         <TurningBook />
       <div className="container-page relative z-10 grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.2fr]">
