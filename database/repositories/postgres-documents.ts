@@ -1,7 +1,7 @@
 /**
  * PostgreSQL repositories cho các aggregate có cấu trúc thay đổi theo workflow.
- * Dữ liệu được lưu trong `trovio.app_documents`; không đọc/ghi filesystem và
- * không tự sinh dữ liệu mẫu. Các danh mục tuyển sinh lõi vẫn dùng bảng quan hệ.
+ * Dữ liệu được lưu trong bảng tiếng Việt `trovio.tai_lieu_ung_dung`; không đọc/ghi filesystem và
+ * không tự sinh dữ liệu mẫu. Các danh mục tuyển sinh lõi dùng các bảng quan hệ tiếng Việt.
  */
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { query, withTransaction } from "@database/client";
@@ -47,34 +47,34 @@ import type { ChatQuotaRecord } from "@/domain/chat-quota";
 export const postgresChatQuotaRepository: ChatQuotaRepository = {
   async get(subject, kind) {
     const rows = await query<DocumentRow<ChatQuotaRecord>>(
-      "SELECT payload FROM trovio.app_documents WHERE collection = 'chat-quota' AND id = $1",
+      "SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'chat-quota' AND ma = $1",
       [`${subject}:${kind}`],
     );
     return rows[0]?.payload ?? null;
   },
   async take(subject, kind, limit, resetsAt, now) {
     const rows = await query<DocumentRow<ChatQuotaRecord>>(
-      `INSERT INTO trovio.app_documents AS current (collection, id, payload)
+      `INSERT INTO trovio.tai_lieu_ung_dung AS current (bo_suu_tap, ma, noi_dung)
        VALUES ('chat-quota', $1, jsonb_build_object('used', 1, 'resetsAt', $2::text))
-       ON CONFLICT (collection, id) DO UPDATE SET
-         payload = CASE
-           WHEN (current.payload->>'resetsAt')::timestamptz <= $3::timestamptz
-             OR (current.payload->>'used')::int = 0 THEN EXCLUDED.payload
-           ELSE jsonb_set(current.payload, '{used}', to_jsonb((current.payload->>'used')::int + 1))
+       ON CONFLICT (bo_suu_tap, ma) DO UPDATE SET
+         noi_dung = CASE
+           WHEN (current.noi_dung->>'resetsAt')::timestamptz <= $3::timestamptz
+             OR (current.noi_dung->>'used')::int = 0 THEN EXCLUDED.noi_dung
+           ELSE jsonb_set(current.noi_dung, '{used}', to_jsonb((current.noi_dung->>'used')::int + 1))
          END,
-         updated_at = now()
-       WHERE (current.payload->>'resetsAt')::timestamptz <= $3::timestamptz
-          OR (current.payload->>'used')::int < $4::int
-       RETURNING payload`,
+         ngay_cap_nhat = now()
+       WHERE (current.noi_dung->>'resetsAt')::timestamptz <= $3::timestamptz
+          OR (current.noi_dung->>'used')::int < $4::int
+       RETURNING noi_dung AS payload`,
       [`${subject}:${kind}`, resetsAt, now, limit],
     );
     return rows[0]?.payload ?? null;
   },
   async refund(subject, kind, resetsAt) {
     await query(
-      `UPDATE trovio.app_documents
-       SET payload = jsonb_set(payload, '{used}', to_jsonb(GREATEST(0, (payload->>'used')::int - 1))), updated_at = now()
-       WHERE collection = 'chat-quota' AND id = $1 AND payload->>'resetsAt' = $2 AND (payload->>'used')::int > 0`,
+      `UPDATE trovio.tai_lieu_ung_dung
+       SET noi_dung = jsonb_set(noi_dung, '{used}', to_jsonb(GREATEST(0, (noi_dung->>'used')::int - 1))), ngay_cap_nhat = now()
+       WHERE bo_suu_tap = 'chat-quota' AND ma = $1 AND noi_dung->>'resetsAt' = $2 AND (noi_dung->>'used')::int > 0`,
       [`${subject}:${kind}`, resetsAt],
     );
   },
@@ -92,19 +92,19 @@ interface DocumentIndex {
 
 async function getDocument<T>(collection: string, id: string): Promise<T | null> {
   const rows = await query<DocumentRow<T>>(
-    `SELECT payload FROM trovio.app_documents WHERE collection = $1 AND id = $2`,
+    `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = $1 AND ma = $2`,
     [collection, id],
   );
   return rows[0]?.payload ?? null;
 }
 
 async function listDocuments<T>(collection: string, where?: DocumentIndex, limit?: number): Promise<T[]> {
-  const clauses = ["collection = $1"];
+  const clauses = ["bo_suu_tap = $1"];
   const params: unknown[] = [collection];
   for (const [column, value] of [
-    ["owner_id", where?.ownerId],
-    ["parent_id", where?.parentId],
-    ["status", where?.status],
+    ["ma_chu_so_huu", where?.ownerId],
+    ["ma_cha", where?.parentId],
+    ["trang_thai", where?.status],
   ] as const) {
     if (value === undefined) continue;
     params.push(value);
@@ -114,9 +114,9 @@ async function listDocuments<T>(collection: string, where?: DocumentIndex, limit
   const safeLimit = limit == null ? 10_000 : Math.max(1, Math.min(10_000, Math.trunc(limit)));
   params.push(safeLimit);
   const rows = await query<DocumentRow<T>>(
-    `SELECT payload FROM trovio.app_documents
+    `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung
      WHERE ${clauses.join(" AND ")}
-     ORDER BY updated_at DESC
+     ORDER BY ngay_cap_nhat DESC
      LIMIT $${params.length}`,
     params,
   );
@@ -125,22 +125,22 @@ async function listDocuments<T>(collection: string, where?: DocumentIndex, limit
 
 async function putDocument<T extends object>(collection: string, id: string, payload: T, index: DocumentIndex = {}): Promise<T> {
   await query(
-    `INSERT INTO trovio.app_documents (collection, id, owner_id, parent_id, status, payload)
+    `INSERT INTO trovio.tai_lieu_ung_dung (bo_suu_tap, ma, ma_chu_so_huu, ma_cha, trang_thai, noi_dung)
      VALUES ($1, $2, $3, $4, $5, $6::jsonb)
-     ON CONFLICT (collection, id) DO UPDATE SET
-       owner_id = EXCLUDED.owner_id,
-       parent_id = EXCLUDED.parent_id,
-       status = EXCLUDED.status,
-       payload = EXCLUDED.payload,
-       updated_at = now()`,
+     ON CONFLICT (bo_suu_tap, ma) DO UPDATE SET
+       ma_chu_so_huu = EXCLUDED.ma_chu_so_huu,
+       ma_cha = EXCLUDED.ma_cha,
+       trang_thai = EXCLUDED.trang_thai,
+       noi_dung = EXCLUDED.noi_dung,
+       ngay_cap_nhat = now()`,
     [collection, id, index.ownerId ?? null, index.parentId ?? null, index.status ?? null, JSON.stringify(payload)],
   );
   return structuredClone(payload);
 }
 
 async function deleteDocument(collection: string, id: string): Promise<boolean> {
-  const rows = await query<{ id: string }>(
-    `DELETE FROM trovio.app_documents WHERE collection = $1 AND id = $2 RETURNING id`,
+  const rows = await query<{ ma: string }>(
+    `DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = $1 AND ma = $2 RETURNING ma`,
     [collection, id],
   );
   return rows.length > 0;
@@ -154,7 +154,9 @@ async function updateDocument<T extends object>(
 ): Promise<T | null> {
   return withTransaction(async () => {
     const [row] = await query<DocumentRow<T>>(
-      "SELECT payload FROM trovio.app_documents WHERE collection=$1 AND id=$2 FOR UPDATE", [collection,id]);
+      "SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap=$1 AND ma=$2 FOR UPDATE",
+      [collection, id],
+    );
     if (!row) return null;
     const next = typeof patch === "function" ? patch(structuredClone(row.payload)) : { ...row.payload, ...patch };
     return putDocument(collection, id, next, indexOf(next));
@@ -192,7 +194,9 @@ export const postgresPasswordResetCodeRepository: PasswordResetCodeRepository = 
     return withTransaction(async () => {
       await query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`password-reset-code:${userId}`]);
       const [row] = await query<DocumentRow<PasswordResetCodeDocument>>(
-        `SELECT payload FROM trovio.app_documents WHERE collection='password-reset-code' AND id=$1 FOR UPDATE`, [userId]);
+        `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='password-reset-code' AND ma=$1 FOR UPDATE`,
+        [userId],
+      );
       const now = Date.now();
       const previous = row?.payload;
       if (previous && now - Date.parse(previous.issuedAt) < 60_000) return false;
@@ -210,7 +214,9 @@ export const postgresPasswordResetCodeRepository: PasswordResetCodeRepository = 
   async consume(userId, candidateHash) {
     return withTransaction(async () => {
       const [row] = await query<DocumentRow<PasswordResetCodeDocument>>(
-        `SELECT payload FROM trovio.app_documents WHERE collection='password-reset-code' AND id=$1 FOR UPDATE`, [userId]);
+        `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='password-reset-code' AND ma=$1 FOR UPDATE`,
+        [userId],
+      );
       if (!row) return false;
       const current = row.payload;
       if (Date.parse(current.expiresAt) <= Date.now() || current.attempts >= 5 || !current.hash) return false;
@@ -228,7 +234,10 @@ export const postgresPasswordResetCodeRepository: PasswordResetCodeRepository = 
   },
   async revoke(userId, expectedHash) {
     if (expectedHash) {
-      await query(`DELETE FROM trovio.app_documents WHERE collection='password-reset-code' AND id=$1 AND payload->>'hash'=$2`, [userId, expectedHash]);
+      await query(
+        `DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='password-reset-code' AND ma=$1 AND noi_dung->>'hash'=$2`,
+        [userId, expectedHash],
+      );
     } else await deleteDocument("password-reset-code", userId);
   },
 };
@@ -245,7 +254,9 @@ export const postgresCommentRepository: CommentRepository = {
   listByOwner: (ownerId) => listDocuments<ShareComment>("share-comment", { ownerId }),
   async countByShare(shareId) {
     return Number((await query<{ count: string }>(
-      "SELECT count(*) FROM trovio.app_documents WHERE collection='share-comment' AND parent_id=$1", [shareId]))[0].count);
+      "SELECT count(*) FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='share-comment' AND ma_cha=$1",
+      [shareId],
+    ))[0].count);
   },
   async delete(id, ownerId) {
     const current = await getDocument<ShareComment>("share-comment", id);
@@ -277,15 +288,15 @@ export const postgresChatLogRepository: ChatLogRepository = {
 export const postgresChatHistoryRepository: ChatHistoryRepository = {
   async append(conversation) {
     const rows = await query<DocumentRow<ChatConversation>>(`
-      INSERT INTO trovio.app_documents(collection,id,owner_id,payload)
+      INSERT INTO trovio.tai_lieu_ung_dung(bo_suu_tap,ma,ma_chu_so_huu,noi_dung)
       VALUES ('chat-history',$1,$2,$3::jsonb)
-      ON CONFLICT(collection,id) DO UPDATE SET
-        payload=jsonb_set(jsonb_set(trovio.app_documents.payload, '{messages}',
-          coalesce(trovio.app_documents.payload->'messages','[]'::jsonb) || (EXCLUDED.payload->'messages')),
-          '{updatedAt}',to_jsonb(GREATEST(trovio.app_documents.payload->>'updatedAt',EXCLUDED.payload->>'updatedAt'))),
-        updated_at=now()
-      WHERE trovio.app_documents.owner_id=EXCLUDED.owner_id
-      RETURNING payload`, [conversation.id, conversation.userId, JSON.stringify(conversation)]);
+      ON CONFLICT(bo_suu_tap,ma) DO UPDATE SET
+        noi_dung=jsonb_set(jsonb_set(trovio.tai_lieu_ung_dung.noi_dung, '{messages}',
+          coalesce(trovio.tai_lieu_ung_dung.noi_dung->'messages','[]'::jsonb) || (EXCLUDED.noi_dung->'messages')),
+          '{updatedAt}',to_jsonb(GREATEST(trovio.tai_lieu_ung_dung.noi_dung->>'updatedAt',EXCLUDED.noi_dung->>'updatedAt'))),
+        ngay_cap_nhat=now()
+      WHERE trovio.tai_lieu_ung_dung.ma_chu_so_huu=EXCLUDED.ma_chu_so_huu
+      RETURNING noi_dung AS payload`, [conversation.id, conversation.userId, JSON.stringify(conversation)]);
     if (!rows[0]) throw new Error("Conversation owner mismatch.");
     return rows[0].payload;
   },
@@ -295,8 +306,8 @@ export const postgresChatHistoryRepository: ChatHistoryRepository = {
       lastActiveAt: string | null; byIntent: [string, number][];
     }>(`
       WITH conversations AS (
-        SELECT payload, updated_at FROM trovio.app_documents
-        WHERE collection = 'chat-history' AND owner_id = $1
+        SELECT noi_dung AS payload, ngay_cap_nhat AS updated_at FROM trovio.tai_lieu_ung_dung
+        WHERE bo_suu_tap = 'chat-history' AND ma_chu_so_huu = $1
       ), messages AS (
         SELECT m FROM conversations,
         LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(payload->'messages') = 'array'
@@ -327,9 +338,9 @@ export const postgresChatHistoryRepository: ChatHistoryRepository = {
   },
   async listByUser(userId, limit = 20, offset = 0) {
     const rows = await query<DocumentRow<ChatConversation>>(
-      `SELECT payload FROM trovio.app_documents
-       WHERE collection = 'chat-history' AND owner_id = $1
-       ORDER BY updated_at DESC LIMIT $2 OFFSET $3`,
+      `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung
+       WHERE bo_suu_tap = 'chat-history' AND ma_chu_so_huu = $1
+       ORDER BY ngay_cap_nhat DESC LIMIT $2 OFFSET $3`,
       [userId, Math.max(1, Math.min(100, Math.trunc(limit))), Math.max(0, Math.trunc(offset))],
     );
     return rows.map((row) => row.payload);
@@ -340,17 +351,17 @@ export const postgresChatHistoryRepository: ChatHistoryRepository = {
     const filter = search.trim().slice(0, 100);
     const rows = await query<ChatHistoryUserRow & { total: string; conversationCount: string; questionCount: string; lastActiveAt: Date }>(`
       WITH activity AS (
-        SELECT owner_id AS "userId", count(*) AS "conversationCount",
-               sum(CASE WHEN jsonb_typeof(payload->'messages') = 'array'
-                   THEN (SELECT count(*) FROM jsonb_array_elements(payload->'messages') m WHERE m->>'role'='user') ELSE 0 END) AS "questionCount",
-               max(updated_at) AS "lastActiveAt"
-        FROM trovio.app_documents
-        WHERE collection = 'chat-history' AND owner_id IS NOT NULL
-        GROUP BY owner_id
+        SELECT ma_chu_so_huu AS "userId", count(*) AS "conversationCount",
+               sum(CASE WHEN jsonb_typeof(noi_dung->'messages') = 'array'
+                   THEN (SELECT count(*) FROM jsonb_array_elements(noi_dung->'messages') m WHERE m->>'role'='user') ELSE 0 END) AS "questionCount",
+               max(ngay_cap_nhat) AS "lastActiveAt"
+        FROM trovio.tai_lieu_ung_dung
+        WHERE bo_suu_tap = 'chat-history' AND ma_chu_so_huu IS NOT NULL
+        GROUP BY ma_chu_so_huu
       )
-      SELECT a.*, u.name, u.email, count(*) OVER () AS total
-      FROM activity a JOIN trovio.users u ON u.id = a."userId"
-      WHERE $1 = '' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
+      SELECT a.*, u.ho_ten AS name, u.email, count(*) OVER () AS total
+      FROM activity a JOIN trovio.nguoi_dung u ON u.ma = a."userId"
+      WHERE $1 = '' OR u.ho_ten ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
       ORDER BY a."lastActiveAt" DESC
       LIMIT $2 OFFSET $3`, [filter, safeLimit, safeOffset]);
     return {
@@ -360,9 +371,9 @@ export const postgresChatHistoryRepository: ChatHistoryRepository = {
         lastActiveAt: new Date(row.lastActiveAt).toISOString(),
       })),
       total: rows.length ? Number(rows[0].total) : Number((await query<{ total: string }>(`
-        SELECT count(DISTINCT u.id)::text AS total FROM trovio.users u
-        JOIN trovio.app_documents d ON d.owner_id=u.id AND d.collection='chat-history'
-        WHERE $1='' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'`, [filter]))[0].total),
+        SELECT count(DISTINCT u.ma)::text AS total FROM trovio.nguoi_dung u
+        JOIN trovio.tai_lieu_ung_dung d ON d.ma_chu_so_huu=u.ma AND d.bo_suu_tap='chat-history'
+        WHERE $1='' OR u.ho_ten ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'`, [filter]))[0].total),
     };
   },
   put: (conversation) => putDocument("chat-history", conversation.id, conversation, { ownerId: conversation.userId }),
@@ -377,7 +388,7 @@ export const postgresNotificationRepository: NotificationRepository = {
   async addBatch(items) {
     if (!items.length) return;
     await query(
-      `INSERT INTO trovio.app_documents (collection, id, owner_id, status, payload)
+      `INSERT INTO trovio.tai_lieu_ung_dung (bo_suu_tap, ma, ma_chu_so_huu, trang_thai, noi_dung)
        SELECT 'notification', r.id, r."userId", CASE WHEN r.read THEN 'read' ELSE 'unread' END, to_jsonb(r)
        FROM jsonb_to_recordset($1::jsonb) AS r(
          id text,
@@ -389,11 +400,11 @@ export const postgresNotificationRepository: NotificationRepository = {
          "createdAt" text,
          read boolean
        )
-       ON CONFLICT (collection, id) DO UPDATE SET
-         owner_id = EXCLUDED.owner_id,
-         status = EXCLUDED.status,
-         payload = EXCLUDED.payload,
-         updated_at = now()`,
+       ON CONFLICT (bo_suu_tap, ma) DO UPDATE SET
+         ma_chu_so_huu = EXCLUDED.ma_chu_so_huu,
+         trang_thai = EXCLUDED.trang_thai,
+         noi_dung = EXCLUDED.noi_dung,
+         ngay_cap_nhat = now()`,
       [JSON.stringify(items)],
     );
   },
@@ -416,10 +427,10 @@ export const postgresNotificationRepository: NotificationRepository = {
   listAdminBatches: (limit = 30) => listDocuments<AdminNotificationBatch>("admin-notification-batch", undefined, limit),
   listRecipients: () =>
     query<{ id: string; name: string; email: string; verified: boolean; disabled: boolean }>(
-      `SELECT id, name, email, verified, disabled
-       FROM trovio.users
-       WHERE NOT disabled
-       ORDER BY created_at DESC
+      `SELECT ma AS id, ho_ten AS name, email, da_xac_thuc AS verified, vo_hieu_hoa AS disabled
+       FROM trovio.nguoi_dung
+       WHERE NOT vo_hieu_hoa
+       ORDER BY ngay_tao DESC
        LIMIT 5000`,
     ),
 };
@@ -440,17 +451,17 @@ const emptyFunnel = (): Record<FunnelEvent, number> =>
 export const postgresAnalyticsRepository: AnalyticsRepository = {
   async record(day, event, anonId) {
     await query(
-      `INSERT INTO trovio.analytics_events (day, event, anon_id)
+      `INSERT INTO trovio.su_kien_phan_tich (ngay, su_kien, ma_an_danh)
        VALUES ($1::date, $2, $3) ON CONFLICT DO NOTHING`,
       [day, event, anonId],
     );
-    if (Math.random() < 0.01) await query("DELETE FROM trovio.analytics_events WHERE day < (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 364");
+    if (Math.random() < 0.01) await query("DELETE FROM trovio.su_kien_phan_tich WHERE ngay < (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 364");
   },
   async summary(from, to) {
     const result = emptyFunnel();
     const rows = await query<{ event: FunnelEvent; count: string }>(
-      `SELECT event, count(DISTINCT anon_id)::text AS count
-       FROM trovio.analytics_events WHERE day BETWEEN $1::date AND $2::date GROUP BY event`,
+      `SELECT su_kien AS event, count(DISTINCT ma_an_danh)::text AS count
+       FROM trovio.su_kien_phan_tich WHERE ngay BETWEEN $1::date AND $2::date GROUP BY su_kien`,
       [from, to],
     );
     for (const row of rows) result[row.event] = Number(row.count);
@@ -458,9 +469,9 @@ export const postgresAnalyticsRepository: AnalyticsRepository = {
   },
   async daily(from, to) {
     const rows = await query<{ day: string; event: FunnelEvent; count: string }>(
-      `SELECT day::text, event, count(*)::text AS count
-       FROM trovio.analytics_events WHERE day BETWEEN $1::date AND $2::date
-       GROUP BY day, event ORDER BY day`,
+      `SELECT ngay::text AS day, su_kien AS event, count(*)::text AS count
+       FROM trovio.su_kien_phan_tich WHERE ngay BETWEEN $1::date AND $2::date
+       GROUP BY ngay, su_kien ORDER BY ngay`,
       [from, to],
     );
     const days = new Map<string, Record<FunnelEvent, number>>();

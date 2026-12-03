@@ -30,6 +30,8 @@ import { postgresAdminDashboardRepository } from "./postgres-admin-dashboard";
 import { postgresProgramAdminRepository } from "./postgres-program-admin";
 import { postgresDonationsRepository } from "./postgres-donations";
 import { postgresChatbotKbRepository } from "./postgres-chatbot-kb";
+import { postgresSchoolComparisonProfileRepository } from "./postgres-school-comparison";
+import { postgresMajorComparisonProfileRepository } from "./postgres-major-comparison";
 import {
   postgresAiSourceRepository,
   postgresInterestRepository,
@@ -41,6 +43,8 @@ import {
 export const repositories = {
   donations: postgresDonationsRepository,
   chatbotKb: postgresChatbotKbRepository,
+  schoolComparisonProfiles: postgresSchoolComparisonProfileRepository,
+  majorComparisonProfiles: postgresMajorComparisonProfileRepository,
   aiSources: postgresAiSourceRepository,
   interests: postgresInterestRepository,
   majorCareers: postgresMajorCareerRepository,

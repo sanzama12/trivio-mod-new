@@ -87,7 +87,7 @@ function buildFallbackSnapshot(): ChatbotRamSnapshot {
 async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
   await ensureChatbotDatabaseSchema();
   const countRows = await chatbotQuery<{ total: number }>(
-    `SELECT COUNT(*)::int AS total FROM trovio_chatbot.kb_entries WHERE enabled = TRUE`,
+    `SELECT COUNT(*)::int AS total FROM trovio_chatbot.kho_tri_thuc WHERE kich_hoat = TRUE`,
   );
   if ((countRows[0]?.total ?? 0) < 50) {
     await syncMassiveChatbotDatabase();
@@ -110,44 +110,44 @@ async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
       hits: number;
     }>(
       `SELECT
-         id,
-         category,
-         entity_kind AS "entityKind",
-         entity_id AS "entityId",
-         title,
-         question_patterns AS "questionPatterns",
-         keywords,
-         answer_summary AS "answerSummary",
-         structured_facts AS "structuredFacts",
-         source_label AS "sourceLabel",
-         source_href AS "sourceHref",
-         priority::int AS priority,
-         hits::int AS hits
-       FROM trovio_chatbot.kb_entries
-       WHERE enabled = TRUE
-       ORDER BY priority DESC, id ASC`,
+         ma AS id,
+         danh_muc AS category,
+         loai_thuc_the AS "entityKind",
+         ma_thuc_the AS "entityId",
+         tieu_de AS title,
+         mau_cau_hoi AS "questionPatterns",
+         tu_khoa AS keywords,
+         noi_dung_tra_loi AS "answerSummary",
+         du_lieu_cau_truc AS "structuredFacts",
+         ten_nguon AS "sourceLabel",
+         duong_dan_nguon AS "sourceHref",
+         do_uu_tien::int AS priority,
+         luot_truy_cap::int AS hits
+       FROM trovio_chatbot.kho_tri_thuc
+       WHERE kich_hoat = TRUE
+       ORDER BY do_uu_tien DESC, ma ASC`,
     ),
     chatbotQuery<ChatbotLexiconEntry>(
       `SELECT
-         alias_norm AS "aliasNorm",
-         alias_raw AS "aliasRaw",
-         entity_kind AS "entityKind",
-         entity_id AS "entityId",
-         weight::int AS weight
-       FROM trovio_chatbot.entity_lexicon
-       ORDER BY char_length(alias_norm) DESC, weight DESC`,
+         ten_goi_chuan_hoa AS "aliasNorm",
+         ten_goi_goc AS "aliasRaw",
+         loai_thuc_the AS "entityKind",
+         ma_thuc_the AS "entityId",
+         trong_so::int AS weight
+       FROM trovio_chatbot.tu_dien_thuc_the
+       ORDER BY char_length(ten_goi_chuan_hoa) DESC, trong_so DESC`,
     ),
     chatbotQuery<ChatbotDomainRuleRow>(
       `SELECT
-         rule_code AS "ruleCode",
-         tier,
-         title,
-         trigger_keywords AS "triggerKeywords",
-         system_instruction AS "systemInstruction",
-         priority::int AS priority
-       FROM trovio_chatbot.domain_rules
-       WHERE enabled = TRUE
-       ORDER BY priority DESC, rule_code ASC`,
+         ma_quy_tac AS "ruleCode",
+         cap_do AS tier,
+         tieu_de AS title,
+         tu_khoa_kich_hoat AS "triggerKeywords",
+         chi_dan_he_thong AS "systemInstruction",
+         do_uu_tien::int AS priority
+       FROM trovio_chatbot.quy_tac_chuyen_mon
+       WHERE kich_hoat = TRUE
+       ORDER BY do_uu_tien DESC, ma_quy_tac ASC`,
     ),
   ]);
 
@@ -282,7 +282,7 @@ export const postgresChatbotKbRepository = {
     }
 
     if (best) {
-      void chatbotQuery(`UPDATE trovio_chatbot.kb_entries SET hits = hits + 1 WHERE id = $1`, [best.entry.id]).catch(
+      void chatbotQuery(`UPDATE trovio_chatbot.kho_tri_thuc SET luot_truy_cap = luot_truy_cap + 1 WHERE ma = $1`, [best.entry.id]).catch(
         () => undefined,
       );
     }
@@ -345,10 +345,10 @@ export const postgresChatbotKbRepository = {
     try {
       const key = buildCacheKey(normalizedQuestion, majorId, schoolId);
       const rows = await chatbotQuery<{ answerText: string; sources: ChatSource[] | null }>(
-        `UPDATE trovio_chatbot.ai_answer_cache
-         SET hits = hits + 1
-         WHERE cache_key = $1 AND expires_at > NOW()
-         RETURNING answer_text AS "answerText", sources`,
+        `UPDATE trovio_chatbot.bo_nho_dem_ai
+         SET luot_truy_cap = luot_truy_cap + 1
+         WHERE khoa_dem = $1 AND ngay_het_han > NOW()
+         RETURNING noi_dung_tra_loi AS "answerText", nguon_tham_khao AS sources`,
         [key],
       );
       if (!rows[0]) return null;
@@ -371,14 +371,14 @@ export const postgresChatbotKbRepository = {
     try {
       const key = buildCacheKey(input.normalizedQuestion, input.majorId, input.schoolId);
       await chatbotQuery(
-        `INSERT INTO trovio_chatbot.ai_answer_cache (
-           cache_key, normalized_question, major_id, school_id, answer_text, sources, hits, created_at, expires_at
+        `INSERT INTO trovio_chatbot.bo_nho_dem_ai (
+           khoa_dem, cau_hoi_chuan_hoa, ma_nganh_id, ma_truong_id, noi_dung_tra_loi, nguon_tham_khao, luot_truy_cap, ngay_tao, ngay_het_han
          )
          VALUES ($1, $2, $3, $4, $5, $6::jsonb, 1, NOW(), NOW() + ($7 || ' days')::interval)
-         ON CONFLICT (cache_key) DO UPDATE SET
-           answer_text = EXCLUDED.answer_text,
-           sources = EXCLUDED.sources,
-           expires_at = EXCLUDED.expires_at`,
+         ON CONFLICT (khoa_dem) DO UPDATE SET
+           noi_dung_tra_loi = EXCLUDED.noi_dung_tra_loi,
+           nguon_tham_khao = EXCLUDED.nguon_tham_khao,
+           ngay_het_han = EXCLUDED.ngay_het_han`,
         [
           key,
           input.normalizedQuestion.slice(0, 500),
@@ -405,16 +405,16 @@ export const postgresChatbotKbRepository = {
           cachedAnswers: number;
         }>(
           `SELECT
-             (SELECT COUNT(*)::int FROM trovio_chatbot.kb_entries WHERE enabled = TRUE) AS "kbEntries",
-             (SELECT COUNT(*)::int FROM trovio_chatbot.entity_lexicon) AS "lexiconEntries",
-             (SELECT COUNT(*)::int FROM trovio_chatbot.domain_rules WHERE enabled = TRUE) AS "domainRules",
-             (SELECT COUNT(*)::int FROM trovio_chatbot.ai_answer_cache WHERE expires_at > NOW()) AS "cachedAnswers"`,
+             (SELECT COUNT(*)::int FROM trovio_chatbot.kho_tri_thuc WHERE kich_hoat = TRUE) AS "kbEntries",
+             (SELECT COUNT(*)::int FROM trovio_chatbot.tu_dien_thuc_the) AS "lexiconEntries",
+             (SELECT COUNT(*)::int FROM trovio_chatbot.quy_tac_chuyen_mon WHERE kich_hoat = TRUE) AS "domainRules",
+             (SELECT COUNT(*)::int FROM trovio_chatbot.bo_nho_dem_ai WHERE ngay_het_han > NOW()) AS "cachedAnswers"`,
         ),
         chatbotQuery<{ category: string; count: number }>(
-          `SELECT category, COUNT(*)::int AS count
-           FROM trovio_chatbot.kb_entries
-           WHERE enabled = TRUE
-           GROUP BY category
+          `SELECT danh_muc AS category, COUNT(*)::int AS count
+           FROM trovio_chatbot.kho_tri_thuc
+           WHERE kich_hoat = TRUE
+           GROUP BY danh_muc
            ORDER BY count DESC`,
         ),
       ]);

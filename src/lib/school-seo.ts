@@ -216,17 +216,17 @@ export function buildSchoolDirectorySeo(totalSchools: number): {
         `Danh mục Tìm trường trên Trovio tổng hợp thông tin từ ${countText} thuộc khối công lập, tư thục và trường quốc tế trên cả 3 miền Bắc – Trung – Nam. Tại một màn hình tra cứu duy nhất, thí sinh và phụ huynh có thể kiểm tra nhanh mã trường quy ước, loại hình đào tạo, khu vực địa lý, khung học phí và khoảng điểm chuẩn cập nhật.`,
       ],
       highlights: [
-        "Lọc đồng thời theo khu vực (Miền Bắc, Miền Trung, Miền Nam), loại hình và nhóm ngành.",
-        "Hỗ trợ lọc theo khung học phí từ dưới 15 triệu đến trên 50 triệu đồng/năm.",
-        "Cho phép chọn tối đa 4 trường để đối chiếu trực quan điểm chuẩn và chương trình song song.",
+        "Tìm nhanh theo tên trường, tên viết tắt, mã trường (VD: BKA, KHA, QSB) hoặc tỉnh/thành phố.",
+        "Lọc đồng thời theo khu vực (Miền Bắc, Miền Trung, Miền Nam), loại hình trường (Công lập, Tư thục, Quốc tế) và khung học phí / năm.",
+        "Cho phép chọn từ 2 đến 4 trường đại học để so sánh trực tiếp trên 10 nhóm tiêu chí chuẩn ở cấp trường.",
       ],
     },
     {
       id: "tieu-chi-chon-truong-hieu-qua",
-      heading: "2. Ba bước chọn trường đại học phù hợp năng lực và điều kiện gia đình",
+      heading: "2. Ba tiêu chí cốt lõi khi tìm và so sánh trường đại học",
       paragraphs: [
-        "Trước khi sắp xếp thứ tự nguyện vọng chính thức, học sinh nên kết hợp ba tiêu chí cốt lõi: nhóm ngành phù hợp sở thích (qua trắc nghiệm Holland RIASEC 60 câu), ngưỡng điểm chuẩn 2–3 năm gần nhất so với điểm dự kiến của bản thân, và mức học phí kèm chi phí sinh hoạt tại tỉnh/thành phố đặt cơ sở đào tạo.",
-        "Khi mở trang chi tiết của từng trường, bạn có thể xem danh sách đầy đủ các ngành đào tạo, mã xét tuyển riêng của từng chương trình (chuẩn, chất lượng cao, tiên tiến), tổ hợp môn xét tuyển và liên kết trực tiếp tới cổng tuyển sinh chính thức của nhà trường.",
+        "Trước khi lựa chọn trường đại học phù hợp, học sinh và phụ huynh nên đối chiếu đồng thời ba nhóm yếu tố cấp trường: mức học phí dự kiến kèm chi phí sinh hoạt tại tỉnh/thành phố đặt cơ sở đào tạo, mô hình trường (công lập, tư thục hay quốc tế), và môi trường học tập – cơ sở vật chất – ký túc xá.",
+        "Từ mỗi thẻ trường, bạn có thể bấm So sánh để đưa trường vào bàn cân 2–4 trường hoặc mở trang chi tiết để tra cứu địa chỉ cơ sở, học bổng và liên kết trực tiếp tới website chính thức của nhà trường.",
       ],
     },
   ];
@@ -235,17 +235,17 @@ export function buildSchoolDirectorySeo(totalSchools: number): {
     {
       question: "Có thể lọc tìm trường theo những tiêu chí nào trên Trovio?",
       answer:
-        "Bạn có thể tìm theo tên trường hoặc mã trường (VD: BKA, KHA, UEL), đồng thời kết hợp lọc theo khu vực, loại hình (Trường công lập, Tư thục, Quốc tế), nhóm ngành đào tạo và khung học phí.",
+        "Bạn có thể tìm theo tên trường, viết tắt, mã trường (VD: BKA, KHA, UEL) hoặc thành phố, đồng thời kết hợp lọc theo khu vực, loại hình (Trường công lập, Tư thục, Quốc tế) và khung học phí tham khảo.",
     },
     {
       question: "Thông tin điểm chuẩn và học phí trên trang tìm trường lấy từ đâu?",
       answer:
-        "Dữ liệu được Trovio tổng hợp từ đề án tuyển sinh và thông báo điểm chuẩn công khai của từng cơ sở giáo dục đại học. Thí sinh luôn nên đối chiếu lại ở website chính thức của trường trước khi nộp hồ sơ.",
+        "Dữ liệu được Trovio tổng hợp từ đề án tuyển sinh và thông báo công khai của từng cơ sở giáo dục đại học. Thí sinh luôn nên đối chiếu lại ở website chính thức của trường trước khi nộp hồ sơ.",
     },
     {
       question: "Làm sao so sánh nhiều trường đại học cùng lúc?",
       answer:
-        'Ở mỗi thẻ trường, nhấn nút "So sánh", chọn từ 2 đến 4 trường rồi bấm "Bảng so sánh" để xem biểu đồ xu hướng điểm chuẩn nhiều năm, học phí và các ngành trùng khớp.',
+        'Ở mỗi thẻ trường hoặc ngay trong ô gợi ý tìm kiếm, nhấn nút "So sánh" để chọn từ 2 đến 4 trường rồi bấm "So sánh ngay" để đối chiếu học phí, chi phí sinh hoạt, vị trí, kiểm định, cơ sở vật chất và ký túc xá.',
     },
   ];
 
@@ -254,8 +254,8 @@ export function buildSchoolDirectorySeo(totalSchools: number): {
     "@graph": [
       {
         "@type": "CollectionPage",
-        name: "Tìm trường đại học & cao đẳng tại Việt Nam — Trovio",
-        description: `Tra cứu ${countText} tại Việt Nam theo khu vực, loại hình, nhóm ngành, học phí và điểm chuẩn tuyển sinh.`,
+        name: "Tìm trường đại học & học viện tại Việt Nam — Trovio",
+        description: `Tra cứu ${countText} tại Việt Nam theo khu vực, loại hình, khung học phí và điểm chuẩn cấp trường.`,
         url: "https://triovo.vn/truong",
       },
       {

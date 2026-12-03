@@ -19,7 +19,7 @@ export const CHAT_STARTERS = [
   "Điểm chuẩn ngành Công nghệ thông tin",
   "Học phí ngành Kế toán",
   "Giới thiệu ngành Marketing",
-  "So sánh Python và JavaScript",
+  "Phân biệt Khoa học máy tính và Kỹ thuật phần mềm",
 ];
 
 const MAX_MESSAGES = 40;
@@ -216,12 +216,22 @@ export function useChatSession(active: boolean) {
 
       try {
         const context = { ...ctx, page: pathname };
+        const recentTurns = messages
+          .slice(-6)
+          .flatMap((m): Array<{ role: "user" | "assistant"; text: string }> =>
+            m.role === "user"
+              ? [{ role: "user", text: m.text.slice(0, 450) }]
+              : m.role === "bot"
+                ? [{ role: "assistant", text: m.answer.text.slice(0, 450) }]
+                : [],
+          );
         const body = selectedImage
           ? new FormData()
-          : JSON.stringify({ message: question, context, conversationId: requestedConversationId });
+          : JSON.stringify({ message: question, context, conversationId: requestedConversationId, recentTurns });
         if (body instanceof FormData) {
           body.set("message", question);
           body.set("context", JSON.stringify(context));
+          body.set("recentTurns", JSON.stringify(recentTurns));
           if (requestedConversationId) body.set("conversationId", requestedConversationId);
           body.set("image", selectedImage!.file);
         }

@@ -3,6 +3,7 @@ export const CHAT_INTENT_LABELS: Record<string, string> = {
   "wusrouter-assistant": "Tư vấn bằng AI",
   "ai-deep-advisor": "Tư vấn chuyên sâu bằng AI (giữ chuẩn chuyên môn)",
   "image-analysis": "Phân tích hình ảnh",
+  "security-refusal": "Bảo mật & chống Prompt Injection (từ chối)",
   cheat: "Gian lận (từ chối)",
   predict: "Dự đoán / cam kết đỗ (từ chối)",
   thanks: "Cảm ơn",

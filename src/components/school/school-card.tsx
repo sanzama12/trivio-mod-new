@@ -7,31 +7,35 @@ import type { SchoolSearchSummary } from "@/models/dtos";
 import { formatTuition } from "@/lib/format";
 import { ADMISSION_METHODS, formatMethodScore } from "@/services/scoring.service";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
+import { classifySchoolInstitution } from "@/lib/school-compare-utils";
 import { SchoolLogo } from "./school-logo";
-import { useTrovio } from "@/stores/trovio-store";
+import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
 export function SchoolCard({
   school,
   summary,
-  filtered = false,
 }: {
   school: School;
   summary?: SchoolSearchSummary;
-  filtered?: boolean;
 }) {
   const schoolType = school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[school.type] || "Trường công lập");
-  const { isSaved, toggleSaved, inCompare, toggleCompare, hydrated } = useTrovio();
+  const institution = classifySchoolInstitution(school);
+  const { isSaved, toggleSaved, inSchoolCompare, toggleSchoolCompare, schoolCompare, hydrated } = useTrovio();
   const toast = useToast();
   const saved = hydrated && isSaved(`school:${school.id}`);
-  const comparing = hydrated && inCompare(school.id);
+  const comparing = hydrated && inSchoolCompare(school.id);
 
   const handleCompare = () => {
-    const result = toggleCompare(school.id);
-    if (result === "added") toast(`Đã thêm ${school.shortName || school.name} vào danh sách so sánh`, "success");
-    else if (result === "removed") toast(`Đã bỏ ${school.shortName || school.name} khỏi so sánh`, "info");
-    else if (result === "full") toast("Đã chọn tối đa 4 trường để so sánh.", "warning");
+    const result = toggleSchoolCompare(school.id);
+    if (result === "added") {
+      toast(`Đã thêm ${school.shortName || school.name} vào so sánh trường (${schoolCompare.length + 1}/${MAX_COMPARE})`, "success");
+    } else if (result === "removed") {
+      toast(`Đã bỏ ${school.shortName || school.name} khỏi so sánh trường`, "info");
+    } else if (result === "full") {
+      toast(`Đã đạt giới hạn tối đa ${MAX_COMPARE} trường đại học. Hãy bỏ bớt 1 trường để thêm mới.`, "warning");
+    }
   };
 
   const cutoffLabel = summary
@@ -57,11 +61,18 @@ export function SchoolCard({
           : "border-slate-200/90 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md",
       )}
     >
-      {/* Hàng trên: Badge loại hình + nút lưu */}
+      {/* Hàng trên: Badge loại hình + phân loại cơ sở/phân hiệu + nút lưu */}
       <div className="flex items-center justify-between gap-2">
-        <span className="shrink-0 rounded-md bg-primary-50 px-2 py-1 text-[10.5px] font-extrabold tracking-wider text-primary-700 uppercase">
-          {schoolType}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="shrink-0 rounded-md bg-primary-50 px-2 py-1 text-[10.5px] font-extrabold tracking-wider text-primary-700 uppercase">
+            {schoolType}
+          </span>
+          {institution.kind !== "truong-dai-hoc" && (
+            <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+              {institution.label}
+            </span>
+          )}
+        </div>
 
         <button
           type="button"
@@ -106,15 +117,17 @@ export function SchoolCard({
         </p>
       </div>
 
-      {/* Khối thông số dọc gọn trong thẻ */}
+      {/* Khối thông số dọc cấp trường (không gắn ngành/chương trình) */}
       {summary && (
         <dl className="mt-4 space-y-2 rounded-xl border border-slate-200/75 bg-paper-50/90 p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-slate-500">{filtered ? "Ngành khớp" : "Chương trình"}</dt>
-            <dd className="font-extrabold tabular-nums text-slate-900">{summary.programCount}</dd>
+            <dt className="text-slate-500">Năm thành lập</dt>
+            <dd className="font-extrabold tabular-nums text-slate-900">
+              {school.founded > 0 ? school.founded : "Chưa cập nhật"}
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
-            <dt className="shrink-0 text-slate-500">Học phí</dt>
+            <dt className="shrink-0 text-slate-500">Học phí / năm</dt>
             <dd className="truncate text-right font-bold tabular-nums text-slate-800" title={tuitionLabel ?? undefined}>
               {tuitionLabel}
             </dd>

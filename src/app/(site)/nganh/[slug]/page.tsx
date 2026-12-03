@@ -9,6 +9,7 @@ import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
 import { buttonClass } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
 import { SaveButton } from "@/components/program/program-actions";
+import { MajorCompareBar, MajorCompareDetailButton } from "@/components/catalog/major-compare-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { GroupIcon } from "@/components/ui/group-icon";
 
@@ -35,7 +36,11 @@ export default async function MajorPage({ params }: Props) {
   const data = await catalogService.getMajorBySlug((await params).slug);
   if (!data) notFound();
   const { major, group } = data;
-  const [programs, extra] = await Promise.all([programService.listByMajor(major.id), interestService.forMajor(major.id)]);
+  const [programs, extra, allMajors] = await Promise.all([
+    programService.listByMajor(major.id),
+    interestService.forMajor(major.id),
+    catalogService.getMajors(),
+  ]);
   const { career, interests } = extra;
   const combos = [...new Set(programs.flatMap(({ program }) => program.combos))].sort();
   const scores = programs.flatMap(({ program }) => program.cutoffs.map((cutoff) => cutoff.score)).filter(Number.isFinite);
@@ -73,9 +78,12 @@ export default async function MajorPage({ params }: Props) {
             <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-200">
               {major.description || "Mô tả ngành đang được biên soạn"}
             </p>
-            <p className="mt-4 inline-flex bg-white px-3 py-1.5 text-sm font-semibold text-slate-900">
-              {programs.length} chương trình đào tạo
-            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <p className="inline-flex rounded-xl bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-900">
+                {programs.length} chương trình đào tạo
+              </p>
+              <MajorCompareDetailButton majorId={major.id} majorName={major.name} />
+            </div>
           </div>
         </div>
       </section>
@@ -251,6 +259,7 @@ export default async function MajorPage({ params }: Props) {
           ))}
         </div>
       </section>
+      <MajorCompareBar majors={allMajors} />
     </>
   );
 }

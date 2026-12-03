@@ -59,11 +59,11 @@ type ProgramScope =
 
 function programScopeSql(scope: ProgramScope): { clause: string; params: unknown[] } {
   switch (scope.kind) {
-    case "id": return { clause: "AND p.id = $1", params: [scope.value] };
-    case "slug": return { clause: "AND p.slug = $1", params: [scope.value] };
-    case "ids": return { clause: "AND p.id = ANY($1::text[])", params: [scope.values] };
-    case "school": return { clause: "AND p.school_id = $1", params: [scope.value] };
-    case "major": return { clause: "AND p.major_id = $1", params: [scope.value] };
+    case "id": return { clause: "AND p.ma = $1", params: [scope.value] };
+    case "slug": return { clause: "AND p.duong_dan_tinh = $1", params: [scope.value] };
+    case "ids": return { clause: "AND p.ma = ANY($1::text[])", params: [scope.values] };
+    case "school": return { clause: "AND p.ma_truong_id = $1", params: [scope.value] };
+    case "major": return { clause: "AND p.ma_nganh_id = $1", params: [scope.value] };
     default: return { clause: "", params: [] };
   }
 }
@@ -124,48 +124,48 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
   }>(`
     WITH matched AS (
       SELECT
-        p.id, p.slug, p.school_id AS "schoolId", p.major_id AS "majorId",
-        p.name, p.admission_code AS "admissionCode", p.training_type AS "trainingType",
-        p.campus, p.tuition_min AS "tuitionMin", p.tuition_max AS "tuitionMax",
-        p.duration_years AS "durationYears", p.quota, p.competition,
-        p.overview, p.data_updated AS "updatedAt", p.source,
-        p.source_url AS "sourceUrl", p.source_note AS "sourceNote", p.hidden, p.is_custom AS "custom",
-        p.school_verified_at AS "schoolVerifiedAt",
-        p.school_verified_note AS "schoolVerifiedNote",
-        p.source_checked_at AS "sourceCheckedAt",
-        p.admin_verified_at AS "adminVerifiedAt"
-      FROM ${includeHidden ? "trovio.programs" : "trovio.public_programs"} p
+        p.ma AS id, p.duong_dan_tinh AS slug, p.ma_truong_id AS "schoolId", p.ma_nganh_id AS "majorId",
+        p.ten AS name, p.ma_xet_tuyen AS "admissionCode", p.he_dao_tao AS "trainingType",
+        p.co_so AS campus, p.hoc_phi_toi_thieu AS "tuitionMin", p.hoc_phi_toi_da AS "tuitionMax",
+        p.so_nam_dao_tao AS "durationYears", p.chi_tieu AS quota, p.muc_do_canh_tranh AS competition,
+        p.tong_quan AS overview, p.ky_cap_nhat AS "updatedAt", p.nguon_du_lieu AS source,
+        p.duong_dan_nguon AS "sourceUrl", p.ghi_chu_nguon AS "sourceNote", p.da_an AS hidden, p.tu_tao AS "custom",
+        p.ngay_truong_xac_minh AS "schoolVerifiedAt",
+        p.ghi_chu_truong_xac_minh AS "schoolVerifiedNote",
+        p.ngay_kiem_tra_nguon AS "sourceCheckedAt",
+        p.ngay_admin_xac_minh AS "adminVerifiedAt"
+      FROM ${includeHidden ? "trovio.chuong_trinh_dao_tao" : "trovio.v_chuong_trinh_cong_khai"} p
       WHERE true ${clause}
     )
     SELECT
       COALESCE((SELECT json_agg(to_jsonb(m)) FROM matched m), '[]'::json) AS programs,
       COALESCE((
-        SELECT json_agg(json_build_object('programId', c.program_id, 'comboCode', c.combo_code))
-        FROM trovio.program_combos c
-        WHERE c.program_id IN (SELECT id FROM matched)
+        SELECT json_agg(json_build_object('programId', c.ma_chuong_trinh, 'comboCode', c.ma_to_hop))
+        FROM trovio.chuong_trinh_to_hop c
+        WHERE c.ma_chuong_trinh IN (SELECT id FROM matched)
       ), '[]'::json) AS combos,
       COALESCE((
         SELECT json_agg(json_build_object(
-          'programId', am.program_id, 'key', am.method_code, 'name', am.name,
-          'desc', am.description, 'requirement', am.requirement, 'tag', am.tag
-        ) ORDER BY am.program_id, am.position)
-        FROM trovio.program_admission_methods am
-        WHERE am.program_id IN (SELECT id FROM matched)
+          'programId', am.ma_chuong_trinh, 'key', am.ma_phuong_thuc, 'name', am.ten,
+          'desc', am.mo_ta, 'requirement', am.yeu_cau, 'tag', am.nhan
+        ) ORDER BY am.ma_chuong_trinh, am.vi_tri)
+        FROM trovio.chuong_trinh_phuong_thuc am
+        WHERE am.ma_chuong_trinh IN (SELECT id FROM matched)
       ), '[]'::json) AS methods,
       COALESCE((
         SELECT json_agg(json_build_object(
-          'programId', cu.program_id, 'method', cu.method_code, 'year', cu.year,
-          'score', cu.score, 'estimated', cu.is_estimated
+          'programId', cu.ma_chuong_trinh, 'method', cu.ma_phuong_thuc, 'year', cu.nam,
+          'score', cu.diem, 'estimated', cu.la_uoc_tinh
         ))
-        FROM trovio.program_cutoffs cu
-        WHERE cu.program_id IN (SELECT id FROM matched) ${includeHidden ? "" : "AND NOT cu.is_estimated"}
+        FROM trovio.diem_chuan cu
+        WHERE cu.ma_chuong_trinh IN (SELECT id FROM matched) ${includeHidden ? "" : "AND NOT cu.la_uoc_tinh"}
       ), '[]'::json) AS cutoffs,
       COALESCE((
         SELECT json_agg(json_build_object(
-          'programId', vf.program_id, 'field', vf.field, 'verifiedAt', vf.verified_at::text
+          'programId', vf.ma_chuong_trinh, 'field', vf.truong_du_lieu, 'verifiedAt', vf.ngay_xac_minh::text
         ))
-        FROM trovio.program_verified_fields vf
-        WHERE vf.program_id IN (SELECT id FROM matched)
+        FROM trovio.xac_minh_truong_du_lieu vf
+        WHERE vf.ma_chuong_trinh IN (SELECT id FROM matched)
       ), '[]'::json) AS verified
   `, params);
   const rows = bundle?.programs ?? [];
@@ -269,37 +269,37 @@ async function refreshCoreCatalogCache(): Promise<void> {
   // Đọc tuần tự để tái sử dụng một kết nối Neon thay vì tạo burst kết nối lúc cold start.
   const schools = await query<any>(`
         SELECT 
-          s.id, s.slug, s.code, s.name, s.short_name AS "shortName",
-          s.type, s.region_code AS "region", s.city, s.founded,
-          s.students, s.highlight, s.website,
-          NULLIF(to_jsonb(s)->>'logo_url', '') AS "logoUrl",
-          NULLIF(to_jsonb(s)->>'cover_url', '') AS "coverUrl", s.description,
-          s.scholarships, s.hidden, s.is_custom AS "custom",
-          COALESCE(ARRAY_AGG(c.name ORDER BY c.position) FILTER (WHERE c.name IS NOT NULL), '{}') AS campuses
-        FROM trovio.schools s
-        LEFT JOIN trovio.school_campuses c ON c.school_id = s.id
-        WHERE NOT s.hidden
-        GROUP BY s.id
-        ORDER BY s.name
+          s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
+          s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
+          s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
+          NULLIF(to_jsonb(s)->>'anh_logo', '') AS "logoUrl",
+          NULLIF(to_jsonb(s)->>'anh_bia', '') AS "coverUrl", s.mo_ta AS description,
+          s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+          COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
+        FROM trovio.truong_dai_hoc s
+        LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+        WHERE NOT s.da_an
+        GROUP BY s.ma
+        ORDER BY s.ten
       `);
   const majors = await query<any>(`
         SELECT 
-          m.id, m.slug, COALESCE(m.code, '') AS code, m.name, m.group_id AS "groupId",
-          m.summary, m.description, m.hidden,
-          m.is_custom AS "custom",
+          m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
+          m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
+          m.tu_tao AS "custom",
           '[]'::json AS riasec
-        FROM trovio.majors m
-        WHERE NOT m.hidden
-        ORDER BY m.name
+        FROM trovio.nganh_dao_tao m
+        WHERE NOT m.da_an
+        ORDER BY m.ten
       `);
   const groups = await query<MajorGroup>(`
         SELECT
-          g.id, g.slug, g.name, g.icon, g.tone,
-          COALESCE(to_jsonb(g)->>'description', '') AS description,
-          COALESCE((to_jsonb(g)->>'position')::smallint, 0) AS position,
-          COALESCE((to_jsonb(g)->>'featured')::boolean, true) AS featured
-        FROM trovio.major_groups g
-        WHERE NOT COALESCE((to_jsonb(g)->>'hidden')::boolean, false)
+          g.ma AS id, g.duong_dan_tinh AS slug, g.ten AS name, g.bieu_tuong AS icon, g.tong_mau AS tone,
+          COALESCE(to_jsonb(g)->>'mo_ta', '') AS description,
+          COALESCE((to_jsonb(g)->>'vi_tri')::smallint, 0) AS position,
+          COALESCE((to_jsonb(g)->>'noi_bat')::boolean, true) AS featured
+        FROM trovio.nhom_nganh g
+        WHERE NOT COALESCE((to_jsonb(g)->>'da_an')::boolean, false)
         ORDER BY position, name
       `);
 
@@ -541,35 +541,35 @@ function mapUser(row: any): User {
 }
 
 const USER_SELECT = `
-  SELECT u.id, u.email, u.name, u.avatar_url AS "avatarUrl",
-         u.password_hash AS "passwordHash", u.google_id AS "googleId",
-         u.created_at AS "createdAt", u.verified, u.locked,
-         u.lock_until AS "lockUntil", u.disabled,
-         u.failed_attempts AS "failedAttempts", u.session_version AS "sessionVersion",
-         u.email_otp_hash AS "emailOtpHash", u.email_otp_expires AS "emailOtpExpires",
-         u.grad_year AS "gradYear", u.province, u.under16,
-         u.parent_consent AS "parentConsent", u.onboarded,
-         u.last_login_at AS "lastLoginAt",
-         (u.access_role = 'admin') AS admin
-  FROM trovio.users u`;
+  SELECT u.ma AS id, u.email, u.ho_ten AS name, u.anh_dai_dien AS "avatarUrl",
+         u.mat_khau_bam AS "passwordHash", u.ma_google AS "googleId",
+         u.ngay_tao AS "createdAt", u.da_xac_thuc AS verified, u.bi_khoa AS locked,
+         u.khoa_den AS "lockUntil", u.vo_hieu_hoa AS disabled,
+         u.so_lan_sai_mat_khau AS "failedAttempts", u.phien_ban_dang_nhap AS "sessionVersion",
+         u.ma_otp_bam AS "emailOtpHash", u.han_otp AS "emailOtpExpires",
+         u.nam_tot_nghiep AS "gradYear", u.tinh_thanh AS province, u.duoi_16_tuoi AS under16,
+         u.dong_y_phu_huynh AS "parentConsent", u.da_khoi_tao_ho_so AS onboarded,
+         u.lan_dang_nhap_cuoi AS "lastLoginAt",
+         (u.vai_tro_truy_cap = 'admin') AS admin
+  FROM trovio.nguoi_dung u`;
 
 export const postgresUserRepository: UserRepository = {
   async listPage(filter) {
-    const locked = `(u.disabled OR (u.locked AND (u.lock_until IS NULL OR u.lock_until > now())))`;
-    const status = `CASE WHEN ${locked} THEN 'locked' WHEN NOT u.verified THEN 'unverified' ELSE 'active' END`;
-    const normalized = `translate(lower(regexp_replace(normalize(u.name || ' ' || u.email, NFD), U&'[\\0300-\\036F]', '', 'g')), 'đ', 'd')`;
+    const locked = `(u.vo_hieu_hoa OR (u.bi_khoa AND (u.khoa_den IS NULL OR u.khoa_den > now())))`;
+    const status = `CASE WHEN ${locked} THEN 'locked' WHEN NOT u.da_xac_thuc THEN 'unverified' ELSE 'active' END`;
+    const normalized = `translate(lower(regexp_replace(normalize(u.ho_ten || ' ' || u.email, NFD), U&'[\\0300-\\036F]', '', 'g')), 'đ', 'd')`;
     const where = `WHERE ($1='' OR position($1 in ${normalized})>0)
-      AND ($2='' OR u.access_role=$2) AND ($3='' OR (${status})=$3)
-      AND ($4::timestamptz IS NULL OR u.created_at >= $4::timestamptz)`;
+      AND ($2='' OR u.vai_tro_truy_cap=$2) AND ($3='' OR (${status})=$3)
+      AND ($4::timestamptz IS NULL OR u.ngay_tao >= $4::timestamptz)`;
     const values = [filter.q, filter.role, filter.status, filter.since || null];
     const [rows, counts] = await Promise.all([
-      query<any>(`${USER_SELECT} ${where} ORDER BY u.created_at DESC,u.id LIMIT 10 OFFSET $5`, [...values, (filter.page - 1) * 10]),
+      query<any>(`${USER_SELECT} ${where} ORDER BY u.ngay_tao DESC,u.ma LIMIT 10 OFFSET $5`, [...values, (filter.page - 1) * 10]),
       query<{ total: number; all: number; active30: number; newThisMonth: number; locked: number }>(`
-        SELECT (SELECT count(*)::int FROM trovio.users u ${where}) AS total,
+        SELECT (SELECT count(*)::int FROM trovio.nguoi_dung u ${where}) AS total,
         count(*)::int AS all,
-        count(*) FILTER (WHERE u.last_login_at >= now() - interval '30 days')::int AS "active30",
-        count(*) FILTER (WHERE to_char(u.created_at AT TIME ZONE 'UTC','YYYY-MM')=to_char(now() AT TIME ZONE 'UTC','YYYY-MM'))::int AS "newThisMonth",
-        count(*) FILTER (WHERE ${locked})::int AS locked FROM trovio.users u`, values),
+        count(*) FILTER (WHERE u.lan_dang_nhap_cuoi >= now() - interval '30 days')::int AS "active30",
+        count(*) FILTER (WHERE to_char(u.ngay_tao AT TIME ZONE 'UTC','YYYY-MM')=to_char(now() AT TIME ZONE 'UTC','YYYY-MM'))::int AS "newThisMonth",
+        count(*) FILTER (WHERE ${locked})::int AS locked FROM trovio.nguoi_dung u`, values),
     ]);
     const count = counts[0];
     return { rows: rows.map(mapUser), total: count.total, stats: { total: count.all, active30: count.active30, newThisMonth: count.newThisMonth, locked: count.locked } };
@@ -580,30 +580,30 @@ export const postgresUserRepository: UserRepository = {
   },
 
   async findById(id: string): Promise<User | null> {
-    const rows = await query<any>(`${USER_SELECT} WHERE u.id = $1`, [id]);
+    const rows = await query<any>(`${USER_SELECT} WHERE u.ma = $1`, [id]);
     return rows[0] ? mapUser(rows[0]) : null;
   },
 
   async findByGoogleId(googleId: string): Promise<User | null> {
-    const rows = await query<any>(`${USER_SELECT} WHERE u.google_id = $1`, [googleId]);
+    const rows = await query<any>(`${USER_SELECT} WHERE u.ma_google = $1`, [googleId]);
     return rows[0] ? mapUser(rows[0]) : null;
   },
 
   async list(): Promise<User[]> {
-    const rows = await query<any>(`${USER_SELECT} ORDER BY u.created_at DESC`);
+    const rows = await query<any>(`${USER_SELECT} ORDER BY u.ngay_tao DESC`);
     return rows.map(mapUser);
   },
 
   async create(input: Omit<User, "id" | "createdAt">): Promise<User> {
     const { randomUUID } = await import("node:crypto");
     const id = `u-${randomUUID()}`;
-    const rows = await query<any>(`
-      INSERT INTO trovio.users (
-        id, email, name, avatar_url, password_hash, google_id, verified, locked,
-        lock_until, disabled, failed_attempts, session_version,
-        email_otp_hash, email_otp_expires, access_role,
-        grad_year, province, under16, parent_consent, onboarded,
-        last_login_at
+    await query<any>(`
+      INSERT INTO trovio.nguoi_dung (
+        ma, email, ho_ten, anh_dai_dien, mat_khau_bam, ma_google, da_xac_thuc, bi_khoa,
+        khoa_den, vo_hieu_hoa, so_lan_sai_mat_khau, phien_ban_dang_nhap,
+        ma_otp_bam, han_otp, vai_tro_truy_cap,
+        nam_tot_nghiep, tinh_thanh, duoi_16_tuoi, dong_y_phu_huynh, da_khoi_tao_ho_so,
+        lan_dang_nhap_cuoi
       ) VALUES (
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21
       )
@@ -626,18 +626,18 @@ export const postgresUserRepository: UserRepository = {
 
     const merged: User = { ...existing, ...patch };
     await query(`
-      UPDATE trovio.users
+      UPDATE trovio.nguoi_dung
       SET 
         email = $2,
-        password_hash = $3,
-        name = $4, avatar_url = $5, access_role = $6, locked = $7,
-        lock_until = $8, disabled = $9, google_id = $10,
-        verified = $11, failed_attempts = $12, session_version = $13,
-        email_otp_hash = $14, email_otp_expires = $15,
-        grad_year = $16, province = $17, under16 = $18,
-        parent_consent = $19, onboarded = $20,
-        last_login_at = $21
-      WHERE id = $1
+        mat_khau_bam = $3,
+        ho_ten = $4, anh_dai_dien = $5, vai_tro_truy_cap = $6, bi_khoa = $7,
+        khoa_den = $8, vo_hieu_hoa = $9, ma_google = $10,
+        da_xac_thuc = $11, so_lan_sai_mat_khau = $12, phien_ban_dang_nhap = $13,
+        ma_otp_bam = $14, han_otp = $15,
+        nam_tot_nghiep = $16, tinh_thanh = $17, duoi_16_tuoi = $18,
+        dong_y_phu_huynh = $19, da_khoi_tao_ho_so = $20,
+        lan_dang_nhap_cuoi = $21
+      WHERE ma = $1
     `, [
       id, merged.email.toLowerCase(), merged.passwordHash, merged.name, merged.avatarUrl, merged.admin === true ? "admin" : "user",
       merged.locked, merged.lockUntil ?? null, merged.disabled ?? false, merged.googleId, merged.verified,
@@ -650,37 +650,37 @@ export const postgresUserRepository: UserRepository = {
 
   async recordFailedLogin(id) {
     const [row] = await query<{ failedAttempts: number; locked: boolean; lockUntil: Date | null }>(`
-      UPDATE trovio.users SET
-        failed_attempts = LEAST(failed_attempts + 1, 5),
-        locked = failed_attempts + 1 >= 3,
-        lock_until = CASE
-          WHEN failed_attempts + 1 >= 5 THEN NULL
-          WHEN failed_attempts + 1 >= 3 THEN now() + interval '30 minutes'
+      UPDATE trovio.nguoi_dung SET
+        so_lan_sai_mat_khau = LEAST(so_lan_sai_mat_khau + 1, 5),
+        bi_khoa = so_lan_sai_mat_khau + 1 >= 3,
+        khoa_den = CASE
+          WHEN so_lan_sai_mat_khau + 1 >= 5 THEN NULL
+          WHEN so_lan_sai_mat_khau + 1 >= 3 THEN now() + interval '30 minutes'
           ELSE NULL END,
-        session_version = session_version + CASE WHEN failed_attempts + 1 >= 3 THEN 1 ELSE 0 END
-      WHERE id = $1 AND NOT disabled
-        AND (NOT locked OR lock_until <= now())
-        AND failed_attempts < 5
-      RETURNING failed_attempts AS "failedAttempts", locked, lock_until AS "lockUntil"`, [id]);
+        phien_ban_dang_nhap = phien_ban_dang_nhap + CASE WHEN so_lan_sai_mat_khau + 1 >= 3 THEN 1 ELSE 0 END
+      WHERE ma = $1 AND NOT vo_hieu_hoa
+        AND (NOT bi_khoa OR khoa_den <= now())
+        AND so_lan_sai_mat_khau < 5
+      RETURNING so_lan_sai_mat_khau AS "failedAttempts", bi_khoa AS locked, khoa_den AS "lockUntil"`, [id]);
     return row ? { failedAttempts: row.failedAttempts, locked: row.locked, lockUntil: row.lockUntil ? new Date(row.lockUntil).toISOString() : null } : null;
   },
 
   async clearFailedLogin(id) {
-    const [row] = await query<{ id: string }>(`
-      UPDATE trovio.users SET locked=false, lock_until=NULL
-      WHERE id=$1 AND NOT disabled AND failed_attempts < 5
-        AND (NOT locked OR lock_until <= now())
-      RETURNING id`, [id]);
+    const [row] = await query<{ ma: string }>(`
+      UPDATE trovio.nguoi_dung SET bi_khoa=false, khoa_den=NULL
+      WHERE ma=$1 AND NOT vo_hieu_hoa AND so_lan_sai_mat_khau < 5
+        AND (NOT bi_khoa OR khoa_den <= now())
+      RETURNING ma`, [id]);
     return row ? this.findById(id) : null;
   },
 
   async delete(id: string): Promise<boolean> {
     return withTransaction(async (client) => {
       await client.query(
-        `DELETE FROM trovio.app_documents WHERE owner_id = $1 OR (collection = 'user-data' AND id = $1)`,
+        `DELETE FROM trovio.tai_lieu_ung_dung WHERE ma_chu_so_huu = $1 OR (bo_suu_tap = 'user-data' AND ma = $1)`,
         [id],
       );
-      const result = await client.query(`DELETE FROM trovio.users WHERE id = $1 RETURNING id`, [id]);
+      const result = await client.query(`DELETE FROM trovio.nguoi_dung WHERE ma = $1 RETURNING ma`, [id]);
       return result.rows.length > 0;
     });
   },

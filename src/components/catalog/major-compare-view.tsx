@@ -1,162 +1,257 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { Fragment, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  LuArrowLeft,
   LuArrowLeftRight,
+  LuArrowRight,
   LuBookOpen,
-  LuBriefcase,
+  LuBookmark,
   LuBuilding2,
   LuCheck,
-  LuClock,
-  LuCoins,
+  LuChevronDown,
+  LuChevronUp,
+  LuCircleHelp,
   LuExternalLink,
   LuEye,
-  LuGraduationCap,
   LuHeart,
-  LuHistory,
-  LuLayers,
+  LuInfo,
+  LuMapPin,
   LuPlus,
+  LuRefreshCw,
+  LuRotateCcw,
   LuSearch,
-  LuSparkles,
-  LuTarget,
+  LuShare2,
+  LuSlidersHorizontal,
   LuTrash2,
-  LuTrendingUp,
+  LuTriangleAlert,
   LuX,
 } from "react-icons/lu";
-import type { Combo, Major, MajorGroup, RiasecType, Subject } from "@/domain/types";
-import { formatNumber, formatScore, formatTuition, hasTuitionData } from "@/lib/format";
-import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import type { Major, MajorGroup, Region } from "@/domain/types";
+import { DATA_STATUS_META } from "@/domain/school-comparison";
 import {
-  COMPARE_TONES,
-  CompareGroupHeaderRow,
-  formatDurationRange,
-  ScoreRangeBar,
-} from "@/components/compare/compare-primitives";
+  MAJOR_COMPARISON_GROUPS,
+  MAJOR_CRITERIA_REGISTRY,
+  type ComparisonCell,
+  type DataVerificationStatus,
+  type MajorComparisonGroupId,
+} from "@/domain/major-comparison";
+import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
+import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
+import { normalizeVi } from "@/lib/text";
 import { GroupIcon } from "@/components/ui/group-icon";
+import { SchoolLogo } from "@/components/school/school-logo";
+import { COMPARE_TONES } from "@/components/compare/compare-primitives";
 import { useModal } from "@/components/ui/use-modal";
+import { MAX_COMPARE } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
+import { MajorCompareCharts } from "./major-compare-charts";
+import { MajorAiInsightPanel } from "./major-ai-insight-panel";
 import { useMajorCompare } from "./use-major-compare";
 
 export interface MajorCompareViewProps {
   initialMajors: Major[];
   groups: MajorGroup[];
-  combos: Combo[];
-  subjects: Subject[];
 }
 
-const RIASEC_LABELS: Record<RiasecType, string> = {
-  R: "R · Thực tế kỹ thuật",
-  I: "I · Nghiên cứu phân tích",
-  A: "A · Sáng tạo nghệ thuật",
-  S: "S · Xã hội cộng đồng",
-  E: "E · Quản trị kinh doanh",
-  C: "C · Nghiệp vụ quy trình",
+const STATUS_BADGE_CLASSES: Record<DataVerificationStatus, string> = {
+  verified: "border-[#BBE5C3] bg-[#E8FAE8] text-[#1D6320]",
+  unverified: "border-amber-200 bg-amber-50 text-amber-800",
+  estimated: "border-sky-200 bg-sky-50 text-sky-800",
+  projected: "border-sky-200 bg-sky-50 text-sky-800",
+  needs_update: "border-amber-200 bg-amber-50 text-amber-800",
+  unpublished: "border-slate-200 bg-slate-100 text-slate-600",
+  no_data: "border-slate-200 bg-slate-100 text-slate-600",
+  not_applicable: "border-slate-200 bg-slate-50 text-slate-500",
 };
 
-export function MajorCompareView({ initialMajors, groups, combos, subjects }: MajorCompareViewProps) {
+function MajorCellBadge({ cell }: { cell: ComparisonCell }) {
+  if (!cell.evaluationLabel) return null;
+  if (cell.evaluation === "overlapping") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10.5px] font-bold text-sky-800">
+        {cell.evaluationLabel}
+      </span>
+    );
+  }
+  if (cell.evaluation === "equivalent") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+        {cell.evaluationLabel}
+      </span>
+    );
+  }
+  return null;
+}
+
+const INITIAL_SCHOOLS_PER_COL = 6;
+
+export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProps) {
   const searchInputId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
-  const store = useTrovio();
+
   const [diffOnly, setDiffOnly] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<MajorComparisonGroupId | "all">("all");
+  const [hiddenCriteria, setHiddenCriteria] = useState<string[]>([]);
+  const [criteriaMenuOpen, setCriteriaMenuOpen] = useState(false);
+  const [openTooltipCode, setOpenTooltipCode] = useState<string | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    for (const g of MAJOR_COMPARISON_GROUPS) {
+      initial[g.id] = !g.defaultExpanded;
+    }
+    return initial;
+  });
+
+  // Bộ lọc xem trung lập danh sách trường đào tạo (Nhóm 11)
+  const [schoolRegionFilter, setSchoolRegionFilter] = useState<Region | "all">("all");
+  const [schoolQuery, setSchoolQuery] = useState("");
+  const [expandedSchoolsByMajor, setExpandedSchoolsByMajor] = useState<Record<string, boolean>>({});
 
   const {
     selectedIds,
-    items,
+    report,
     loading,
+    error,
+    retryLoad,
+    aiInsight,
+    aiLoading,
+    aiError,
+    retryAi,
     searchQuery,
     setSearchQuery,
     searchGroupId,
     setSearchGroupId,
     searchResults,
-    groupMap,
-    isAddOpen,
-    setIsAddOpen,
-    handleAddMajor,
+    pickerMode,
+    openAddPicker,
+    openReplacePicker,
+    closePicker,
+    handlePickMajor,
     handleRemoveMajor,
-    handleClearAll,
+    handleMoveMajor,
     handleToggleFavorite,
+    handleClearAll,
+    handleRemoveMissingIds,
+    handleSaveComparison,
+    handleShareComparison,
+    savedMajorComparisons,
+    handleRestoreSavedComparison,
+    deleteSavedMajorComparison,
     isInterestedMajor,
     hydrated,
-  } = useMajorCompare({ initialMajors, groups });
+  } = useMajorCompare({ initialMajors });
 
-  useModal(modalRef, isAddOpen, () => setIsAddOpen(false));
+  useModal(modalRef, pickerMode !== null, closePicker);
 
-  const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s.name])), [subjects]);
-  const comboMap = useMemo(() => new Map(combos.map((c) => [c.code, c])), [combos]);
+  const majorLookup = useMemo(() => new Map(initialMajors.map((m) => [m.id, m])), [initialMajors]);
+  const groupLookup = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
 
-  const userProfile = hydrated ? store.profile : null;
-  const userThptScore =
-    userProfile && (!userProfile.method || userProfile.method === "thpt") && userProfile.admission?.total > 0
-      ? userProfile.admission.total
-      : null;
-  const userRiasecTop = hydrated && store.riasec && !store.riasec.isFlatProfile ? store.riasec.code : null;
+  const hiddenSet = useMemo(() => new Set(hiddenCriteria), [hiddenCriteria]);
+  const toggleCriterionVisibility = (code: string) => {
+    setHiddenCriteria((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));
+  };
 
-  // Tóm tắt 5 giây giữa các ngành
-  const insights = useMemo(() => {
-    if (items.length < 2) return null;
-    const mostSchools = [...items].sort((a, b) => b.schoolCount - a.schoolCount)[0];
-    const withCutoff = items.filter((i) => i.cutoffMin != null);
-    const widestEntry = withCutoff.length ? [...withCutoff].sort((a, b) => a.cutoffMin! - b.cutoffMin!)[0] : null;
-    const withTuition = items.filter((i) => hasTuitionData(i.tuitionMin, i.tuitionMax));
-    const lowestTuition = withTuition.length ? [...withTuition].sort((a, b) => a.tuitionMin - b.tuitionMin)[0] : null;
+  const toggleGroupCollapsed = (groupId: MajorComparisonGroupId) => {
+    setCollapsedGroups((cur) => ({ ...cur, [groupId]: !cur[groupId] }));
+  };
 
-    return {
-      mostSchoolsId: mostSchools?.schoolCount > 0 ? mostSchools.major.id : null,
-      mostSchools,
-      widestEntryId: widestEntry?.major.id ?? null,
-      widestEntry,
-      lowestTuitionId: lowestTuition?.major.id ?? null,
-      lowestTuition,
-    };
-  }, [items]);
+  const allCollapsed = useMemo(
+    () => MAJOR_COMPARISON_GROUPS.every((g) => Boolean(collapsedGroups[g.id])),
+    [collapsedGroups],
+  );
 
-  const diffFlags = useMemo(() => {
-    return {
-      thpt: new Set(items.map((i) => `${i.cutoffMin ?? ""}_${i.cutoffMax ?? ""}`)).size > 1,
-      hocba: new Set(items.map((i) => `${i.hocbaMin ?? ""}_${i.hocbaMax ?? ""}`)).size > 1,
-      combos: new Set(items.map((i) => i.combos.slice(0, 5).join(","))).size > 1,
-      methods: new Set(items.map((i) => i.methods.join(","))).size > 1,
-      tuition: new Set(items.map((i) => `${i.tuitionMin}_${i.tuitionMax}`)).size > 1,
-      durationAndSystem:
-        new Set(items.map((i) => `${i.durationMin ?? ""}_${i.durationMax ?? ""}_${i.trainingTypes.join(",")}`)).size > 1,
-      scale: new Set(items.map((i) => `${i.schoolCount}_${i.publicSchoolCount}_${i.programCount}`)).size > 1,
-      group: new Set(items.map((i) => i.group.id)).size > 1,
-      riasec: new Set(items.map((i) => i.major.riasec.join(","))).size > 1,
-      careers: new Set(items.map((i) => i.careers.join(","))).size > 1,
-    };
-  }, [items]);
+  const toggleExpandCollapseAll = () => {
+    const nextVal = !allCollapsed;
+    const next: Record<string, boolean> = {};
+    for (const g of MAJOR_COMPARISON_GROUPS) next[g.id] = nextVal;
+    setCollapsedGroups(next);
+  };
+
+  const handleSelectGroup = (gid: MajorComparisonGroupId | "all") => {
+    setSelectedGroup(gid);
+    if (gid !== "all") {
+      setCollapsedGroups((cur) => ({ ...cur, [gid]: false }));
+    }
+  };
+
+  const visibleGroupsWithRows = useMemo(() => {
+    if (!report) return [];
+    const groupsToShow =
+      selectedGroup === "all"
+        ? report.groups
+        : report.groups.filter((g) => g.id === selectedGroup);
+
+    return groupsToShow
+      .map((group) => {
+        const groupRows = report.rows.filter(
+          (r) =>
+            r.config.groupId === group.id &&
+            !hiddenSet.has(r.config.code) &&
+            (!diffOnly || r.hasDifference),
+        );
+        return { group, rows: groupRows };
+      })
+      .filter((entry) => entry.rows.length > 0);
+  }, [report, selectedGroup, hiddenSet, diffOnly]);
+
+  const totalVisibleRows = useMemo(
+    () => visibleGroupsWithRows.reduce((sum, g) => sum + g.rows.length, 0),
+    [visibleGroupsWithRows],
+  );
+
+  const activeMajors = report?.majors ?? [];
+  const hasComparablePair = activeMajors.length >= 2;
+  const showTrainingSchoolsDirectory =
+    hasComparablePair && (selectedGroup === "all" || selectedGroup === "training_schools");
+
+  const normalizedSchoolQuery = normalizeVi(schoolQuery.trim()).toLowerCase();
 
   return (
     <div className="space-y-6">
-      {/* 1. Khay 4 ô chọn ngành trực quan */}
-      <div className="rounded-3xl border border-[#CFDFE2] bg-white p-5 shadow-xs sm:p-6">
+      {/* ================================================================== */}
+      {/* 1. KHU VỰC LỰA CHỌN 2–4 NGÀNH HỌC (THÊM / ĐỔI / ĐỔI THỨ TỰ / XOÁ) */}
+      {/* ================================================================== */}
+      <section
+        aria-label="Khu vực lựa chọn ngành học để so sánh"
+        className="rounded-3xl border border-[#CFDFE2] bg-white p-5 shadow-xs sm:p-6"
+      >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#287E29]">
-              <LuArrowLeftRight className="size-3.5" aria-hidden />
-              <span>
-                Đang chọn {selectedIds.length}/{MAX_COMPARE} ngành đào tạo
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#1D6320]">
+                <LuArrowLeftRight className="size-3.5" aria-hidden />
+                <span>
+                  Đang chọn {selectedIds.length}/{MAX_COMPARE} ngành đào tạo
+                </span>
               </span>
+              {selectedIds.length >= MAX_COMPARE && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                  <LuInfo className="size-3.5" aria-hidden />
+                  Đã đạt giới hạn tối đa 4 ngành
+                </span>
+              )}
             </div>
-            <h1 className="mt-2 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
-              Chọn từ 2 đến 4 ngành học để đặt lên bàn cân
-            </h1>
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
+              So sánh ngành học trên 11 nhóm tiêu chí chuẩn hướng nghiệp
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+              Đặt song song 2–4 ngành để hiểu rõ nội dung học tập, cơ hội việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành (không cần đăng nhập, không cần làm bài trắc nghiệm trước).
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {selectedIds.length < MAX_COMPARE && (
               <button
                 type="button"
-                onClick={() => setIsAddOpen(true)}
+                onClick={openAddPicker}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-4 py-2.5 text-sm font-extrabold text-[#073A3B] shadow-2xs transition-colors hover:bg-[#96D962]"
               >
                 <LuPlus className="size-4" aria-hidden />
-                <span>Thêm ngành học</span>
+                <span>Thêm ngành</span>
               </button>
             )}
-
             {selectedIds.length > 0 && (
               <button
                 type="button"
@@ -164,738 +259,944 @@ export function MajorCompareView({ initialMajors, groups, combos, subjects }: Ma
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
               >
                 <LuTrash2 className="size-3.5" aria-hidden />
-                <span>Xoá tất cả</span>
+                <span>Đặt lại</span>
               </button>
             )}
           </div>
         </div>
 
+        {/* 4 Ô NGÀNH ĐANG CHỌN */}
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((item, idx) => {
+          {selectedIds.map((id, idx) => {
+            const col = activeMajors.find((m) => m.id === id);
+            const fallbackMajor = majorLookup.get(id);
+            const groupObj =
+              (col && groupLookup.get(col.groupId)) ||
+              (fallbackMajor && groupLookup.get(fallbackMajor.groupId));
+            const name = col?.name ?? fallbackMajor?.name ?? id;
+            const enName = col?.englishName ?? (fallbackMajor ? resolveMajorEnglishName(fallbackMajor) : null);
+            const code = col?.code ?? fallbackMajor?.code ?? "";
+            const groupName = col?.groupName ?? groupObj?.name ?? "Ngành đại học";
             const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
-            const saved = hydrated && isInterestedMajor(item.major.id);
+            const saved = hydrated && isInterestedMajor(id);
+
             return (
               <div
-                key={item.major.id}
+                key={id}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-2xl border p-3.5 transition-all",
+                  "flex flex-col justify-between rounded-2xl border p-3.5 transition-all",
                   tone.chip,
                   tone.header,
                 )}
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white bg-white p-1 shadow-2xs">
-                  <GroupIcon group={item.group} className="size-9 rounded-lg" />
-                </span>
-                <div className="min-w-0 flex-1 pr-10">
-                  <span className={cn("inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px] uppercase", tone.badge)}>
-                    Mã {item.major.code}
-                  </span>
-                  <h3 className="mt-1 line-clamp-1 text-sm font-extrabold text-[#073A3B]" title={item.major.name}>
-                    {item.major.name}
-                  </h3>
-                  <p className="truncate text-xs text-slate-600">{item.group.name}</p>
+                <div className="flex items-start gap-3">
+                  {groupObj ? (
+                    <GroupIcon group={groupObj} className="size-11 rounded-xl bg-white/90" />
+                  ) : (
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-bold text-[#0F4F50]">
+                      <LuBookOpen className="size-5" aria-hidden />
+                    </span>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                      {code ? (
+                        <span className={cn("inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px]", tone.badge)}>
+                          {code}
+                        </span>
+                      ) : null}
+                      <span className="truncate rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-[#0F4F50]">
+                        {groupName}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 line-clamp-1 text-sm font-extrabold text-[#073A3B]" title={name}>
+                      {name}
+                    </h3>
+                    <p className="truncate text-[11px] text-slate-600" title={enName ?? undefined}>
+                      {enName || (col ? `${col.trainingSchoolCount} trường đào tạo trên hệ thống` : "Đang tải hồ sơ…")}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="absolute top-2.5 right-2 flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleFavorite(item.major.id, item.major.name)}
-                    aria-label={saved ? "Bỏ lưu ngành" : "Lưu ngành"}
-                    className={cn(
-                      "cursor-pointer rounded-lg p-1 transition-colors",
-                      saved ? "text-rose-500" : "text-slate-400 hover:text-rose-500",
-                    )}
-                  >
-                    <LuHeart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveMajor(item.major.id, item.major.name)}
-                    aria-label={`Bỏ ${item.major.name}`}
-                    className="cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-white hover:text-slate-800"
-                  >
-                    <LuX className="size-3.5" aria-hidden />
-                  </button>
+                {/* Thanh thao tác từng ngành: Đổi thứ tự, Thay thế, Quan tâm, Xoá */}
+                <div className="mt-3 flex items-center justify-between gap-1 border-t border-black/5 pt-2.5">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => handleMoveMajor(idx, -1)}
+                      aria-label={`Chuyển ngành ${name} sang trái`}
+                      title="Chuyển sang trái"
+                      className="cursor-pointer rounded-lg border border-black/10 bg-white/90 p-1 text-slate-600 transition-colors hover:bg-white hover:text-[#073A3B] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <LuArrowLeft className="size-3.5" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === selectedIds.length - 1}
+                      onClick={() => handleMoveMajor(idx, 1)}
+                      aria-label={`Chuyển ngành ${name} sang phải`}
+                      title="Chuyển sang phải"
+                      className="cursor-pointer rounded-lg border border-black/10 bg-white/90 p-1 text-slate-600 transition-colors hover:bg-white hover:text-[#073A3B] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <LuArrowRight className="size-3.5" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openReplacePicker(id, name)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/90 px-2 py-1 text-[11px] font-bold text-[#073A3B] transition-colors hover:bg-white"
+                    >
+                      <LuRefreshCw className="size-3" aria-hidden />
+                      <span>Đổi</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleFavorite(id, name)}
+                      aria-label={saved ? `Bỏ lưu ngành ${name}` : `Lưu ngành ${name}`}
+                      className={cn(
+                        "cursor-pointer rounded-lg p-1 transition-colors",
+                        saved ? "text-rose-500" : "text-slate-400 hover:bg-white hover:text-rose-500",
+                      )}
+                    >
+                      <LuHeart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveMajor(id, name)}
+                      aria-label={`Bỏ ngành ${name} khỏi so sánh`}
+                      className="cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-white hover:text-rose-600"
+                    >
+                      <LuX className="size-3.5" aria-hidden />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
           })}
 
-          {Array.from({ length: Math.max(0, MAX_COMPARE - items.length) }).map((_, i) => (
+          {Array.from({ length: Math.max(0, MAX_COMPARE - selectedIds.length) }).map((_, i) => (
             <button
-              key={`empty-${i}`}
+              key={`empty-major-slot-${i}`}
               type="button"
-              onClick={() => setIsAddOpen(true)}
-              className="flex min-h-[84px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-paper-50/60 p-4 text-xs font-bold text-slate-500 transition-colors hover:border-[#57D061] hover:bg-[#F7FFF0] hover:text-[#073A3B]"
+              onClick={openAddPicker}
+              className="flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-200 bg-paper-50/60 p-4 text-xs font-bold text-slate-500 transition-colors hover:border-[#57D061] hover:bg-[#F7FFF0] hover:text-[#073A3B]"
             >
-              <LuPlus className="size-4" aria-hidden />
-              <span>Chọn thêm ngành</span>
+              <LuPlus className="size-4.5" aria-hidden />
+              <span>Thêm ngành thứ {selectedIds.length + i + 1}</span>
             </button>
           ))}
         </div>
-      </div>
 
-      {/* 2. Trạng thái đang tải / chưa đủ 2 ngành / ma trận đối chiếu */}
-      {loading ? (
-        <div className="space-y-4">
-          <div className="h-28 animate-pulse rounded-3xl bg-slate-100" />
-          <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+        {/* CÁC BỘ SO SÁNH NGÀNH ĐÃ LƯU CỤC BỘ (KHÔNG CẦN ĐĂNG NHẬP) */}
+        {hydrated && savedMajorComparisons.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5 text-xs">
+            <span className="inline-flex items-center gap-1 font-bold text-slate-500">
+              <LuBookmark className="size-3.5 text-[#287E29]" aria-hidden />
+              Đã lưu:
+            </span>
+            {savedMajorComparisons.slice(0, 5).map((entry) => (
+              <span
+                key={entry.key}
+                className="inline-flex items-center gap-1 rounded-full border border-[#CFDFE2] bg-[#F8FBFC] py-0.5 pr-1.5 pl-2.5 font-semibold text-[#073A3B]"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleRestoreSavedComparison(entry.ids)}
+                  className="cursor-pointer hover:text-[#287E29] hover:underline"
+                >
+                  {entry.labels.join(" vs ")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteSavedMajorComparison(entry.key)}
+                  aria-label="Xoá bộ so sánh ngành đã lưu"
+                  className="cursor-pointer rounded-full p-0.5 text-slate-400 hover:bg-white hover:text-rose-600"
+                >
+                  <LuX className="size-3" aria-hidden />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* CẢNH BÁO MÃ NGÀNH KHÔNG TỒN TẠI TRONG LIÊN KẾT CHIA SẺ */}
+      {report && report.missingIds.length > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"
+        >
+          <div className="flex items-start gap-2">
+            <LuTriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+            <p>
+              Một số mã ngành không còn tồn tại trong hệ thống (<strong>{report.missingIds.join(", ")}</strong>) đã được loại khỏi bảng đối chiếu.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleRemoveMissingIds}
+            className="cursor-pointer rounded-lg border border-amber-300 bg-white px-3 py-1 font-bold text-amber-900 hover:bg-amber-100"
+          >
+            Dọn sạch mã lỗi
+          </button>
         </div>
-      ) : items.length < 2 ? (
-        <div className="rounded-3xl border border-[#CFDFE2] bg-white p-10 text-center">
-          <LuGraduationCap className="mx-auto size-12 text-slate-300" aria-hidden />
+      )}
+
+      {/* ================================================================== */}
+      {/* 2. CÁC TRẠNG THÁI: LỖI MẠNG / ĐANG TẢI / CHƯA ĐỦ 2 NGÀNH / HOẠT ĐỘNG */}
+      {/* ================================================================== */}
+      {error ? (
+        <div role="alert" className="rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs">
+          <LuTriangleAlert className="mx-auto size-10 text-rose-500" aria-hidden />
+          <h3 className="mt-3 text-base font-extrabold text-slate-900">Không thể tải dữ liệu so sánh ngành</h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">{error}</p>
+          <button
+            type="button"
+            onClick={retryLoad}
+            className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0F4F50]"
+          >
+            <LuRefreshCw className="size-4" aria-hidden />
+            <span>Thử tải lại</span>
+          </button>
+        </div>
+      ) : loading ? (
+        <div className="space-y-4" role="status" aria-live="polite">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
+            <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
+            <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
+          </div>
+          <div className="h-[420px] animate-pulse rounded-3xl bg-slate-100" />
+        </div>
+      ) : !hasComparablePair ? (
+        <div className="rounded-3xl border border-[#CFDFE2] bg-white p-10 text-center shadow-xs">
+          <LuBookOpen className="mx-auto size-12 text-slate-300" aria-hidden />
           <h3 className="mt-3 text-lg font-extrabold text-[#073A3B]">
-            {items.length === 0
-              ? "Chưa có ngành học nào trên bàn cân"
-              : "Chọn thêm ít nhất 1 ngành nữa để bắt đầu đối chiếu"}
+            {activeMajors.length === 0
+              ? "Chưa chọn ngành học nào để so sánh"
+              : `Đã chọn ngành ${activeMajors[0].name} — hãy chọn thêm ít nhất 1 ngành nữa`}
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">
-            Đặt từ 2 đến 4 ngành cạnh nhau để so điểm chuẩn đầu vào, học phí toàn khoá, thời gian học, vị trí việc làm sau tốt nghiệp và các trường đại học mở ngành.
+          <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500">
+            Chọn từ 2 đến 4 ngành đào tạo để đặt song song nội dung học, việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onClick={() => setIsAddOpen(true)}
+              onClick={openAddPicker}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#57D061] px-5 py-2.5 text-sm font-extrabold text-[#073A3B] hover:bg-[#96D962]"
             >
               <LuPlus className="size-4" aria-hidden />
-              <span>Chọn ngành để so sánh</span>
+              <span>{activeMajors.length === 0 ? "Chọn ngành học" : "Chọn ngành thứ 2"}</span>
             </button>
             <Link
               href="/nganh"
               className="inline-flex items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-5 py-2.5 text-sm font-bold text-[#073A3B] hover:bg-[#F3F9FA]"
             >
-              Mở danh mục Tìm ngành
+              Mở trang Tìm ngành
             </Link>
           </div>
         </div>
       ) : (
         <div className="space-y-6">
-          {/* TÓM TẮT NHANH 5 GIÂY */}
-          {insights && (
-            <section aria-label="Tóm tắt điểm nổi bật" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {insights.widestEntry && (
-                <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-sky-700 uppercase">
-                    <LuTrendingUp className="size-4 shrink-0" aria-hidden />
-                    <span>Ngưỡng điểm vào dễ tiếp cận nhất</span>
+          {/* 2.1. TÓM TẮT KHÁCH QUAN TỪ MAJOR COMPARISON ENGINE (TRUNG LẬP 100%) */}
+          {report!.highlights.length > 0 && (
+            <section aria-label="Điểm nổi bật khách quan giữa các ngành" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {report!.highlights.map((h) => (
+                <div
+                  key={h.key}
+                  className={cn(
+                    "rounded-2xl border bg-white p-4 shadow-2xs",
+                    h.tone === "emerald"
+                      ? "border-[#BBE5C3]"
+                      : h.tone === "amber"
+                        ? "border-amber-200"
+                        : h.tone === "sky"
+                          ? "border-sky-200"
+                          : "border-[#CFDFE2]",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold tracking-wide text-[#0F4F50] uppercase">
+                      {h.title}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[10px] font-bold",
+                        STATUS_BADGE_CLASSES[h.status],
+                      )}
+                    >
+                      {DATA_STATUS_META[h.status].shortLabel}
+                    </span>
                   </div>
-                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">{insights.widestEntry.major.name}</p>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    Điểm chuẩn khởi điểm từ{" "}
-                    <strong className="text-[#073A3B]">{formatScore(insights.widestEntry.cutoffMin!)} điểm</strong> (thang 30).
-                  </p>
+                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">{h.headline}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{h.detail}</p>
                 </div>
-              )}
-
-              {insights.lowestTuition && (
-                <div className="rounded-2xl border border-[#BBE5C3] bg-white p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-[#287E29] uppercase">
-                    <LuCoins className="size-4 shrink-0" aria-hidden />
-                    <span>Học phí khởi điểm mềm nhất</span>
-                  </div>
-                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">{insights.lowestTuition.major.name}</p>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    Mức học phí bắt đầu từ{" "}
-                    <strong className="text-[#073A3B]">
-                      {formatTuition(insights.lowestTuition.tuitionMin, insights.lowestTuition.tuitionMin)}
-                    </strong>
-                    /năm.
-                  </p>
-                </div>
-              )}
-
-              {insights.mostSchoolsId && (
-                <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-extrabold tracking-wide text-amber-700 uppercase">
-                    <LuBuilding2 className="size-4 shrink-0" aria-hidden />
-                    <span>Rộng cửa chọn trường nhất</span>
-                  </div>
-                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">{insights.mostSchools.major.name}</p>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    Mở đào tạo tại <strong className="text-[#073A3B]">{insights.mostSchools.schoolCount} trường</strong> ({insights.mostSchools.publicSchoolCount} công lập).
-                  </p>
-                </div>
-              )}
+              ))}
             </section>
           )}
 
-          {/* BẢNG ĐỐI CHIẾU 3 NHÓM TIÊU CHÍ CHUẨN QUYẾT ĐỊNH CHỌN NGÀNH */}
-          <div className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-4 sm:px-6">
-              <div>
-                <h3 className="text-base font-extrabold text-[#073A3B] sm:text-lg">
-                  Bảng đối chiếu chuyên sâu ({items.length} ngành)
-                </h3>
-                <p className="mt-0.5 text-xs text-[#486668]">
-                  Chia theo 3 góc nhìn: <strong>Đầu vào &amp; Tổ hợp môn</strong> · <strong>Học phí, Thời gian &amp; Quy mô trường</strong> · <strong>Việc làm đầu ra &amp; Tính cách</strong>.
-                  {userThptScore != null && (
-                    <span className="ml-1.5 font-bold text-[#D94A14]">
-                      (Vạch cam hiển thị điểm của bạn: {userThptScore.toFixed(2)})
-                    </span>
+          {/* 2.2. THANH ĐIỀU KHIỂN: CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, THU GỌN, LƯU, CHIA SẺ & 11 NHÓM */}
+          <section
+            aria-label="Thanh điều khiển bộ lọc so sánh ngành"
+            className="rounded-3xl border border-[#CFDFE2] bg-white p-4 shadow-xs sm:p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDiffOnly((v) => !v)}
+                  aria-pressed={diffOnly}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
+                    diffOnly
+                      ? "border-[#41A336] bg-[#E8FAE8] text-[#073A3B]"
+                      : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-slate-50",
                   )}
-                </p>
+                >
+                  <LuEye className="size-3.5 text-[#287E29]" aria-hidden />
+                  <span>{diffOnly ? "Đang lọc: Chỉ sự khác biệt" : "Chỉ hiển thị sự khác biệt"}</span>
+                </button>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setCriteriaMenuOpen((v) => !v)}
+                    aria-expanded={criteriaMenuOpen}
+                    className={cn(
+                      "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
+                      hiddenCriteria.length > 0
+                        ? "border-amber-300 bg-amber-50 text-amber-900"
+                        : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-slate-50",
+                    )}
+                  >
+                    <LuSlidersHorizontal className="size-3.5" aria-hidden />
+                    <span>
+                      Ẩn / hiện tiêu chí
+                      {hiddenCriteria.length > 0 ? ` (đang ẩn ${hiddenCriteria.length})` : ""}
+                    </span>
+                  </button>
+
+                  {criteriaMenuOpen && (
+                    <div className="absolute top-full left-0 z-40 mt-2 w-80 max-w-[90vw] rounded-2xl border border-[#CFDFE2] bg-white p-3 shadow-xl">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span className="text-xs font-extrabold text-[#073A3B]">Tuỳ chọn tiêu chí hiển thị</span>
+                        <div className="flex items-center gap-2">
+                          {hiddenCriteria.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setHiddenCriteria([])}
+                              className="cursor-pointer text-[11px] font-bold text-[#287E29] hover:underline"
+                            >
+                              Hiện tất cả
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setCriteriaMenuOpen(false)}
+                            aria-label="Đóng danh sách tiêu chí"
+                            className="cursor-pointer rounded p-0.5 text-slate-400 hover:text-slate-700"
+                          >
+                            <LuX className="size-4" aria-hidden />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-2 max-h-64 space-y-1 overflow-y-auto pr-1">
+                        {MAJOR_CRITERIA_REGISTRY.map((c) => {
+                          const visible = !hiddenSet.has(c.code);
+                          return (
+                            <label
+                              key={c.code}
+                              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={visible}
+                                onChange={() => toggleCriterionVisibility(c.code)}
+                                className="size-3.5 rounded border-slate-300 accent-[#073A3B]"
+                              />
+                              <span className="truncate">{c.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleExpandCollapseAll}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  {allCollapsed ? <LuChevronDown className="size-3.5" aria-hidden /> : <LuChevronUp className="size-3.5" aria-hidden />}
+                  <span>{allCollapsed ? "Mở rộng 11 nhóm" : "Thu gọn tất cả"}</span>
+                </button>
               </div>
 
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveComparison}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
+                >
+                  <LuBookmark className="size-3.5 text-[#287E29]" aria-hidden />
+                  <span>Lưu kết quả</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShareComparison}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
+                >
+                  <LuShare2 className="size-3.5 text-[#96D962]" aria-hidden />
+                  <span>Chia sẻ</span>
+                </button>
+              </div>
+            </div>
+
+            {/* LỌC NHANH THEO 11 NHÓM TIÊU CHÍ (THỨ TỰ ƯU TIÊN MỤC 10) */}
+            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
               <button
                 type="button"
-                onClick={() => setDiffOnly((v) => !v)}
-                aria-pressed={diffOnly}
+                onClick={() => handleSelectGroup("all")}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors",
-                  diffOnly
-                    ? "border-[#41A336] bg-[#E8FAE8] text-[#073A3B]"
-                    : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-slate-50",
+                  "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
+                  selectedGroup === "all"
+                    ? "bg-[#073A3B] text-white"
+                    : "border border-[#CFDFE2] bg-[#F8FBFC] text-slate-700 hover:bg-slate-100",
                 )}
               >
-                <LuEye className="size-3.5 text-[#287E29]" aria-hidden />
-                <span>{diffOnly ? "Đang lọc: Chỉ điểm khác biệt" : "Chỉ xem điểm khác biệt"}</span>
+                Tất cả 11 nhóm
               </button>
+              {MAJOR_COMPARISON_GROUPS.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => handleSelectGroup(g.id)}
+                  className={cn(
+                    "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
+                    selectedGroup === g.id
+                      ? "bg-[#073A3B] text-white"
+                      : "border border-[#CFDFE2] bg-white text-slate-600 hover:border-[#57D061] hover:text-[#073A3B]",
+                  )}
+                >
+                  {g.step}. {g.shortTitle}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 2.3. BẢNG SO SÁNH CHI TIẾT 11 NHÓM TIÊU CHÍ (STICKY HEADER & CỘT TIÊU CHÍ) */}
+          <section
+            aria-label="Bảng so sánh chi tiết 11 nhóm tiêu chí ngành học"
+            className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
+              <div>
+                <h3 className="text-base font-extrabold text-[#073A3B]">
+                  Bảng đối chiếu cấp ngành học ({activeMajors.length} ngành · {totalVisibleRows} tiêu chí đang hiển thị)
+                </h3>
+                <p className="mt-0.5 text-xs text-[#486668]">
+                  Mỗi ô gắn trạng thái xác minh minh bạch; không mặc định học phí thấp, lương cao hay thời gian ngắn là ngành tốt hơn.
+                </p>
+              </div>
+              <span className="font-mono text-[11px] font-semibold text-slate-500">
+                Major Engine v{report!.engineVersion}
+              </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] table-fixed border-collapse text-left text-sm">
-                <colgroup>
-                  <col className="w-56" />
-                  {items.map((item) => (
-                    <col key={item.major.id} />
-                  ))}
-                </colgroup>
-
-                <thead>
-                  <tr className="border-b border-[#CFDFE2] bg-white align-top">
-                    <th scope="col" className="bg-[#F8FBFC] p-4 text-xs font-extrabold tracking-wider text-[#486668] uppercase sm:p-5">
-                      Tiêu chí chọn ngành
-                    </th>
-                    {items.map((item, idx) => {
-                      const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
-                      return (
-                        <th
-                          key={item.major.id}
-                          scope="col"
-                          className={cn("border-l border-slate-100 p-4 align-top sm:p-5", tone.header)}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10.5px]", tone.badge)}>
-                                <span className={cn("size-2 rounded-full", tone.dot)} />
-                                Mã {item.major.code}
-                              </span>
-                              <Link
-                                href={`/nganh/${item.major.slug}`}
-                                className="mt-2 block text-base font-extrabold text-[#073A3B] hover:text-primary-700 hover:underline"
-                              >
-                                {item.major.name}
-                              </Link>
-                              <p className="mt-0.5 text-xs font-normal text-slate-500">{item.group.name}</p>
-                            </div>
-                            <Link
-                              href={`/nganh/${item.major.slug}`}
-                              aria-label={`Xem chi tiết ${item.major.name}`}
-                              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-[#57D061] hover:text-[#073A3B]"
-                            >
-                              <LuExternalLink className="size-3.5" aria-hidden />
-                            </Link>
-                          </div>
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
-                  {/* NHÓM 01: ĐIỂM ĐẦU VÀO & TỔ HỢP MÔN */}
-                  <CompareGroupHeaderRow step="01" title="Điểm chuẩn đầu vào, Tổ hợp môn & Phương thức xét" colSpan={items.length + 1} />
-
-                  {/* Hàng cá nhân hoá nếu học sinh đã nhập điểm */}
-                  {userThptScore != null && (
-                    <tr className="bg-[#FFFDF9]">
-                      <th scope="row" className="bg-[#FFF9F2] p-4 align-top text-left sm:px-5">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#9A4D12]">
-                          <LuTarget className="size-4 text-[#FF6531]" aria-hidden /> Cơ hội theo điểm của bạn
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-[#8F5B34]">
-                          Hồ sơ: {userThptScore.toFixed(2)} đ ({userProfile?.combo})
-                        </p>
-                      </th>
-                      {items.map((item) => {
-                        const withCutoff = item.schools.filter((s) => s.latestCutoff != null);
-                        const eligibleSchools = withCutoff.filter((s) => s.latestCutoff! <= userThptScore).length;
-                        return (
-                          <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:px-5">
-                            {withCutoff.length > 0 ? (
-                              <div>
-                                <span
-                                  className={cn(
-                                    "inline-flex rounded-full px-2.5 py-0.5 text-xs font-extrabold",
-                                    eligibleSchools > 0
-                                      ? "bg-[#E8FAE8] text-[#1D6320]"
-                                      : "bg-amber-50 text-amber-800",
-                                  )}
-                                >
-                                  {eligibleSchools > 0
-                                    ? `Đạt ngưỡng tại ${eligibleSchools}/${withCutoff.length} trường`
-                                    : "Cao hơn điểm hiện tại"}
-                                </span>
-                                {userProfile?.combo && item.combos.includes(userProfile.combo) && (
-                                  <p className="mt-1 text-[11px] font-semibold text-[#287E29]">
-                                    ✓ Có xét tổ hợp {userProfile.combo} của bạn
-                                  </p>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 italic">Chưa có phổ điểm THPT</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
+            {totalVisibleRows === 0 ? (
+              <div className="p-10 text-center">
+                <LuInfo className="mx-auto size-10 text-slate-300" aria-hidden />
+                <p className="mt-2.5 text-sm font-bold text-[#073A3B]">
+                  Không có sự khác biệt nào trong nhóm tiêu chí đang chọn
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Các ngành đang có dữ liệu giống nhau ở các tiêu chí hiện hành hoặc bạn đang ẩn nhiều tiêu chí.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {diffOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setDiffOnly(false)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-4 py-2 text-xs font-bold text-[#073A3B] hover:bg-slate-50"
+                    >
+                      <LuRotateCcw className="size-3.5" aria-hidden />
+                      Tắt lọc &ldquo;Chỉ sự khác biệt&rdquo;
+                    </button>
                   )}
+                  {(selectedGroup !== "all" || hiddenCriteria.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedGroup("all");
+                        setHiddenCriteria([]);
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                    >
+                      Hiển thị lại tất cả 11 nhóm tiêu chí
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[780px] table-fixed border-collapse text-left text-sm">
+                  <colgroup>
+                    <col className="w-60" />
+                    {activeMajors.map((m) => (
+                      <col key={m.id} />
+                    ))}
+                  </colgroup>
 
-                  {/* Điểm chuẩn THPT + Thanh 0–30 */}
-                  {(!diffOnly || diffFlags.thpt) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuTrendingUp className="size-4 text-[#287E29]" aria-hidden /> Điểm chuẩn THPT
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Khoảng điểm đầu vào thang 30</p>
+                  <thead className="sticky top-0 z-20 shadow-2xs">
+                    <tr className="border-b border-[#CFDFE2] bg-white align-top">
+                      <th
+                        scope="col"
+                        className="bg-[#F8FBFC] p-4 text-xs font-extrabold tracking-wider text-[#486668] uppercase md:sticky md:left-0 md:z-30 sm:p-5"
+                      >
+                        Tiêu chí cấp ngành
                       </th>
-                      {items.map((item, idx) => {
-                        const isBest = insights?.widestEntryId === item.major.id;
+                      {activeMajors.map((major, idx) => {
                         const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
                         return (
-                          <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                            {item.cutoffMin != null && item.cutoffMax != null ? (
-                              <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <p className="text-base font-extrabold text-[#073A3B] tabular-nums">
-                                    {item.cutoffMin === item.cutoffMax
-                                      ? `${formatScore(item.cutoffMin)} điểm`
-                                      : `${formatScore(item.cutoffMin)} – ${formatScore(item.cutoffMax)}`}
-                                  </p>
-                                  {isBest && (
-                                    <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-extrabold text-sky-700">
-                                      ✦ Ngưỡng vào rộng
-                                    </span>
-                                  )}
-                                </div>
-                                <ScoreRangeBar
-                                  min={item.cutoffMin}
-                                  max={item.cutoffMax}
-                                  barClass={tone.bar}
-                                  userScore={userThptScore}
+                          <th
+                            key={major.id}
+                            scope="col"
+                            className={cn("border-l border-slate-100 bg-white p-4 align-top sm:p-5", tone.header)}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <GroupIcon
+                                  group={{ icon: major.groupIcon, tone: major.groupTone }}
+                                  className="size-9 rounded-lg"
                                 />
+                                {major.code ? (
+                                  <span className={cn("rounded-md px-2 py-0.5 font-mono text-[10.5px]", tone.badge)}>
+                                    {major.code}
+                                  </span>
+                                ) : null}
                               </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 italic">Chưa có dữ liệu điểm chuẩn</span>
+                              <Link
+                                href={`/nganh/${major.slug}`}
+                                aria-label={`Mở trang chi tiết ngành ${major.name}`}
+                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-[#57D061] hover:text-[#073A3B]"
+                              >
+                                <LuExternalLink className="size-3.5" aria-hidden />
+                              </Link>
+                            </div>
+                            <Link
+                              href={`/nganh/${major.slug}`}
+                              className="mt-2 block text-sm leading-snug font-extrabold text-[#073A3B] hover:text-primary-700 hover:underline"
+                            >
+                              {major.name}
+                            </Link>
+                            {major.englishName && (
+                              <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500" title={major.englishName}>
+                                {major.englishName}
+                              </p>
                             )}
-                          </td>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                              <span>{major.groupName}</span>
+                              <span>·</span>
+                              <span title="Tỷ lệ tiêu chí hiện có thông tin trên tổng 26 tiêu chí ngành">
+                                Đủ {major.dataCompletenessPercent}% tiêu chí
+                              </span>
+                            </div>
+                          </th>
                         );
                       })}
                     </tr>
-                  )}
+                  </thead>
 
-                  {/* Điểm Học bạ */}
-                  {items.some((item) => item.hocbaMin != null) && (!diffOnly || diffFlags.hocba) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuGraduationCap className="size-4 text-[#287E29]" aria-hidden /> Điểm xét Học bạ
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Khoảng điểm học bạ chính thức</p>
-                      </th>
-                      {items.map((item) => (
-                        <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                          {item.hocbaMin != null && item.hocbaMax != null ? (
-                            <p className="font-extrabold text-[#073A3B] tabular-nums">
-                              {item.hocbaMin === item.hocbaMax
-                                ? `${formatScore(item.hocbaMin)} điểm`
-                                : `${formatScore(item.hocbaMin)} – ${formatScore(item.hocbaMax)} điểm`}
-                            </p>
-                          ) : (
-                            <span className="text-xs text-slate-400 italic">Chưa có số công bố</span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  )}
-
-                  {/* Tổ hợp môn xét tuyển */}
-                  {(!diffOnly || diffFlags.combos) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuBookOpen className="size-4 text-[#287E29]" aria-hidden /> Tổ hợp môn xét tuyển
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Các khối môn cần ôn tập trọng tâm</p>
-                      </th>
-                      {items.map((item) => (
-                        <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                          {item.combos.length > 0 ? (
-                            <div className="space-y-1.5">
-                              {item.combos.slice(0, 4).map((code, i) => {
-                                const isUserCombo = userProfile?.combo === code;
-                                return (
-                                  <div key={code} className="flex items-center gap-2 text-xs">
-                                    <span
-                                      className={cn(
-                                        "inline-flex min-w-[44px] justify-center rounded-md border px-1.5 py-0.5 font-mono font-extrabold",
-                                        isUserCombo || i === 0
-                                          ? "border-[#57D061] bg-[#E8FAE8] text-[#073A3B]"
-                                          : "border-[#CFDFE2] bg-[#F3F9FA] text-[#073A3B]",
-                                      )}
-                                    >
-                                      {code}
+                  <tbody className="divide-y divide-slate-100 text-xs sm:text-[13px]">
+                    {visibleGroupsWithRows.map(({ group, rows }) => {
+                      const isCollapsed = selectedGroup === "all" && Boolean(collapsedGroups[group.id]);
+                      return (
+                        <Fragment key={group.id}>
+                          <tr className="border-y border-[#D5E4E6] bg-[#EDF5F6]">
+                            <th colSpan={activeMajors.length + 1} scope="colgroup" className="p-0">
+                              <button
+                                type="button"
+                                onClick={() => toggleGroupCollapsed(group.id)}
+                                aria-expanded={!isCollapsed}
+                                className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#E4F0F2] sm:px-5"
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#96D962]">
+                                      {group.step}
                                     </span>
-                                    <span className="text-slate-600">
-                                      {comboMap.get(code)?.subjects.map((id) => subjectMap.get(id) ?? id).join(" · ") || ""}
+                                    <span className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+                                      {group.title}
+                                    </span>
+                                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-600">
+                                      {rows.length} tiêu chí
                                     </span>
                                   </div>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-slate-400 italic">Chưa cập nhật</span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  )}
-
-                  {/* Phương thức & Xu hướng 3 năm */}
-                  <tr className="transition-colors hover:bg-slate-50/70">
-                    <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                      <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                        <LuHistory className="size-4 text-[#287E29]" aria-hidden /> Biến động điểm 3 năm
-                      </span>
-                      <p className="mt-0.5 text-[11px] font-normal text-slate-500">Điểm TB &amp; phương thức áp dụng</p>
-                    </th>
-                    {items.map((item) => {
-                      const recent = item.cutoffsByYear.slice(-3);
-                      return (
-                        <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                          {recent.length > 0 ? (
-                            <div className="space-y-1.5">
-                              {recent.map((row) => (
-                                <div
-                                  key={row.year}
-                                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-paper-50 px-3 py-1.5 text-xs"
-                                >
-                                  <span className="font-mono font-bold text-slate-600">{row.year}</span>
-                                  <span className="font-extrabold text-[#073A3B] tabular-nums">
-                                    TB {formatScore(row.avgScore)}{" "}
-                                    <span className="font-normal text-slate-500">
-                                      ({formatScore(row.minScore)}–{formatScore(row.maxScore)})
-                                    </span>
-                                  </span>
+                                  <p className="mt-0.5 text-[11px] font-normal text-[#486668]">
+                                    {group.description}
+                                  </p>
                                 </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-slate-400 italic">Chưa đủ dữ liệu nhiều năm</span>
-                          )}
-                          {item.methods.length > 0 && (
-                            <div className="mt-2.5 flex flex-wrap gap-1">
-                              {item.methods.slice(0, 3).map((m) => (
-                                <span
-                                  key={m}
-                                  className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-600"
-                                >
-                                  {m}
+                                <span className="shrink-0 text-[#0F4F50]">
+                                  {isCollapsed ? (
+                                    <LuChevronDown className="size-4" aria-hidden />
+                                  ) : (
+                                    <LuChevronUp className="size-4" aria-hidden />
+                                  )}
                                 </span>
-                              ))}
-                            </div>
-                          )}
-                        </td>
+                              </button>
+                            </th>
+                          </tr>
+
+                          {!isCollapsed &&
+                            rows.map((row) => {
+                              const tooltipOpen = openTooltipCode === row.config.code;
+                              return (
+                                <tr
+                                  key={row.config.code}
+                                  className={cn(
+                                    "transition-colors hover:bg-slate-50/70",
+                                    row.hasDifference && "bg-[#FCFFFC]",
+                                  )}
+                                >
+                                  <th
+                                    scope="row"
+                                    className="bg-[#F8FBFC] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
+                                  >
+                                    <div className="flex items-start justify-between gap-1.5">
+                                      <span className="font-bold text-[#073A3B]">{row.config.label}</span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setOpenTooltipCode((cur) => (cur === row.config.code ? null : row.config.code))
+                                        }
+                                        aria-label={`Giải thích tiêu chí ${row.config.label}`}
+                                        aria-expanded={tooltipOpen}
+                                        className="mt-0.5 shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-[#073A3B]"
+                                      >
+                                        <LuCircleHelp className="size-3.5" aria-hidden />
+                                      </button>
+                                    </div>
+
+                                    {row.config.unit && (
+                                      <p className="mt-0.5 font-mono text-[10.5px] font-medium text-slate-400">
+                                        Đơn vị: {row.config.unit}
+                                      </p>
+                                    )}
+
+                                    {!row.comparable && (
+                                      <p className="mt-1.5 inline-flex items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10.5px] leading-snug font-semibold text-amber-900">
+                                        <LuTriangleAlert className="mt-0.5 size-3 shrink-0 text-amber-600" aria-hidden />
+                                        <span>Không thể so sánh trực tiếp</span>
+                                      </p>
+                                    )}
+
+                                    {tooltipOpen && (
+                                      <div className="mt-2 rounded-xl border border-[#CFDFE2] bg-white p-2.5 text-[11px] leading-relaxed font-normal text-slate-600 shadow-xs">
+                                        <p>{row.config.tooltip}</p>
+                                        {row.incompatibilityReason && (
+                                          <p className="mt-1 font-semibold text-amber-800">
+                                            Lưu ý tương thích: {row.incompatibilityReason}
+                                          </p>
+                                        )}
+                                      </div>
+                                    )}
+                                  </th>
+
+                                  {row.cells.map((cell) => {
+                                    const statusInfo = DATA_STATUS_META[cell.status];
+                                    const isMissing = cell.evaluation === "missing";
+                                    return (
+                                      <td
+                                        key={cell.schoolId}
+                                        className="border-l border-slate-100 p-4 align-top sm:px-5"
+                                      >
+                                        <div className="space-y-1.5">
+                                          <p
+                                            className={cn(
+                                              "leading-snug",
+                                              isMissing
+                                                ? "text-xs text-slate-400 italic"
+                                                : "font-extrabold text-[#073A3B] tabular-nums",
+                                            )}
+                                          >
+                                            {cell.displayValue}
+                                          </p>
+
+                                          {cell.listItems && cell.listItems.length > 0 && (
+                                            <ul className="space-y-1 pt-0.5 text-[11.5px] text-slate-700">
+                                              {cell.listItems.slice(0, 8).map((it, i) => (
+                                                <li key={i} className="flex items-start gap-1.5">
+                                                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#287E29]" aria-hidden />
+                                                  <span>{it}</span>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          )}
+
+                                          {cell.subText && (
+                                            <p className="text-[11px] leading-relaxed text-slate-500">{cell.subText}</p>
+                                          )}
+
+                                          {cell.assumption && (
+                                            <p className="rounded-lg bg-sky-50/70 px-2 py-1 text-[10.5px] leading-snug text-sky-900">
+                                              Giả định: {cell.assumption}
+                                            </p>
+                                          )}
+
+                                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                                            <span
+                                              title={statusInfo.description}
+                                              className={cn(
+                                                "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold",
+                                                STATUS_BADGE_CLASSES[cell.status],
+                                              )}
+                                            >
+                                              {statusInfo.shortLabel}
+                                            </span>
+                                            <MajorCellBadge cell={cell} />
+                                          </div>
+
+                                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-[10.5px] text-slate-400">
+                                            {cell.sourceUrl ? (
+                                              <a
+                                                href={cell.sourceUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-0.5 font-medium text-slate-500 hover:text-[#073A3B] hover:underline"
+                                              >
+                                                <span>{cell.sourceLabel || "Nguồn tham khảo"}</span>
+                                                <LuExternalLink className="size-2.5" aria-hidden />
+                                              </a>
+                                            ) : cell.sourceLabel ? (
+                                              <span>{cell.sourceLabel}</span>
+                                            ) : null}
+                                            {cell.updatedAt && <span>Cập nhật: {cell.updatedAt}</span>}
+                                          </div>
+                                        </div>
+                                      </td>
+                                    );
+                                  })}
+                                </tr>
+                              );
+                            })}
+                        </Fragment>
                       );
                     })}
-                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
 
-                  {/* NHÓM 02: CHI PHÍ, THỜI GIAN HỌC & PHÂN BỐ TRƯỜNG ĐÀO TẠO */}
-                  <CompareGroupHeaderRow step="02" title="Học phí, Thời gian học & Phân bố trường mở ngành" colSpan={items.length + 1} />
+          {/* 2.4. NHÓM 11: DANH SÁCH TRƯỜNG ĐÀO TẠO TRUNG LẬP (KHÔNG XẾP HẠNG CHẤT LƯỢNG TRƯỜNG) */}
+          {showTrainingSchoolsDirectory && (
+            <section
+              aria-label="Danh sách trường đại học đào tạo các ngành đang so sánh"
+              className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
+            >
+              <div className="flex flex-col gap-3 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#96D962]">
+                      11
+                    </span>
+                    <h3 className="text-base font-extrabold text-[#073A3B]">
+                      Các trường đại học đang đào tạo nhóm ngành này
+                    </h3>
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#486668]">
+                    Chỉ giới thiệu danh sách trường theo thứ tự bảng chữ cái trung lập — không xếp hạng hay so sánh chất lượng giữa các trường.
+                  </p>
+                </div>
 
-                  {/* Học phí / năm + Tổng khoá */}
-                  {(!diffOnly || diffFlags.tuition) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuCoins className="size-4 text-[#287E29]" aria-hidden /> Học phí &amp; Tổng khoá
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Mỗi năm &amp; ước tính trọn khoá học</p>
-                      </th>
-                      {items.map((item) => {
-                        const isBest = insights?.lowestTuitionId === item.major.id;
-                        const yearsRef = item.durationMin ?? 4;
-                        return (
-                          <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                            {hasTuitionData(item.tuitionMin, item.tuitionMax) ? (
-                              <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <p className="text-base font-extrabold text-[#073A3B] tabular-nums">
-                                    {formatTuition(item.tuitionMin, item.tuitionMax)}
-                                    <span className="text-xs font-normal text-slate-500"> /năm</span>
-                                  </p>
-                                  {isBest && (
-                                    <span className="rounded-full bg-[#E8FAE8] px-2 py-0.5 text-[10.5px] font-extrabold text-[#1D6320]">
-                                      ✦ Tiết kiệm nhất
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="mt-1 text-xs text-slate-500 tabular-nums">
-                                  Ước tính {yearsRef} năm:{" "}
-                                  <strong className="font-semibold text-slate-700">
-                                    ~{formatTuition(item.tuitionMin * yearsRef, item.tuitionMax * yearsRef)}
-                                  </strong>
-                                </p>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 italic">Chưa có dữ liệu học phí</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <LuSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
+                    <input
+                      type="text"
+                      value={schoolQuery}
+                      onChange={(e) => setSchoolQuery(e.target.value)}
+                      placeholder="Lọc tên trường, tỉnh/TP…"
+                      className="w-48 rounded-xl border border-[#CFDFE2] bg-white py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-[#57D061] focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {(["all", "bac", "trung", "nam"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setSchoolRegionFilter(r)}
+                        className={cn(
+                          "cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors",
+                          schoolRegionFilter === r
+                            ? "bg-[#073A3B] text-white"
+                            : "border border-[#CFDFE2] bg-white text-slate-600 hover:bg-slate-50",
+                        )}
+                      >
+                        {r === "all" ? "Cả nước" : REGION_LABELS[r]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-                  {/* Thời gian đào tạo & Hệ đào tạo */}
-                  {(!diffOnly || diffFlags.durationAndSystem) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuClock className="size-4 text-[#287E29]" aria-hidden /> Thời gian &amp; Hệ đào tạo
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Cử nhân 4 năm hay Kỹ sư / Bác sĩ</p>
-                      </th>
-                      {items.map((item) => (
-                        <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                          <p className="font-extrabold text-[#073A3B] tabular-nums">
-                            {formatDurationRange(item.durationMin, item.durationMax)}
-                          </p>
-                          {item.trainingTypes.length > 0 && (
-                            <div className="mt-1.5 flex flex-wrap gap-1">
-                              {item.trainingTypes.map((tt) => (
-                                <span
-                                  key={tt}
-                                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700"
-                                >
-                                  {tt}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  )}
+              <div
+                className={cn(
+                  "grid grid-cols-1 divide-y divide-slate-100 md:divide-x md:divide-y-0",
+                  activeMajors.length === 2
+                    ? "md:grid-cols-2"
+                    : activeMajors.length === 3
+                      ? "md:grid-cols-3"
+                      : "md:grid-cols-2 xl:grid-cols-4",
+                )}
+              >
+                {activeMajors.map((major, idx) => {
+                  const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
+                  const filteredSchools = major.trainingSchools.filter((s) => {
+                    if (schoolRegionFilter !== "all" && s.region !== schoolRegionFilter) return false;
+                    if (!normalizedSchoolQuery) return true;
+                    const hay = normalizeVi(`${s.name} ${s.shortName} ${s.code} ${s.city}`).toLowerCase();
+                    return hay.includes(normalizedSchoolQuery);
+                  });
+                  const expanded = Boolean(expandedSchoolsByMajor[major.id]);
+                  const visibleSchools = expanded
+                    ? filteredSchools
+                    : filteredSchools.slice(0, INITIAL_SCHOOLS_PER_COL);
 
-                  {/* Độ phủ trường mở ngành (Công lập & 3 miền) */}
-                  {(!diffOnly || diffFlags.scale) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuBuilding2 className="size-4 text-[#287E29]" aria-hidden /> Độ phủ trường mở ngành
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Tỷ lệ công lập &amp; phân bố Bắc–Trung–Nam</p>
-                      </th>
-                      {items.map((item) => {
-                        const isBest = insights?.mostSchoolsId === item.major.id;
-                        return (
-                          <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-base font-extrabold text-[#073A3B] tabular-nums">
-                                {item.schoolCount > 0 ? `${item.schoolCount} trường` : "Chưa cập nhật"}
-                              </p>
-                              {isBest && (
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-700">
-                                  ✦ Nhiều lựa chọn nhất
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 text-xs text-slate-600 tabular-nums">
-                              <strong>{item.publicSchoolCount}</strong> công lập · <strong>{item.programCount}</strong> chương trình
-                              {item.totalQuota > 0 ? ` · ~${formatNumber(item.totalQuota)} chỉ tiêu` : ""}
-                            </p>
-                            {item.schoolCount > 0 && (
-                              <div className="mt-2 flex flex-wrap gap-1 text-[11px] font-semibold text-slate-600">
-                                <span className="rounded bg-slate-100 px-2 py-0.5">Bắc: {item.regionCounts.bac}</span>
-                                <span className="rounded bg-slate-100 px-2 py-0.5">Trung: {item.regionCounts.trung}</span>
-                                <span className="rounded bg-slate-100 px-2 py-0.5">Nam: {item.regionCounts.nam}</span>
-                              </div>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  )}
+                  return (
+                    <div key={major.id} className="flex flex-col p-4 sm:p-5">
+                      <div className={cn("rounded-xl border border-slate-200/80 bg-[#F8FBFC] p-3", tone.header)}>
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="truncate text-sm font-extrabold text-[#073A3B]" title={major.name}>
+                            {major.name}
+                          </h4>
+                          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#0F4F50]">
+                            {filteredSchools.length} trường
+                          </span>
+                        </div>
+                      </div>
 
-                  {/* NHÓM 03: ĐẦU RA NGHỀ NGHIỆP, KIẾN THỨC & TRƯỜNG TIÊU BIỂU */}
-                  <CompareGroupHeaderRow step="03" title="Việc làm sau tốt nghiệp, Tính cách phù hợp & Trường tiêu biểu" colSpan={items.length + 1} />
-
-                  {/* Vị trí việc làm & Định hướng nghề nghiệp */}
-                  {(!diffOnly || diffFlags.careers) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuBriefcase className="size-4 text-[#287E29]" aria-hidden /> Ra trường làm nghề gì?
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Vị trí công việc &amp; kiến thức cốt lõi</p>
-                      </th>
-                      {items.map((item) => (
-                        <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                          {item.careers.length > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              {item.careers.slice(0, 5).map((job) => (
-                                <span
-                                  key={job}
-                                  className="rounded-lg border border-[#CBE2E0] bg-[#EAF5F4] px-2.5 py-1 text-xs font-bold text-[#0F4F50]"
-                                >
-                                  {job}
-                                </span>
-                              ))}
-                            </div>
-                          ) : null}
-
-                          <p className={cn("text-xs leading-relaxed text-slate-600", item.careers.length > 0 && "mt-2.5")}>
-                            {item.careerOrientation ||
-                              item.knowledge ||
-                              item.major.summary ||
-                              item.major.description ||
-                              "Đang cập nhật mô tả nghề nghiệp chi tiết."}
-                          </p>
-                        </td>
-                      ))}
-                    </tr>
-                  )}
-
-                  {/* Tính cách Holland RIASEC + Khớp hồ sơ người dùng */}
-                  {(!diffOnly || diffFlags.riasec) && (
-                    <tr className="transition-colors hover:bg-slate-50/70">
-                      <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                        <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                          <LuSparkles className="size-4 text-[#287E29]" aria-hidden /> Độ hợp tính cách RIASEC
-                        </span>
-                        <p className="mt-0.5 text-[11px] font-normal text-slate-500">Nhóm sở thích hoạt động tương ứng</p>
-                      </th>
-                      {items.map((item) => {
-                        const matchedTypes = userRiasecTop
-                          ? item.major.riasec.filter((r) => userRiasecTop.includes(r))
-                          : [];
-                        return (
-                          <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                            {item.major.riasec.length > 0 ? (
-                              <div>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {item.major.riasec.map((r) => (
-                                    <span
-                                      key={r}
-                                      className={cn(
-                                        "rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
-                                        userRiasecTop?.includes(r)
-                                          ? "border-[#41A336] bg-[#E8FAE8] text-[#1D6320]"
-                                          : "border-[#CFDFE2] bg-[#F8FBFC] text-[#0F4F50]",
-                                      )}
-                                    >
-                                      {RIASEC_LABELS[r] ?? r}
-                                    </span>
-                                  ))}
-                                </div>
-                                {matchedTypes.length > 0 && (
-                                  <p className="mt-1.5 text-[11px] font-bold text-[#287E29]">
-                                    ✓ Khớp {matchedTypes.length} nhóm dẫn đầu trong bài RIASEC của bạn
-                                  </p>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 italic">Chưa phân loại</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  )}
-
-                  {/* Các trường đào tạo tiêu biểu */}
-                  <tr className="transition-colors hover:bg-slate-50/70">
-                    <th scope="row" className="bg-[#F8FBFC] p-4 align-top text-left sm:p-5">
-                      <span className="inline-flex items-center gap-2 font-bold text-[#073A3B]">
-                        <LuLayers className="size-4 text-[#287E29]" aria-hidden /> Trường đào tạo tiêu biểu
-                      </span>
-                      <p className="mt-0.5 text-[11px] font-normal text-slate-500">Điểm chuẩn &amp; khu vực tham khảo</p>
-                    </th>
-                    {items.map((item) => (
-                      <td key={item.major.id} className="border-l border-slate-100 p-4 align-top sm:p-5">
-                        {item.schools.length > 0 ? (
-                          <ul className="space-y-2">
-                            {item.schools.slice(0, 4).map((s) => (
-                              <li
-                                key={s.id}
-                                className="rounded-xl border border-slate-100 bg-paper-50/80 p-2.5 text-xs transition-colors hover:border-[#CFDFE2]"
-                              >
+                      {visibleSchools.length === 0 ? (
+                        <div className="mt-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">
+                          <LuBuilding2 className="mb-1.5 size-6 text-slate-300" aria-hidden />
+                          <span>
+                            {major.trainingSchools.length === 0
+                              ? "Chưa cập nhật danh sách trường đào tạo."
+                              : "Không có trường khớp khu vực/từ khoá lọc."}
+                          </span>
+                        </div>
+                      ) : (
+                        <ul className="mt-3 space-y-2">
+                          {visibleSchools.map((s) => (
+                            <li
+                              key={s.id}
+                              className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-white p-2.5 transition-colors hover:border-[#CFDFE2] hover:bg-[#F8FBFC]"
+                            >
+                              <SchoolLogo school={s} size="xs" />
+                              <div className="min-w-0 flex-1">
                                 <Link
                                   href={`/truong/${s.slug}`}
-                                  className="font-bold text-[#073A3B] hover:text-primary-700 hover:underline"
+                                  className="line-clamp-2 text-xs leading-snug font-bold text-[#073A3B] hover:text-[#287E29] hover:underline"
                                 >
-                                  {s.name} ({s.code})
+                                  {s.name}
                                 </Link>
-                                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                                  <span>
-                                    {REGION_LABELS[s.region]} · {SCHOOL_TYPE_LABELS[s.type]}
-                                  </span>
-                                  {s.latestCutoff != null && (
-                                    <span className="font-mono font-extrabold text-[#287E29] tabular-nums">
-                                      {formatScore(s.latestCutoff)} đ
-                                    </span>
+                                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
+                                  <LuMapPin className="size-3 shrink-0 text-slate-400" aria-hidden />
+                                  <span>{s.city || REGION_LABELS[s.region]}</span>
+                                  <span>·</span>
+                                  <span>{SCHOOL_TYPE_LABELS[s.type]}</span>
+                                </p>
+                                <div className="mt-1 flex flex-wrap items-center gap-2 text-[10.5px] font-bold">
+                                  <Link href={`/truong/${s.slug}`} className="text-[#0F4F50] hover:underline">
+                                    Chi tiết trường
+                                  </Link>
+                                  {s.admissionUrl && (
+                                    <a
+                                      href={s.admissionUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-0.5 text-[#287E29] hover:underline"
+                                    >
+                                      <span>Cổng tuyển sinh</span>
+                                      <LuExternalLink className="size-2.5" aria-hidden />
+                                    </a>
                                   )}
                                 </div>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <span className="text-xs text-slate-400 italic">Chưa có danh sách trường</span>
-                        )}
-                        <Link
-                          href={`/chuong-trinh?majors=${encodeURIComponent(item.major.id)}`}
-                          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#287E29] hover:underline"
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {filteredSchools.length > INITIAL_SCHOOLS_PER_COL && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedSchoolsByMajor((cur) => ({ ...cur, [major.id]: !cur[major.id] }))
+                          }
+                          className="mt-3 w-full cursor-pointer rounded-xl border border-[#CFDFE2] bg-[#F8FBFC] py-2 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#EDF5F6]"
                         >
-                          Xem tất cả trường mở ngành ({item.schoolCount}) →
-                        </Link>
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+                          {expanded
+                            ? "Thu gọn danh sách"
+                            : `Xem thêm ${filteredSchools.length - INITIAL_SCHOOLS_PER_COL} trường khác`}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* 2.5. KHU VỰC BIỂU ĐỒ ĐỊNH LƯỢNG (HỌC PHÍ / THỜI GIAN / MỨC LƯƠNG TƯƠNG THÍCH) */}
+          <MajorCompareCharts report={report!} />
+
+          {/* 2.6. KHU VỰC AI INSIGHT ĐỘC LẬP (CHỊU LỖI — KHÔNG ẢNH HƯỞNG BẢNG & BIỂU ĐỒ) */}
+          <MajorAiInsightPanel
+            insight={aiInsight}
+            loading={aiLoading}
+            error={aiError}
+            onRetry={retryAi}
+          />
         </div>
       )}
 
-      {/* Modal chọn thêm ngành */}
-      {isAddOpen && (
+      {/* ================================================================== */}
+      {/* 3. MODAL TÌM KIẾM & THÊM / THAY THẾ NGÀNH HỌC THÔNG MINH */}
+      {/* ================================================================== */}
+      {pickerMode !== null && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsAddOpen(false);
+            if (e.target === e.currentTarget) closePicker();
           }}
         >
           <div
             ref={modalRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="add-major-compare-title"
+            aria-labelledby="major-compare-dialog-title"
             className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <div>
-                <h3 id="add-major-compare-title" className="text-lg font-extrabold text-[#073A3B]">
-                  Chọn ngành học vào bàn cân ({selectedIds.length}/{MAX_COMPARE})
+                <h3 id="major-compare-dialog-title" className="text-lg font-extrabold text-[#073A3B]">
+                  {pickerMode.kind === "replace"
+                    ? `Thay thế ngành "${pickerMode.targetMajorName}" bằng ngành khác`
+                    : `Thêm ngành học vào bàn cân (${selectedIds.length}/${MAX_COMPARE})`}
                 </h3>
-                <p className="text-xs text-slate-500">Tìm theo tên ngành, mã ngành 7 chữ số hoặc lọc theo nhóm ngành</p>
+                <p className="text-xs text-slate-500">
+                  Tìm kiếm thông minh không dấu theo tên tiếng Việt, tên tiếng Anh hoặc mã ngành 7 chữ số Bộ GD&amp;ĐT
+                </p>
               </div>
               <button
-                type="button"
-                onClick={() => setIsAddOpen(false)}
                 aria-label="Đóng"
+                type="button"
+                onClick={closePicker}
                 className="cursor-pointer rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <LuX className="size-5" aria-hidden />
@@ -911,12 +1212,12 @@ export function MajorCompareView({ initialMajors, groups, combos, subjects }: Ma
                   data-autofocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Nhập tên ngành hoặc mã ngành, VD: Công nghệ thông tin, 7480201…"
+                  placeholder="Nhập tên ngành (Việt/Anh) hoặc mã ngành, VD: Công nghệ thông tin, CS, 7480201, Marketing…"
                   className="w-full rounded-xl border border-[#CFDFE2] bg-white py-2.5 pr-4 pl-10 text-sm font-medium text-slate-900 focus:border-[#57D061] focus:ring-2 focus:ring-[#57D061]/25 focus:outline-none"
                 />
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSearchGroupId("all")}
@@ -937,7 +1238,7 @@ export function MajorCompareView({ initialMajors, groups, combos, subjects }: Ma
                     className={cn(
                       "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
                       searchGroupId === g.id
-                        ? "bg-[#073A3B] text-white"
+                        ? "bg-[#287E29] text-white"
                         : "border border-[#CFDFE2] bg-white text-slate-600 hover:bg-slate-100",
                     )}
                   >
@@ -949,43 +1250,60 @@ export function MajorCompareView({ initialMajors, groups, combos, subjects }: Ma
 
             <div className="flex-1 space-y-2 overflow-y-auto p-4 sm:p-6">
               {searchResults.length === 0 ? (
-                <p className="py-10 text-center text-sm text-slate-500">Không tìm thấy ngành phù hợp.</p>
+                <p className="py-10 text-center text-sm text-slate-500">
+                  Không tìm thấy ngành học khớp từ khoá hoặc nhóm ngành hiện tại.
+                </p>
               ) : (
                 searchResults.map((major) => {
-                  const already = selectedIds.includes(major.id);
-                  const grp = groupMap.get(major.groupId);
+                  const isSelected = selectedIds.includes(major.id);
+                  const group = groupLookup.get(major.groupId);
+                  const enName = resolveMajorEnglishName(major);
                   return (
                     <button
                       key={major.id}
                       type="button"
-                      disabled={already}
-                      onClick={() => handleAddMajor(major)}
+                      disabled={isSelected}
+                      onClick={() => handlePickMajor(major)}
                       className={cn(
                         "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all",
-                        already
+                        isSelected
                           ? "cursor-not-allowed border-[#C9F7CE] bg-[#F4FFF4] opacity-75"
                           : "border-slate-200 bg-white hover:border-[#57D061] hover:bg-[#F7FFF0]",
                       )}
                     >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-[#073A3B]">{major.name}</span>
-                          {major.code && (
-                            <span className="rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">
-                              Mã {major.code}
-                            </span>
-                          )}
+                      <div className="flex min-w-0 items-center gap-3">
+                        {group && <GroupIcon group={group} className="size-10 rounded-xl" />}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="truncate text-sm font-bold text-[#073A3B]">{major.name}</p>
+                            {major.code && (
+                              <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0F4F50]">
+                                {major.code}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-slate-500">
+                            {enName ? `${enName} · ` : ""}
+                            {group?.name ?? "Ngành đại học"}
+                          </p>
                         </div>
-                        {grp && <p className="mt-0.5 text-xs text-slate-500">{grp.name}</p>}
                       </div>
 
-                      {already ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#E8FAE8] px-2.5 py-1 text-xs font-bold text-[#287E29]">
+                      {isSelected ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#E8FAE8] px-2.5 py-1 text-xs font-bold text-[#1D6320]">
                           <LuCheck className="size-3.5" aria-hidden /> Đã chọn
                         </span>
                       ) : (
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-bold text-[#073A3B]">
-                          <LuPlus className="size-3.5" aria-hidden /> Thêm
+                          {pickerMode.kind === "replace" ? (
+                            <>
+                              <LuRefreshCw className="size-3.5" aria-hidden /> Chọn thay
+                            </>
+                          ) : (
+                            <>
+                              <LuPlus className="size-3.5" aria-hidden /> Thêm
+                            </>
+                          )}
                         </span>
                       )}
                     </button>

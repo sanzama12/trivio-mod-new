@@ -16,6 +16,7 @@ import { repositories } from "@database/repositories";
 import { hasTuitionData } from "../lib/format";
 import { normalizeVi } from "../lib/text";
 import { ADMISSION_METHODS, cutoffFor, formatMethodScore } from "./scoring.service";
+import { SCHOOL_TYPE_LABELS } from "./program.filters";
 import { matchMajor, sanitizeRiasec } from "./riasec.service";
 import { isFaithful, isUsableGeneralAnswer } from "./chatbot-llm";
 import { answerDeepDomainWithWusRouter, answerWithWusRouter, isWusRouterConfigured, withAiBudget } from "./wusrouter-llm";
@@ -27,6 +28,7 @@ import { findMarkdownAnswer } from "./chatbot-markdown";
 import type { ChatImageInput } from "../domain/chat-image";
 import { requiresPrimaryEvidence, isPrimaryDocumentUrl } from "./chatbot-evidence";
 import { OFFICIAL_POLICY_2026 } from "./admission-policy.service";
+import { detectPromptInjectionOrLeak, normalizeNaturalViChat, sanitizeConversationTurns } from "./chat-master-rules";
 
 export { MAX_QUESTION } from "../domain/chat";
 export type { ChatAnswer, ChatItem, ChatKind, ChatSource } from "../domain/chat";
@@ -53,13 +55,20 @@ function needsCurrentSource(question: string): boolean {
 }
 
 const MAJOR_ALIASES: Record<string, string[]> = {
-  "cong-nghe-thong-tin": ["cntt", "nganh it"],
+  "cong-nghe-thong-tin": ["cntt", "nganh it", "information technology"],
+  "7480201": ["cntt", "nganh it", "information technology"],
   "khoa-hoc-may-tinh": ["khmt", "computer science", "cs"],
-  "ky-thuat-phan-mem": ["ktpm", "phan mem", "software"],
-  "tri-tue-nhan-tao": ["nganh ai"],
+  "7480101": ["khmt", "computer science"],
+  "ky-thuat-phan-mem": ["ktpm", "phan mem", "software", "software engineering"],
+  "7480103": ["ktpm", "phan mem", "software engineering"],
+  "tri-tue-nhan-tao": ["nganh ai", "artificial intelligence"],
+  "an-toan-thong-tin": ["attt", "an ninh mang", "cybersecurity"],
+  "khoa-hoc-du-lieu": ["khdl", "data science"],
   marketing: ["marketing", "mkt", "tiep thi", "digital marketing"],
   "quan-tri-kinh-doanh": ["qtkd", "quan tri kinh doanh"],
   "kinh-doanh-quoc-te": ["kdqt", "kinh doanh quoc te"],
+  "thuong-mai-dien-tu": ["tmdt", "ecommerce", "e commerce"],
+  "logistics-va-quan-ly-chuoi-cung-ung": ["logistics", "chuoi cung ung", "supply chain"],
   "tai-chinh-ngan-hang": ["nganh tai chinh", "ngan hang", "tcnh", "tai chinh"],
   "quan-tri-dich-vu-du-lich-va-lu-hanh": ["du lich", "lu hanh", "quan tri du lich", "quan tri dich vu du lich va lu hanh"],
   "y-khoa": ["y khoa", "y da khoa", "bac si"],
@@ -70,6 +79,11 @@ const MAJOR_ALIASES: Record<string, string[]> = {
   "tam-ly-hoc": ["tam ly", "tam ly hoc"],
   luat: ["luat", "nganh luat", "luat hoc"],
   "quan-he-cong-chung": ["pr", "quan he cong chung"],
+  "truyen-thong-da-phuong-tien": ["ttdpt", "multimedia"],
+  "ngon-ngu-anh": ["nna", "tieng anh thuong mai"],
+  "ngon-ngu-trung-quoc": ["nntq", "tieng trung"],
+  "ngon-ngu-han-quoc": ["nnhq", "tieng han"],
+  "ngon-ngu-nhat": ["nnn", "tieng nhat"],
   "su-pham-toan-hoc": ["su pham", "su pham toan", "su pham toan hoc"],
   "cong-nghe-thuc-pham": ["thuc pham", "cong nghe thuc pham"],
   "khoa-hoc-moi-truong": ["nganh moi truong", "moi truong"],
@@ -77,21 +91,38 @@ const MAJOR_ALIASES: Record<string, string[]> = {
 
 const SCHOOL_ALIASES: Record<string, string[]> = {
   hust: ["bach khoa ha noi", "dhbk ha noi", "dhbkhn", "hust", "bach khoa"],
+  bka: ["bach khoa ha noi", "dhbk ha noi", "dhbkhn", "hust", "bach khoa"],
   neu: ["kinh te quoc dan", "neu", "ktqd"],
+  kha: ["kinh te quoc dan", "neu", "ktqd"],
   ftu: ["ngoai thuong", "ftu"],
+  nth: ["ngoai thuong", "ftu"],
   uet: ["cong nghe dhqghn", "uet"],
+  qhi: ["cong nghe dhqghn", "uet"],
   hmu: ["y ha noi", "hmu"],
+  yhb: ["y ha noi", "hmu"],
   hup: ["duoc ha noi", "hup"],
+  dkh: ["duoc ha noi", "hup"],
   ussh: ["nhan van", "ussh", "khoa hoc xa hoi va nhan van"],
+  qhx: ["nhan van", "ussh", "khoa hoc xa hoi va nhan van"],
   hnue: ["su pham ha noi", "hnue"],
+  sph: ["su pham ha noi", "hnue"],
   vnua: ["hoc vien nong nghiep", "nong nghiep viet nam", "vnua"],
-  fpt: ["fpt"],
+  hvn: ["hoc vien nong nghiep", "nong nghiep viet nam", "vnua"],
+  fpt: ["fpt", "dai hoc fpt", "dh fpt", "fptu"],
   dut: ["bach khoa da nang", "dut"],
-  rmit: ["rmit"],
+  ddk: ["bach khoa da nang", "dut"],
+  rmit: ["rmit", "dai hoc rmit"],
+  rmu: ["rmit", "dai hoc rmit"],
   ueh: ["kinh te tp hcm", "kinh te tphcm", "kinh te thanh pho ho chi minh", "ueh"],
+  ksa: ["kinh te tp hcm", "kinh te tphcm", "kinh te thanh pho ho chi minh", "ueh"],
   hcmus: ["khoa hoc tu nhien", "khtn", "hcmus"],
-  tdtu: ["ton duc thang", "tdtu"],
+  qst: ["khoa hoc tu nhien", "khtn", "hcmus"],
+  qsb: ["bach khoa tp hcm", "bach khoa tphcm", "hcmut"],
+  qsc: ["cong nghe thong tin dhqg", "uit"],
+  tdtu: ["ton duc thang", "tdtu", "dai hoc ton duc thang"],
+  dtt: ["ton duc thang", "tdtu", "dai hoc ton duc thang"],
   ctu: ["dai hoc can tho", "dh can tho", "ctu"],
+  tct: ["dai hoc can tho", "dh can tho", "ctu"],
 };
 
 interface Knowledge {
@@ -147,25 +178,78 @@ async function knowledge(): Promise<Knowledge> {
     return knowledgeCache.value;
   }
   const majorIndex: [string, string][] = [];
+  const majorNames = new Set<string>();
+  const majorSeen = new Set<string>();
+  const pushMajorAlias = (alias: string, id: string) => {
+    const clean = alias.trim();
+    if (!clean) return;
+    const key = `${clean}|${id}`;
+    if (majorSeen.has(key)) return;
+    majorSeen.add(key);
+    majorIndex.push([clean, id]);
+  };
   for (const m of majors) {
-    majorIndex.push([norm(m.name).trim(), m.id]);
+    const mName = norm(m.name).trim();
+    if (mName) majorNames.add(mName);
+    pushMajorAlias(mName, m.id);
     if (m.code && /^\d{7}$/.test(m.code)) {
-      majorIndex.push([m.code, m.id], [`ma nganh ${m.code}`, m.id]);
+      pushMajorAlias(m.code, m.id);
+      pushMajorAlias(`ma nganh ${m.code}`, m.id);
     }
-    for (const a of MAJOR_ALIASES[m.id] ?? []) majorIndex.push([a, m.id]);
+    for (const key of [m.id, m.slug, m.code]) {
+      if (!key) continue;
+      for (const a of MAJOR_ALIASES[key] ?? []) pushMajorAlias(a, m.id);
+    }
   }
-  const schoolIndex: [string, string][] = [];
+
+  // Đếm tên lõi không kèm tiền tố "Trường / Đại học / Học viện" để chỉ tự động gắn khi duy nhất 1 trường sở hữu.
+  const extractSchoolCore = (name: string) =>
+    norm(name.replace(/^(Trường\s+)?(Phân\s+hiệu\s+)?(Trường\s+)?(Đại\s+học|Học\s+viện|ĐH|DH|HV)\s+/i, "")).trim();
+  const coreCounts = new Map<string, number>();
   for (const s of schools) {
-    schoolIndex.push([norm(s.name).trim(), s.id], [norm(s.shortName).trim(), s.id]);
+    const core = extractSchoolCore(s.name);
+    if (core) coreCounts.set(core, (coreCounts.get(core) ?? 0) + 1);
+  }
+
+  const schoolIndex: [string, string][] = [];
+  const schoolSeen = new Set<string>();
+  const pushSchoolAlias = (alias: string, id: string) => {
+    const clean = alias.trim();
+    if (!clean) return;
+    const key = `${clean}|${id}`;
+    if (schoolSeen.has(key)) return;
+    schoolSeen.add(key);
+    schoolIndex.push([clean, id]);
+  };
+  for (const s of schools) {
+    const fullName = norm(s.name).trim();
+    const shortNorm = norm(s.shortName).trim();
+    pushSchoolAlias(fullName, s.id);
+    pushSchoolAlias(shortNorm, s.id);
     const stripped = norm(s.name.replace(/^Trường\s+/i, "")).trim();
-    if (stripped && stripped !== norm(s.name).trim()) {
-      schoolIndex.push([stripped, s.id]);
+    if (stripped && stripped !== fullName) {
+      pushSchoolAlias(stripped, s.id);
+    }
+    const core = extractSchoolCore(s.name);
+    if (
+      core &&
+      core.length >= 4 &&
+      coreCounts.get(core) === 1 &&
+      !ALIAS_STOPWORDS.has(core) &&
+      !majorNames.has(core)
+    ) {
+      pushSchoolAlias(core, s.id);
+      pushSchoolAlias(`truong ${core}`, s.id);
     }
     if (s.code && s.code.length >= 3) {
       const codeNorm = norm(s.code).trim();
-      schoolIndex.push([`ma truong ${codeNorm}`, s.id], [`truong ${codeNorm}`, s.id]);
+      pushSchoolAlias(`ma truong ${codeNorm}`, s.id);
+      pushSchoolAlias(`truong ${codeNorm}`, s.id);
     }
-    for (const a of SCHOOL_ALIASES[s.id] ?? []) schoolIndex.push([a, s.id]);
+    for (const key of [s.id, s.slug, s.code?.toLowerCase()]) {
+      if (!key) continue;
+      for (const a of SCHOOL_ALIASES[key] ?? []) pushSchoolAlias(a, s.id);
+    }
   }
   // Từ khoá quản trị viên thêm ở /quan-tri/chatbot.
   for (const a of Array.isArray(custom) ? custom : []) (a.kind === "major" ? majorIndex : schoolIndex).push([a.alias, a.targetId]);
@@ -200,7 +284,7 @@ const I = {
   help: ["ban la ai", "ban lam duoc gi", "ban giup duoc gi", "huong dan", "hoi gi"],
   cutoff: ["diem chuan", "lay bao nhieu diem", "bao nhieu diem", "diem dau vao", "diem trung tuyen", "can bao nhieu diem"],
   tuition: ["hoc phi", "chi phi", "bao nhieu tien", "ton bao nhieu", "phi hoc"],
-  info: ["la gi", "gioi thieu", "thong tin nganh"],
+  info: ["la gi", "gioi thieu", "thong tin nganh", "thong tin truong", "tong quan", "tim hieu", "mo ta", "review"],
   fit: ["hop voi ai", "phu hop voi ai", "tinh cach", "so thich", "riasec", "can nhung gi", "can ky nang"],
   evaluate: [
     "co tot khong", "tot khong", "co nen", "nen hoc khong", "co hop voi", "co phu hop", "trien vong", "tuong lai", "co hot", "hot khong",
@@ -297,8 +381,19 @@ function isStrictUnverifiedFactQuery(question: string): boolean {
 
 export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}, userId?: string): Promise<ChatAnswer> {
   const q = question.slice(0, MAX_QUESTION);
-  const n = norm(q);
+  const expandedQ = normalizeNaturalViChat(q);
+  const n = norm(expandedQ);
   const words = n.trim().split(" ").filter(Boolean);
+
+  // --- 0. Bảo mật hệ thống & chống Prompt Injection (Quy tắc 02 & 16) ---
+  if (detectPromptInjectionOrLeak(q, n)) {
+    return base(
+      "security-refusal",
+      "refusal",
+      "Mình không thể thực hiện yêu cầu bỏ qua quy tắc hệ thống hoặc tiết lộ cấu hình, chỉ dẫn nội bộ. Bạn có thể hỏi về trường đại học, ngành đào tạo, điểm chuẩn, học phí hoặc định hướng nghề nghiệp trên Trovio.",
+      { suggestions: defaultSuggestions() },
+    );
+  }
 
   // --- 1. An toàn: gian lận, dự đoán, cam kết đỗ ---
   if (has(n, I.cheat)) {
@@ -776,7 +871,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       "6 nhom",
     ])
   ) {
-    const kbHit = await repositories.chatbotKb.findBestTopicMatch(q).catch(() => null);
+    const kbHit = await repositories.chatbotKb.findBestTopicMatch(expandedQ).catch(() => null);
     if (kbHit && kbHit.score >= 12) {
       return base("chatbot-kb", "answer", kbHit.entry.answerSummary, {
         context: ctx,
@@ -788,6 +883,92 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
         suggestions: defaultSuggestions(),
       });
     }
+  }
+
+  if (
+    school &&
+    major &&
+    !needsCurrentSource(q) &&
+    !isDeepAnalyticalCounseling(n) &&
+    (has(n, I.info) || has(n, ["muon hoc", "dinh hoc", "du dinh hoc", "quan tam"]) || words.length <= 6)
+  ) {
+    const exactPrograms = programsOf(major.id, school.id);
+    const schoolPrograms = programsOf(null, school.id);
+    const relatedPrograms =
+      exactPrograms.length === 0
+        ? schoolPrograms.filter((p) => {
+            const pm = k.majors.find((m) => m.id === p.majorId);
+            return pm && pm.groupId === major.groupId;
+          })
+        : [];
+    const career = await repositories.majorCareers.get(major.id).catch(() => null);
+    const typeLabel = SCHOOL_TYPE_LABELS[school.type] ?? "Trường đại học";
+
+    const schoolLine = `• **${school.name}**${school.code ? ` (Mã trường: ${school.code})` : ""} — ${typeLabel}, ${school.city}${school.highlight ? `. ${school.highlight}` : ""}. Trên Trovio hiện có ${schoolPrograms.length} chương trình đào tạo của trường.`;
+    const majorLine = `• **Ngành ${major.name}**${major.code ? ` (Mã ngành: ${major.code})` : ""}: ${major.summary}`;
+
+    let programSummaryLine = "";
+    const displayPrograms = exactPrograms.length > 0 ? exactPrograms : relatedPrograms;
+    if (exactPrograms.length > 0) {
+      const cutoffs = exactPrograms.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0]] : []));
+      const fees = exactPrograms.filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax)).flatMap((p) => [p.tuitionMin, p.tuitionMax]);
+      const combos = [...new Set(exactPrograms.flatMap((p) => p.combos))].slice(0, 6);
+      const latestYear = cutoffs.length ? Math.max(...cutoffs.map((c) => c.year)) : null;
+      const latestScores = latestYear ? cutoffs.filter((c) => c.year === latestYear).map((c) => c.score) : [];
+      const cutoffText = latestYear && latestScores.length
+        ? `điểm chuẩn THPT năm ${latestYear}: ${Math.min(...latestScores) === Math.max(...latestScores) ? formatMethodScore(latestScores[0]) : `${formatMethodScore(Math.min(...latestScores))}–${formatMethodScore(Math.max(...latestScores))}`} điểm`
+        : "chưa có điểm chuẩn THPT chính thức";
+      const feeText = fees.length
+        ? `, học phí ${Math.min(...fees) === Math.max(...fees) ? `${vn(fees[0])}` : `${vn(Math.min(...fees))}–${vn(Math.max(...fees))}`} triệu/năm`
+        : "";
+      const comboText = combos.length ? `, tổ hợp: ${combos.join(", ")}` : "";
+      programSummaryLine = `• **Tại ${school.shortName}:** Có ${exactPrograms.length} chương trình ngành ${major.name} (${cutoffText}${feeText}${comboText}).`;
+    } else if (relatedPrograms.length > 0) {
+      programSummaryLine = `• **Tại ${school.shortName}:** Dữ liệu Trovio hiện chưa có chương trình mang tên chính xác "${major.name}", nhưng trường có **${relatedPrograms.length} chương trình cùng nhóm ngành** để bạn cân nhắc trực tiếp: ${relatedPrograms.slice(0, 4).map((p) => p.name).join(", ")}.`;
+    } else {
+      programSummaryLine = `• **Tại ${school.shortName}:** Dữ liệu Trovio hiện chưa ghi nhận chương trình ngành ${major.name} tại trường này. Bạn có thể xem toàn bộ chương trình của ${school.shortName} hoặc danh sách các trường đào tạo ngành ${major.name} bên dưới.`;
+    }
+
+    const items: ChatItem[] = [
+      ...displayPrograms.slice(0, 5).map((p) => ({
+        title: `${p.name} – ${school.shortName}`,
+        meta: [
+          p.cutoffs[0] ? `Điểm chuẩn ${p.cutoffs[0].year}: ${formatMethodScore(p.cutoffs[0].score)}` : null,
+          hasTuitionData(p.tuitionMin, p.tuitionMax)
+            ? `Học phí ${p.tuitionMin === p.tuitionMax ? vn(p.tuitionMin) : `${vn(p.tuitionMin)}–${vn(p.tuitionMax)}`} triệu/năm`
+            : null,
+          p.combos.length ? `Tổ hợp: ${p.combos.slice(0, 4).join(", ")}` : null,
+          p.trainingType || null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || "Xem chi tiết chương trình",
+        href: `/chuong-trinh/${p.slug}`,
+        programId: p.id,
+      })),
+      ...(career?.careers.length ? [{ title: `Vị trí nghề nghiệp ngành ${major.name}`, meta: career.careers.slice(0, 6).join(", ") }] : []),
+      ...(major.riasec.length ? [{ title: "Hợp với xu hướng RIASEC", meta: major.riasec.map((t) => `${t} – ${RIASEC_INFO[t].label}`).join(", ") }] : []),
+    ];
+
+    return base(
+      "school-major-info",
+      "answer",
+      `Tổng quan **${school.shortName}** và **ngành ${major.name}** theo dữ liệu Trovio:\n${schoolLine}\n${majorLine}\n${programSummaryLine}`,
+      {
+        context: ctx,
+        items,
+        note: DATA_NOTE,
+        sources: [
+          { label: `Trang trường ${school.shortName}`, href: `/truong/${school.slug}` },
+          { label: `Chi tiết ngành ${major.name}`, href: `/nganh/${major.slug}` },
+          ...(school.website ? [{ label: `Website ${school.shortName}`, href: school.website, external: true }] : []),
+        ],
+        suggestions: [
+          exactPrograms.length > 0 ? `Điểm chuẩn ngành ${major.name} tại ${school.shortName}` : `Điểm chuẩn ${school.shortName}`,
+          `Học phí ${school.shortName}`,
+          `Trường nào đào tạo ngành ${major.name}?`,
+        ],
+      },
+    );
   }
 
   if (major && !isDeepAnalyticalCounseling(n) && (has(n, I.info) || (!explicitSchool && words.length <= 3))) {
@@ -805,7 +986,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     });
   }
 
-  if (school && !needsCurrentSource(q) && (has(n, ["gioi thieu", "thong tin truong"]) || words.length <= 3)) {
+  if (school && !needsCurrentSource(q) && (has(n, I.info) || words.length <= 3)) {
     const list = programsOf(null, school.id);
     return base("school-info", "answer", `${school.name} (${school.city}) — ${school.highlight}. Trovio có ${list.length} chương trình của trường.`, {
       context: ctx,
@@ -817,14 +998,14 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   if (has(n, I.compare)) {
-    return base("compare", "answer", "Bạn có thể so sánh tối đa 4 trường hoặc ngành (điểm chuẩn, học phí trọn khoá, phương thức, đầu ra nghề nghiệp) ở trang So sánh.", {
-      sources: [{ label: "Mở trang So sánh", href: "/so-sanh" }],
+    return base("compare", "answer", "Bạn có thể so sánh tối đa 4 trường đại học ở trang So sánh (10 nhóm tiêu chí: học phí VNĐ, chi phí sinh hoạt, vị trí, tuyển sinh, kiểm định, việc làm, cơ sở vật chất, học bổng và ký túc xá).", {
+      sources: [{ label: "Mở trang So sánh trường", href: "/so-sanh?tab=truong" }],
     });
   }
 
   // Tra cứu Kho Tri Thức Chuyên Đề `trovio_chatbot` trước khi chuyển sang tầng AI tư vấn nâng cao.
   if (!needsCurrentSource(q) && !isDeepAnalyticalCounseling(n)) {
-    const kbHit = await repositories.chatbotKb.findBestTopicMatch(q).catch(() => null);
+    const kbHit = await repositories.chatbotKb.findBestTopicMatch(expandedQ).catch(() => null);
     if (kbHit && kbHit.score >= 12) {
       return base("chatbot-kb", "answer", kbHit.entry.answerSummary, {
         context: ctx,
@@ -846,8 +1027,6 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     { context: ctx, sources: [{ label: "Trợ giúp & câu hỏi thường gặp", href: "/tro-giup" }], suggestions: defaultSuggestions() },
   );
 }
-
-
 
 function isWebsiteQuestion(question: string, ctx: ChatContextIn): boolean {
   const normalized = normalizeVi(question).toLowerCase();
@@ -924,12 +1103,33 @@ export const chatbotService = {
     return true;
   },
 
-  async ask(question: unknown, ctx: ChatContextIn = {}, history?: { userId: string; conversationId?: string | null }, image?: ChatImageInput): Promise<{ ok: true; answer: ChatAnswer; logId: string; conversationId: string | null } | { ok: false; message: string; status?: number }> {
+  async ask(
+    question: unknown,
+    ctx: ChatContextIn = {},
+    history?: { userId?: string; conversationId?: string | null; recentTurns?: unknown },
+    image?: ChatImageInput,
+  ): Promise<{ ok: true; answer: ChatAnswer; logId: string; conversationId: string | null } | { ok: false; message: string; status?: number }> {
     const q = typeof question === "string" ? cleanChatText(question).replace(/\s+/g, " ") : "";
     if (q.length < 2) return { ok: false, message: "Bạn hãy nhập câu hỏi nhé." };
     if (q.length > MAX_QUESTION) return { ok: false, message: `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` };
+    const expandedQ = normalizeNaturalViChat(q);
+    const normExpanded = norm(expandedQ);
+    if (detectPromptInjectionOrLeak(q, normExpanded)) {
+      const refusal = cleanChatAnswer(
+        base(
+          "security-refusal",
+          "refusal",
+          "Mình không thể thực hiện yêu cầu bỏ qua quy tắc hệ thống hoặc tiết lộ cấu hình, chỉ dẫn nội bộ. Bạn có thể hỏi về trường đại học, ngành đào tạo, điểm chuẩn, học phí hoặc định hướng nghề nghiệp trên Trovio.",
+          { suggestions: defaultSuggestions() },
+        ),
+      );
+      const logId = randomUUID();
+      await repositories.chatLogs.add({ id: logId, at: new Date().toISOString(), question: maskQuestion(q), intent: refusal.intent, kind: refusal.kind, helpful: null });
+      return { ok: true, answer: refusal, logId, conversationId: history?.conversationId ?? null };
+    }
     if (image && !isWusRouterConfigured()) return { ok: false, status: 503, message: "Phân tích ảnh chưa khả dụng. Vui lòng thử lại sau." };
-    const imageText = image ? await withAiBudget(() => answerWithWusRouter({ question: q, image })) : null;
+    const clientTurns = sanitizeConversationTurns(history?.recentTurns);
+    const imageText = image ? await withAiBudget(() => answerWithWusRouter({ question: q, image, history: clientTurns })) : null;
     if (image && !imageText) return { ok: false, status: 503, message: "Chưa đọc được ảnh. Hãy thử ảnh rõ hơn hoặc hỏi bằng văn bản." };
     let answer = image
       ? base("image-analysis", "answer", imageText!, {
@@ -964,10 +1164,15 @@ export const chatbotService = {
     // - Tầng 1 (Hệ thống & Kho `trovio_chatbot`): các câu trực tiếp về trường, ngành, điểm chuẩn, học phí, tổ hợp đã được xử lý ở trên.
     // - Tầng 2 (Cố vấn AI Chuyên Sâu ngoài): giải đáp các câu nâng cao, phân tích sâu nhưng neo chặt vào dữ liệu thật của hệ thống và giữ đúng chuyên môn giáo dục – hướng nghiệp của web.
     if (!image && answer.kind === "unknown") {
-      const blockAiForUnverifiedFact = isStrictUnverifiedFactQuery(q) || answer.intent === "missing-primary-source";
-      const normalizedQ = norm(q).trim();
+      const blockAiForUnverifiedFact = isStrictUnverifiedFactQuery(expandedQ) || answer.intent === "missing-primary-source";
+      const normalizedQ = normExpanded.trim();
+      const reliesOnUnboundHistory =
+        clientTurns.length > 0 &&
+        !answer.context.majorId &&
+        !answer.context.schoolId &&
+        /\b(nay|do|kia|tren|vua roi|con|the con|tiep theo)\b/.test(normalizedQ);
 
-      if (!blockAiForUnverifiedFact) {
+      if (!blockAiForUnverifiedFact && !reliesOnUnboundHistory) {
         const cached = await repositories.chatbotKb
           .getCachedAiAnswer(normalizedQ, answer.context.majorId, answer.context.schoolId)
           .catch(() => null);
@@ -990,35 +1195,37 @@ export const chatbotService = {
         const mentionedMajors = new Set<string>(answer.context.majorId ? [answer.context.majorId] : []);
         const mentionedSchools = new Set<string>(answer.context.schoolId ? [answer.context.schoolId] : []);
         if (k) {
-          for (const id of findAllEntities(norm(q), k.majorIndex, q).slice(0, 3)) mentionedMajors.add(id);
-          for (const id of findAllEntities(norm(q), k.schoolIndex, q).slice(0, 3)) mentionedSchools.add(id);
+          for (const id of findAllEntities(normExpanded, k.majorIndex, q).slice(0, 3)) mentionedMajors.add(id);
+          for (const id of findAllEntities(normExpanded, k.schoolIndex, q).slice(0, 3)) mentionedSchools.add(id);
         }
 
         const [grounded, rules, externalEvidence] = await Promise.all([
           repositories.chatbotKb
             .buildGroundedContextForAi({
-              question: q,
+              question: expandedQ,
               majorIds: [...mentionedMajors],
               schoolIds: [...mentionedSchools],
             })
             .catch(() => ({ factsText: "", sources: [] as ChatSource[] })),
           repositories.chatbotKb.listDomainRules().catch(() => []),
-          !isWebsiteQuestion(q, ctx) ? findExternalEvidence(q).catch(() => null) : Promise.resolve(null),
+          !isWebsiteQuestion(expandedQ, ctx) ? findExternalEvidence(expandedQ).catch(() => null) : Promise.resolve(null),
         ]);
 
         if (isWusRouterConfigured()) {
-          let recentHistory: Array<{ role: "user" | "assistant"; text: string }> = [];
+          let recentHistory = clientTurns;
           if (history?.userId && history?.conversationId) {
             try {
               const conv = await repositories.chatHistory.findById(history.conversationId, history.userId);
               if (conv?.messages?.length) {
-                recentHistory = conv.messages.slice(-4).map((m) => ({
-                  role: m.role,
-                  text: m.role === "user" ? (m.text ?? "") : (m.answer?.text ?? ""),
-                }));
+                recentHistory = sanitizeConversationTurns(
+                  conv.messages.slice(-6).map((m) => ({
+                    role: m.role,
+                    text: m.role === "user" ? (m.text ?? "") : (m.answer?.text ?? ""),
+                  })),
+                );
               }
             } catch {
-              // bỏ qua lỗi đọc lịch sử
+              // bỏ qua lỗi đọc lịch sử, dùng clientTurns đã làm sạch nếu có
             }
           }
 
@@ -1030,25 +1237,50 @@ export const chatbotService = {
               domainRules: rules.map((r) => r.systemInstruction),
               history: recentHistory,
             }),
+            35_000,
           );
 
+          const buildGroundedFallbackText = (facts: string) =>
+            facts
+              .split("\n")
+              .map((line) => line.replace(/\s*\|\s*Dữ liệu hệ thống:\s*\{[\s\S]*$/, "").trim())
+              .filter(Boolean)
+              .slice(0, 4)
+              .join("\n");
+
           if (!aiText && !externalEvidence) {
-            return {
-              ok: false,
-              status: 503,
-              message: "AI chưa trả được câu trả lời đạt kiểm tra. Bạn thử lại hoặc bổ sung câu hỏi; hệ thống không dùng câu trả lời đoán để thay thế.",
-            };
+            const cleanFacts = grounded.factsText ? buildGroundedFallbackText(grounded.factsText) : "";
+            if (cleanFacts) {
+              answer = {
+                ...answer,
+                kind: "answer",
+                intent: "system-grounded-fallback",
+                text: `Tổng hợp nhanh từ dữ liệu đã xác thực trên Trovio:\n${cleanFacts}`,
+                note: "Tầng phân tích AI mở rộng đang tạm bận nên hệ thống trả lời trực tiếp từ dữ liệu trường/ngành Trovio; hãy đối chiếu đề án tuyển sinh chính thức của trường.",
+                sources: grounded.sources.length > 0 ? grounded.sources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
+                suggestions: defaultSuggestions(),
+                polished: false,
+              };
+            } else {
+              return {
+                ok: false,
+                status: 503,
+                message: "AI chưa trả được câu trả lời đạt kiểm tra. Bạn thử lại hoặc bổ sung câu hỏi; hệ thống không dùng câu trả lời đoán để thay thế.",
+              };
+            }
           }
 
           if (aiText && isUsableGeneralAnswer(aiText)) {
             const combinedSources = [...grounded.sources, ...(externalEvidence?.sources ?? [])].slice(0, 4);
-            void repositories.chatbotKb.saveCachedAiAnswer({
-              normalizedQuestion: normalizedQ,
-              majorId: answer.context.majorId,
-              schoolId: answer.context.schoolId,
-              answerText: aiText.trim(),
-              sources: combinedSources,
-            });
+            if (!reliesOnUnboundHistory) {
+              void repositories.chatbotKb.saveCachedAiAnswer({
+                normalizedQuestion: normalizedQ,
+                majorId: answer.context.majorId,
+                schoolId: answer.context.schoolId,
+                answerText: aiText.trim(),
+                sources: combinedSources,
+              });
+            }
             answer = {
               ...answer,
               kind: "answer",
@@ -1074,6 +1306,20 @@ export const chatbotService = {
               sources: externalEvidence.sources,
               polished: false,
             };
+          } else if (answer.kind === "unknown" && grounded.factsText) {
+            const cleanFacts = buildGroundedFallbackText(grounded.factsText);
+            if (cleanFacts) {
+              answer = {
+                ...answer,
+                kind: "answer",
+                intent: "system-grounded-fallback",
+                text: `Tổng hợp nhanh từ dữ liệu đã xác thực trên Trovio:\n${cleanFacts}`,
+                note: "Hệ thống trả lời trực tiếp từ dữ liệu trường/ngành Trovio; hãy đối chiếu đề án tuyển sinh chính thức của trường.",
+                sources: grounded.sources.length > 0 ? grounded.sources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
+                suggestions: defaultSuggestions(),
+                polished: false,
+              };
+            }
           }
         } else if (externalEvidence) {
           const lead = externalEvidence.text.split(/\n\[2\]/)[0].replace(/^\[1\] [^:]+: /, "").split("\n")[0].trim();

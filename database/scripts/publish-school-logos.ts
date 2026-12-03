@@ -32,7 +32,7 @@ async function main() {
   const apply = process.argv.includes("--apply");
   try {
     const schools = await query<{ code: string; logo_url: string | null }>(
-      "SELECT code, logo_url FROM trovio.schools ORDER BY code",
+      "SELECT ma_truong AS code, anh_logo AS logo_url FROM trovio.truong_dai_hoc ORDER BY ma_truong",
     );
     const pending = schools.filter(school => !school.logo_url && logos[school.code]);
     const remaining = schools.filter(school => !school.logo_url && !logos[school.code]);
@@ -40,11 +40,11 @@ async function main() {
     if (!apply) return;
     await withTransaction(async () => {
       await query(
-        `UPDATE trovio.schools AS school
-         SET logo_url = source.url, updated_at = now()
+        `UPDATE trovio.truong_dai_hoc AS school
+         SET anh_logo = source.url, ngay_cap_nhat = now()
          FROM jsonb_to_recordset($1::jsonb) AS source(code text, url text)
-         WHERE school.code = source.code
-           AND NULLIF(school.logo_url, '') IS NULL`,
+         WHERE school.ma_truong = source.code
+           AND NULLIF(school.anh_logo, '') IS NULL`,
         [JSON.stringify(entries)],
       );
       afterCommit(invalidatePostgresCache);

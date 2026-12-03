@@ -22,7 +22,7 @@ test('connection errors never replay an ambiguous database write', async()=>{
   } as unknown as Pool;
   try {
     await assert.rejects(
-      query('INSERT INTO trovio.usage_events(day,kind,entity_id,anon_id) VALUES (current_date,$1,$2,$3)', ['search','it','anonymous']),
+      query('INSERT INTO trovio.su_kien_su_dung(ngay,loai,ma_doi_tuong,ma_an_danh) VALUES (current_date,$1,$2,$3)', ['search','it','anonymous']),
       /Connection terminated/,
     );
     assert.equal(attempts,1);

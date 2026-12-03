@@ -10,40 +10,39 @@ type DashboardRow = {
   cutoffs: Program["cutoffs"]; altCutoffs: Program["altCutoffs"];
 };
 
-
 export const postgresAdminDashboardRepository = {
   async overviewCatalog(): Promise<{ programs: AdminDashboardProgram[]; schoolCount: number }> {
     const rows = await query<DashboardRow>(`
       WITH cutoff_agg AS (
-        SELECT program_id,
-          COALESCE(jsonb_agg(jsonb_build_object('year', year, 'score', score) ORDER BY year DESC)
-            FILTER (WHERE method_code = 'thpt'), '[]'::jsonb) AS cutoffs,
-          COALESCE(jsonb_agg(jsonb_build_object('method', method_code, 'year', year, 'score', score, 'estimated', is_estimated) ORDER BY year DESC)
-            FILTER (WHERE method_code <> 'thpt'), '[]'::jsonb) AS alt_cutoffs
-        FROM trovio.program_cutoffs
-        GROUP BY program_id
+        SELECT ma_chuong_trinh,
+          COALESCE(jsonb_agg(jsonb_build_object('year', nam, 'score', diem) ORDER BY nam DESC)
+            FILTER (WHERE ma_phuong_thuc = 'thpt'), '[]'::jsonb) AS cutoffs,
+          COALESCE(jsonb_agg(jsonb_build_object('method', ma_phuong_thuc, 'year', nam, 'score', diem, 'estimated', la_uoc_tinh) ORDER BY nam DESC)
+            FILTER (WHERE ma_phuong_thuc <> 'thpt'), '[]'::jsonb) AS alt_cutoffs
+        FROM trovio.diem_chuan
+        GROUP BY ma_chuong_trinh
       ),
       school_stats AS (
-        SELECT count(*) AS school_count FROM trovio.schools WHERE NOT hidden
+        SELECT count(*) AS school_count FROM trovio.truong_dai_hoc WHERE NOT da_an
       )
-      SELECT p.id, p.slug, p.school_id AS "schoolId", p.major_id AS "majorId",
-        p.name AS name,
-        p.admission_code AS "admissionCode",
-        p.source AS source,
-        p.source_url AS "sourceUrl",
-        p.school_verified_at::text AS "schoolVerifiedAt",
-        p.admin_verified_at::text AS "adminVerifiedAt",
-        p.hidden AS hidden,
-        s.short_name AS "schoolName", m.name AS "majorName",
+      SELECT p.ma AS id, p.duong_dan_tinh AS slug, p.ma_truong_id AS "schoolId", p.ma_nganh_id AS "majorId",
+        p.ten AS name,
+        p.ma_xet_tuyen AS "admissionCode",
+        p.nguon_du_lieu AS source,
+        p.duong_dan_nguon AS "sourceUrl",
+        p.ngay_truong_xac_minh::text AS "schoolVerifiedAt",
+        p.ngay_admin_xac_minh::text AS "adminVerifiedAt",
+        p.da_an AS hidden,
+        s.ten_viet_tat AS "schoolName", m.ten AS "majorName",
         stats.school_count AS "schoolCount",
         COALESCE(cutoffs.cutoffs, '[]'::jsonb) AS cutoffs,
         COALESCE(cutoffs.alt_cutoffs, '[]'::jsonb) AS "altCutoffs"
-      FROM trovio.programs p
-      JOIN trovio.schools s ON s.id = p.school_id
-      JOIN trovio.majors m ON m.id = p.major_id
+      FROM trovio.chuong_trinh_dao_tao p
+      JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id
+      JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id
       CROSS JOIN school_stats stats
-      LEFT JOIN cutoff_agg cutoffs ON cutoffs.program_id = p.id
-      ORDER BY p.id
+      LEFT JOIN cutoff_agg cutoffs ON cutoffs.ma_chuong_trinh = p.ma
+      ORDER BY p.ma
     `);
     const programs = rows.map((r) => {
       const base: Program = {
@@ -64,9 +63,9 @@ export const postgresAdminDashboardRepository = {
   async badges() {
     const [row] = await query<{ qa: string | number; overview: string | number; users: string | number }>(`
       SELECT
-        (SELECT COALESCE(sum(CASE WHEN payload->>'status' = 'pending' THEN 1 ELSE 0 END
-          + COALESCE((SELECT count(*) FROM jsonb_array_elements(COALESCE(payload->'answers', '[]'::jsonb)) a WHERE a->>'status' = 'pending'), 0)), 0)
-          FROM trovio.app_documents WHERE collection = 'qa-question') AS qa,
+        (SELECT COALESCE(sum(CASE WHEN noi_dung->>'status' = 'pending' THEN 1 ELSE 0 END
+          + COALESCE((SELECT count(*) FROM jsonb_array_elements(COALESCE(noi_dung->'answers', '[]'::jsonb)) a WHERE a->>'status' = 'pending'), 0)), 0)
+          FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'qa-question') AS qa,
         0 AS overview,
         0 AS users
     `);

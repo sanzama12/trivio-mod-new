@@ -33,15 +33,30 @@ export interface ChatAnswer {
   polished?: boolean;
 }
 
-/** Keep Vietnamese and ordinary punctuation, removing invisible/control characters and broken Unicode. */
+/** Keep Vietnamese and ordinary punctuation, removing invisible/control characters and broken Unicode while preserving fenced code indentation. */
 export function cleanChatText(text: string): string {
-  return text.normalize("NFC")
+  const normalized = text
+    .normalize("NFC")
     .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufffd]/g, " ")
-    .replace(/[\u00a0\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g, " ")
-    .replace(/[ \t]+/g, " ")
-    .replace(/ *\n */g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[\u00a0\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g, " ");
+
+  if (!normalized.includes("```")) {
+    return normalized
+      .replace(/[ \t]+/g, " ")
+      .replace(/ *\n */g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  return normalized
+    .split(/(```[\s\S]*?```)/g)
+    .map((part) =>
+      part.startsWith("```") && part.endsWith("```")
+        ? part.replace(/[ \t]+$/gm, "")
+        : part.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n"),
+    )
+    .join("")
     .trim();
 }
 

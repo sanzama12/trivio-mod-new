@@ -54,7 +54,7 @@ export function CuratedAssessmentStudio({
 }: CuratedAssessmentStudioProps) {
   const assessment = getCuratedAssessment(slug)!;
   const storageKey = `trovio:curated-quiz:${slug}:v1`;
-  const { inCompare, toggleCompare, inMajorCompare, toggleMajorCompare, hydrated } = useTrovio();
+  const { inSchoolCompare, toggleSchoolCompare, inMajorCompare, toggleMajorCompare, hydrated } = useTrovio();
   const toast = useToast();
 
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -262,7 +262,7 @@ export function CuratedAssessmentStudio({
   }, [result, groupMap, schoolIdsByGroup, schools, regionFilter, typeFilter, majors]);
 
   const handleCompareSchool = (schoolId: string, schoolName: string) => {
-    const res = toggleCompare(schoolId);
+    const res = toggleSchoolCompare(schoolId);
     if (res === "added") toast(`Đã thêm "${schoolName}" vào so sánh trường`, "success");
     else if (res === "removed") toast(`Đã bỏ "${schoolName}" khỏi so sánh trường`, "info");
     else toast("Danh sách so sánh tối đa 4 trường cùng lúc", "warning");
@@ -659,7 +659,7 @@ export function CuratedAssessmentStudio({
                 {matchedCatalog.schools.length > 0 ? (
                   <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                     {matchedCatalog.schools.map((school) => {
-                      const compared = hydrated && inCompare(school.id);
+                      const compared = hydrated && inSchoolCompare(school.id);
                       return (
                         <div
                           key={school.id}

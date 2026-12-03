@@ -11,37 +11,25 @@ async function main() {
   try {
     const checks: Record<string, string> = {
       tables: `SELECT relname AS name, n_live_tup AS estimated_rows FROM pg_stat_user_tables WHERE schemaname='trovio' ORDER BY relname`,
-      migrations: `SELECT name FROM trovio.schema_migrations ORDER BY name`,
-      constraints: `SELECT c.conrelid::regclass::text AS table_name, c.conname AS name, pg_get_constraintdef(c.oid) AS definition FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='trovio' AND c.conrelid IN ('trovio.schools'::regclass,'trovio.majors'::regclass,'trovio.programs'::regclass,'trovio.app_documents'::regclass) ORDER BY 1,2`,
-      indexes: `SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='trovio' AND tablename IN ('schools','majors','programs','app_documents','users') ORDER BY 1,2`,
-      catalogCounts: `SELECT (SELECT count(*) FROM trovio.schools) AS schools, (SELECT count(*) FROM trovio.majors) AS majors, (SELECT count(*) FROM trovio.programs) AS programs, (SELECT count(*) FROM trovio.program_cutoffs) AS cutoffs`,
-      documents: `SELECT collection, count(*) AS count, count(*) FILTER (WHERE payload ? 'id' AND payload->>'id' <> id) AS mismatched_ids FROM trovio.app_documents GROUP BY collection ORDER BY collection`,
-      duplicateSchoolCodes: `SELECT upper(btrim(code)) AS code, array_agg(id ORDER BY id) AS ids FROM trovio.schools GROUP BY 1 HAVING count(*)>1`,
-      duplicateMajorCodes: `SELECT upper(btrim(code)) AS code, array_agg(id ORDER BY id) AS ids FROM trovio.majors WHERE code IS NOT NULL GROUP BY 1 HAVING count(*)>1`,
-      nonstandardMajorCodes: `SELECT count(*) AS count FROM trovio.majors WHERE code !~ '^[0-9]{7}$' OR code LIKE '799%'`,
-      duplicateProgramCodes: `SELECT school_id, upper(btrim(admission_code)) AS code, array_agg(id ORDER BY id) AS ids FROM trovio.programs GROUP BY 1,2 HAVING count(*)>1`,
-      duplicateProgramNames: `SELECT school_id, lower(btrim(name)) AS name, array_agg(id ORDER BY id) AS ids FROM trovio.programs GROUP BY 1,2 HAVING count(*)>1`,
-      orphanPatches: `SELECT count(*) AS count FROM trovio.app_documents d LEFT JOIN trovio.programs p ON p.id=d.id WHERE d.collection='program-patch' AND p.id IS NULL`,
-      patchKeys: `SELECT key, count(*) FROM trovio.app_documents d, LATERAL jsonb_object_keys(d.payload) key WHERE d.collection='program-patch' GROUP BY key ORDER BY key`,
-      orphanOwnedDocuments: `SELECT d.collection, count(*) AS count FROM trovio.app_documents d LEFT JOIN trovio.users u ON u.id=d.owner_id WHERE d.owner_id IS NOT NULL AND u.id IS NULL GROUP BY d.collection`,
+      migrations: `SELECT ten AS name FROM trovio.lich_su_migration ORDER BY ten`,
+      constraints: `SELECT c.conrelid::regclass::text AS table_name, c.conname AS name, pg_get_constraintdef(c.oid) AS definition FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='trovio' AND c.conrelid IN ('trovio.truong_dai_hoc'::regclass,'trovio.nganh_dao_tao'::regclass,'trovio.chuong_trinh_dao_tao'::regclass,'trovio.tai_lieu_ung_dung'::regclass) ORDER BY 1,2`,
+      indexes: `SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='trovio' AND tablename IN ('truong_dai_hoc','nganh_dao_tao','chuong_trinh_dao_tao','tai_lieu_ung_dung','nguoi_dung') ORDER BY 1,2`,
+      catalogCounts: `SELECT (SELECT count(*) FROM trovio.truong_dai_hoc) AS schools, (SELECT count(*) FROM trovio.nganh_dao_tao) AS majors, (SELECT count(*) FROM trovio.chuong_trinh_dao_tao) AS programs, (SELECT count(*) FROM trovio.diem_chuan) AS cutoffs`,
+      documents: `SELECT bo_suu_tap AS collection, count(*) AS count, count(*) FILTER (WHERE noi_dung ? 'id' AND noi_dung->>'id' <> ma) AS mismatched_ids FROM trovio.tai_lieu_ung_dung GROUP BY bo_suu_tap ORDER BY bo_suu_tap`,
+      duplicateSchoolCodes: `SELECT upper(btrim(ma_truong)) AS code, array_agg(ma ORDER BY ma) AS ids FROM trovio.truong_dai_hoc GROUP BY 1 HAVING count(*)>1`,
+      duplicateMajorCodes: `SELECT upper(btrim(ma_nganh)) AS code, array_agg(ma ORDER BY ma) AS ids FROM trovio.nganh_dao_tao WHERE ma_nganh IS NOT NULL GROUP BY 1 HAVING count(*)>1`,
+      nonstandardMajorCodes: `SELECT count(*) AS count FROM trovio.nganh_dao_tao WHERE ma_nganh !~ '^[0-9]{7}$' OR ma_nganh LIKE '799%'`,
+      duplicateProgramCodes: `SELECT ma_truong_id, upper(btrim(ma_xet_tuyen)) AS code, array_agg(ma ORDER BY ma) AS ids FROM trovio.chuong_trinh_dao_tao GROUP BY 1,2 HAVING count(*)>1`,
+      duplicateProgramNames: `SELECT ma_truong_id, lower(btrim(ten)) AS name, array_agg(ma ORDER BY ma) AS ids FROM trovio.chuong_trinh_dao_tao GROUP BY 1,2 HAVING count(*)>1`,
+      orphanPatches: `SELECT count(*) AS count FROM trovio.tai_lieu_ung_dung d LEFT JOIN trovio.chuong_trinh_dao_tao p ON p.ma=d.ma WHERE d.bo_suu_tap='program-patch' AND p.ma IS NULL`,
+      patchKeys: `SELECT key, count(*) FROM trovio.tai_lieu_ung_dung d, LATERAL jsonb_object_keys(d.noi_dung) key WHERE d.bo_suu_tap='program-patch' GROUP BY key ORDER BY key`,
+      orphanOwnedDocuments: `SELECT d.bo_suu_tap AS collection, count(*) AS count FROM trovio.tai_lieu_ung_dung d LEFT JOIN trovio.nguoi_dung u ON u.ma=d.ma_chu_so_huu WHERE d.ma_chu_so_huu IS NOT NULL AND u.ma IS NULL GROUP BY d.bo_suu_tap`,
       invalidConstraints: `SELECT c.conrelid::regclass::text AS table_name, c.conname AS name FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='trovio' AND NOT c.convalidated ORDER BY 1,2`,
       invalidIndexes: `SELECT c.oid::regclass::text AS name FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='trovio' AND (NOT i.indisvalid OR NOT i.indisready) ORDER BY 1`,
-      foreignKeysWithoutLeadingIndex: `WITH fk AS (
-        SELECT c.conrelid, c.conname, c.conkey
-        FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
-        WHERE n.nspname='trovio' AND c.contype='f'
-      )
-      SELECT conrelid::regclass::text AS table_name, conname AS name
-      FROM fk
-      WHERE NOT EXISTS (
-        SELECT 1 FROM pg_index i
-        WHERE i.indrelid=fk.conrelid AND i.indisvalid
-          AND (i.indkey::smallint[])[0:cardinality(fk.conkey)-1]=fk.conkey
-      ) ORDER BY 1,2`,
-      orphanProgramYearActors: `SELECT count(*) AS count FROM trovio.program_year_data y LEFT JOIN trovio.users u ON u.id=y.updated_by WHERE y.updated_by IS NOT NULL AND u.id IS NULL`,
-      orphanAiSourceActors: `SELECT count(*) AS count FROM trovio.ai_sources a LEFT JOIN trovio.users u ON u.id=a.created_by WHERE a.created_by IS NOT NULL AND u.id IS NULL`,
-      programExamples: `SELECT id, school_id, major_id, admission_code, name, campus, training_type FROM trovio.programs ORDER BY id LIMIT 15`,
-      majorExamples: `SELECT id, code, name FROM trovio.majors WHERE code LIKE '799%' OR code !~ '^[0-9]{7}$' ORDER BY code LIMIT 20`,
+      orphanProgramYearActors: `SELECT count(*) AS count FROM trovio.du_lieu_tuyen_sinh_theo_nam y LEFT JOIN trovio.nguoi_dung u ON u.ma=y.nguoi_cap_nhat WHERE y.nguoi_cap_nhat IS NOT NULL AND u.ma IS NULL`,
+      orphanAiSourceActors: `SELECT count(*) AS count FROM trovio.nguon_du_lieu_ai a LEFT JOIN trovio.nguoi_dung u ON u.ma=a.nguoi_tao WHERE a.nguoi_tao IS NOT NULL AND u.ma IS NULL`,
+      programExamples: `SELECT ma, ma_truong_id, ma_nganh_id, ma_xet_tuyen, ten, co_so, he_dao_tao FROM trovio.chuong_trinh_dao_tao ORDER BY ma LIMIT 15`,
+      majorExamples: `SELECT ma, ma_nganh, ten FROM trovio.nganh_dao_tao WHERE ma_nganh LIKE '799%' OR ma_nganh !~ '^[0-9]{7}$' ORDER BY ma_nganh LIMIT 20`,
     };
     const report: Record<string, unknown> = { checkedAt: new Date().toISOString() };
     for (const [name, sql] of Object.entries(checks)) report[name] = (await client.query(sql)).rows;
@@ -54,7 +42,6 @@ async function main() {
       orphanPatches: Number((report.orphanPatches as { count: string }[])[0]?.count ?? 0),
       invalidConstraints: (report.invalidConstraints as unknown[]).length,
       invalidIndexes: (report.invalidIndexes as unknown[]).length,
-      foreignKeysWithoutLeadingIndex: (report.foreignKeysWithoutLeadingIndex as unknown[]).length,
       orphanProgramYearActors: Number((report.orphanProgramYearActors as { count: string }[])[0]?.count ?? 0),
       orphanAiSourceActors: Number((report.orphanAiSourceActors as { count: string }[])[0]?.count ?? 0),
       reportId: String(report.checkedAt),

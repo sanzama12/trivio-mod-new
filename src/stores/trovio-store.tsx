@@ -33,23 +33,53 @@ export type PendingIntent = { kind: "wishlist"; id: string } | { kind: "save"; i
 
 export type SyncStatus = "guest" | "syncing" | "synced" | "error";
 
+/** Bản lưu nhanh một bộ so sánh trường đại học (lưu cục bộ không cần đăng nhập). */
+export interface SavedSchoolComparison {
+  key: string;
+  ids: string[];
+  labels: string[];
+  savedAt: string;
+}
+
+/** Bản lưu nhanh một bộ so sánh ngành học (độc lập với so sánh trường, không cần đăng nhập). */
+export interface SavedMajorComparison {
+  key: string;
+  ids: string[];
+  labels: string[];
+  savedAt: string;
+}
+
 interface State {
   saved: string[];
   wishlist: WishlistItem[];
   compare: string[];
+  schoolCompare: string[];
+  savedSchoolComparisons: SavedSchoolComparison[];
   majorCompare: string[];
+  savedMajorComparisons: SavedMajorComparison[];
   profile: StoredProfile | null;
   riasec: RiasecResult | null;
   /** Mục tiêu đặt qua hội thoại. */
   goal: Goal | null;
   preferences: RecommendationPreferences | null;
-  /** Mini-test phong cách làm việc (tham khảo, không tính điểm). */
-  /** Mã MBTI tự nhập (tham khảo, không tính điểm). */
   /** id tài khoản sở hữu dữ liệu đang lưu trên máy (null = dữ liệu của khách). */
   owner: string | null;
 }
 
-const initialState: State = { saved: [], wishlist: [], compare: [], majorCompare: [], profile: null, riasec: null, goal: null, preferences: null, owner: null };
+const initialState: State = {
+  saved: [],
+  wishlist: [],
+  compare: [],
+  schoolCompare: [],
+  savedSchoolComparisons: [],
+  majorCompare: [],
+  savedMajorComparisons: [],
+  profile: null,
+  riasec: null,
+  goal: null,
+  preferences: null,
+  owner: null,
+};
 
 interface Store extends Omit<State, "owner"> {
   hydrated: boolean;
@@ -67,9 +97,22 @@ interface Store extends Omit<State, "owner"> {
   inCompare: (id: string) => boolean;
   toggleCompare: (id: string) => "added" | "removed" | "full";
   clearCompare: () => void;
+  inSchoolCompare: (id: string) => boolean;
+  toggleSchoolCompare: (id: string) => "added" | "removed" | "full";
+  replaceSchoolCompare: (oldId: string, newId: string) => "replaced" | "duplicate" | "not_found";
+  reorderSchoolCompare: (fromIndex: number, toIndex: number) => void;
+  setSchoolCompare: (ids: string[]) => void;
+  clearSchoolCompare: () => void;
+  saveSchoolComparison: (ids: string[], labels: string[]) => boolean;
+  deleteSavedSchoolComparison: (key: string) => void;
   inMajorCompare: (id: string) => boolean;
   toggleMajorCompare: (id: string) => "added" | "removed" | "full";
+  replaceMajorCompare: (oldId: string, newId: string) => "replaced" | "duplicate" | "not_found";
+  reorderMajorCompare: (fromIndex: number, toIndex: number) => void;
+  setMajorCompare: (ids: string[]) => void;
   clearMajorCompare: () => void;
+  saveMajorComparison: (ids: string[], labels: string[]) => boolean;
+  deleteSavedMajorComparison: (key: string) => void;
   setProfile: (profile: StoredProfile | null) => void;
   setRiasec: (result: RiasecResult | null) => void;
   setGoal: (goal: Goal | null) => void;
@@ -105,7 +148,34 @@ function load(): State {
       saved: Array.isArray(s.saved) ? s.saved : [],
       wishlist: Array.isArray(s.wishlist) ? s.wishlist : [],
       compare: Array.isArray(s.compare) ? s.compare : [],
-      majorCompare: Array.isArray(s.majorCompare) ? s.majorCompare : [],
+      schoolCompare: Array.isArray(s.schoolCompare)
+        ? [...new Set(s.schoolCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_COMPARE)
+        : [],
+      savedSchoolComparisons: Array.isArray(s.savedSchoolComparisons)
+        ? s.savedSchoolComparisons.filter(
+            (item): item is SavedSchoolComparison =>
+              !!item &&
+              typeof item === "object" &&
+              typeof item.key === "string" &&
+              Array.isArray(item.ids) &&
+              item.ids.length >= 2,
+          ).slice(0, 12)
+        : [],
+      majorCompare: Array.isArray(s.majorCompare)
+        ? [...new Set(s.majorCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_COMPARE)
+        : [],
+      savedMajorComparisons: Array.isArray(s.savedMajorComparisons)
+        ? s.savedMajorComparisons
+            .filter(
+              (item): item is SavedMajorComparison =>
+                !!item &&
+                typeof item === "object" &&
+                typeof item.key === "string" &&
+                Array.isArray(item.ids) &&
+                item.ids.length >= 2,
+            )
+            .slice(0, 12)
+        : [],
       goal: s.goal && typeof s.goal === "object" ? s.goal : null,
       preferences: s.preferences && typeof s.preferences === "object" ? s.preferences : null,
     };
@@ -254,6 +324,11 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         conflict.current = false;
         update((s) => ({
           ...initialState,
+          compare: s.compare,
+          schoolCompare: s.schoolCompare,
+          savedSchoolComparisons: s.savedSchoolComparisons,
+          majorCompare: s.majorCompare,
+          savedMajorComparisons: s.savedMajorComparisons,
           saved: data.saved,
           wishlist: data.wishlist,
           profile: data.profile,
@@ -303,7 +378,10 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       saved: state.saved,
       wishlist: state.wishlist,
       compare: state.compare,
+      schoolCompare: state.schoolCompare,
+      savedSchoolComparisons: state.savedSchoolComparisons,
       majorCompare: state.majorCompare,
+      savedMajorComparisons: state.savedMajorComparisons,
       profile: state.profile,
       riasec: state.riasec,
       goal: state.goal,
@@ -366,6 +444,71 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         return "added";
       },
       clearCompare: () => update((s) => ({ ...s, compare: [] })),
+      inSchoolCompare: (id) => state.schoolCompare.includes(id),
+      toggleSchoolCompare: (id) => {
+        if (state.schoolCompare.includes(id)) {
+          update((s) => ({ ...s, schoolCompare: s.schoolCompare.filter((x) => x !== id) }));
+          return "removed";
+        }
+        if (state.schoolCompare.length >= MAX_COMPARE) return "full";
+        update((s) => ({
+          ...s,
+          schoolCompare: s.schoolCompare.includes(id) ? s.schoolCompare : [...s.schoolCompare, id].slice(0, MAX_COMPARE),
+        }));
+        return "added";
+      },
+      replaceSchoolCompare: (oldId, newId) => {
+        if (!state.schoolCompare.includes(oldId)) return "not_found";
+        if (oldId !== newId && state.schoolCompare.includes(newId)) return "duplicate";
+        update((s) => ({
+          ...s,
+          schoolCompare: s.schoolCompare.map((id) => (id === oldId ? newId : id)),
+        }));
+        return "replaced";
+      },
+      reorderSchoolCompare: (fromIndex, toIndex) => {
+        update((s) => {
+          if (
+            fromIndex < 0 ||
+            toIndex < 0 ||
+            fromIndex >= s.schoolCompare.length ||
+            toIndex >= s.schoolCompare.length ||
+            fromIndex === toIndex
+          ) {
+            return s;
+          }
+          const next = [...s.schoolCompare];
+          const [moved] = next.splice(fromIndex, 1);
+          next.splice(toIndex, 0, moved);
+          return { ...s, schoolCompare: next };
+        });
+      },
+      setSchoolCompare: (ids) => {
+        const clean = [...new Set(ids.filter((x) => typeof x === "string" && x.trim().length > 0))].slice(0, MAX_COMPARE);
+        update((s) => ({ ...s, schoolCompare: clean }));
+      },
+      clearSchoolCompare: () => update((s) => ({ ...s, schoolCompare: [] })),
+      saveSchoolComparison: (ids, labels) => {
+        const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_COMPARE);
+        if (clean.length < 2) return false;
+        const key = clean.join("|");
+        const entry: SavedSchoolComparison = {
+          key,
+          ids: clean,
+          labels: labels.slice(0, MAX_COMPARE),
+          savedAt: new Date().toISOString(),
+        };
+        update((s) => ({
+          ...s,
+          savedSchoolComparisons: [entry, ...s.savedSchoolComparisons.filter((x) => x.key !== key)].slice(0, 12),
+        }));
+        return true;
+      },
+      deleteSavedSchoolComparison: (key) =>
+        update((s) => ({
+          ...s,
+          savedSchoolComparisons: s.savedSchoolComparisons.filter((x) => x.key !== key),
+        })),
       inMajorCompare: (id) => state.majorCompare.includes(id),
       toggleMajorCompare: (id) => {
         if (state.majorCompare.includes(id)) {
@@ -373,10 +516,64 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           return "removed";
         }
         if (state.majorCompare.length >= MAX_COMPARE) return "full";
-        update((s) => ({ ...s, majorCompare: [...s.majorCompare, id] }));
+        update((s) => ({
+          ...s,
+          majorCompare: s.majorCompare.includes(id) ? s.majorCompare : [...s.majorCompare, id].slice(0, MAX_COMPARE),
+        }));
         return "added";
       },
+      replaceMajorCompare: (oldId, newId) => {
+        if (!state.majorCompare.includes(oldId)) return "not_found";
+        if (oldId !== newId && state.majorCompare.includes(newId)) return "duplicate";
+        update((s) => ({
+          ...s,
+          majorCompare: s.majorCompare.map((id) => (id === oldId ? newId : id)),
+        }));
+        return "replaced";
+      },
+      reorderMajorCompare: (fromIndex, toIndex) => {
+        update((s) => {
+          if (
+            fromIndex < 0 ||
+            toIndex < 0 ||
+            fromIndex >= s.majorCompare.length ||
+            toIndex >= s.majorCompare.length ||
+            fromIndex === toIndex
+          ) {
+            return s;
+          }
+          const next = [...s.majorCompare];
+          const [moved] = next.splice(fromIndex, 1);
+          next.splice(toIndex, 0, moved);
+          return { ...s, majorCompare: next };
+        });
+      },
+      setMajorCompare: (ids) => {
+        const clean = [...new Set(ids.filter((x) => typeof x === "string" && x.trim().length > 0))].slice(0, MAX_COMPARE);
+        update((s) => ({ ...s, majorCompare: clean }));
+      },
       clearMajorCompare: () => update((s) => ({ ...s, majorCompare: [] })),
+      saveMajorComparison: (ids, labels) => {
+        const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_COMPARE);
+        if (clean.length < 2) return false;
+        const key = clean.join("|");
+        const entry: SavedMajorComparison = {
+          key,
+          ids: clean,
+          labels: labels.slice(0, MAX_COMPARE),
+          savedAt: new Date().toISOString(),
+        };
+        update((s) => ({
+          ...s,
+          savedMajorComparisons: [entry, ...s.savedMajorComparisons.filter((x) => x.key !== key)].slice(0, 12),
+        }));
+        return true;
+      },
+      deleteSavedMajorComparison: (key) =>
+        update((s) => ({
+          ...s,
+          savedMajorComparisons: s.savedMajorComparisons.filter((x) => x.key !== key),
+        })),
       setProfile: (profile) => update((s) => ({ ...s, profile })),
       setRiasec: (result) => update((s) => ({ ...s, riasec: sanitizeRiasecResult(result) })),
       setGoal: (goal) => update((s) => ({ ...s, goal })),

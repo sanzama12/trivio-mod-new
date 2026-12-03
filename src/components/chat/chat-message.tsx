@@ -78,14 +78,176 @@ function renderFormattedLine(line: string) {
   return parts.length ? parts : line;
 }
 
+function isTableSeparatorLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes("|")) return false;
+  const cells = trimmed
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+  return cells.length >= 2 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+}
+
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+}
+
 function FormattedChatText({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
   const lines = text.split("\n");
+  let i = 0;
+  let keySeq = 0;
+
+  while (i < lines.length) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      blocks.push(<div key={`sp-${keySeq++}`} className="h-1" />);
+      i++;
+      continue;
+    }
+
+    // 1. Khối code Markdown ```lang ... ```
+    if (trimmed.startsWith("```")) {
+      const lang = trimmed.slice(3).trim();
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length) i++;
+      blocks.push(
+        <div
+          key={`code-${keySeq++}`}
+          className="my-2 overflow-hidden rounded-xl border border-white/15 bg-slate-950/90 text-[12.5px]"
+        >
+          {lang && (
+            <div className="border-b border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] tracking-wide text-[#96D962] uppercase">
+              {lang}
+            </div>
+          )}
+          <pre className="overflow-x-auto p-3 font-mono leading-relaxed text-slate-100">
+            <code>{codeLines.join("\n")}</code>
+          </pre>
+        </div>,
+      );
+      continue;
+    }
+
+    // 2. Bảng so sánh Markdown | Cột A | Cột B |
+    if (trimmed.includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1])) {
+      const headers = splitTableRow(rawLine);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().includes("|") && !lines[i].trim().startsWith("```")) {
+        if (!isTableSeparatorLine(lines[i])) {
+          rows.push(splitTableRow(lines[i]));
+        }
+        i++;
+      }
+      blocks.push(
+        <div
+          key={`tbl-${keySeq++}`}
+          className="my-2 overflow-x-auto rounded-xl border border-white/12 bg-slate-950/70"
+        >
+          <table className="w-full min-w-[260px] border-collapse text-left text-[12.5px]">
+            <thead>
+              <tr className="border-b border-white/12 bg-white/[0.06] text-white">
+                {headers.map((h, hIdx) => (
+                  <th key={hIdx} className="px-2.5 py-2 font-semibold">
+                    {renderFormattedLine(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10 text-slate-200">
+              {rows.map((r, rIdx) => (
+                <tr key={rIdx} className="hover:bg-white/[0.03]">
+                  {headers.map((_, cIdx) => (
+                    <td key={cIdx} className="px-2.5 py-1.5 align-top leading-snug">
+                      {renderFormattedLine(r[cIdx] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+
+    // 3. Tiêu đề Markdown (##, ###, ####)
+    const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+    if (headingMatch) {
+      blocks.push(
+        <h4
+          key={`hd-${keySeq++}`}
+          className="pt-1.5 text-[14px] font-bold tracking-tight text-[#C9F7CE]"
+        >
+          {renderFormattedLine(headingMatch[2])}
+        </h4>,
+      );
+      i++;
+      continue;
+    }
+
+    // 4. Danh sách gạch đầu dòng (- , * , • )
+    if (/^(?:[-*•])\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^(?:[-*•])\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^(?:[-*•])\s+/, ""));
+        i++;
+      }
+      blocks.push(
+        <ul key={`ul-${keySeq++}`} className="space-y-1 pl-1">
+          {items.map((it, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#96D962]" aria-hidden />
+              <span className="min-w-0 flex-1">{renderFormattedLine(it)}</span>
+            </li>
+          ))}
+        </ul>,
+      );
+      continue;
+    }
+
+    // 5. Danh sách đánh số theo trình tự (1. , 2. )
+    if (/^\d+[.)]\s+/.test(trimmed)) {
+      const items: Array<{ num: string; content: string }> = [];
+      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+        const m = /^(\d+[.)])\s+(.+)$/.exec(lines[i].trim());
+        if (m) items.push({ num: m[1], content: m[2] });
+        i++;
+      }
+      blocks.push(
+        <ol key={`ol-${keySeq++}`} className="space-y-1.5 pl-0.5">
+          {items.map((it, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <span className="min-w-[1.25rem] shrink-0 font-semibold text-[#96D962]">{it.num}</span>
+              <span className="min-w-0 flex-1">{renderFormattedLine(it.content)}</span>
+            </li>
+          ))}
+        </ol>,
+      );
+      continue;
+    }
+
+    blocks.push(<p key={`p-${keySeq++}`}>{renderFormattedLine(rawLine)}</p>);
+    i++;
+  }
+
   return (
     <div className="space-y-1.5 text-[14px] leading-relaxed break-words text-slate-100">
-      {lines.map((line, idx) => {
-        if (!line.trim()) return <div key={idx} className="h-1" />;
-        return <p key={idx}>{renderFormattedLine(line)}</p>;
-      })}
+      {blocks}
     </div>
   );
 }

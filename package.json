@@ -27,6 +27,7 @@
     "db:typecheck": "tsc --noEmit -p database/tsconfig.json",
     "admissions:parse": "tsx database/scripts/parse-all-ts247.ts",
     "db:smoke": "node --conditions=react-server --import tsx database/scripts/smoke.ts",
+    "db:sync-vn": "node --env-file=.env.local --conditions=react-server --import tsx database/scripts/sync-to-vietnamese-schema.ts",
     "ship": "tsx scripts/ship.ts",
     "db:dump": "tsx database/scripts/export-full-sql.ts",
     "db:setup": "tsx database/scripts/setup-db.ts",

@@ -22,17 +22,17 @@ function entryId(dataset: string, key: string): string {
 export async function stagingEntries<T>(dataset: string): Promise<Record<string, T>> {
   entryId(dataset, "validation");
   const rows = await stagingPool().query<{ id: string; payload: { value: T } }>(
-    "SELECT id,payload FROM trovio.app_documents WHERE collection='etl-staging' AND parent_id=$1 ORDER BY id", [dataset]);
+    "SELECT ma AS id, noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='etl-staging' AND ma_cha=$1 ORDER BY ma", [dataset]);
   return Object.fromEntries(rows.rows.map((row) => [row.id.slice(dataset.length + 1), row.payload.value]));
 }
 
 export async function saveStagingEntry(dataset: string, key: string, value: unknown, options: { onlyMissing?: boolean; client?: PoolClient } = {}): Promise<boolean> {
   if (value === undefined) throw new Error("Staging value must be defined.");
   const result = await (options.client ?? stagingPool()).query(
-    `INSERT INTO trovio.app_documents(collection,id,parent_id,payload)
+    `INSERT INTO trovio.tai_lieu_ung_dung(bo_suu_tap,ma,ma_cha,noi_dung)
      VALUES ('etl-staging',$1,$2,$3::jsonb)
-     ON CONFLICT(collection,id) ${options.onlyMissing ? "DO NOTHING" : "DO UPDATE SET payload=EXCLUDED.payload,updated_at=now()"}
-     RETURNING id`, [entryId(dataset, key), dataset, JSON.stringify({ value })]);
+     ON CONFLICT(bo_suu_tap,ma) ${options.onlyMissing ? "DO NOTHING" : "DO UPDATE SET noi_dung=EXCLUDED.noi_dung,ngay_cap_nhat=now()"}
+     RETURNING ma AS id`, [entryId(dataset, key), dataset, JSON.stringify({ value })]);
   return result.rowCount === 1;
 }
 

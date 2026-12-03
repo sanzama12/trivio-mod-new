@@ -47,8 +47,9 @@ export default async function MajorsPage({ searchParams }: Props) {
     types: sp.types ?? sp.type,
   });
 
-  const [items, combos, subjects, groupDefs] = await Promise.all([
+  const [items, allMajors, combos, subjects, groupDefs] = await Promise.all([
     programService.searchMajors(filters),
+    catalogService.getMajors(),
     catalogService.getCombos(),
     catalogService.getSubjects(),
     catalogService.getGroups(),
@@ -170,7 +171,14 @@ export default async function MajorsPage({ searchParams }: Props) {
       <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
       <div className="mx-auto max-w-[1440px] min-w-0 px-4 py-4 sm:px-6 md:py-5 lg:px-8">
         <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm ngành" }]} />
-        <MajorHeroBanner filters={filters} groups={groupDefs} combos={combos} subjects={subjects} totalMajors={items.length} />
+        <MajorHeroBanner
+          filters={filters}
+          groups={groupDefs}
+          combos={combos}
+          subjects={subjects}
+          majors={allMajors}
+          totalMajors={items.length}
+        />
         <PersonalizedSuggestions query={filters.q} />
 
         {filtered && activeChips.length > 0 && (
@@ -243,7 +251,7 @@ export default async function MajorsPage({ searchParams }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </div>
-      <MajorCompareBar />
+      <MajorCompareBar majors={allMajors} />
     </div>
   );
 }

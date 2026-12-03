@@ -7,6 +7,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { catalogService } from "@/services/catalog.service";
 import { programService } from "@/services/program.service";
+import { sanitizeSchoolCompareIds, schoolComparisonService } from "@/services/school-comparison.service";
+import { schoolComparisonAiService } from "@/services/school-comparison-ai.service";
+import { majorComparisonService, sanitizeMajorCompareIds } from "@/services/major-comparison.service";
+import { majorComparisonAiService } from "@/services/major-comparison-ai.service";
+import { clientIp, jsonBody, tooMany } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import type { Region, SchoolType } from "@/domain/types";
 
 const CATALOG_CACHE_HEADERS = {
@@ -47,18 +53,112 @@ export class CatalogController {
 
   static async compareSchools(req: NextRequest): Promise<Response> {
     const startedAt = performance.now();
-    const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
-    if (ids.length === 0) return jsonWithTiming({ items: [] }, CATALOG_CACHE_HEADERS, startedAt);
-    const items = await catalogService.compareSchools(ids);
-    return jsonWithTiming({ items }, CATALOG_CACHE_HEADERS, startedAt);
+    const rawIds = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
+    const ids = sanitizeSchoolCompareIds(rawIds);
+    if (ids.length === 0) {
+      const emptyReport = await schoolComparisonService.compare([]);
+      return jsonWithTiming({ items: [], report: emptyReport }, CATALOG_CACHE_HEADERS, startedAt);
+    }
+    const [items, report] = await Promise.all([
+      catalogService.compareSchools(ids),
+      schoolComparisonService.compare(ids),
+    ]);
+    return jsonWithTiming({ items, report }, CATALOG_CACHE_HEADERS, startedAt);
+  }
+
+  static async compareSchoolsAi(req: NextRequest): Promise<Response> {
+    const startedAt = performance.now();
+    const ip = clientIp(req);
+    const wait = await rateLimit(`school-compare-ai:${ip}`, 12, 60);
+    if (wait) return tooMany(wait);
+
+    const parsed = await jsonBody<{ ids?: unknown }>(req, 4 * 1024);
+    if (parsed.error) return parsed.error;
+
+    const rawIds = Array.isArray(parsed.body?.ids)
+      ? parsed.body.ids.filter((x): x is string => typeof x === "string")
+      : [];
+    const ids = sanitizeSchoolCompareIds(rawIds);
+    if (ids.length < 2) {
+      return NextResponse.json(
+        { ok: false, message: "Cần chọn ít nhất 2 trường đại học để phân tích so sánh." },
+        { status: 400 },
+      );
+    }
+
+    const report = await schoolComparisonService.compare(ids);
+    if (report.schools.length < 2) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Không đủ 2 trường đại học tồn tại trong hệ thống để phân tích.",
+          missingIds: report.missingIds,
+        },
+        { status: 404 },
+      );
+    }
+
+    const insight = await schoolComparisonAiService.analyze(report);
+    return jsonWithTiming(
+      { ok: true, insight },
+      { "Cache-Control": "private, max-age=120" },
+      startedAt,
+    );
   }
 
   static async compareMajors(req: NextRequest): Promise<Response> {
     const startedAt = performance.now();
-    const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
-    if (ids.length === 0) return jsonWithTiming({ items: [] }, CATALOG_CACHE_HEADERS, startedAt);
-    const items = await catalogService.compareMajors(ids);
-    return jsonWithTiming({ items }, CATALOG_CACHE_HEADERS, startedAt);
+    const rawIds = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
+    const ids = sanitizeMajorCompareIds(rawIds);
+    if (ids.length === 0) {
+      const emptyReport = await majorComparisonService.compare([]);
+      return jsonWithTiming({ items: [], report: emptyReport }, CATALOG_CACHE_HEADERS, startedAt);
+    }
+    const [items, report] = await Promise.all([
+      catalogService.compareMajors(ids),
+      majorComparisonService.compare(ids),
+    ]);
+    return jsonWithTiming({ items, report }, CATALOG_CACHE_HEADERS, startedAt);
+  }
+
+  static async compareMajorsAi(req: NextRequest): Promise<Response> {
+    const startedAt = performance.now();
+    const ip = clientIp(req);
+    const wait = await rateLimit(`major-compare-ai:${ip}`, 12, 60);
+    if (wait) return tooMany(wait);
+
+    const parsed = await jsonBody<{ ids?: unknown }>(req, 4 * 1024);
+    if (parsed.error) return parsed.error;
+
+    const rawIds = Array.isArray(parsed.body?.ids)
+      ? parsed.body.ids.filter((x): x is string => typeof x === "string")
+      : [];
+    const ids = sanitizeMajorCompareIds(rawIds);
+    if (ids.length < 2) {
+      return NextResponse.json(
+        { ok: false, message: "Cần chọn ít nhất 2 ngành học để phân tích so sánh." },
+        { status: 400 },
+      );
+    }
+
+    const report = await majorComparisonService.compare(ids);
+    if (report.majors.length < 2) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Không đủ 2 ngành học tồn tại trong hệ thống để phân tích.",
+          missingIds: report.missingIds,
+        },
+        { status: 404 },
+      );
+    }
+
+    const insight = await majorComparisonAiService.analyze(report);
+    return jsonWithTiming(
+      { ok: true, insight },
+      { "Cache-Control": "private, max-age=120" },
+      startedAt,
+    );
   }
 
   static async listMajors(req: NextRequest): Promise<Response> {

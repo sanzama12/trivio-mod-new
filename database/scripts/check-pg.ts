@@ -15,31 +15,31 @@ const client = new Client({ connectionString: readEnv(), ssl: { rejectUnauthoriz
 
 (async () => {
   await client.connect();
-  const r1 = await client.query('SELECT COUNT(*)::int as total, COUNT(DISTINCT region_code)::int as regions FROM trovio.schools WHERE NOT hidden');
-  console.log('🏫 Schools total:', r1.rows[0].total, '| regions:', r1.rows[0].regions);
+  const r1 = await client.query("SELECT COUNT(*)::int AS total, COUNT(DISTINCT ma_khu_vuc)::int AS regions FROM trovio.truong_dai_hoc WHERE NOT da_an");
+  console.log("🏫 Trường đại học:", r1.rows[0].total, "| khu vực:", r1.rows[0].regions);
 
-  const r2 = await client.query('SELECT region_code, COUNT(*)::int as cnt FROM trovio.schools WHERE NOT hidden GROUP BY region_code ORDER BY region_code');
-  console.log('🌏 Theo miền:');
-  r2.rows.forEach((r: any) => console.log('  -', r.region_code, ':', r.cnt));
+  const r2 = await client.query("SELECT ma_khu_vuc, COUNT(*)::int AS cnt FROM trovio.truong_dai_hoc WHERE NOT da_an GROUP BY ma_khu_vuc ORDER BY ma_khu_vuc");
+  console.log("🌏 Theo miền:");
+  r2.rows.forEach((r: { ma_khu_vuc: string; cnt: number }) => console.log("  -", r.ma_khu_vuc, ":", r.cnt));
 
-  const r3 = await client.query('SELECT type, COUNT(*)::int as cnt FROM trovio.schools WHERE NOT hidden GROUP BY type ORDER BY type');
-  console.log('🏛️  Theo loại hình:');
-  r3.rows.forEach((r: any) => console.log('  -', r.type, ':', r.cnt));
+  const r3 = await client.query("SELECT loai_hinh, COUNT(*)::int AS cnt FROM trovio.truong_dai_hoc WHERE NOT da_an GROUP BY loai_hinh ORDER BY loai_hinh");
+  console.log("🏛️  Theo loại hình:");
+  r3.rows.forEach((r: { loai_hinh: string; cnt: number }) => console.log("  -", r.loai_hinh, ":", r.cnt));
 
-  const r4 = await client.query('SELECT COUNT(*)::int as majors FROM trovio.majors WHERE NOT hidden');
-  console.log('🎓 Majors:', r4.rows[0].majors);
+  const r4 = await client.query("SELECT COUNT(*)::int AS majors FROM trovio.nganh_dao_tao WHERE NOT da_an");
+  console.log("🎓 Ngành đào tạo:", r4.rows[0].majors);
 
-  const r5 = await client.query('SELECT COUNT(*)::int as programs FROM trovio.programs WHERE NOT hidden');
-  console.log('📋 Programs:', r5.rows[0].programs);
+  const r5 = await client.query("SELECT COUNT(*)::int AS programs FROM trovio.chuong_trinh_dao_tao WHERE NOT da_an");
+  console.log("📋 Chương trình đào tạo:", r5.rows[0].programs);
 
-  const r6 = await client.query('SELECT COUNT(*)::int as cutoffs FROM trovio.program_cutoffs');
-  console.log('📊 Cutoffs:', r6.rows[0].cutoffs);
+  const r6 = await client.query("SELECT COUNT(*)::int AS cutoffs FROM trovio.diem_chuan");
+  console.log("📊 Điểm chuẩn:", r6.rows[0].cutoffs);
 
-  const r7 = await client.query('SELECT COUNT(*)::int as cnt FROM trovio.school_campuses');
-  console.log('🏢 Campuses:', r7.rows[0].cnt);
+  const r7 = await client.query("SELECT COUNT(*)::int AS cnt FROM trovio.co_so_dao_tao");
+  console.log("🏢 Cơ sở đào tạo:", r7.rows[0].cnt);
 
-  const r8 = await client.query('SELECT COUNT(*)::int as cnt FROM trovio.program_combos');
-  console.log('🔢 Combos:', r8.rows[0].cnt);
+  const r8 = await client.query("SELECT COUNT(*)::int AS cnt FROM trovio.chuong_trinh_to_hop");
+  console.log("🔢 Tổ hợp chương trình:", r8.rows[0].cnt);
 
   await client.end();
   process.exit(0);

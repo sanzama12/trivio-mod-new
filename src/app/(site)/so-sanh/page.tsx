@@ -41,12 +41,10 @@ export default async function ComparePage({ searchParams }: Props) {
   const tab: CompareTab =
     rawTab === "truong" ? "truong" : rawTab === "chuong-trinh" ? "chuong-trinh" : "nganh";
 
-  const [schools, majors, groups, combos, subjects] = await Promise.all([
+  const [schools, majors, groups] = await Promise.all([
     catalogService.listSchools(),
     catalogService.getMajors(),
     catalogService.getGroups(),
-    catalogService.getCombos(),
-    catalogService.getSubjects(),
   ]);
 
   const seo = buildCompareSeo(schools.length, majors.length);
@@ -71,8 +69,6 @@ export default async function ComparePage({ searchParams }: Props) {
             schools={schools}
             majors={majors}
             groups={groups}
-            combos={combos}
-            subjects={subjects}
             initialTab={tab}
           />
         </div>

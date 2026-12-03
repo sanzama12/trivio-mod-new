@@ -9,86 +9,56 @@ async function ensureExpiredDonationsTable(
 ): Promise<void> {
   if (ensuredExpiredTable) return;
   await exec.query(`
-    CREATE TABLE IF NOT EXISTS trovio.expired_donations (
-      id UUID PRIMARY KEY,
-      donor_name TEXT NOT NULL,
-      donor_email TEXT,
-      amount NUMERIC(12, 2) NOT NULL,
-      message TEXT,
-      order_info TEXT NOT NULL,
-      vnp_txn_ref TEXT NOT NULL UNIQUE,
-      ip_address TEXT,
-      user_id TEXT,
-      created_at TIMESTAMPTZ NOT NULL,
-      expired_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    CREATE TABLE IF NOT EXISTS trovio.ung_ho_het_han (
+      ma UUID PRIMARY KEY,
+      ten_nguoi_ung_ho TEXT NOT NULL,
+      email_nguoi_ung_ho TEXT,
+      so_tien NUMERIC(12, 2) NOT NULL,
+      loi_nhan TEXT,
+      thong_tin_don_hang TEXT NOT NULL,
+      ma_giao_dich_tham_chieu TEXT NOT NULL UNIQUE,
+      dia_chi_ip TEXT,
+      ma_nguoi_dung TEXT,
+      ngay_tao TIMESTAMPTZ NOT NULL,
+      thoi_gian_het_han TIMESTAMPTZ NOT NULL DEFAULT now()
     )
-  `);
-  await exec.query(`
-    DO $$
-    BEGIN
-      IF EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_schema = 'trovio'
-          AND table_name = 'expired_donations'
-          AND column_name = 'user_id'
-          AND data_type <> 'text'
-      ) THEN
-        ALTER TABLE trovio.expired_donations
-          ALTER COLUMN user_id TYPE TEXT USING user_id::text;
-      END IF;
-    END $$;
-  `);
-  await exec.query(`
-    DO $$
-    BEGIN
-      IF EXISTS (
-        SELECT 1 FROM pg_constraint
-        WHERE conname = 'donations_amount_check'
-          AND conrelid = 'trovio.donations'::regclass
-      ) THEN
-        ALTER TABLE trovio.donations DROP CONSTRAINT donations_amount_check;
-      END IF;
-      ALTER TABLE trovio.donations ADD CONSTRAINT donations_amount_check CHECK (amount >= 5000);
-    EXCEPTION WHEN duplicate_object THEN
-      NULL;
-    END $$;
   `);
   ensuredExpiredTable = true;
 }
 
 const expiredCols = `
-  id,
-  donor_name AS "donorName",
-  donor_email AS "donorEmail",
-  amount::float8 AS amount,
-  message,
-  order_info AS "orderInfo",
-  vnp_txn_ref AS "vnpTxnRef",
-  ip_address AS "ipAddress",
-  user_id AS "userId",
-  created_at::text AS "createdAt",
-  expired_at::text AS "expiredAt"
+  ma AS id,
+  ten_nguoi_ung_ho AS "donorName",
+  email_nguoi_ung_ho AS "donorEmail",
+  so_tien::float8 AS amount,
+  loi_nhan AS message,
+  thong_tin_don_hang AS "orderInfo",
+  ma_giao_dich_tham_chieu AS "vnpTxnRef",
+  dia_chi_ip AS "ipAddress",
+  ma_nguoi_dung AS "userId",
+  ngay_tao::text AS "createdAt",
+  thoi_gian_het_han::text AS "expiredAt"
 `;
 
 const cols = `
-  id,
-  donor_name AS "donorName",
-  donor_email AS "donorEmail",
-  amount::float8 AS amount,
-  message,
-  order_info AS "orderInfo",
-  vnp_txn_ref AS "vnpTxnRef",
-  vnp_transaction_no AS "vnpTransactionNo",
-  vnp_bank_code AS "vnpBankCode",
-  vnp_card_type AS "vnpCardType",
-  vnp_pay_date::text AS "vnpPayDate",
-  vnp_response_code AS "vnpResponseCode",
-  status,
-  ip_address AS "ipAddress",
-  user_id AS "userId",
-  created_at::text AS "createdAt",
-  updated_at::text AS "updatedAt",
-  paid_at::text AS "paidAt"
+  ma AS id,
+  ten_nguoi_ung_ho AS "donorName",
+  email_nguoi_ung_ho AS "donorEmail",
+  so_tien::float8 AS amount,
+  loi_nhan AS message,
+  thong_tin_don_hang AS "orderInfo",
+  ma_giao_dich_tham_chieu AS "vnpTxnRef",
+  ma_giao_dich_ngan_hang AS "vnpTransactionNo",
+  ma_ngan_hang AS "vnpBankCode",
+  loai_the AS "vnpCardType",
+  thoi_gian_thanh_toan_vnp::text AS "vnpPayDate",
+  ma_phan_hoi_vnp AS "vnpResponseCode",
+  trang_thai AS status,
+  dia_chi_ip AS "ipAddress",
+  ma_nguoi_dung AS "userId",
+  ngay_tao::text AS "createdAt",
+  ngay_cap_nhat::text AS "updatedAt",
+  thoi_gian_thanh_toan::text AS "paidAt"
 `;
 
 export const postgresDonationsRepository = {
@@ -96,16 +66,16 @@ export const postgresDonationsRepository = {
     const [summaryRows, dailyRows] = await Promise.all([
       query<{ amount: number; successful: number; pending: number; average: number }>(`
         SELECT
-          COALESCE(SUM(amount) FILTER (WHERE status = 'success' AND (paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date), 0)::float8 AS amount,
-          COUNT(*) FILTER (WHERE status = 'success' AND (paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date)::int AS successful,
-          COUNT(*) FILTER (WHERE status = 'pending' AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date)::int AS pending,
-          COALESCE(AVG(amount) FILTER (WHERE status = 'success' AND (paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date), 0)::float8 AS average
-        FROM trovio.donations`, [from, to]),
+          COALESCE(SUM(so_tien) FILTER (WHERE trang_thai = 'success' AND (thoi_gian_thanh_toan AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date), 0)::float8 AS amount,
+          COUNT(*) FILTER (WHERE trang_thai = 'success' AND (thoi_gian_thanh_toan AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date)::int AS successful,
+          COUNT(*) FILTER (WHERE trang_thai = 'pending' AND (ngay_tao AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date)::int AS pending,
+          COALESCE(AVG(so_tien) FILTER (WHERE trang_thai = 'success' AND (thoi_gian_thanh_toan AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date), 0)::float8 AS average
+        FROM trovio.ung_ho`, [from, to]),
       query<{ day: string; amount: number; count: number }>(`
-        SELECT (paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS day,
-               SUM(amount)::float8 AS amount, COUNT(*)::int AS count
-        FROM trovio.donations
-        WHERE status = 'success' AND (paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date
+        SELECT (thoi_gian_thanh_toan AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS day,
+               SUM(so_tien)::float8 AS amount, COUNT(*)::int AS count
+        FROM trovio.ung_ho
+        WHERE trang_thai = 'success' AND (thoi_gian_thanh_toan AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date
         GROUP BY day ORDER BY day`, [from, to]),
     ]);
     return { ...summaryRows[0], daily: dailyRows };
@@ -113,17 +83,16 @@ export const postgresDonationsRepository = {
 
   async confirmBankTransfer(txnRef: string, amount: number, transactionNo: string, bankCode: string, truncatedReference?: string): Promise<DonationRecord | null> {
     return withTransaction(async (client) => {
-      // Serialize retries of the same provider transaction before checking for reuse.
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [transactionNo]);
-      const result = await client.query<DonationRecord>(`UPDATE trovio.donations
-        SET status = 'success', vnp_transaction_no = $3, vnp_bank_code = $4,
-            vnp_response_code = '00', paid_at = now()
-        WHERE vnp_txn_ref = $1 AND amount = $2 AND status = 'pending'
-          AND NOT EXISTS (SELECT 1 FROM trovio.donations WHERE vnp_transaction_no = $3)
+      const result = await client.query<DonationRecord>(`UPDATE trovio.ung_ho
+        SET trang_thai = 'success', ma_giao_dich_ngan_hang = $3, ma_ngan_hang = $4,
+            ma_phan_hoi_vnp = '00', thoi_gian_thanh_toan = now()
+        WHERE ma_giao_dich_tham_chieu = $1 AND so_tien = $2 AND trang_thai = 'pending'
+          AND NOT EXISTS (SELECT 1 FROM trovio.ung_ho WHERE ma_giao_dich_ngan_hang = $3)
           AND ($5::text IS NULL OR NOT EXISTS (
-            SELECT 1 FROM trovio.donations other_donation
-            WHERE other_donation.vnp_txn_ref LIKE $5 || '%'
-              AND other_donation.vnp_txn_ref <> $1
+            SELECT 1 FROM trovio.ung_ho other_donation
+            WHERE other_donation.ma_giao_dich_tham_chieu LIKE $5 || '%'
+              AND other_donation.ma_giao_dich_tham_chieu <> $1
           ))
         RETURNING ${cols}`, [txnRef, amount, transactionNo, bankCode, truncatedReference ?? null]);
       return result.rows[0] ?? null;
@@ -142,8 +111,8 @@ export const postgresDonationsRepository = {
   }): Promise<DonationRecord> {
     await ensureExpiredDonationsTable();
     const rows = await query<DonationRecord>(
-      `INSERT INTO trovio.donations (
-        donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, status
+      `INSERT INTO trovio.ung_ho (
+        ten_nguoi_ung_ho, email_nguoi_ung_ho, so_tien, loi_nhan, thong_tin_don_hang, ma_giao_dich_tham_chieu, dia_chi_ip, ma_nguoi_dung, trang_thai
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
       RETURNING ${cols}`,
       [
@@ -155,30 +124,30 @@ export const postgresDonationsRepository = {
         data.vnpTxnRef,
         data.ipAddress ?? null,
         data.userId ?? null,
-      ]
+      ],
     );
     return rows[0];
   },
 
   async getByTxnRef(vnpTxnRef: string): Promise<DonationRecord | null> {
     const rows = await query<DonationRecord>(
-      `SELECT ${cols} FROM trovio.donations WHERE vnp_txn_ref = $1 LIMIT 1`,
-      [vnpTxnRef]
+      `SELECT ${cols} FROM trovio.ung_ho WHERE ma_giao_dich_tham_chieu = $1 LIMIT 1`,
+      [vnpTxnRef],
     );
     return rows[0] ?? null;
   },
 
   async listByUser(userId: string, limit = 50): Promise<DonationRecord[]> {
     return query<DonationRecord>(
-      `SELECT ${cols} FROM trovio.donations WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2`,
-      [userId, Math.max(1, Math.min(Math.floor(limit), 100))]
+      `SELECT ${cols} FROM trovio.ung_ho WHERE ma_nguoi_dung = $1 ORDER BY ngay_tao DESC LIMIT $2`,
+      [userId, Math.max(1, Math.min(Math.floor(limit), 100))],
     );
   },
 
   async getById(id: string): Promise<DonationRecord | null> {
     const rows = await query<DonationRecord>(
-      `SELECT ${cols} FROM trovio.donations WHERE id = $1 LIMIT 1`,
-      [id]
+      `SELECT ${cols} FROM trovio.ung_ho WHERE ma = $1 LIMIT 1`,
+      [id],
     );
     return rows[0] ?? null;
   },
@@ -192,18 +161,18 @@ export const postgresDonationsRepository = {
       cardType?: string | null;
       payDate?: string | null;
       responseCode?: string | null;
-    }
+    },
   ): Promise<DonationRecord | null> {
     const rows = await query<DonationRecord>(
-      `UPDATE trovio.donations
-       SET status = $1,
-           vnp_transaction_no = COALESCE($2, vnp_transaction_no),
-           vnp_bank_code = COALESCE($3, vnp_bank_code),
-           vnp_card_type = COALESCE($4, vnp_card_type),
-           vnp_pay_date = CASE WHEN $5 IS NOT NULL THEN TO_TIMESTAMP($5, 'YYYYMMDDHH24MISS') ELSE vnp_pay_date END,
-           vnp_response_code = COALESCE($6, vnp_response_code),
-           paid_at = CASE WHEN $1 = 'success' THEN COALESCE(paid_at, now()) ELSE paid_at END
-       WHERE vnp_txn_ref = $7 AND status = 'pending'
+      `UPDATE trovio.ung_ho
+       SET trang_thai = $1,
+           ma_giao_dich_ngan_hang = COALESCE($2, ma_giao_dich_ngan_hang),
+           ma_ngan_hang = COALESCE($3, ma_ngan_hang),
+           loai_the = COALESCE($4, loai_the),
+           thoi_gian_thanh_toan_vnp = CASE WHEN $5 IS NOT NULL THEN TO_TIMESTAMP($5, 'YYYYMMDDHH24MISS') ELSE thoi_gian_thanh_toan_vnp END,
+           ma_phan_hoi_vnp = COALESCE($6, ma_phan_hoi_vnp),
+           thoi_gian_thanh_toan = CASE WHEN $1 = 'success' THEN COALESCE(thoi_gian_thanh_toan, now()) ELSE thoi_gian_thanh_toan END
+       WHERE ma_giao_dich_tham_chieu = $7 AND trang_thai = 'pending'
        RETURNING ${cols}`,
       [
         result.status,
@@ -213,7 +182,7 @@ export const postgresDonationsRepository = {
         result.payDate ?? null,
         result.responseCode ?? null,
         vnpTxnRef,
-      ]
+      ],
     );
     return rows[0] ?? null;
   },
@@ -231,16 +200,16 @@ export const postgresDonationsRepository = {
       maxAmount: number;
     }>(`
       SELECT
-        COALESCE(SUM(CASE WHEN status = 'success' THEN amount ELSE 0 END), 0)::float8 AS "totalRevenue",
-        COALESCE(SUM(CASE WHEN status = 'success' AND DATE_TRUNC('month', created_at) = DATE_TRUNC('month', now()) THEN amount ELSE 0 END), 0)::float8 AS "thisMonthRevenue",
-        COALESCE(SUM(CASE WHEN status = 'success' AND DATE_TRUNC('day', created_at) = DATE_TRUNC('day', now()) THEN amount ELSE 0 END), 0)::float8 AS "todayRevenue",
+        COALESCE(SUM(CASE WHEN trang_thai = 'success' THEN so_tien ELSE 0 END), 0)::float8 AS "totalRevenue",
+        COALESCE(SUM(CASE WHEN trang_thai = 'success' AND DATE_TRUNC('month', ngay_tao) = DATE_TRUNC('month', now()) THEN so_tien ELSE 0 END), 0)::float8 AS "thisMonthRevenue",
+        COALESCE(SUM(CASE WHEN trang_thai = 'success' AND DATE_TRUNC('day', ngay_tao) = DATE_TRUNC('day', now()) THEN so_tien ELSE 0 END), 0)::float8 AS "todayRevenue",
         COUNT(*)::int AS "totalCount",
-        COUNT(CASE WHEN status = 'success' THEN 1 END)::int AS "successCount",
-        COUNT(CASE WHEN status = 'pending' THEN 1 END)::int AS "pendingCount",
-        COUNT(CASE WHEN status IN ('failed', 'cancelled') THEN 1 END)::int AS "failedCount",
-        COALESCE(AVG(CASE WHEN status = 'success' THEN amount END), 0)::float8 AS "avgAmount",
-        COALESCE(MAX(CASE WHEN status = 'success' THEN amount END), 0)::float8 AS "maxAmount"
-      FROM trovio.donations
+        COUNT(CASE WHEN trang_thai = 'success' THEN 1 END)::int AS "successCount",
+        COUNT(CASE WHEN trang_thai = 'pending' THEN 1 END)::int AS "pendingCount",
+        COUNT(CASE WHEN trang_thai IN ('failed', 'cancelled') THEN 1 END)::int AS "failedCount",
+        COALESCE(AVG(CASE WHEN trang_thai = 'success' THEN so_tien END), 0)::float8 AS "avgAmount",
+        COALESCE(MAX(CASE WHEN trang_thai = 'success' THEN so_tien END), 0)::float8 AS "maxAmount"
+      FROM trovio.ung_ho
     `);
 
     return (
@@ -273,35 +242,35 @@ export const postgresDonationsRepository = {
 
     if (params?.status && params.status !== "all") {
       queryParams.push(params.status);
-      conditions.push(`status = $${queryParams.length}`);
+      conditions.push(`trang_thai = $${queryParams.length}`);
     }
 
     if (params?.search && params.search.trim()) {
       queryParams.push(`%${params.search.trim().toLowerCase()}%`);
       const idx = queryParams.length;
       conditions.push(`(
-        LOWER(donor_name) LIKE $${idx} OR
-        LOWER(COALESCE(donor_email, '')) LIKE $${idx} OR
-        LOWER(vnp_txn_ref) LIKE $${idx} OR
-        LOWER(COALESCE(vnp_transaction_no, '')) LIKE $${idx}
+        LOWER(ten_nguoi_ung_ho) LIKE $${idx} OR
+        LOWER(COALESCE(email_nguoi_ung_ho, '')) LIKE $${idx} OR
+        LOWER(ma_giao_dich_tham_chieu) LIKE $${idx} OR
+        LOWER(COALESCE(ma_giao_dich_ngan_hang, '')) LIKE $${idx}
       )`);
     }
 
     const whereClause = conditions.join(" AND ");
 
     const [countRow] = await query<{ total: number }>(
-      `SELECT COUNT(*)::int AS total FROM trovio.donations WHERE ${whereClause}`,
-      queryParams
+      `SELECT COUNT(*)::int AS total FROM trovio.ung_ho WHERE ${whereClause}`,
+      queryParams,
     );
 
     queryParams.push(limit, offset);
     const items = await query<DonationRecord>(
       `SELECT ${cols}
-       FROM trovio.donations
+       FROM trovio.ung_ho
        WHERE ${whereClause}
-       ORDER BY created_at DESC
+       ORDER BY ngay_tao DESC
        LIMIT $${queryParams.length - 1} OFFSET $${queryParams.length}`,
-      queryParams
+      queryParams,
     );
 
     return {
@@ -323,58 +292,58 @@ export const postgresDonationsRepository = {
       latestPaidAt: string | null;
     }>(`
       SELECT
-        COALESCE(SUM(amount), 0)::float8 AS "totalAmount",
+        COALESCE(SUM(so_tien), 0)::float8 AS "totalAmount",
         COUNT(*)::int AS "donorCount",
-        COALESCE(SUM(CASE WHEN DATE_TRUNC('month', COALESCE(paid_at, created_at)) = DATE_TRUNC('month', now()) THEN amount ELSE 0 END), 0)::float8 AS "thisMonthAmount",
-        MAX(paid_at)::text AS "latestPaidAt"
-      FROM trovio.donations
-      WHERE status = 'success'
+        COALESCE(SUM(CASE WHEN DATE_TRUNC('month', COALESCE(thoi_gian_thanh_toan, ngay_tao)) = DATE_TRUNC('month', now()) THEN so_tien ELSE 0 END), 0)::float8 AS "thisMonthAmount",
+        MAX(thoi_gian_thanh_toan)::text AS "latestPaidAt"
+      FROM trovio.ung_ho
+      WHERE trang_thai = 'success'
     `);
     return row ?? { totalAmount: 0, donorCount: 0, thisMonthAmount: 0, latestPaidAt: null };
   },
 
   async getRecentSuccess(
-    limit = 8
+    limit = 8,
   ): Promise<Array<Pick<DonationRecord, "id" | "donorName" | "amount" | "message" | "paidAt">>> {
     return query<Pick<DonationRecord, "id" | "donorName" | "amount" | "message" | "paidAt">>(
-      `SELECT id, donor_name AS "donorName", amount::float8 AS amount, message, paid_at::text AS "paidAt"
-       FROM trovio.donations
-       WHERE status = 'success'
-       ORDER BY paid_at DESC NULLS LAST, created_at DESC
+      `SELECT ma AS id, ten_nguoi_ung_ho AS "donorName", so_tien::float8 AS amount, loi_nhan AS message, thoi_gian_thanh_toan::text AS "paidAt"
+       FROM trovio.ung_ho
+       WHERE trang_thai = 'success'
+       ORDER BY thoi_gian_thanh_toan DESC NULLS LAST, ngay_tao DESC
        LIMIT $1`,
-      [Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 500)) : 8]
+      [Number.isFinite(limit) ? Math.max(1, Math.min(Math.floor(limit), 500)) : 8],
     );
   },
 
-  /** Dọn toàn bộ đơn pending quá hạn (mặc định 60 phút): chuyển thông tin dự phòng sang expired_donations rồi XÓA khỏi trovio.donations. */
+  /** Dọn toàn bộ đơn pending quá hạn (mặc định 60 phút): chuyển thông tin dự phòng sang ung_ho_het_han rồi XÓA khỏi trovio.ung_ho. */
   async expirePendingOlderThan(minutes = 60): Promise<{ deletedCount: number; refs: string[] }> {
     const safeMinutes = Math.max(1, Math.floor(minutes));
     return withTransaction(async (client) => {
       await ensureExpiredDonationsTable(client);
       const stale = await client.query<{ id: string; vnpTxnRef: string }>(
-        `SELECT id, vnp_txn_ref AS "vnpTxnRef"
-         FROM trovio.donations
-         WHERE status = 'pending'
-           AND created_at <= now() - ($1::int * interval '1 minute')
+        `SELECT ma AS id, ma_giao_dich_tham_chieu AS "vnpTxnRef"
+         FROM trovio.ung_ho
+         WHERE trang_thai = 'pending'
+           AND ngay_tao <= now() - ($1::int * interval '1 minute')
          FOR UPDATE SKIP LOCKED`,
         [safeMinutes],
       );
       if (stale.rows.length === 0) return { deletedCount: 0, refs: [] };
       const ids = stale.rows.map((r) => r.id);
       await client.query(
-        `INSERT INTO trovio.expired_donations (
-           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, created_at
+        `INSERT INTO trovio.ung_ho_het_han (
+           ma, ten_nguoi_ung_ho, email_nguoi_ung_ho, so_tien, loi_nhan, thong_tin_don_hang, ma_giao_dich_tham_chieu, dia_chi_ip, ma_nguoi_dung, ngay_tao
          )
-         SELECT id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, created_at
-         FROM trovio.donations
-         WHERE id = ANY($1::uuid[]) AND status = 'pending'
-         ON CONFLICT (vnp_txn_ref) DO NOTHING`,
+         SELECT ma, ten_nguoi_ung_ho, email_nguoi_ung_ho, so_tien, loi_nhan, thong_tin_don_hang, ma_giao_dich_tham_chieu, dia_chi_ip, ma_nguoi_dung, ngay_tao
+         FROM trovio.ung_ho
+         WHERE ma = ANY($1::uuid[]) AND trang_thai = 'pending'
+         ON CONFLICT (ma_giao_dich_tham_chieu) DO NOTHING`,
         [ids],
       );
       const del = await client.query<{ vnpTxnRef: string }>(
-        `DELETE FROM trovio.donations
-         WHERE id = ANY($1::uuid[]) AND status = 'pending'
-         RETURNING vnp_txn_ref AS "vnpTxnRef"`,
+        `DELETE FROM trovio.ung_ho
+         WHERE ma = ANY($1::uuid[]) AND trang_thai = 'pending'
+         RETURNING ma_giao_dich_tham_chieu AS "vnpTxnRef"`,
         [ids],
       );
       return {
@@ -384,17 +353,17 @@ export const postgresDonationsRepository = {
     });
   },
 
-  /** Chuyển 1 đơn pending cụ thể quá hạn sang expired_donations rồi XÓA khỏi trovio.donations. */
+  /** Chuyển 1 đơn pending cụ thể quá hạn sang ung_ho_het_han rồi XÓA khỏi trovio.ung_ho. */
   async expireSingleIfStale(vnpTxnRef: string, minutes = 60): Promise<ExpiredDonationRecord | null> {
     const safeMinutes = Math.max(1, Math.floor(minutes));
     return withTransaction(async (client) => {
       await ensureExpiredDonationsTable(client);
       const row = await client.query<DonationRecord>(
         `SELECT ${cols}
-         FROM trovio.donations
-         WHERE vnp_txn_ref = $1
-           AND status = 'pending'
-           AND created_at <= now() - ($2::int * interval '1 minute')
+         FROM trovio.ung_ho
+         WHERE ma_giao_dich_tham_chieu = $1
+           AND trang_thai = 'pending'
+           AND ngay_tao <= now() - ($2::int * interval '1 minute')
          FOR UPDATE`,
         [vnpTxnRef, safeMinutes],
       );
@@ -402,10 +371,10 @@ export const postgresDonationsRepository = {
       if (!pending) return null;
 
       await client.query(
-        `INSERT INTO trovio.expired_donations (
-           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref, ip_address, user_id, created_at
+        `INSERT INTO trovio.ung_ho_het_han (
+           ma, ten_nguoi_ung_ho, email_nguoi_ung_ho, so_tien, loi_nhan, thong_tin_don_hang, ma_giao_dich_tham_chieu, dia_chi_ip, ma_nguoi_dung, ngay_tao
          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz)
-         ON CONFLICT (vnp_txn_ref) DO NOTHING`,
+         ON CONFLICT (ma_giao_dich_tham_chieu) DO NOTHING`,
         [
           pending.id,
           pending.donorName,
@@ -420,10 +389,10 @@ export const postgresDonationsRepository = {
         ],
       );
 
-      await client.query(`DELETE FROM trovio.donations WHERE id = $1 AND status = 'pending'`, [pending.id]);
+      await client.query(`DELETE FROM trovio.ung_ho WHERE ma = $1 AND trang_thai = 'pending'`, [pending.id]);
 
       const exp = await client.query<ExpiredDonationRecord>(
-        `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 LIMIT 1`,
+        `SELECT ${expiredCols} FROM trovio.ung_ho_het_han WHERE ma_giao_dich_tham_chieu = $1 LIMIT 1`,
         [vnpTxnRef],
       );
       return exp.rows[0] ?? null;
@@ -433,13 +402,13 @@ export const postgresDonationsRepository = {
   async getExpiredByTxnRef(vnpTxnRef: string): Promise<ExpiredDonationRecord | null> {
     await ensureExpiredDonationsTable();
     const rows = await query<ExpiredDonationRecord>(
-      `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 LIMIT 1`,
+      `SELECT ${expiredCols} FROM trovio.ung_ho_het_han WHERE ma_giao_dich_tham_chieu = $1 LIMIT 1`,
       [vnpTxnRef],
     );
     return rows[0] ?? null;
   },
 
-  /** Khôi phục một đơn đã hết hạn (>60p) về trovio.donations với status = 'success' khi nhận được chuyển khoản muộn (VD: phút 61+). */
+  /** Khôi phục một đơn đã hết hạn (>60p) về trovio.ung_ho với trang_thai = 'success' khi nhận được chuyển khoản muộn. */
   async restoreAndConfirmLateTransfer(
     txnRef: string,
     amount: number,
@@ -452,7 +421,7 @@ export const postgresDonationsRepository = {
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [transactionNo]);
 
       const existingSuccess = await client.query<DonationRecord>(
-        `SELECT ${cols} FROM trovio.donations WHERE vnp_txn_ref = $1 LIMIT 1`,
+        `SELECT ${cols} FROM trovio.ung_ho WHERE ma_giao_dich_tham_chieu = $1 LIMIT 1`,
         [txnRef],
       );
       if (existingSuccess.rows[0]) {
@@ -460,41 +429,40 @@ export const postgresDonationsRepository = {
       }
 
       const expRow = await client.query<ExpiredDonationRecord>(
-        `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 AND amount = $2 FOR UPDATE`,
+        `SELECT ${expiredCols} FROM trovio.ung_ho_het_han WHERE ma_giao_dich_tham_chieu = $1 AND so_tien = $2 FOR UPDATE`,
         [txnRef, amount],
       );
       const expired = expRow.rows[0];
       if (!expired) return null;
 
-      // Chống dùng lại mã giao dịch ngân hàng hoặc trùng prefix rút gọn với đơn khác
       const dupTxn = await client.query(
-        `SELECT 1 FROM trovio.donations WHERE vnp_transaction_no = $1 LIMIT 1`,
+        `SELECT 1 FROM trovio.ung_ho WHERE ma_giao_dich_ngan_hang = $1 LIMIT 1`,
         [transactionNo],
       );
       if (dupTxn.rows.length > 0) return null;
 
       if (truncatedReference) {
         const dupPrefix = await client.query(
-          `SELECT 1 FROM trovio.donations WHERE vnp_txn_ref LIKE $1 || '%' AND vnp_txn_ref <> $2 LIMIT 1`,
+          `SELECT 1 FROM trovio.ung_ho WHERE ma_giao_dich_tham_chieu LIKE $1 || '%' AND ma_giao_dich_tham_chieu <> $2 LIMIT 1`,
           [truncatedReference, txnRef],
         );
         if (dupPrefix.rows.length > 0) return null;
       }
 
       const inserted = await client.query<DonationRecord>(
-        `INSERT INTO trovio.donations (
-           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref,
-           vnp_transaction_no, vnp_bank_code, vnp_response_code, status, ip_address, user_id, created_at, paid_at
+        `INSERT INTO trovio.ung_ho (
+           ma, ten_nguoi_ung_ho, email_nguoi_ung_ho, so_tien, loi_nhan, thong_tin_don_hang, ma_giao_dich_tham_chieu,
+           ma_giao_dich_ngan_hang, ma_ngan_hang, ma_phan_hoi_vnp, trang_thai, dia_chi_ip, ma_nguoi_dung, ngay_tao, thoi_gian_thanh_toan
          ) VALUES (
            $1, $2, $3, $4, $5, $6, $7,
            $8, $9, '00', 'success', $10, $11, $12::timestamptz, now()
          )
-         ON CONFLICT (vnp_txn_ref) DO UPDATE
-           SET status = 'success',
-               vnp_transaction_no = EXCLUDED.vnp_transaction_no,
-               vnp_bank_code = EXCLUDED.vnp_bank_code,
-               vnp_response_code = '00',
-               paid_at = COALESCE(trovio.donations.paid_at, now())
+         ON CONFLICT (ma_giao_dich_tham_chieu) DO UPDATE
+           SET trang_thai = 'success',
+               ma_giao_dich_ngan_hang = EXCLUDED.ma_giao_dich_ngan_hang,
+               ma_ngan_hang = EXCLUDED.ma_ngan_hang,
+               ma_phan_hoi_vnp = '00',
+               thoi_gian_thanh_toan = COALESCE(trovio.ung_ho.thoi_gian_thanh_toan, now())
          RETURNING ${cols}`,
         [
           expired.id,
@@ -512,7 +480,7 @@ export const postgresDonationsRepository = {
         ],
       );
 
-      await client.query(`DELETE FROM trovio.expired_donations WHERE vnp_txn_ref = $1`, [txnRef]);
+      await client.query(`DELETE FROM trovio.ung_ho_het_han WHERE ma_giao_dich_tham_chieu = $1`, [txnRef]);
       return inserted.rows[0] ?? null;
     });
   },
@@ -531,30 +499,30 @@ export const postgresDonationsRepository = {
     return withTransaction(async (client) => {
       await ensureExpiredDonationsTable(client);
       const expRow = await client.query<ExpiredDonationRecord>(
-        `SELECT ${expiredCols} FROM trovio.expired_donations WHERE vnp_txn_ref = $1 FOR UPDATE`,
+        `SELECT ${expiredCols} FROM trovio.ung_ho_het_han WHERE ma_giao_dich_tham_chieu = $1 FOR UPDATE`,
         [vnpTxnRef],
       );
       const expired = expRow.rows[0];
       if (!expired) return null;
 
       const inserted = await client.query<DonationRecord>(
-        `INSERT INTO trovio.donations (
-           id, donor_name, donor_email, amount, message, order_info, vnp_txn_ref,
-           vnp_transaction_no, vnp_bank_code, vnp_card_type, vnp_pay_date, vnp_response_code,
-           status, ip_address, user_id, created_at, paid_at
+        `INSERT INTO trovio.ung_ho (
+           ma, ten_nguoi_ung_ho, email_nguoi_ung_ho, so_tien, loi_nhan, thong_tin_don_hang, ma_giao_dich_tham_chieu,
+           ma_giao_dich_ngan_hang, ma_ngan_hang, loai_the, thoi_gian_thanh_toan_vnp, ma_phan_hoi_vnp,
+           trang_thai, dia_chi_ip, ma_nguoi_dung, ngay_tao, thoi_gian_thanh_toan
          ) VALUES (
            $1, $2, $3, $4, $5, $6, $7,
            $8, $9, $10, CASE WHEN $11 IS NOT NULL THEN TO_TIMESTAMP($11, 'YYYYMMDDHH24MISS') ELSE NULL END, $12,
            'success', $13, $14, $15::timestamptz, now()
          )
-         ON CONFLICT (vnp_txn_ref) DO UPDATE
-           SET status = 'success',
-               vnp_transaction_no = COALESCE(EXCLUDED.vnp_transaction_no, trovio.donations.vnp_transaction_no),
-               vnp_bank_code = COALESCE(EXCLUDED.vnp_bank_code, trovio.donations.vnp_bank_code),
-               vnp_card_type = COALESCE(EXCLUDED.vnp_card_type, trovio.donations.vnp_card_type),
-               vnp_pay_date = COALESCE(EXCLUDED.vnp_pay_date, trovio.donations.vnp_pay_date),
-               vnp_response_code = COALESCE(EXCLUDED.vnp_response_code, trovio.donations.vnp_response_code),
-               paid_at = COALESCE(trovio.donations.paid_at, now())
+         ON CONFLICT (ma_giao_dich_tham_chieu) DO UPDATE
+           SET trang_thai = 'success',
+               ma_giao_dich_ngan_hang = COALESCE(EXCLUDED.ma_giao_dich_ngan_hang, trovio.ung_ho.ma_giao_dich_ngan_hang),
+               ma_ngan_hang = COALESCE(EXCLUDED.ma_ngan_hang, trovio.ung_ho.ma_ngan_hang),
+               loai_the = COALESCE(EXCLUDED.loai_the, trovio.ung_ho.loai_the),
+               thoi_gian_thanh_toan_vnp = COALESCE(EXCLUDED.thoi_gian_thanh_toan_vnp, trovio.ung_ho.thoi_gian_thanh_toan_vnp),
+               ma_phan_hoi_vnp = COALESCE(EXCLUDED.ma_phan_hoi_vnp, trovio.ung_ho.ma_phan_hoi_vnp),
+               thoi_gian_thanh_toan = COALESCE(trovio.ung_ho.thoi_gian_thanh_toan, now())
          RETURNING ${cols}`,
         [
           expired.id,
@@ -575,9 +543,8 @@ export const postgresDonationsRepository = {
         ],
       );
 
-      await client.query(`DELETE FROM trovio.expired_donations WHERE vnp_txn_ref = $1`, [vnpTxnRef]);
+      await client.query(`DELETE FROM trovio.ung_ho_het_han WHERE ma_giao_dich_tham_chieu = $1`, [vnpTxnRef]);
       return inserted.rows[0] ?? null;
     });
   },
 };
-

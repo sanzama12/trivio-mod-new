@@ -50,19 +50,19 @@ export class PostgresRateLimitStore implements RateLimitStore {
     return withTransaction(async () => {
       await query("SELECT pg_advisory_xact_lock(hashtext($1))", [`rate-limit:${id}`]);
       const [row] = await query<{ payload: { hits: number[] } }>(
-        "SELECT payload FROM trovio.app_documents WHERE collection='rate-limit' AND id=$1 FOR UPDATE", [id]);
+        "SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='rate-limit' AND ma=$1 FOR UPDATE", [id]);
       const since = now - windowSec * 1000;
       const hits = (row?.payload.hits ?? []).filter((t) => t > since);
       if (hits.length >= limit) return Math.max(1, Math.ceil((hits[0] + windowSec * 1000 - now) / 1000));
       hits.push(now);
-      await query(`INSERT INTO trovio.app_documents(collection,id,payload)
-        VALUES ('rate-limit',$1,$2::jsonb) ON CONFLICT(collection,id)
-        DO UPDATE SET payload=EXCLUDED.payload,updated_at=now()`,
+      await query(`INSERT INTO trovio.tai_lieu_ung_dung(bo_suu_tap,ma,noi_dung)
+        VALUES ('rate-limit',$1,$2::jsonb) ON CONFLICT(bo_suu_tap,ma)
+        DO UPDATE SET noi_dung=EXCLUDED.noi_dung,ngay_cap_nhat=now()`,
         [id, JSON.stringify({ hits, expiresAt: now + windowSec * 1000 })]);
       // Bounded cleanup; stored keys are hashes, never emails or IP addresses.
-      await query(`DELETE FROM trovio.app_documents WHERE collection='rate-limit' AND id IN (
-        SELECT id FROM trovio.app_documents WHERE collection='rate-limit'
-        AND (payload->>'expiresAt')::bigint < $1 LIMIT 50 FOR UPDATE SKIP LOCKED)`, [now]);
+      await query(`DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='rate-limit' AND ma IN (
+        SELECT ma FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='rate-limit'
+        AND (noi_dung->>'expiresAt')::bigint < $1 LIMIT 50 FOR UPDATE SKIP LOCKED)`, [now]);
       return 0;
     });
   }

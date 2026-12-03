@@ -105,11 +105,64 @@ function sortViews(views: ProgramView[], sort: ProgramSort, score?: number): Pro
 }
 
 export const programService = {
-  /** Apply the existing admissions filters, then count and paginate distinct schools. */
-  async searchSchools(filters: ProgramFilters) {
+  /** Apply admissions filters, then count and paginate distinct schools. When `schoolOnly` is true, filters strictly at school level (never matching major/group). */
+  async searchSchools(filters: ProgramFilters, options?: { schoolOnly?: boolean }) {
     const [schools, programs] = await Promise.all([
       repositories.schools.findAll(), repositories.programs.findAll(),
     ]);
+
+    if (options?.schoolOnly) {
+      const range = filters.tuition ? TUITION_RANGES[filters.tuition] : null;
+      const programsBySchool = new Map<string, Program[]>();
+      for (const p of programs) {
+        if (p.hidden) continue;
+        const arr = programsBySchool.get(p.schoolId) ?? [];
+        arr.push(p);
+        programsBySchool.set(p.schoolId, arr);
+      }
+
+      const items = schools.filter((school) => {
+        if (filters.regions?.length && !filters.regions.includes(school.region)) return false;
+        if (filters.types?.length && !filters.types.includes(school.type)) return false;
+        if (
+          filters.q &&
+          !matchesQuery(filters.q, school.name, school.shortName, school.code, school.city, ...(school.campuses ?? []))
+        ) {
+          return false;
+        }
+        if (range) {
+          const sp = programsBySchool.get(school.id) ?? [];
+          const hasMatchingTuition = sp.some(
+            (p) => hasTuitionData(p.tuitionMin, p.tuitionMax) && p.tuitionMin <= range.max && p.tuitionMax >= range.min,
+          );
+          if (!hasMatchingTuition) return false;
+        }
+        return true;
+      });
+
+      if (filters.sort === "ten") items.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+      const pageSize = filters.pageSize ?? 24;
+      const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+      const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
+      const pageItems = items.slice((page - 1) * pageSize, page * pageSize);
+      const summaries: Record<string, SchoolSearchSummary> = {};
+      for (const school of pageItems) {
+        const sp = programsBySchool.get(school.id) ?? [];
+        const tuitions = sp.filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax));
+        const cutoffs = sp
+          .map((p) => p.cutoffs[0]?.score)
+          .filter((score): score is number => typeof score === "number" && Number.isFinite(score) && score > 0);
+        summaries[school.id] = {
+          programCount: sp.length,
+          tuitionMin: tuitions.length ? Math.min(...tuitions.map((p) => p.tuitionMin)) : null,
+          tuitionMax: tuitions.length ? Math.max(...tuitions.map((p) => p.tuitionMax)) : null,
+          cutoffMin: cutoffs.length ? Math.min(...cutoffs) : null,
+          cutoffMax: cutoffs.length ? Math.max(...cutoffs) : null,
+          method: "thpt",
+        };
+      }
+      return { items: pageItems, summaries, total: items.length, page, pageCount, pageSize };
+    }
     const views = await buildViews(programs, filters.score, filters.method);
     const matching = sortViews(applyFilters(views, filters), filters.sort ?? "phu-hop", filters.score);
     const visibleSchools = new Map(schools.map((school) => [school.id, school]));

@@ -4,18 +4,22 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
-  LuBuilding2,
   LuCheck,
   LuChevronDown,
   LuCoins,
   LuGraduationCap,
   LuMapPin,
+  LuPlus,
   LuRotateCcw,
   LuSearch,
-  LuSparkles,
   LuX,
 } from "react-icons/lu";
-import type { MajorGroup, Region, SchoolType } from "@/domain/types";
+import Link from "next/link";
+import type { Region, School, SchoolType } from "@/domain/types";
+import { classifySchoolInstitution, scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
+import { SchoolLogo } from "./school-logo";
+import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useToast } from "@/components/ui/toast";
 import {
   REGION_LABELS,
   SCHOOL_TYPE_LABELS,
@@ -28,7 +32,7 @@ import { cn } from "@/lib/cn";
 
 interface SchoolHeroBannerProps {
   filters: ProgramFilters;
-  groups: MajorGroup[];
+  schools?: School[];
   totalSchools?: number;
 }
 
@@ -61,29 +65,54 @@ function PixelSparkle({ className }: { className?: string }) {
   );
 }
 
-export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBannerProps) {
+export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
+  const { inSchoolCompare, toggleSchoolCompare, schoolCompare, hydrated } = useTrovio();
+  const toast = useToast();
 
   const [query, setQuery] = useState(filters.q ?? "");
-  const [activeDropdown, setActiveDropdown] = useState<"region" | "type" | "group" | "tuition" | null>(null);
+  const [debouncedQuery, setDebouncedQuery] = useState(filters.q ?? "");
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<"region" | "type" | "tuition" | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Debounce 150ms cho gợi ý tìm kiếm trường thông minh (không dấu, theo mã trường/viết tắt/tỉnh thành)
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedQuery(query), 150);
+    return () => window.clearTimeout(id);
+  }, [query]);
+
+  const liveSuggestions = (() => {
+    const q = debouncedQuery.trim();
+    if (!q || schools.length === 0) return [];
+    return schools
+      .map((s) => ({ school: s, score: scoreSchoolSearchMatch(s, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || a.school.name.localeCompare(b.school.name, "vi"))
+      .slice(0, 7)
+      .map((x) => x.school);
+  })();
 
   // Đồng bộ ô tìm kiếm khi URL thay đổi
   useEffect(() => {
     setQuery(filters.q ?? "");
   }, [filters.q]);
 
-  // Đóng dropdown khi click ra ngoài hoặc bấm Escape
+  // Đóng dropdown & gợi ý khi click ra ngoài hoặc bấm Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setActiveDropdown(null);
+        setSuggestOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveDropdown(null);
+      if (e.key === "Escape") {
+        setActiveDropdown(null);
+        setSuggestOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
@@ -106,7 +135,15 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSuggestOpen(false);
     applyPatch({ q: query.trim() || undefined });
+  };
+
+  const handleQuickCompare = (school: School) => {
+    const res = toggleSchoolCompare(school.id);
+    if (res === "added") toast(`Đã thêm ${school.shortName || school.name} vào so sánh trường (${schoolCompare.length + 1}/${MAX_COMPARE})`, "success");
+    else if (res === "removed") toast(`Đã bỏ ${school.shortName || school.name} khỏi so sánh trường`, "info");
+    else toast(`Đã đạt giới hạn tối đa ${MAX_COMPARE} trường đại học. Bỏ bớt 1 trường để thêm mới.`, "warning");
   };
 
   const handleClearSearch = () => {
@@ -124,12 +161,6 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
     const current = filters.types ?? [];
     const next = current.includes(t) ? current.filter((item) => item !== t) : [...current, t];
     applyPatch({ types: next.length ? next : undefined });
-  };
-
-  const toggleGroup = (groupId: string) => {
-    const current = filters.groups ?? [];
-    const next = current.includes(groupId) ? current.filter((g) => g !== groupId) : [...current, groupId];
-    applyPatch({ groups: next.length ? next : undefined });
   };
 
   const setTuition = (range?: TuitionRange) => {
@@ -152,20 +183,12 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
         ? SCHOOL_TYPE_LABELS[filters.types![0]]
         : `${filters.types!.length} loại trường`;
 
-  const groupLabel =
-    (filters.groups?.length ?? 0) === 0
-      ? "Nhóm ngành"
-      : filters.groups!.length === 1
-        ? groups.find((g) => g.id === filters.groups![0])?.name || "1 ngành"
-        : `${filters.groups!.length} nhóm ngành`;
-
   const tuitionLabel = filters.tuition ? TUITION_RANGES[filters.tuition].label : "Học phí";
 
   const hasAnyFilter =
     Boolean(filters.q) ||
     Boolean(filters.regions?.length) ||
     Boolean(filters.types?.length) ||
-    Boolean(filters.groups?.length) ||
     Boolean(filters.tuition);
 
   return (
@@ -235,7 +258,7 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
           </h1>
 
           {/* SEARCH CONSOLE CONTAINER */}
-          <div className="mt-3" ref={dropdownRef}>
+          <div className="relative mt-3" ref={dropdownRef}>
             <form
               onSubmit={handleSearchSubmit}
               role="search"
@@ -245,9 +268,15 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
               <input
                 type="text"
                 name="q"
+                autoComplete="off"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tên hoặc mã trường, VD: Bách khoa, KHA, Kinh tế…"
+                onFocus={() => setSuggestOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSuggestOpen(true);
+                }}
+                placeholder="Tên trường, tên viết tắt, mã trường hoặc thành phố (VD: Bách khoa, KHA, QSB)…"
+                aria-label="Tìm kiếm trường đại học"
                 className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm sm:text-base font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none"
               />
 
@@ -274,6 +303,72 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
                 </span>
               </button>
             </form>
+
+            {/* GỢI Ý TÌM TRƯỜNG THÔNG MINH (MỤC 5 — HỖ TRỢ TÊN, VIẾT TẮT, MÃ TRƯỜNG, KHÔNG DẤU, THÊM SO SÁNH NHANH) */}
+            {suggestOpen && debouncedQuery.trim().length >= 1 && (
+              <div
+                role="listbox"
+                aria-label="Gợi ý trường đại học phù hợp"
+                className="absolute top-[56px] right-0 left-0 z-50 overflow-hidden rounded-2xl border-2 border-[#CFDFE2] bg-white text-slate-900 shadow-2xl"
+              >
+                {liveSuggestions.length === 0 ? (
+                  <div className="px-4 py-4 text-xs font-medium text-slate-500">
+                    Không có trường khớp trực tiếp với &ldquo;{debouncedQuery.trim()}&rdquo;. Nhấn <strong>Tìm trường</strong> để lọc trên toàn hệ thống.
+                  </div>
+                ) : (
+                  <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+                    {liveSuggestions.map((school) => {
+                      const inst = classifySchoolInstitution(school);
+                      const active = hydrated && inSchoolCompare(school.id);
+                      return (
+                        <li
+                          key={school.id}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#F3F9FA]"
+                        >
+                          <Link
+                            href={`/truong/${school.slug}`}
+                            onClick={() => setSuggestOpen(false)}
+                            className="flex min-w-0 flex-1 items-center gap-3"
+                          >
+                            <SchoolLogo school={school} size="sm" />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-bold text-[#073A3B]">{school.name}</p>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                <span className="rounded bg-[#E8FAE8] px-1.5 py-0.5 font-mono font-bold text-[#1D6320]">
+                                  {school.code}
+                                </span>
+                                {inst.kind !== "truong-dai-hoc" && (
+                                  <span className="rounded bg-amber-50 px-1.5 py-0.5 font-bold text-amber-800">
+                                    {inst.label}
+                                  </span>
+                                )}
+                                <span>{SCHOOL_TYPE_LABELS[school.type]}</span>
+                                <span>·</span>
+                                <span>{school.city || REGION_LABELS[school.region]}</span>
+                              </div>
+                            </div>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => handleQuickCompare(school)}
+                            className={cn(
+                              "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors",
+                              active
+                                ? "border-[#41A336] bg-[#E8FAE8] text-[#1D6320]"
+                                : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F7FFF0]",
+                            )}
+                          >
+                            {active ? <LuCheck className="size-3.5" aria-hidden /> : <LuPlus className="size-3.5" aria-hidden />}
+                            <span>{active ? "Đã chọn" : "So sánh"}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
 
             {/* CÁC NÚT LỌC NHANH */}
             <div className="relative mt-2.5 flex flex-wrap items-center gap-2">
@@ -377,57 +472,7 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
                 )}
               </div>
 
-              {/* 3. Filter Nhóm ngành */}
-              <div className="static md:relative">
-                <button
-                  type="button"
-                  onClick={() => setActiveDropdown((prev) => (prev === "group" ? null : "group"))}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
-                    filters.groups?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100"
-                  )}
-                >
-                  <LuBuilding2 className="size-3.5" />
-                  <span>{groupLabel}</span>
-                  <LuChevronDown
-                    className={cn(
-                      "size-3.5 transition-transform duration-200",
-                      activeDropdown === "group" && "rotate-180"
-                    )}
-                  />
-                </button>
-
-                {activeDropdown === "group" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
-                    <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
-                      ✦ Nhóm ngành đào tạo
-                    </p>
-                    {groups.map((g) => {
-                      const isSelected = filters.groups?.includes(g.id);
-                      return (
-                        <button
-                          key={g.id}
-                          type="button"
-                          onClick={() => toggleGroup(g.id)}
-                          className={cn(
-                            "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                            isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
-                              : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
-                          )}
-                        >
-                          <span>{g.name}</span>
-                          {isSelected && <LuCheck className="size-4 shrink-0 text-slate-950" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Filter Học phí */}
+              {/* 3. Filter Học phí */}
               <div className="static md:relative">
                 <button
                   type="button"
@@ -498,7 +543,6 @@ export function SchoolHeroBanner({ filters, groups, totalSchools }: SchoolHeroBa
                       q: undefined,
                       regions: undefined,
                       types: undefined,
-                      groups: undefined,
                       tuition: undefined,
                     });
                   }}

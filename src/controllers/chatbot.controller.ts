@@ -58,7 +58,7 @@ export class ChatbotController {
     ]));
     if (wait) return tooMany(wait);
 
-    let body: { message?: unknown; context?: Record<string, unknown>; conversationId?: unknown } | null;
+    let body: { message?: unknown; context?: Record<string, unknown>; conversationId?: unknown; recentTurns?: unknown } | null;
     let imageInput: ChatImageInput | undefined;
     if (withImage) {
       const form = await boundedFormData(req).catch(() => null);
@@ -90,9 +90,13 @@ export class ChatbotController {
         const parsed = JSON.parse(String(form.get("context") ?? "{}"));
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) context = parsed;
       } catch { /* Ignore malformed optional context. */ }
-      body = { message: form.get("message"), context, conversationId: form.get("conversationId") };
+      let recentTurns: unknown;
+      try {
+        recentTurns = JSON.parse(String(form.get("recentTurns") ?? "[]"));
+      } catch { /* Ignore malformed optional history turns. */ }
+      body = { message: form.get("message"), context, conversationId: form.get("conversationId"), recentTurns };
     } else {
-      const parsed = await jsonBody<{ message?: unknown; context?: Record<string, unknown>; conversationId?: unknown }>(req, 8 * 1024);
+      const parsed = await jsonBody<{ message?: unknown; context?: Record<string, unknown>; conversationId?: unknown; recentTurns?: unknown }>(req, 16 * 1024);
       if (parsed.error) return parsed.error;
       body = parsed.body;
     }
@@ -121,11 +125,20 @@ export class ChatbotController {
         const message = kind === "image" ? "Bạn đã dùng hết 3 lượt hỏi bằng ảnh. Lượt ảnh sẽ được cấp lại sau 7 ngày." : "Bạn đã dùng hết 5 câu hỏi hôm nay. Lượt chat sẽ được cấp lại lúc 00:00.";
         return attachChatGuestCookie(NextResponse.json({ ok: false, message, quota }, { status: 429, headers: { "Retry-After": String(retryAfter) } }), identity.guestToken);
       }
-      const result = await chatbotService.ask(question, {
-        majorId: ctx.majorId,
-        schoolId: ctx.schoolId,
-        page: ctx.page,
-      }, user ? { userId: user.id, conversationId: typeof body?.conversationId === "string" ? body.conversationId : null } : undefined, imageInput);
+      const result = await chatbotService.ask(
+        question,
+        {
+          majorId: ctx.majorId,
+          schoolId: ctx.schoolId,
+          page: ctx.page,
+        },
+        {
+          userId: user?.id,
+          conversationId: typeof body?.conversationId === "string" ? body.conversationId : null,
+          recentTurns: body?.recentTurns,
+        },
+        imageInput,
+      );
       if (!result.ok) {
         await chatQuotaService.refund(identity.subject, kind, reservation);
         reservation = null;

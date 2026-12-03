@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -11,11 +12,13 @@ import {
   LuGraduationCap,
   LuLayers,
   LuMapPin,
+  LuPlus,
   LuRotateCcw,
+  LuScale,
   LuSearch,
   LuX,
 } from "react-icons/lu";
-import type { Combo, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
+import type { Combo, Major, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
 import {
   REGION_LABELS,
   SCHOOL_TYPE_LABELS,
@@ -24,6 +27,10 @@ import {
   type ProgramFilters,
   type TuitionRange,
 } from "@/services/program.filters";
+import { resolveMajorEnglishName, scoreMajorSearchMatch } from "@/lib/major-compare-utils";
+import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useToast } from "@/components/ui/toast";
+import { GroupIcon } from "@/components/ui/group-icon";
 import { cn } from "@/lib/cn";
 
 interface MajorHeroBannerProps {
@@ -31,6 +38,7 @@ interface MajorHeroBannerProps {
   groups: MajorGroup[];
   combos: Combo[];
   subjects: Subject[];
+  majors?: Major[];
   totalMajors?: number;
 }
 
@@ -80,16 +88,46 @@ function PixelSparkle({ className }: { className?: string }) {
   );
 }
 
-export function MajorHeroBanner({ filters, groups, combos, subjects, totalMajors }: MajorHeroBannerProps) {
+export function MajorHeroBanner({ filters, groups, combos, subjects, majors = [], totalMajors }: MajorHeroBannerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
+  const { inMajorCompare, toggleMajorCompare, hydrated } = useTrovio();
+  const toast = useToast();
 
   const [query, setQuery] = useState(filters.q ?? "");
+  const [debouncedQuery, setDebouncedQuery] = useState(filters.q ?? "");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<"group" | "region" | "type" | "combo" | "tuition" | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
+  const groupMap = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query), 150);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const autocompleteMatches = useMemo(() => {
+    const trimmed = debouncedQuery.trim();
+    if (!trimmed || majors.length === 0) return [];
+    return majors
+      .map((m) => ({ major: m, score: scoreMajorSearchMatch(m, trimmed) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || a.major.name.localeCompare(b.major.name, "vi"))
+      .slice(0, 6)
+      .map((x) => x.major);
+  }, [majors, debouncedQuery]);
+
+  const showAutocomplete = searchFocused && debouncedQuery.trim().length > 0 && autocompleteMatches.length > 0;
+
+  const handleQuickCompare = (major: Major) => {
+    const res = toggleMajorCompare(major.id);
+    if (res === "added") toast(`Đã thêm ${major.name} vào bảng so sánh ngành`, "success");
+    else if (res === "removed") toast(`Đã bỏ ${major.name} khỏi danh sách so sánh`, "info");
+    else if (res === "full") toast(`Đã chọn tối đa ${MAX_COMPARE} ngành để so sánh.`, "warning");
+  };
 
   const formatComboSubjects = useCallback(
     (subjectIds: readonly string[], mode: "name" | "short" = "name") =>
@@ -111,10 +149,14 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, totalMajors
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setActiveDropdown(null);
+        setSearchFocused(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveDropdown(null);
+      if (e.key === "Escape") {
+        setActiveDropdown(null);
+        setSearchFocused(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
@@ -275,43 +317,127 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, totalMajors
           </div>
 
           <div className="mt-3" ref={dropdownRef}>
-            <form
-              onSubmit={handleSearchSubmit}
-              role="search"
-              className="relative flex items-center rounded-2xl border-2 border-slate-300 bg-white p-1.5 pl-3.5 sm:pl-4 shadow-[4px_4px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60"
-            >
-              <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
-              <input
-                type="text"
-                name="q"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Nhập tên ngành hoặc mã ngành, VD: Công nghệ thông tin, 7480201, Y khoa…"
-                className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm sm:text-base font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none"
-              />
-
-              {query && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  aria-label="Xoá từ khoá"
-                  className="mr-1.5 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-800"
-                >
-                  <LuX className="size-4" />
-                </button>
-              )}
-
-              <button
-                type="submit"
-                disabled={pending}
-                className="shrink-0 cursor-pointer rounded-xl border-2 border-amber-300 bg-amber-200 px-4 sm:px-5 py-2 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-[2px_2px_0px_#d4a94e] transition-all hover:bg-amber-300 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            <div className="relative">
+              <form
+                onSubmit={(e) => {
+                  setSearchFocused(false);
+                  handleSearchSubmit(e);
+                }}
+                role="search"
+                className="relative flex items-center rounded-2xl border-2 border-slate-300 bg-white p-1.5 pl-3.5 sm:pl-4 shadow-[4px_4px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60"
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <PixelStar className="size-3.5 text-slate-950" />
-                  <span>{pending ? "Đang lọc…" : "Tìm ngành"}</span>
-                </span>
-              </button>
-            </form>
+                <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
+                <input
+                  type="text"
+                  name="q"
+                  value={query}
+                  onFocus={() => {
+                    setSearchFocused(true);
+                    setActiveDropdown(null);
+                  }}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  autoComplete="off"
+                  placeholder="Nhập tên ngành (Việt/Anh) hoặc mã ngành, VD: Công nghệ thông tin, IT, 7480201, Marketing…"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm sm:text-base font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none"
+                />
+
+                {query && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    aria-label="Xoá từ khoá"
+                    className="mr-1.5 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-800"
+                  >
+                    <LuX className="size-4" />
+                  </button>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="shrink-0 cursor-pointer rounded-xl border-2 border-amber-300 bg-amber-200 px-4 sm:px-5 py-2 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-[2px_2px_0px_#d4a94e] transition-all hover:bg-amber-300 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <PixelStar className="size-3.5 text-slate-950" />
+                    <span>{pending ? "Đang lọc…" : "Tìm ngành"}</span>
+                  </span>
+                </button>
+              </form>
+
+              {showAutocomplete && (
+                <div
+                  role="listbox"
+                  aria-label="Gợi ý ngành đào tạo"
+                  className="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border-2 border-[#CFDFE2] bg-white text-slate-800 shadow-[0_20px_48px_rgba(7,58,59,0.22)]"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-[#F8FBFC] px-4 py-2 text-[11px] font-bold text-slate-500">
+                    <span>Gợi ý ngành khớp tên Việt / Anh / mã 7 chữ số</span>
+                    <span className="inline-flex items-center gap-1 text-[#287E29]">
+                      <LuScale className="size-3" aria-hidden /> Chọn nhanh để so sánh
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-slate-100">
+                    {autocompleteMatches.map((m) => {
+                      const group = groupMap.get(m.groupId);
+                      const enName = resolveMajorEnglishName(m);
+                      const selected = hydrated && inMajorCompare(m.id);
+                      return (
+                        <li
+                          key={m.id}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#F3F9FA]"
+                        >
+                          <Link
+                            href={`/nganh/${m.slug}`}
+                            onClick={() => setSearchFocused(false)}
+                            className="flex min-w-0 flex-1 items-center gap-3"
+                          >
+                            {group && <GroupIcon group={group} className="size-9 rounded-lg" />}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="truncate text-sm font-extrabold text-[#073A3B]">{m.name}</span>
+                                {m.code && (
+                                  <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#0F4F50]">
+                                    {m.code}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="truncate text-[11.5px] text-slate-500">
+                                {enName ? `${enName} · ` : ""}
+                                {group?.name ?? "Ngành đại học"}
+                              </p>
+                            </div>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => handleQuickCompare(m)}
+                            className={cn(
+                              "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors",
+                              selected
+                                ? "border-[#41A336] bg-[#E8FAE8] text-[#1D6320]"
+                                : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F7FFF0]",
+                            )}
+                          >
+                            {selected ? (
+                              <>
+                                <LuCheck className="size-3.5" aria-hidden /> Đã chọn
+                              </>
+                            ) : (
+                              <>
+                                <LuPlus className="size-3.5" aria-hidden /> So sánh
+                              </>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </div>
 
             {/* 5 nút lọc chuẩn nghiệp vụ tuyển sinh */}
             <div className="relative mt-2.5 flex flex-wrap items-center gap-2">

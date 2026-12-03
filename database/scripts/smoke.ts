@@ -13,10 +13,10 @@ async function main() {
     const stats=await repositories.catalog.findDiscoveryStats();
     const admin=await repositories.catalogAdmin.listPrograms();
     const [counts]=await query<{all:number;visible:number;review:number;patches:number}>(`SELECT
-      (SELECT count(*)::int FROM trovio.programs) AS all,
-      (SELECT count(*)::int FROM trovio.public_programs) AS visible,
-      (SELECT count(*)::int FROM trovio.major_code_review r JOIN trovio.majors m ON m.id=r.major_id WHERE m.code IS NULL) AS review,
-      (SELECT count(*)::int FROM trovio.app_documents WHERE collection='program-patch') AS patches`);
+      (SELECT count(*)::int FROM trovio.chuong_trinh_dao_tao) AS all,
+      (SELECT count(*)::int FROM trovio.v_chuong_trinh_cong_khai) AS visible,
+      (SELECT count(*)::int FROM trovio.ra_soat_ma_nganh r JOIN trovio.nganh_dao_tao m ON m.ma=r.ma_nganh_id WHERE m.ma_nganh IS NULL) AS review,
+      (SELECT count(*)::int FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='program-patch') AS patches`);
     assert.equal(programs.length,counts.visible);
     assert.equal(stats.totalPrograms,counts.visible);
     assert.equal(admin.length,counts.all);

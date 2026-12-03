@@ -32,7 +32,8 @@ import type { ProgramView } from "@/services/program.service";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { formatNumber, formatScore, formatTuition, hasTuitionData } from "@/lib/format";
 import { SchoolLogo } from "@/components/school/school-logo";
-import { useTrovio } from "@/stores/trovio-store";
+import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { classifySchoolInstitution } from "@/lib/school-compare-utils";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
@@ -50,9 +51,22 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
   const [copied, setCopied] = useState(false);
   const searchInputId = useId();
 
-  const { isSaved, toggleSaved, hydrated } = useTrovio();
+  const { isSaved, toggleSaved, inSchoolCompare, toggleSchoolCompare, schoolCompare, hydrated } = useTrovio();
   const toast = useToast();
   const schoolSaved = hydrated && isSaved(`school:${school.id}`);
+  const schoolComparing = hydrated && inSchoolCompare(school.id);
+  const institution = classifySchoolInstitution(school);
+
+  const handleToggleCompareSchool = () => {
+    const res = toggleSchoolCompare(school.id);
+    if (res === "added") {
+      toast(`Đã thêm ${school.shortName || school.name} vào so sánh trường (${schoolCompare.length + 1}/${MAX_COMPARE})`, "success");
+    } else if (res === "removed") {
+      toast(`Đã bỏ ${school.shortName || school.name} khỏi so sánh trường`, "info");
+    } else {
+      toast(`Chỉ so sánh tối đa ${MAX_COMPARE} trường đại học cùng lúc. Hãy bỏ bớt 1 trường để thêm mới.`, "warning");
+    }
+  };
 
   const handleToggleSaveSchool = () => {
     const added = toggleSaved(`school:${school.id}`);
@@ -169,6 +183,11 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
                   <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                     {schoolType}
                   </span>
+                  {institution.kind !== "truong-dai-hoc" && (
+                    <span className="rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                      {institution.label}
+                    </span>
+                  )}
                   <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                     {school.city || regionLabel}
                   </span>
@@ -197,6 +216,16 @@ export function SchoolDetailView({ school, programs }: SchoolDetailViewProps) {
                   <span>Cổng tuyển sinh</span>
                 </a>
               ) : null}
+
+              <button
+                type="button"
+                onClick={handleToggleCompareSchool}
+                aria-pressed={schoolComparing}
+                className={buttonClass({ variant: schoolComparing ? "primary" : "secondary" })}
+              >
+                <LuScale className="size-4" />
+                <span>{schoolComparing ? "Đang so sánh" : "So sánh trường"}</span>
+              </button>
 
               <button
                 type="button"

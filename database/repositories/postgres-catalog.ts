@@ -39,12 +39,12 @@ async function findReferenceData(): Promise<ReferenceData> {
   referenceLoad ??= query<ReferenceData>(`
     SELECT
       COALESCE((SELECT json_agg(s ORDER BY s.name) FROM (
-        SELECT id, name, short_name AS short FROM trovio.subjects
+        SELECT ma AS id, ten AS name, ten_ngan AS short FROM trovio.mon_hoc
       ) s), '[]'::json) AS subjects,
       COALESCE((SELECT json_agg(c ORDER BY c.code) FROM (
-        SELECT c.code, array_agg(cs.subject_id ORDER BY cs.position) AS subjects
-        FROM trovio.combos c JOIN trovio.combo_subjects cs ON cs.combo_code = c.code
-        GROUP BY c.code HAVING COUNT(*) = 3
+        SELECT c.ma AS code, array_agg(cs.ma_mon_hoc ORDER BY cs.vi_tri) AS subjects
+        FROM trovio.to_hop_mon c JOIN trovio.to_hop_mon_chi_tiet cs ON cs.ma_to_hop = c.ma
+        GROUP BY c.ma HAVING COUNT(*) = 3
       ) c), '[]'::json) AS combos
   `).then((rows) => {
     const value = rows[0] ?? { subjects: [], combos: [] };
@@ -89,39 +89,39 @@ async function findGuidancePrograms(majorId: string): Promise<GuidanceProgram[]>
 
   const load = query<any>(`
     SELECT
-      p.id, p.slug,
-      p.name AS name,
-      p.major_id AS "majorId", m.group_id AS "groupId",
-      p.school_id AS "schoolId", s.name AS "schoolName", s.code AS "schoolCode",
-      s.city, s.region_code AS region,
-      p.training_type AS "trainingType",
+      p.ma AS id, p.duong_dan_tinh AS slug,
+      p.ten AS name,
+      p.ma_nganh_id AS "majorId", m.ma_nhom_nganh AS "groupId",
+      p.ma_truong_id AS "schoolId", s.ten AS "schoolName", s.ma_truong AS "schoolCode",
+      s.tinh_thanh AS city, s.ma_khu_vuc AS region,
+      p.he_dao_tao AS "trainingType",
       COALESCE((
-        SELECT jsonb_agg(pc.combo_code ORDER BY pc.combo_code)
-        FROM trovio.program_combos pc WHERE pc.program_id = p.id
+        SELECT jsonb_agg(pc.ma_to_hop ORDER BY pc.ma_to_hop)
+        FROM trovio.chuong_trinh_to_hop pc WHERE pc.ma_chuong_trinh = p.ma
       ), '[]'::jsonb) AS combos,
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
-          'year', c.year, 'score', c.score, 'estimated', c.is_estimated
-        ) ORDER BY c.year DESC)
-        FROM trovio.program_cutoffs c
-        WHERE c.program_id = p.id AND c.method_code = 'thpt' AND NOT c.is_estimated
+          'year', c.nam, 'score', c.diem, 'estimated', c.la_uoc_tinh
+        ) ORDER BY c.nam DESC)
+        FROM trovio.diem_chuan c
+        WHERE c.ma_chuong_trinh = p.ma AND c.ma_phuong_thuc = 'thpt' AND NOT c.la_uoc_tinh
       ), '[]'::jsonb) AS cutoffs,
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
-          'method', c.method_code, 'year', c.year, 'score', c.score, 'estimated', c.is_estimated
-        ) ORDER BY c.year DESC)
-        FROM trovio.program_cutoffs c
-        WHERE c.program_id = p.id AND c.method_code <> 'thpt' AND NOT c.is_estimated
+          'method', c.ma_phuong_thuc, 'year', c.nam, 'score', c.diem, 'estimated', c.la_uoc_tinh
+        ) ORDER BY c.nam DESC)
+        FROM trovio.diem_chuan c
+        WHERE c.ma_chuong_trinh = p.ma AND c.ma_phuong_thuc <> 'thpt' AND NOT c.la_uoc_tinh
       ), '[]'::jsonb) AS "altCutoffs",
-      p.tuition_min AS "tuitionMin",
-      p.tuition_max AS "tuitionMax"
-    FROM trovio.public_programs p
-    JOIN trovio.schools s ON s.id = p.school_id AND NOT s.hidden
-    JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
-    WHERE NOT p.hidden
-      AND p.major_id = $1
+      p.hoc_phi_toi_thieu AS "tuitionMin",
+      p.hoc_phi_toi_da AS "tuitionMax"
+    FROM trovio.v_chuong_trinh_cong_khai p
+    JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
+    JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+    WHERE NOT p.da_an
+      AND p.ma_nganh_id = $1
      
-    ORDER BY p.name, s.name
+    ORDER BY p.ten, s.ten
   `, [majorId]).then((rows) => rows.map((row) => ({
     ...row,
     combos: Array.isArray(row.combos) ? row.combos : [],
@@ -143,15 +143,15 @@ async function findPlanningPrograms(): Promise<PlanningProgram[]> {
   if (planningProgramsCache && Date.now() - planningProgramsLoadedAt < DISCOVERY_STATS_TTL_MS) return planningProgramsCache;
   planningProgramsLoad ??= query<PlanningProgram>(`
     WITH planning_rows AS (
-      SELECT p.id, p.major_id AS "majorId",
+      SELECT p.ma AS id, p.ma_nganh_id AS "majorId",
         COALESCE((
-          SELECT jsonb_agg(pc.combo_code ORDER BY pc.combo_code)
-          FROM trovio.program_combos pc WHERE pc.program_id = p.id
+          SELECT jsonb_agg(pc.ma_to_hop ORDER BY pc.ma_to_hop)
+          FROM trovio.chuong_trinh_to_hop pc WHERE pc.ma_chuong_trinh = p.ma
         ), '[]'::jsonb) AS combos
-      FROM trovio.public_programs p
-      JOIN trovio.schools s ON s.id = p.school_id AND NOT s.hidden
-      JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
-      WHERE NOT p.hidden
+      FROM trovio.v_chuong_trinh_cong_khai p
+      JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
+      JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+      WHERE NOT p.da_an
     )
     SELECT MIN(id) AS id, "majorId", combos, COUNT(*)::int AS count
     FROM planning_rows
@@ -175,50 +175,50 @@ async function findDiscoveryStats(): Promise<DiscoveryStats> {
   }
   discoveryStatsLoad ??= query<DiscoveryStats>(`
     WITH visible_programs AS MATERIALIZED (
-      SELECT p.major_id, p.school_id, p.hidden
-      FROM trovio.public_programs p WHERE NOT p.hidden
+      SELECT p.ma_nganh_id, p.ma_truong_id, p.da_an
+      FROM trovio.v_chuong_trinh_cong_khai p WHERE NOT p.da_an
     )
     SELECT
       (
-        SELECT COALESCE(jsonb_object_agg(counts.major_id, counts.program_count), '{}'::jsonb)
+        SELECT COALESCE(jsonb_object_agg(counts.ma_nganh_id, counts.program_count), '{}'::jsonb)
         FROM (
-          SELECT p.major_id, COUNT(*)::int AS program_count
+          SELECT p.ma_nganh_id, COUNT(*)::int AS program_count
           FROM visible_programs p
-          WHERE NOT p.hidden
-          GROUP BY p.major_id
+          WHERE NOT p.da_an
+          GROUP BY p.ma_nganh_id
         ) counts
       ) AS "programCountByMajor",
       (
-        SELECT COALESCE(jsonb_object_agg(counts.major_id, counts.school_count), '{}'::jsonb)
+        SELECT COALESCE(jsonb_object_agg(counts.ma_nganh_id, counts.school_count), '{}'::jsonb)
         FROM (
-          SELECT p.major_id, COUNT(DISTINCT p.school_id)::int AS school_count
+          SELECT p.ma_nganh_id, COUNT(DISTINCT p.ma_truong_id)::int AS school_count
           FROM visible_programs p
-          WHERE NOT p.hidden
-          GROUP BY p.major_id
+          WHERE NOT p.da_an
+          GROUP BY p.ma_nganh_id
         ) counts
       ) AS "schoolCountByMajor",
       (
-        SELECT COALESCE(jsonb_object_agg(counts.group_id, counts.program_count), '{}'::jsonb)
+        SELECT COALESCE(jsonb_object_agg(counts.ma_nhom_nganh, counts.program_count), '{}'::jsonb)
         FROM (
-          SELECT m.group_id, COUNT(*)::int AS program_count
+          SELECT m.ma_nhom_nganh, COUNT(*)::int AS program_count
           FROM visible_programs p
-          JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
-          WHERE NOT p.hidden
-          GROUP BY m.group_id
+          JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+          WHERE NOT p.da_an
+          GROUP BY m.ma_nhom_nganh
         ) counts
       ) AS "programCountByGroup",
       (
-        SELECT COALESCE(jsonb_object_agg(counts.group_id, counts.school_count), '{}'::jsonb)
+        SELECT COALESCE(jsonb_object_agg(counts.ma_nhom_nganh, counts.school_count), '{}'::jsonb)
         FROM (
-          SELECT m.group_id, COUNT(DISTINCT p.school_id)::int AS school_count
+          SELECT m.ma_nhom_nganh, COUNT(DISTINCT p.ma_truong_id)::int AS school_count
           FROM visible_programs p
-          JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
-          WHERE NOT p.hidden
-          GROUP BY m.group_id
+          JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+          WHERE NOT p.da_an
+          GROUP BY m.ma_nhom_nganh
         ) counts
       ) AS "schoolCountByGroup",
-      (SELECT COUNT(*)::int FROM visible_programs p WHERE NOT p.hidden) AS "totalPrograms",
-      (SELECT COUNT(*)::int FROM trovio.schools s WHERE NOT s.hidden) AS "totalSchools"
+      (SELECT COUNT(*)::int FROM visible_programs p WHERE NOT p.da_an) AS "totalPrograms",
+      (SELECT COUNT(*)::int FROM trovio.truong_dai_hoc s WHERE NOT s.da_an) AS "totalSchools"
   `).then((rows) => {
     const value = rows[0] ?? {
       programCountByMajor: {},
@@ -279,13 +279,13 @@ export const postgresReferenceCatalogRepository: CatalogRepository = {
       if (running) return running;
 
       const params: unknown[] = [];
-      const clauses: string[] = ["NOT p.hidden"];
+      const clauses: string[] = ["NOT p.da_an"];
       if (majorId) {
         params.push(majorId);
-        clauses.push(`p.major_id = $${params.length}`);
+        clauses.push(`p.ma_nganh_id = $${params.length}`);
       }
       if (tokens.length > 0) {
-        const hayExpr = `translate(lower(concat_ws(' ', p.name, m.name, COALESCE(m.code, ''))), '${VI_ACCENT_FROM}', '${VI_ACCENT_TO}')`;
+        const hayExpr = `translate(lower(concat_ws(' ', p.ten, m.ten, COALESCE(m.ma_nganh, ''))), '${VI_ACCENT_FROM}', '${VI_ACCENT_TO}')`;
         for (const token of tokens) {
           params.push(`%${token.replace(/[%_\\]/g, "\\$&")}%`);
           clauses.push(`${hayExpr} LIKE $${params.length} ESCAPE '\\'`);
@@ -293,12 +293,12 @@ export const postgresReferenceCatalogRepository: CatalogRepository = {
       }
 
       const load = query<SchoolSearchRow>(`
-        SELECT p.school_id AS "schoolId", p.name AS "programName",
-          p.major_id AS "majorId", m.name AS "majorName", COALESCE(m.code, '') AS "majorCode"
-        FROM trovio.programs p
-        JOIN trovio.schools s ON s.id = p.school_id AND NOT s.hidden
-        JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
-        JOIN trovio.major_groups g ON g.id = m.group_id AND NOT g.hidden
+        SELECT p.ma_truong_id AS "schoolId", p.ten AS "programName",
+          p.ma_nganh_id AS "majorId", m.ten AS "majorName", COALESCE(m.ma_nganh, '') AS "majorCode"
+        FROM trovio.chuong_trinh_dao_tao p
+        JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
+        JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+        JOIN trovio.nhom_nganh g ON g.ma = m.ma_nhom_nganh AND NOT g.da_an
         WHERE ${clauses.join(" AND ")}
       `, params).then((rows) => {
         if (epoch === discoveryEpoch) scopedSearchRowsCache.set(cacheKey, { loadedAt: Date.now(), rows });
@@ -312,13 +312,13 @@ export const postgresReferenceCatalogRepository: CatalogRepository = {
     }
 
     schoolSearchRowsLoad ??= query<SchoolSearchRow>(`
-      SELECT p.school_id AS "schoolId", p.name AS "programName",
-        p.major_id AS "majorId", m.name AS "majorName", COALESCE(m.code, '') AS "majorCode"
-      FROM trovio.programs p
-      JOIN trovio.schools s ON s.id = p.school_id AND NOT s.hidden
-      JOIN trovio.majors m ON m.id = p.major_id AND NOT m.hidden
-      JOIN trovio.major_groups g ON g.id = m.group_id AND NOT g.hidden
-      WHERE NOT p.hidden
+      SELECT p.ma_truong_id AS "schoolId", p.ten AS "programName",
+        p.ma_nganh_id AS "majorId", m.ten AS "majorName", COALESCE(m.ma_nganh, '') AS "majorCode"
+      FROM trovio.chuong_trinh_dao_tao p
+      JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
+      JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+      JOIN trovio.nhom_nganh g ON g.ma = m.ma_nhom_nganh AND NOT g.da_an
+      WHERE NOT p.da_an
     `).then((rows) => {
       if (epoch === discoveryEpoch) {
         schoolSearchRowsCache = rows;
@@ -341,14 +341,14 @@ export const postgresReferenceCatalogRepository: CatalogRepository = {
 
   async findFaq(): Promise<FaqGroup[]> {
     const rows = await query<{ payload: FaqGroup }>(
-      `SELECT payload FROM trovio.app_documents WHERE collection = 'faq' ORDER BY id`,
+      `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'faq' ORDER BY ma`,
     );
     return rows.map((row) => row.payload);
   },
 
   async findFinancialAid(): Promise<FinancialAidConfig | null> {
     const rows = await query<{ payload: FinancialAidConfig }>(
-      `SELECT payload FROM trovio.app_documents WHERE collection = 'site-config' AND id = 'financial-aid'`,
+      `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'site-config' AND ma = 'financial-aid'`,
     );
     return rows[0]?.payload ?? null;
   },
@@ -363,26 +363,26 @@ export const postgresReferenceCatalogRepository: CatalogRepository = {
 async function saveSchool(school: School): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
-      `INSERT INTO trovio.schools (
-         id, slug, code, name, short_name, type, region_code, city, founded,
-         students, highlight, website, logo_url, cover_url, description, scholarships, hidden, is_custom
+      `INSERT INTO trovio.truong_dai_hoc (
+         ma, duong_dan_tinh, ma_truong, ten, ten_viet_tat, loai_hinh, ma_khu_vuc, tinh_thanh, nam_thanh_lap,
+         quy_mo_sinh_vien, diem_noi_bat, trang_web, anh_logo, anh_bia, mo_ta, hoc_bong, da_an, tu_tao
        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
-       ON CONFLICT (id) DO UPDATE SET
-         slug=EXCLUDED.slug, code=EXCLUDED.code, name=EXCLUDED.name,
-         short_name=EXCLUDED.short_name, type=EXCLUDED.type,
-         region_code=EXCLUDED.region_code, city=EXCLUDED.city,
-         founded=EXCLUDED.founded, students=EXCLUDED.students,
-         highlight=EXCLUDED.highlight, website=EXCLUDED.website, logo_url=EXCLUDED.logo_url, cover_url=EXCLUDED.cover_url,
-         description=EXCLUDED.description, scholarships=EXCLUDED.scholarships,
-         hidden=EXCLUDED.hidden, is_custom=EXCLUDED.is_custom`,
+       ON CONFLICT (ma) DO UPDATE SET
+         duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_truong=EXCLUDED.ma_truong, ten=EXCLUDED.ten,
+         ten_viet_tat=EXCLUDED.ten_viet_tat, loai_hinh=EXCLUDED.loai_hinh,
+         ma_khu_vuc=EXCLUDED.ma_khu_vuc, tinh_thanh=EXCLUDED.tinh_thanh,
+         nam_thanh_lap=EXCLUDED.nam_thanh_lap, quy_mo_sinh_vien=EXCLUDED.quy_mo_sinh_vien,
+         diem_noi_bat=EXCLUDED.diem_noi_bat, trang_web=EXCLUDED.trang_web, anh_logo=EXCLUDED.anh_logo, anh_bia=EXCLUDED.anh_bia,
+         mo_ta=EXCLUDED.mo_ta, hoc_bong=EXCLUDED.hoc_bong,
+         da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [school.id, school.slug, school.code, school.name, school.shortName, school.type, school.region, school.city,
         school.founded && school.founded >= 1800 ? school.founded : null, school.students, school.highlight, school.website, school.logoUrl, school.coverUrl ?? null, school.description, school.scholarships,
         school.hidden ?? false, school.custom ?? false],
     );
-    await client.query(`DELETE FROM trovio.school_campuses WHERE school_id = $1`, [school.id]);
+    await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = $1`, [school.id]);
     if (school.campuses.length > 0) {
       await client.query(
-        `INSERT INTO trovio.school_campuses (school_id, position, name)
+        `INSERT INTO trovio.co_so_dao_tao (ma_truong_id, vi_tri, ten_co_so)
          SELECT $1, (pos - 1)::smallint, name
          FROM unnest($2::text[]) WITH ORDINALITY AS t(name, pos)`,
         [school.id, school.campuses],
@@ -397,9 +397,9 @@ async function saveSchool(school: School): Promise<void> {
 async function deleteSchool(id: string): Promise<{ ok: true } | { ok: false; programs: number; referenced: boolean }> {
   try {
     return await withTransaction(async (client) => {
-      const programs = Number((await client.query(`SELECT count(*)::int AS n FROM trovio.programs WHERE school_id = $1`, [id])).rows[0].n);
+      const programs = Number((await client.query(`SELECT count(*)::int AS n FROM trovio.chuong_trinh_dao_tao WHERE ma_truong_id = $1`, [id])).rows[0].n);
       if (programs > 0) return { ok: false as const, programs, referenced: false };
-      await client.query(`DELETE FROM trovio.schools WHERE id = $1`, [id]);
+      await client.query(`DELETE FROM trovio.truong_dai_hoc WHERE ma = $1`, [id]);
       afterCommit(invalidatePostgresCache);
       afterCommit(invalidateDiscoveryStats);
       return { ok: true as const };
@@ -422,9 +422,9 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
 
   await withTransaction(async (client) => {
     await client.query(
-      `INSERT INTO trovio.schools (
-         id, slug, code, name, short_name, type, region_code, city, founded,
-         students, highlight, website, logo_url, cover_url, description, scholarships, hidden, is_custom
+      `INSERT INTO trovio.truong_dai_hoc (
+         ma, duong_dan_tinh, ma_truong, ten, ten_viet_tat, loai_hinh, ma_khu_vuc, tinh_thanh, nam_thanh_lap,
+         quy_mo_sinh_vien, diem_noi_bat, trang_web, anh_logo, anh_bia, mo_ta, hoc_bong, da_an, tu_tao
        )
        SELECT item->>'id', item->>'slug', item->>'code', item->>'name', item->>'shortName',
               item->>'type', item->>'region', item->>'city', (item->>'founded')::smallint,
@@ -432,25 +432,25 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
               NULLIF(item->>'logoUrl', ''), NULLIF(item->>'coverUrl', ''), item->>'description', item->>'scholarships', (item->>'hidden')::boolean,
               (item->>'custom')::boolean
        FROM jsonb_array_elements($1::jsonb) AS data(item)
-       ON CONFLICT (id) DO UPDATE SET
-         slug=EXCLUDED.slug, code=EXCLUDED.code, name=EXCLUDED.name,
-         short_name=EXCLUDED.short_name, type=EXCLUDED.type,
-         region_code=EXCLUDED.region_code, city=EXCLUDED.city,
-         founded=EXCLUDED.founded, students=EXCLUDED.students,
-         highlight=EXCLUDED.highlight, website=EXCLUDED.website, logo_url=EXCLUDED.logo_url, cover_url=EXCLUDED.cover_url,
-         description=EXCLUDED.description, scholarships=EXCLUDED.scholarships,
-         hidden=EXCLUDED.hidden, is_custom=EXCLUDED.is_custom`,
+       ON CONFLICT (ma) DO UPDATE SET
+         duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_truong=EXCLUDED.ma_truong, ten=EXCLUDED.ten,
+         ten_viet_tat=EXCLUDED.ten_viet_tat, loai_hinh=EXCLUDED.loai_hinh,
+         ma_khu_vuc=EXCLUDED.ma_khu_vuc, tinh_thanh=EXCLUDED.tinh_thanh,
+         nam_thanh_lap=EXCLUDED.nam_thanh_lap, quy_mo_sinh_vien=EXCLUDED.quy_mo_sinh_vien,
+         diem_noi_bat=EXCLUDED.diem_noi_bat, trang_web=EXCLUDED.trang_web, anh_logo=EXCLUDED.anh_logo, anh_bia=EXCLUDED.anh_bia,
+         mo_ta=EXCLUDED.mo_ta, hoc_bong=EXCLUDED.hoc_bong,
+         da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [payload],
     );
     await client.query(
-      `DELETE FROM trovio.school_campuses
-       WHERE school_id IN (
+      `DELETE FROM trovio.co_so_dao_tao
+       WHERE ma_truong_id IN (
          SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
        )`,
       [payload],
     );
     await client.query(
-      `INSERT INTO trovio.school_campuses (school_id, position, name)
+      `INSERT INTO trovio.co_so_dao_tao (ma_truong_id, vi_tri, ten_co_so)
        SELECT school.item->>'id', (campus.position - 1)::smallint, campus.name
        FROM jsonb_array_elements($1::jsonb) AS school(item)
        CROSS JOIN LATERAL jsonb_array_elements_text(school.item->'campuses')
@@ -465,13 +465,13 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
 async function saveMajor(major: Major): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
-      `INSERT INTO trovio.majors (
-         id, slug, code, name, group_id, summary, description, hidden, is_custom
+      `INSERT INTO trovio.nganh_dao_tao (
+         ma, duong_dan_tinh, ma_nganh, ten, ma_nhom_nganh, tom_tat, mo_ta, da_an, tu_tao
        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-       ON CONFLICT (id) DO UPDATE SET
-         slug=EXCLUDED.slug, code=EXCLUDED.code, name=EXCLUDED.name,
-         group_id=EXCLUDED.group_id, summary=EXCLUDED.summary,
-         description=EXCLUDED.description, hidden=EXCLUDED.hidden, is_custom=EXCLUDED.is_custom`,
+       ON CONFLICT (ma) DO UPDATE SET
+         duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_nganh=EXCLUDED.ma_nganh, ten=EXCLUDED.ten,
+         ma_nhom_nganh=EXCLUDED.ma_nhom_nganh, tom_tat=EXCLUDED.tom_tat,
+         mo_ta=EXCLUDED.mo_ta, da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [major.id, major.slug, major.code || null, major.name, major.groupId, major.summary, major.description,
         major.hidden ?? false, major.custom ?? false],
     );
@@ -489,16 +489,16 @@ async function saveMajorsBatch(majors: Major[]): Promise<void> {
   })));
   await withTransaction(async (client) => {
     await client.query(
-      `INSERT INTO trovio.majors (
-         id, slug, code, name, group_id, summary, description, hidden, is_custom
+      `INSERT INTO trovio.nganh_dao_tao (
+         ma, duong_dan_tinh, ma_nganh, ten, ma_nhom_nganh, tom_tat, mo_ta, da_an, tu_tao
        )
        SELECT item->>'id', item->>'slug', NULLIF(item->>'code',''), item->>'name', item->>'groupId',
               item->>'summary', item->>'description', (item->>'hidden')::boolean, (item->>'custom')::boolean
        FROM jsonb_array_elements($1::jsonb) AS data(item)
-       ON CONFLICT (id) DO UPDATE SET
-         slug=EXCLUDED.slug, code=EXCLUDED.code, name=EXCLUDED.name,
-         group_id=EXCLUDED.group_id, summary=EXCLUDED.summary,
-         description=EXCLUDED.description, hidden=EXCLUDED.hidden, is_custom=EXCLUDED.is_custom`,
+       ON CONFLICT (ma) DO UPDATE SET
+         duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_nganh=EXCLUDED.ma_nganh, ten=EXCLUDED.ten,
+         ma_nhom_nganh=EXCLUDED.ma_nhom_nganh, tom_tat=EXCLUDED.tom_tat,
+         mo_ta=EXCLUDED.mo_ta, da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [payload],
     );
   });
@@ -509,10 +509,10 @@ async function saveMajorsBatch(majors: Major[]): Promise<void> {
 async function createProgram(program: Program): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
-      `INSERT INTO trovio.programs (
-         id, slug, school_id, major_id, name, admission_code, training_type,
-         campus, tuition_min, tuition_max, duration_years, quota, competition,
-         overview, data_updated, source, source_url, hidden, is_custom
+      `INSERT INTO trovio.chuong_trinh_dao_tao (
+         ma, duong_dan_tinh, ma_truong_id, ma_nganh_id, ten, ma_xet_tuyen, he_dao_tao,
+         co_so, hoc_phi_toi_thieu, hoc_phi_toi_da, so_nam_dao_tao, chi_tieu, muc_do_canh_tranh,
+         tong_quan, ky_cap_nhat, nguon_du_lieu, duong_dan_nguon, da_an, tu_tao
        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
       [program.id, program.slug, program.schoolId, program.majorId, program.name, program.admissionCode,
         program.trainingType, program.campus, program.tuitionMin, program.tuitionMax, program.durationYears,
@@ -521,7 +521,7 @@ async function createProgram(program: Program): Promise<void> {
     );
     if (program.combos.length > 0) {
       await client.query(
-        `INSERT INTO trovio.program_combos (program_id, combo_code)
+        `INSERT INTO trovio.chuong_trinh_to_hop (ma_chuong_trinh, ma_to_hop)
          SELECT $1, combo_code
          FROM unnest($2::text[]) AS combo_code
          ON CONFLICT DO NOTHING`,
@@ -530,8 +530,8 @@ async function createProgram(program: Program): Promise<void> {
     }
     if (program.methods.length > 0) {
       await client.query(
-        `INSERT INTO trovio.program_admission_methods
-           (program_id, method_code, name, description, requirement, tag, position)
+        `INSERT INTO trovio.chuong_trinh_phuong_thuc
+           (ma_chuong_trinh, ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan, vi_tri)
          SELECT $1, item->>'key', item->>'name', item->>'desc', item->>'requirement', item->>'tag', (pos - 1)::smallint
          FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS t(item, pos)`,
         [
@@ -554,7 +554,7 @@ async function createProgram(program: Program): Promise<void> {
     ];
     if (allCutoffs.length > 0) {
       await client.query(
-        `INSERT INTO trovio.program_cutoffs (program_id, method_code, year, score, is_estimated)
+        `INSERT INTO trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh)
          SELECT $1, item->>'method', (item->>'year')::smallint, (item->>'score')::numeric, (item->>'estimated')::boolean
          FROM jsonb_array_elements($2::jsonb) AS item`,
         [program.id, JSON.stringify(allCutoffs)],
@@ -574,10 +574,10 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
   })));
   await withTransaction(async (client) => {
     await client.query(
-      `INSERT INTO trovio.programs (
-         id, slug, school_id, major_id, name, admission_code, training_type,
-         campus, tuition_min, tuition_max, duration_years, quota, competition,
-         overview, data_updated, source, source_url, hidden, is_custom
+      `INSERT INTO trovio.chuong_trinh_dao_tao (
+         ma, duong_dan_tinh, ma_truong_id, ma_nganh_id, ten, ma_xet_tuyen, he_dao_tao,
+         co_so, hoc_phi_toi_thieu, hoc_phi_toi_da, so_nam_dao_tao, chi_tieu, muc_do_canh_tranh,
+         tong_quan, ky_cap_nhat, nguon_du_lieu, duong_dan_nguon, da_an, tu_tao
        )
        SELECT item->>'id', item->>'slug', item->>'schoolId', item->>'majorId', item->>'name',
               item->>'admissionCode', item->>'trainingType', item->>'campus',
@@ -586,26 +586,26 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
               item->>'competition', item->>'overview', item->>'updatedAt', item->>'source',
               NULLIF(item->>'sourceUrl', ''), (item->>'hidden')::boolean, (item->>'custom')::boolean
        FROM jsonb_array_elements($1::jsonb) AS data(item)
-       ON CONFLICT (id) DO UPDATE SET
-         slug=EXCLUDED.slug, school_id=EXCLUDED.school_id, major_id=EXCLUDED.major_id,
-         name=EXCLUDED.name, admission_code=EXCLUDED.admission_code,
-         training_type=EXCLUDED.training_type, campus=EXCLUDED.campus,
-         tuition_min=EXCLUDED.tuition_min, tuition_max=EXCLUDED.tuition_max,
-         duration_years=EXCLUDED.duration_years, quota=EXCLUDED.quota,
-         competition=EXCLUDED.competition, overview=EXCLUDED.overview,
-         data_updated=EXCLUDED.data_updated, source=EXCLUDED.source,
-         source_url=EXCLUDED.source_url, hidden=EXCLUDED.hidden, is_custom=EXCLUDED.is_custom`,
+       ON CONFLICT (ma) DO UPDATE SET
+         duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_truong_id=EXCLUDED.ma_truong_id, ma_nganh_id=EXCLUDED.ma_nganh_id,
+         ten=EXCLUDED.ten, ma_xet_tuyen=EXCLUDED.ma_xet_tuyen,
+         he_dao_tao=EXCLUDED.he_dao_tao, co_so=EXCLUDED.co_so,
+         hoc_phi_toi_thieu=EXCLUDED.hoc_phi_toi_thieu, hoc_phi_toi_da=EXCLUDED.hoc_phi_toi_da,
+         so_nam_dao_tao=EXCLUDED.so_nam_dao_tao, chi_tieu=EXCLUDED.chi_tieu,
+         muc_do_canh_tranh=EXCLUDED.muc_do_canh_tranh, tong_quan=EXCLUDED.tong_quan,
+         ky_cap_nhat=EXCLUDED.ky_cap_nhat, nguon_du_lieu=EXCLUDED.nguon_du_lieu,
+         duong_dan_nguon=EXCLUDED.duong_dan_nguon, da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [payload],
     );
     await client.query(
-      `DELETE FROM trovio.program_combos
-       WHERE program_id IN (
+      `DELETE FROM trovio.chuong_trinh_to_hop
+       WHERE ma_chuong_trinh IN (
          SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
        )`,
       [payload],
     );
     await client.query(
-      `INSERT INTO trovio.program_combos (program_id, combo_code)
+      `INSERT INTO trovio.chuong_trinh_to_hop (ma_chuong_trinh, ma_to_hop)
        SELECT program.item->>'id', combo.code
        FROM jsonb_array_elements($1::jsonb) AS program(item)
        CROSS JOIN LATERAL jsonb_array_elements_text(program.item->'combos') AS combo(code)
@@ -613,15 +613,15 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
       [payload],
     );
     await client.query(
-      `DELETE FROM trovio.program_admission_methods
-       WHERE program_id IN (
+      `DELETE FROM trovio.chuong_trinh_phuong_thuc
+       WHERE ma_chuong_trinh IN (
          SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
        )`,
       [payload],
     );
     await client.query(
-      `INSERT INTO trovio.program_admission_methods
-         (program_id, method_code, name, description, requirement, tag, position)
+      `INSERT INTO trovio.chuong_trinh_phuong_thuc
+         (ma_chuong_trinh, ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan, vi_tri)
        SELECT program.item->>'id', NULLIF(method.item->>'key', ''), method.item->>'name',
               COALESCE(method.item->>'desc', ''), COALESCE(method.item->>'requirement', ''),
               COALESCE(method.item->>'tag', ''), (method.position - 1)::smallint
@@ -631,14 +631,14 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
       [payload],
     );
     await client.query(
-      `DELETE FROM trovio.program_cutoffs
-       WHERE program_id IN (
+      `DELETE FROM trovio.diem_chuan
+       WHERE ma_chuong_trinh IN (
          SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
        )`,
       [payload],
     );
     await client.query(
-      `INSERT INTO trovio.program_cutoffs (program_id, method_code, year, score, is_estimated)
+      `INSERT INTO trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh)
        SELECT program.item->>'id', 'thpt', (cutoff.item->>'year')::smallint,
               (cutoff.item->>'score')::numeric, false
        FROM jsonb_array_elements($1::jsonb) AS program(item)
@@ -658,16 +658,16 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
 async function listAllSchoolsAdmin(): Promise<School[]> {
   const rows = await query<any>(`
     SELECT 
-      s.id, s.slug, s.code, s.name, s.short_name AS "shortName",
-      s.type, s.region_code AS "region", s.city, s.founded,
-      s.students, s.highlight, s.website,
-      NULLIF(to_jsonb(s)->>'logo_url', '') AS "logoUrl", NULLIF(to_jsonb(s)->>'cover_url', '') AS "coverUrl", s.description,
-      s.scholarships, s.hidden, s.is_custom AS "custom",
-      COALESCE(ARRAY_AGG(c.name ORDER BY c.position) FILTER (WHERE c.name IS NOT NULL), '{}') AS campuses
-    FROM trovio.schools s
-    LEFT JOIN trovio.school_campuses c ON c.school_id = s.id
-    GROUP BY s.id
-    ORDER BY s.name
+      s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
+      s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
+      s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
+      NULLIF(to_jsonb(s)->>'anh_logo', '') AS "logoUrl", NULLIF(to_jsonb(s)->>'anh_bia', '') AS "coverUrl", s.mo_ta AS description,
+      s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+      COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
+    FROM trovio.truong_dai_hoc s
+    LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+    GROUP BY s.ma
+    ORDER BY s.ten
   `);
   return rows;
 }
@@ -675,12 +675,12 @@ async function listAllSchoolsAdmin(): Promise<School[]> {
 async function listAllMajorsAdmin(): Promise<Major[]> {
   const rows = await query<any>(`
     SELECT 
-      m.id, m.slug, COALESCE(m.code, '') AS code, m.name, m.group_id AS "groupId",
-      m.summary, m.description, m.hidden,
-      m.is_custom AS "custom",
+      m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
+      m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
+      m.tu_tao AS "custom",
       '[]'::json AS riasec
-    FROM trovio.majors m
-    ORDER BY m.name
+    FROM trovio.nganh_dao_tao m
+    ORDER BY m.ten
   `);
   return rows.map((r: any) => ({ ...r, riasec: r.riasec }));
 }
