@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   LuArrowLeft,
   LuCheck,
-  LuCompass,
   LuCopy,
   LuEye,
   LuEyeOff,
@@ -61,13 +60,6 @@ export function AuthExperience({
   const animRef = useRef<number>(0);
   const switchingRef = useRef(false);
   const register = mode === "register";
-  const isQuizNext =
-    next === "/trac-nghiem" ||
-    next.startsWith("/trac-nghiem/") ||
-    next.startsWith("/trac-nghiem?");
-  const quizTargetName = next.startsWith("/trac-nghiem/big-five")
-    ? "Big Five OCEAN (50 câu)"
-    : "Holland RIASEC (30 câu)";
 
   useEffect(() => () => {
     if (animRef.current) window.cancelAnimationFrame(animRef.current);
@@ -400,19 +392,6 @@ export function AuthExperience({
                   : "Đăng nhập vào tài khoản Trovio của bạn"}
               </p>
             </div>
-
-            {isQuizNext && (
-              <div className={styles.quizNotice} role="note">
-                <span className={styles.quizNoticeIcon} aria-hidden>
-                  <LuCompass className="size-3.5" />
-                </span>
-                <div>
-                  <strong>Lưu ý:</strong> Khi đăng nhập hoặc đăng ký tài khoản mới có thể dùng chức
-                  năng bài trắc nghiệm ({quizTargetName}) để kết quả và tiến độ được tự động lưu vào
-                  hồ sơ.
-                </div>
-              </div>
-            )}
 
             {showRegistered && !register && (
               <div className={styles.success} role="status">
