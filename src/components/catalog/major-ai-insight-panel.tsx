@@ -7,7 +7,6 @@ import {
   LuCompass,
   LuInfo,
   LuRefreshCw,
-  LuSparkles,
   LuTriangleAlert,
   LuUserCheck,
 } from "react-icons/lu";
@@ -34,34 +33,13 @@ export function MajorAiInsightPanel({
       className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-4 sm:px-6">
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-[#073A3B] text-[#96D962] shadow-xs">
-            <LuSparkles className="size-4.5" aria-hidden />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-extrabold text-[#073A3B] sm:text-lg">
-                AI Insight — So sánh khác biệt ngành học khách quan
-              </h3>
-              {insight && (
-                <span
-                  className={cn(
-                    "rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold",
-                    insight.generatedBy === "ai"
-                      ? "border-[#BBE5C3] bg-[#E8FAE8] text-[#1D6320]"
-                      : "border-sky-200 bg-sky-50 text-sky-800",
-                  )}
-                >
-                  {insight.generatedBy === "ai"
-                    ? "Phân tích AI có kiểm chứng"
-                    : "Tổng hợp xác định từ Comparison Engine"}
-                </span>
-              )}
-            </div>
-            <p className="mt-0.5 text-xs text-[#486668]">
-              Chỉ phân tích dựa trên dữ liệu đã chuẩn hoá từ hệ thống — không bịa mức lương hay % tăng trưởng, không áp đặt chọn ngành thay học sinh.
-            </p>
-          </div>
+        <div>
+          <h3 className="text-base font-extrabold text-[#073A3B] sm:text-lg">
+            Tổng hợp &amp; phân tích khác biệt ngành học
+          </h3>
+          <p className="mt-0.5 text-xs text-[#486668]">
+            Tóm tắt các điểm khác biệt trọng tâm dựa trên dữ liệu đã công bố.
+          </p>
         </div>
 
         <button

@@ -6,7 +6,6 @@ import type { MajorListItem } from "@/services/catalog.service";
 import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
-import { GroupIcon } from "@/components/ui/group-icon";
 
 export function MajorCard({ item }: { item: MajorListItem }) {
   const { major, group, schoolCount, programCount } = item;
@@ -60,17 +59,9 @@ export function MajorCard({ item }: { item: MajorListItem }) {
         </button>
       </div>
 
-      {/* Icon nhóm ngành + Tên ngành + Mã ngành */}
-      <div className="mt-3.5 flex flex-col items-start">
-        <Link
-          href={`/nganh/${major.slug}`}
-          aria-label={`Xem ngành ${major.name}`}
-          className="flex size-16 items-center justify-center rounded-2xl border border-slate-100 bg-paper-50 p-1.5 focus-visible:outline-2 focus-visible:outline-primary-600"
-        >
-          <GroupIcon group={group} className="size-12 rounded-xl transition-transform group-hover:scale-105" />
-        </Link>
-
-        <h2 className="mt-3 min-h-[2.75rem] text-base font-bold leading-snug text-slate-900">
+      {/* Tên ngành + Mã ngành + Mô tả */}
+      <div className="mt-3 flex flex-col items-start">
+        <h2 className="min-h-[2.75rem] text-base font-bold leading-snug text-slate-900">
           <Link href={`/nganh/${major.slug}`} className="hover:text-primary-700 hover:underline">
             {major.name}
           </Link>{" "}

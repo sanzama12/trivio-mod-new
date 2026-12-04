@@ -601,20 +601,7 @@ export function RiasecMajorSuggestions({
             </summary>
             <div className="mt-3 space-y-2">
               <p>
-                <strong>Ý nghĩa hệ số tương quan Pearson (r ∈ [-1, 1]):</strong> Đo mức độ giống nhau về <em>hình dạng</em> hồ sơ 6 nhóm sở thích [R, I, A, S, E, C] của bạn so với hồ sơ nghề nghiệp O*NET. Đây <strong>không phải</strong> phần trăm xác suất phù hợp hay khả năng thành công. Theo báo cáo O*NET Mini-IP Career Returns (05/10/2025): Tương đồng rất cao (r ≥ 0,729), Tương đồng cao (0,608 ≤ r &lt; 0,729), Tương đồng vừa phải (0,426 ≤ r &lt; 0,608).
-              </p>
-              {shownOccs.length > 0 && (
-                <p className="font-mono text-[11px] text-slate-700">
-                  Minh họa hệ số r của 3 nghề đầu bảng:{" "}
-                  {shownOccs
-                    .slice(0, 3)
-                    .map((o) => `${o.titleVi || o.titleEn} (r = ${o.correlation.toFixed(3)})`)
-                    .join(" · ")}
-                </p>
-              )}
-              <p>
-                <strong>Độ phủ liên kết hiện tại ({report.coverage.mappingVersion}):</strong> Hệ thống hiện có{" "}
-                <strong>{report.coverage.verifiedMajorCount}/{report.coverage.totalVisibleMajorCount}</strong> ngành đào tạo Việt Nam đã được xác minh liên kết với nghề O*NET ({report.coverage.unmappedMajorCount} ngành chưa có đủ căn cứ liên kết). Các ngành chưa có dữ liệu liên kết không bị đánh đồng là ngành không phù hợp.
+                <strong>Ý nghĩa hệ số tương quan Pearson (r):</strong> Đo mức độ tương đồng về hình dạng hồ sơ sở thích giữa bạn và dữ liệu nghề nghiệp O*NET (không phải xác suất đỗ hay tỷ lệ thành công): r ≥ 0,729 (Rất cao), 0,608–0,729 (Cao), 0,426–0,608 (Vừa phải).
               </p>
             </div>
           </details>
@@ -629,7 +616,7 @@ export function RiasecMajorSuggestions({
               Khám phá riêng nghề theo từng nhóm sở thích nổi trội
             </h3>
             <p className="mt-0.5 text-xs text-slate-600">
-              Chức năng khám phá tách biệt hoàn toàn khỏi đối chiếu Pearson 6 chiều (dựa trên O*NET High-Point Code IH).
+              Xem thêm danh sách nghề nghiệp phổ biến cho một nhóm sở thích riêng lẻ.
             </p>
           </div>
           <button

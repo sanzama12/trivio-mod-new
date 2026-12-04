@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { LuArrowRight, LuSlidersHorizontal } from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 import type { FitLevel, StoredProfile } from "@/domain/types";
 import { ADMISSION_METHODS, FIT_LABELS, formatMethodScore, profileScore } from "@/services/scoring.service";
 import { simulateDelta, type StrategyItem } from "@/services/wishlist-strategy";
@@ -35,16 +35,11 @@ export function WhatIfSimulator({ items, profile }: { items: StrategyItem[]; pro
   return (
     <section aria-labelledby={`${id}-title`} className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-card md:p-5" data-print-hide>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-accent-50 text-accent-700">
-            <LuSlidersHorizontal className="size-5" aria-hidden />
-          </span>
-          <div>
-            <h2 id={`${id}-title`} className="font-bold text-slate-900">
-              Nếu điểm của mình thay đổi…
-            </h2>
-            <p className="text-[13px] text-slate-500">Kéo để xem chương trình nào chuyển giữa An toàn, Vừa sức và Thử sức.</p>
-          </div>
+        <div>
+          <h2 id={`${id}-title`} className="font-bold text-slate-900">
+            Nếu điểm của mình thay đổi…
+          </h2>
+          <p className="text-[13px] text-slate-500">Kéo để xem chương trình nào chuyển giữa An toàn, Vừa sức và Thử sức.</p>
         </div>
         <p className="text-right text-sm">
           <span className="text-slate-500">{cfg.short}: </span>

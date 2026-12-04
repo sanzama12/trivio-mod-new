@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LuArrowDownUp, LuCircleAlert, LuCircleCheck, LuInfo, LuShieldCheck, LuTriangleAlert } from "react-icons/lu";
+import { LuArrowDownUp, LuCircleAlert, LuCircleCheck, LuInfo, LuTriangleAlert } from "react-icons/lu";
 import type { StoredProfile } from "@/domain/types";
 import { analyzeWishlist, type CheckLevel, type StrategyItem } from "@/services/wishlist-strategy";
 import { cn } from "@/lib/cn";
@@ -41,18 +41,13 @@ export function StrategyPanel({
   return (
     <section aria-labelledby="strategy-title" className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-card md:p-5" data-print-hide>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
-            <LuShieldCheck className="size-5" aria-hidden />
-          </span>
-          <div>
-            <h2 id="strategy-title" className="font-bold text-slate-900">
-              Kiểm tra chiến lược nguyện vọng
-            </h2>
-            <p className="text-sm text-slate-600">
-              {open ? SUMMARY[report.status] : "Rà thứ tự, mức an toàn, tổ hợp và học phí trước khi đăng ký chính thức."}
-            </p>
-          </div>
+        <div>
+          <h2 id="strategy-title" className="font-bold text-slate-900">
+            Kiểm tra chiến lược nguyện vọng
+          </h2>
+          <p className="text-sm text-slate-600">
+            {open ? SUMMARY[report.status] : "Rà thứ tự, mức an toàn, tổ hợp và học phí trước khi đăng ký chính thức."}
+          </p>
         </div>
         <Button variant={open ? "outline" : "primary"} size="sm" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="strategy-body">
           {open ? "Thu gọn" : issues > 0 ? `Kiểm tra danh sách của tôi (${issues})` : "Kiểm tra danh sách của tôi"}

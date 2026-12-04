@@ -23,16 +23,9 @@ import {
   BIGFIVE_QUESTIONS,
   BIGFIVE_RAW_MAX,
   BIGFIVE_RAW_MIN,
-  BIGFIVE_RIASEC_META_URL,
-  IPIP_CITATION_URL,
   IPIP_HOME_URL,
-  IPIP_INTERPRET_URL,
-  IPIP_KEY_URL,
-  IPIP_NORMS_URL,
   IPIP_PERMISSION_URL,
   IPIP_SCALE_50_URL,
-  IPIP_SCORING_URL,
-  IPIP_VALIDITY_URL,
 } from "@/domain/bigfive-questions";
 import {
   BIGFIVE_TRAIT_META,
@@ -1196,216 +1189,78 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
         )}
       </section>
 
-      {/* NGUỒN TÀI LIỆU, GIẢI THÍCH QUY TẮC & GIẤY PHÉP SỬ DỤNG IPIP — BỐ CỤC ĐẶC TẢ SẠCH, KHÔNG ICON */}
+      {/* NGUỒN TÀI LIỆU & QUY TẮC CHẤM ĐIỂM IPIP — RÚT GỌN DẠNG THAM KHẢO ĐÓNG MỞ */}
       <footer
         aria-labelledby="bigfive-methodology-license-title"
         className="overflow-hidden rounded-[24px] border border-[#CFDFE2] bg-white/95 shadow-[0_12px_34px_rgba(7,58,59,0.05)] backdrop-blur-md"
       >
-        <div className="flex flex-col gap-2 border-b border-[#E6EFF1] px-6 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-6">
-          <div>
-            <h2
-              id="bigfive-methodology-license-title"
-              className="text-lg font-extrabold tracking-tight text-[#073A3B] sm:text-xl"
-            >
-              Nguồn tài liệu, quy tắc chấm điểm &amp; giấy phép sử dụng (IPIP-BFM-50)
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Vận hành hoàn toàn nội bộ theo khóa chấm điểm công bố của IPIP, không cần API Key và không dùng AI để chấm điểm.
-            </p>
-          </div>
-          <p className="shrink-0 text-xs font-semibold text-slate-500 tabular-nums">
-            IPIP-BFM-50 (50 câu) · Goldberg (1992) · Public Domain
-          </p>
-        </div>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-6 py-4 text-left sm:px-8 sm:py-5">
+            <div>
+              <h2
+                id="bigfive-methodology-license-title"
+                className="text-base font-extrabold tracking-tight text-[#073A3B] sm:text-lg"
+              >
+                Nguồn tài liệu &amp; quy tắc chấm điểm (IPIP-BFM-50)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Thang đo Public Domain của IPIP (50 câu, 5 chiều OCEAN · bấm để xem chi tiết)
+              </p>
+            </div>
+            <span className="rounded-lg border border-[#CFDFE2] bg-[#F8FBFC] px-3 py-1 text-xs font-bold text-[#0F4F50]">
+              Xem chi tiết
+            </span>
+          </summary>
 
-        <div className="divide-y divide-[#E6EFF1]">
-          {/* Mục 1: Nguồn tài liệu chính thức */}
-          <section className="px-6 py-6 sm:px-8">
-            <h3 className="text-[15px] font-bold tracking-tight text-[#073A3B] sm:text-base">
-              1. Nguồn tài liệu chính thức
-            </h3>
-            <dl className="mt-4 divide-y divide-[#EFF5F6] border-t border-[#EFF5F6]">
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Bộ thang đo IPIP gốc</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  <p>
-                    International Personality Item Pool (IPIP) — bộ 50 câu đại diện Big-Five Factor Markers (Goldberg, 1992), dùng phiên bản khóa 10 câu cho mỗi nhóm.
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-                    <a
-                      href={IPIP_HOME_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Trang chủ IPIP
-                    </a>
-                    <a
-                      href={IPIP_SCALE_50_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Bộ mẫu 50 câu (IPIP-BFM-50)
-                    </a>
-                    <a
-                      href={IPIP_KEY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Khóa chấm 10 câu mỗi nhóm
-                    </a>
-                  </div>
-                </dd>
-              </div>
+          <dl className="divide-y divide-[#EFF5F6] border-t border-[#E6EFF1] px-6 py-2 sm:px-8">
+            <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[13px] font-semibold text-[#073A3B]">Nguồn thang đo</dt>
+              <dd className="text-sm leading-relaxed text-slate-600">
+                <a
+                  href={IPIP_HOME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  International Personality Item Pool (IPIP)
+                </a>{" "}
+                —{" "}
+                <a
+                  href={IPIP_SCALE_50_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  bộ 50 câu Big-Five Factor Markers (IPIP-BFM-50)
+                </a>
+                .
+              </dd>
+            </div>
 
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Tài liệu hướng dẫn IPIP</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px]">
-                    <a
-                      href={IPIP_SCORING_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Hướng dẫn chấm điểm (Scoring)
-                    </a>
-                    <a
-                      href={IPIP_INTERPRET_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Nguyên tắc diễn giải
-                    </a>
-                    <a
-                      href={IPIP_NORMS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Chuẩn tham chiếu (Norms)
-                    </a>
-                    <a
-                      href={IPIP_VALIDITY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Kiểm tra lặp đáp án (Validity)
-                    </a>
-                    <a
-                      href={IPIP_CITATION_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Quy cách trích dẫn
-                    </a>
-                  </div>
-                </dd>
-              </div>
+            <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[13px] font-semibold text-[#073A3B]">Cách chấm &amp; hiển thị</dt>
+              <dd className="text-sm leading-relaxed text-slate-600">
+                50 câu (10 câu cho mỗi nhóm Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism), thang điểm thô 10–50 và quy đổi trực quan 0–100. Kết quả phản ánh xu hướng tính cách tham khảo, độc lập với gợi ý ngành nghề Holland RIASEC.
+              </dd>
+            </div>
 
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Nghiên cứu tham chiếu</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Goldberg (1992, Psychological Assessment); Goldberg et al. (2006, Journal of Research in Personality); Hurtado Rúa, Stead &amp; Poklar (2019,{" "}
-                  <a
-                    href={BIGFIVE_RIASEC_META_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    Meta-Analysis Big Five–RIASEC
-                  </a>
-                  ).
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Mục 2: Giải thích quy tắc chấm điểm & diễn giải */}
-          <section className="px-6 py-6 sm:px-8">
-            <h3 className="text-[15px] font-bold tracking-tight text-[#073A3B] sm:text-base">
-              2. Quy tắc chấm điểm &amp; diễn giải
-            </h3>
-            <dl className="mt-4 divide-y divide-[#EFF5F6] border-t border-[#EFF5F6]">
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Thang Likert &amp; đảo điểm</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600 tabular-nums">
-                  Bộ 50 câu chia đều 10 câu cho mỗi nhóm, gồm 26 câu thuận (+) giữ nguyên điểm 1 đến 5 và 24 câu nghịch (−) đảo điểm theo công thức (6 − điểm chọn). Tổng điểm thô mỗi nhóm từ 10 đến 50, trung điểm lý thuyết là 30.
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Quy đổi ES sang Neuroticism</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600 tabular-nums">
-                  Bộ gốc IPIP chấm thang Emotional Stability (ES). Để hiển thị thống nhất theo 5 chữ cái OCEAN, hệ thống tính N = 60 − ES (không đảo hai lần và không tách thành hai thang độc lập).
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Chuẩn hóa hiển thị 0–100</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600 tabular-nums">
-                  Tính theo công thức Min-Max: (Điểm thô − 10) / 40 × 100 (tức 10 thành 0, 30 thành 50 và 50 thành 100). Chỉ phục vụ trực quan hóa biểu đồ, không phải phân vị dân số hay phần trăm phù hợp ngành.
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Độc lập với hướng nghiệp</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Đánh giá tính cách theo 5 chiều liên tục, không phân loại con người cứng nhắc, không gán vector OCEAN cho ngành đại học và không làm thay đổi kết quả đối chiếu ngành của Holland RIASEC.
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Mục 3: Giấy phép sử dụng & tính khoa học */}
-          <section className="px-6 py-6 sm:px-8">
-            <h3 className="text-[15px] font-bold tracking-tight text-[#073A3B] sm:text-base">
-              3. Giấy phép sử dụng &amp; tính khoa học
-            </h3>
-            <dl className="mt-4 divide-y divide-[#EFF5F6] border-t border-[#EFF5F6]">
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Phạm vi công cộng (Public Domain)</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Các câu hỏi và khóa chấm điểm IPIP thuộc phạm vi công cộng theo{" "}
-                  <a
-                    href={IPIP_PERMISSION_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    IPIP Permission Policy
-                  </a>
-                  , được phép sử dụng, sao chép, dịch thuật và tích hợp miễn phí cho cả mục đích phi thương mại lẫn thương mại mà không cần API Key.
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Trích dẫn nguồn chuẩn</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  “{MANDATORY_IPIP_ATTRIBUTION}”
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Phân biệt &amp; giới hạn kiểm định</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  IPIP-BFM-50 là phiên bản phạm vi công cộng cho Big-Five Factor Markers (Goldberg, 1992), tách biệt với các bộ trắc nghiệm thương mại như NEO PI-R hay NEO-PI-3 và không được IPIP chứng nhận. Bản dịch tiếng Việt hiện <strong>chưa trải qua kiểm định chuẩn hóa tâm lý học trên mẫu học sinh Việt Nam</strong>.
-                </dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-
-        <div className="border-t border-[#E6EFF1] bg-[#F7FBF8] px-6 py-4 sm:px-8">
-          <p className="max-w-[78ch] border-l-2 border-[#287E29] pl-3.5 text-[13px] leading-relaxed font-medium text-[#073A3B] sm:text-sm">
-            <strong className="font-bold">Lưu ý bắt buộc:</strong> “{MANDATORY_BIGFIVE_DISCLAIMER}”
-          </p>
-        </div>
+            <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[13px] font-semibold text-[#073A3B]">Phạm vi sử dụng</dt>
+              <dd className="text-sm leading-relaxed text-slate-600">
+                Phạm vi công cộng theo{" "}
+                <a
+                  href={IPIP_PERMISSION_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  IPIP Permission Policy
+                </a>
+                . “{MANDATORY_IPIP_ATTRIBUTION}”
+              </dd>
+            </div>
+          </dl>
+        </details>
       </footer>
 
       <ConfirmRestartDialog

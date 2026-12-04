@@ -164,8 +164,7 @@ export default function HowItWorksPage() {
 
         <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-white p-8 shadow-card md:flex-row md:items-center">
           <div>
-            <p className="text-xs font-bold tracking-wider text-success-700 uppercase">Cập nhật: 09/2026</p>
-            <h2 className="mt-2 text-xl font-bold">Chu kỳ cập nhật & rà soát sai sót</h2>
+            <h2 className="text-xl font-bold">Chu kỳ cập nhật &amp; rà soát sai sót</h2>
             <p className="mt-2 max-w-xl text-sm text-slate-600">Dữ liệu được rà soát theo mùa tuyển sinh và đối chiếu với nguồn chính thức của từng trường.</p>
           </div>
         </section>

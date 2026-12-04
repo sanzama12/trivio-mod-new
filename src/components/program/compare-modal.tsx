@@ -3,7 +3,7 @@
 import { buttonClass } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LuArrowLeftRight, LuScale, LuTrash2, LuX } from "react-icons/lu";
+import { LuArrowLeftRight, LuTrash2, LuX } from "react-icons/lu";
 import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { CompareView } from "./compare-view";
 
@@ -53,18 +53,13 @@ export function CompareModal({ open, onClose }: CompareModalProps) {
       <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl">
         {/* Header Modal */}
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-800 shadow-xs">
-              <LuScale className="size-5" />
-            </div>
-            <div>
-              <h2 id="compare-modal-title" className="text-lg font-semibold tracking-tight text-slate-900">
-                Bảng so sánh chương trình đào tạo
-              </h2>
-              <p className="text-xs text-slate-600">
-                Đang đối chiếu <strong className="text-slate-900">{compare.length}/{MAX_COMPARE}</strong> chương trình cạnh nhau
-              </p>
-            </div>
+          <div>
+            <h2 id="compare-modal-title" className="text-lg font-semibold tracking-tight text-slate-900">
+              Bảng so sánh chương trình đào tạo
+            </h2>
+            <p className="text-xs text-slate-600">
+              Đang đối chiếu <strong className="text-slate-900">{compare.length}/{MAX_COMPARE}</strong> chương trình cạnh nhau
+            </p>
           </div>
 
           <div className="flex items-center gap-2">

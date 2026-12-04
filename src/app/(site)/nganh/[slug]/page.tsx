@@ -11,7 +11,6 @@ import { Breadcrumb } from "@/components/ui/misc";
 import { SaveButton } from "@/components/program/program-actions";
 import { MajorCompareBar, MajorCompareDetailButton } from "@/components/catalog/major-compare-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
-import { GroupIcon } from "@/components/ui/group-icon";
 
 const groupImages: Record<string, string> = {
   "cntt": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=70",
@@ -66,8 +65,7 @@ export default async function MajorPage({ params }: Props) {
         <div className="container-page relative py-14 sm:py-20">
           <div className="max-w-2xl">
             <Breadcrumb inverse items={[{ label: "Trang chủ", href: "/" }, { label: "Khám phá ngành", href: "/nganh" }, { label: group.name, href: `/nganh?group=${group.id}` }, { label: major.name }]} />
-            <div className="mt-6 flex items-center gap-2.5">
-              <GroupIcon group={group} className="size-10 rounded-lg bg-white/95" />
+            <div className="mt-6">
               <p className="inline-flex bg-accent-500 px-3 py-1 text-sm font-semibold text-slate-900">
                 {group.name}{major.code ? ` · Mã ngành ${major.code}` : ""}
               </p>

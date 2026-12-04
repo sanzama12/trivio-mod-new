@@ -212,21 +212,7 @@ export function CompareView() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        {/* Chú thích màu khi có tiêu chí khác biệt */}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-          <span className="font-bold text-slate-800">Màu đối chiếu khi khác biệt:</span>
-          {items.map((v, i) => {
-            const tone = colToneStyles[i % colToneStyles.length];
-            return (
-              <span key={v.program.id} className="inline-flex items-center gap-1.5 font-semibold">
-                <span className={cn("size-2.5 rounded-full", tone.dot)} />
-                <span>{v.school.code || v.school.shortName}: {v.program.name.slice(0, 24)}...</span>
-              </span>
-            );
-          })}
-        </div>
-
+      <div className="mb-4 flex items-center justify-end">
         <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-slate-700">
           Chỉ làm nổi bật điểm khác biệt
           <input type="checkbox" role="switch" className="peer sr-only" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} />
@@ -259,7 +245,7 @@ export function CompareView() {
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="flex size-11 items-center justify-center rounded-xl bg-primary-50 text-xs font-extrabold text-primary-700">{v.school.code}</span>
+                      <span className="inline-block rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">{v.school.code}</span>
                       <button
                         type="button"
                         onClick={() => toggleCompare(v.program.id)}

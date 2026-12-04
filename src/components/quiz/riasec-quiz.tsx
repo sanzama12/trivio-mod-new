@@ -24,7 +24,6 @@ import {
   ONET_TOOLS_LICENSE_URL,
   RIASEC_ANSWERS,
   RIASEC_CAREER_RETURNS_URL,
-  RIASEC_MANUAL_URL,
   RIASEC_MINI_IP_MAX_GROUP_SCORE,
   RIASEC_QUESTIONS,
   RIASEC_SOURCE_URL,
@@ -1191,233 +1190,106 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
         )}
       </section>
 
-      {/* NGUỒN DỮ LIỆU, GIẢI THÍCH QUY TẮC & GIẤY PHÉP SỬ DỤNG — BỐ CỤC TÀI LIỆU ĐẶC TẢ SẠCH, KHÔNG ICON */}
+      {/* NGUỒN DỮ LIỆU & QUY TẮC CHẤM ĐIỂM — RÚT GỌN DẠNG THAM KHẢO ĐÓNG MỞ */}
       <footer
         aria-labelledby="quiz-methodology-license-title"
         className="overflow-hidden rounded-[24px] border border-[#CFDFE2] bg-white/95 shadow-[0_12px_34px_rgba(7,58,59,0.05)] backdrop-blur-md"
       >
-        <div className="flex flex-col gap-2 border-b border-[#E6EFF1] px-6 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-6">
-          <div>
-            <h2
-              id="quiz-methodology-license-title"
-              className="text-lg font-extrabold tracking-tight text-[#073A3B] sm:text-xl"
-            >
-              Nguồn dữ liệu, quy tắc chấm điểm &amp; giấy phép sử dụng
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Vận hành hoàn toàn bằng dữ liệu nội bộ, không phụ thuộc O*NET API Key và không dùng AI để chấm điểm.
-            </p>
-          </div>
-          <p className="shrink-0 text-xs font-semibold text-slate-500 tabular-nums">
-            O*NET Mini-IP (30 câu) · O*NET 31.0 · Career Returns 05/10/2025
-          </p>
-        </div>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-6 py-4 text-left sm:px-8 sm:py-5">
+            <div>
+              <h2
+                id="quiz-methodology-license-title"
+                className="text-base font-extrabold tracking-tight text-[#073A3B] sm:text-lg"
+              >
+                Nguồn dữ liệu &amp; quy tắc chấm điểm Holland RIASEC
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Chuẩn O*NET Mini-IP (30 câu) · Cơ sở dữ liệu O*NET 31.0 (bấm để xem chi tiết)
+              </p>
+            </div>
+            <span className="rounded-lg border border-[#CFDFE2] bg-[#F8FBFC] px-3 py-1 text-xs font-bold text-[#0F4F50]">
+              Xem chi tiết
+            </span>
+          </summary>
 
-        <div className="divide-y divide-[#E6EFF1]">
-          {/* Mục 1: Nguồn dữ liệu & tài liệu chính thức */}
-          <section className="px-6 py-6 sm:px-8">
-            <h3 className="text-[15px] font-bold tracking-tight text-[#073A3B] sm:text-base">
-              1. Nguồn dữ liệu &amp; tài liệu chính thức
-            </h3>
-            <dl className="mt-4 divide-y divide-[#EFF5F6] border-t border-[#EFF5F6]">
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Bộ câu hỏi gốc (30 câu)</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  <p>
-                    O*NET Mini Interest Profiler (Rounds et al., 2016), phát triển bởi National Center for O*NET Development (USDOL/ETA).
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-                    <a
-                      href={RIASEC_SOURCE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Báo cáo phát triển Mini-IP
-                    </a>
-                    <a
-                      href={RIASEC_MANUAL_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                    >
-                      Tài liệu hướng dẫn IP Manual
-                    </a>
-                  </div>
-                </dd>
-              </div>
+          <dl className="divide-y divide-[#EFF5F6] border-t border-[#E6EFF1] px-6 py-2 sm:px-8">
+            <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[13px] font-semibold text-[#073A3B]">Nguồn công cụ &amp; dữ liệu</dt>
+              <dd className="text-sm leading-relaxed text-slate-600">
+                Bộ 30 câu hỏi{" "}
+                <a
+                  href={RIASEC_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  O*NET Mini Interest Profiler
+                </a>{" "}
+                và dữ liệu 923 nghề nghiệp{" "}
+                <a
+                  href={ONET_DATABASE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  O*NET 31.0
+                </a>{" "}
+                theo ngưỡng{" "}
+                <a
+                  href={RIASEC_CAREER_RETURNS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  Career Returns (2025)
+                </a>
+                .
+              </dd>
+            </div>
 
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Thuật toán &amp; ngưỡng phân loại</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  <a
-                    href={RIASEC_CAREER_RETURNS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    Career Returns within the O*NET Interest Profiler Tools (công bố 05/10/2025)
-                  </a>
-                </dd>
-              </div>
+            <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[13px] font-semibold text-[#073A3B]">Quy tắc chấm &amp; đối chiếu</dt>
+              <dd className="text-sm leading-relaxed text-slate-600">
+                Mỗi câu 0–4 điểm; 6 nhóm R, I, A, S, E, C đạt 0–20 điểm/nhóm. Đối chiếu tương quan Pearson 6 chiều (ngưỡng r ≥ 0,426) và liên kết sang Danh mục ngành đào tạo đại học Việt Nam. Nếu đáp án trùng lặp toàn bộ hoặc đồng điểm hoàn toàn, hệ thống không đề xuất ngẫu nhiên.
+              </dd>
+            </div>
 
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Cơ sở dữ liệu nghề nghiệp</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  <a
-                    href={ONET_DATABASE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    O*NET 31.0 Database
-                  </a>
-                  <span className="mt-1 block text-slate-600">
-                    Gồm 923 nghề nghiệp chuẩn. Hệ thống chỉ dùng thang điểm sở thích nghề nghiệp (Scale ID = OI) cho tương quan Pearson 6 chiều và lưu tách riêng giá trị nhóm cao nhất (Scale ID = IH) cho tra cứu đơn nhóm.
-                  </span>
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Tham chiếu liên kết ngành – nghề</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  <a
-                    href="https://www.onetcenter.org/crosswalks.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    2020 CIP Crosswalk (Hoa Kỳ — chỉ dùng tham khảo)
-                  </a>
-                  <span className="mt-1 block text-slate-600">
-                    Được đối chiếu cùng Danh mục ngành đào tạo đại học Việt Nam (Thông tư 09/2022/TT-BGDĐT) và chuẩn đầu ra của các cơ sở đào tạo.
-                  </span>
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Mục 2: Giải thích quy tắc chấm điểm & đối chiếu */}
-          <section className="px-6 py-6 sm:px-8">
-            <h3 className="text-[15px] font-bold tracking-tight text-[#073A3B] sm:text-base">
-              2. Quy tắc chấm điểm &amp; đối chiếu
-            </h3>
-            <dl className="mt-4 divide-y divide-[#EFF5F6] border-t border-[#EFF5F6]">
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Chấm điểm tại máy chủ</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600 tabular-nums">
-                  Mỗi câu trả lời nhận điểm từ 0 (Rất không thích) đến 4 (Rất thích). Sáu nhóm R, I, A, S, E, C có đúng 5 câu mỗi nhóm nên tổng điểm từng nhóm nằm trong khoảng 0 đến 20. Kết quả chỉ được chấm khi hoàn thành đủ 30 câu hợp lệ.
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Hồ sơ không hợp lệ / phẳng</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Khi người làm chọn cùng một đáp án cho cả 30 câu hoặc 6 nhóm đạt điểm bằng nhau (phương sai bằng 0), hệ thống không thực hiện phép chia cho 0 và không đề xuất ngành ngẫu nhiên. Các nhóm đồng điểm được trình bày bình đẳng.
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Đối chiếu Pearson 6 chiều</dt>
-                <dd className="max-w-[72ch] space-y-3 text-sm leading-relaxed text-slate-600">
-                  <p>
-                    Tính hệ số tương quan Pearson (r) giữa hồ sơ 6 điểm R, I, A, S, E, C và từng nghề O*NET 31.0 theo chuẩn Mini-IP (2025); dưới r = 0,426 không đưa vào danh sách đề xuất. Khi số nghề khớp vượt 200, hệ thống tự rút gọn theo chuẩn và cho phép mở rộng.
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 tabular-nums">
-                    <div className="rounded-lg border border-[#DCE8EA] bg-[#F7FAFB] px-3 py-2">
-                      <p className="text-xs font-semibold text-[#073A3B]">Rất cao (Best)</p>
-                      <p className="mt-0.5 text-sm font-bold text-[#287E29]">r ≥ 0,729</p>
-                    </div>
-                    <div className="rounded-lg border border-[#DCE8EA] bg-[#F7FAFB] px-3 py-2">
-                      <p className="text-xs font-semibold text-[#073A3B]">Cao (Good)</p>
-                      <p className="mt-0.5 text-sm font-bold text-[#0F4F50]">0,608 ≤ r &lt; 0,729</p>
-                    </div>
-                    <div className="rounded-lg border border-[#DCE8EA] bg-[#F7FAFB] px-3 py-2">
-                      <p className="text-xs font-semibold text-[#073A3B]">Vừa phải (Okay)</p>
-                      <p className="mt-0.5 text-sm font-bold text-slate-700">0,426 ≤ r &lt; 0,608</p>
-                    </div>
-                  </div>
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Xếp hạng ngành Việt Nam</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Quy tắc riêng của TriOVO: chỉ dùng các liên kết ngành – nghề đã xác minh, ưu tiên liên kết trực tiếp trước mở rộng theo thứ tự mức Best, Good, Okay rồi tới giá trị r cao hơn; tuyệt đối không quy đổi r thành phần trăm phù hợp hay khả năng thành công.
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Mục 3: Giấy phép sử dụng & phạm vi khoa học */}
-          <section className="px-6 py-6 sm:px-8">
-            <h3 className="text-[15px] font-bold tracking-tight text-[#073A3B] sm:text-base">
-              3. Giấy phép sử dụng &amp; giới hạn khoa học
-            </h3>
-            <dl className="mt-4 divide-y divide-[#EFF5F6] border-t border-[#EFF5F6]">
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Bộ công cụ nguyên bản</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Bản nguyên gốc O*NET Mini Interest Profiler áp dụng giấy phép Creative Commons Ghi công – Không phái sinh (CC BY-ND 4.0).
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Bản dịch &amp; tích hợp phần mềm</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Phát hành theo{" "}
-                  <a
-                    href={ONET_TOOLS_LICENSE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    O*NET Tools Developer License
-                  </a>
-                  . TriOVO đã Việt hóa 30 câu cho học sinh THPT và xây dựng bảng liên kết sang ngành đào tạo tại Việt Nam. Bộ Lao động Hoa Kỳ (USDOL/ETA) không phê duyệt, xác nhận hay bảo trợ cho phiên bản điều chỉnh này.
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Cơ sở dữ liệu O*NET 31.0</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Sử dụng theo{" "}
-                  <a
-                    href={CC_BY_4_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    CC BY 4.0
-                  </a>{" "}
-                  và{" "}
-                  <a
-                    href={ONET_DB_LICENSE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#287E29] underline decoration-[#287E29]/40 underline-offset-4 transition-colors hover:text-[#073A3B] hover:decoration-[#073A3B]"
-                  >
-                    O*NET Database License
-                  </a>
-                  .
-                </dd>
-              </div>
-
-              <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-8">
-                <dt className="text-[13px] font-semibold text-[#073A3B]">Giới hạn kiểm định</dt>
-                <dd className="max-w-[72ch] text-sm leading-relaxed text-slate-600">
-                  Bản dịch tiếng Việt 30 câu và lớp gợi ý ngành hiện <strong>chưa trải qua kiểm định chuẩn hóa tâm lý học tại Việt Nam</strong>.
-                </dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-
-        <div className="border-t border-[#E6EFF1] bg-[#F7FBF8] px-6 py-4 sm:px-8">
-          <p className="max-w-[78ch] border-l-2 border-[#287E29] pl-3.5 text-[13px] leading-relaxed font-medium text-[#073A3B] sm:text-sm">
-            <strong className="font-bold">Lưu ý định hướng:</strong> “{MANDATORY_HOLLAND_DISCLAIMER}”
-          </p>
-        </div>
+            <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[13px] font-semibold text-[#073A3B]">Giấy phép sử dụng</dt>
+              <dd className="text-sm leading-relaxed text-slate-600">
+                Áp dụng{" "}
+                <a
+                  href={ONET_TOOLS_LICENSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  O*NET Tools Developer License
+                </a>
+                ,{" "}
+                <a
+                  href={CC_BY_4_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  CC BY 4.0
+                </a>{" "}
+                và{" "}
+                <a
+                  href={ONET_DB_LICENSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#287E29] underline underline-offset-4 hover:text-[#073A3B]"
+                >
+                  O*NET Database License
+                </a>
+                .
+              </dd>
+            </div>
+          </dl>
+        </details>
       </footer>
 
       <ConfirmRestartDialog

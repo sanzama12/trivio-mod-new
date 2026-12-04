@@ -4,19 +4,15 @@ import { Fragment, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   LuArrowLeft,
-  LuArrowLeftRight,
   LuArrowRight,
-  LuBookOpen,
   LuBookmark,
   LuBuilding2,
   LuCheck,
   LuChevronDown,
   LuChevronUp,
-  LuCircleHelp,
   LuExternalLink,
   LuEye,
   LuHeart,
-  LuInfo,
   LuMapPin,
   LuPlus,
   LuRefreshCw,
@@ -29,18 +25,15 @@ import {
   LuX,
 } from "react-icons/lu";
 import type { Major, MajorGroup, Region } from "@/domain/types";
-import { DATA_STATUS_META } from "@/domain/school-comparison";
 import {
   MAJOR_COMPARISON_GROUPS,
   MAJOR_CRITERIA_REGISTRY,
   type ComparisonCell,
-  type DataVerificationStatus,
   type MajorComparisonGroupId,
 } from "@/domain/major-comparison";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
 import { normalizeVi } from "@/lib/text";
-import { GroupIcon } from "@/components/ui/group-icon";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { COMPARE_TONES } from "@/components/compare/compare-primitives";
 import { useModal } from "@/components/ui/use-modal";
@@ -54,17 +47,6 @@ export interface MajorCompareViewProps {
   initialMajors: Major[];
   groups: MajorGroup[];
 }
-
-const STATUS_BADGE_CLASSES: Record<DataVerificationStatus, string> = {
-  verified: "border-[#BBE5C3] bg-[#E8FAE8] text-[#1D6320]",
-  unverified: "border-amber-200 bg-amber-50 text-amber-800",
-  estimated: "border-sky-200 bg-sky-50 text-sky-800",
-  projected: "border-sky-200 bg-sky-50 text-sky-800",
-  needs_update: "border-amber-200 bg-amber-50 text-amber-800",
-  unpublished: "border-slate-200 bg-slate-100 text-slate-600",
-  no_data: "border-slate-200 bg-slate-100 text-slate-600",
-  not_applicable: "border-slate-200 bg-slate-50 text-slate-500",
-};
 
 function MajorCellBadge({ cell }: { cell: ComparisonCell }) {
   if (!cell.evaluationLabel) return null;
@@ -95,7 +77,6 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
   const [selectedGroup, setSelectedGroup] = useState<MajorComparisonGroupId | "all">("all");
   const [hiddenCriteria, setHiddenCriteria] = useState<string[]>([]);
   const [criteriaMenuOpen, setCriteriaMenuOpen] = useState(false);
-  const [openTooltipCode, setOpenTooltipCode] = useState<string | null>(null);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const g of MAJOR_COMPARISON_GROUPS) {
@@ -219,25 +200,11 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#1D6320]">
-                <LuArrowLeftRight className="size-3.5" aria-hidden />
-                <span>
-                  Đang chọn {selectedIds.length}/{MAX_MAJOR_COMPARE} ngành đào tạo
-                </span>
-              </span>
-              {selectedIds.length >= MAX_MAJOR_COMPARE && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
-                  <LuInfo className="size-3.5" aria-hidden />
-                  Đã đạt giới hạn tối đa {MAX_MAJOR_COMPARE} ngành
-                </span>
-              )}
-            </div>
-            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
-              So sánh ngành học theo 4 nhóm tiêu chí trọng tâm
+            <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
+              So sánh ngành học
             </h2>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Đặt song song 2–3 ngành theo Học phí &amp; Thời gian, Xét tuyển, Ưu &amp; Hạn chế và Trường đào tạo.
+              Đặt cạnh nhau {MAX_MAJOR_COMPARE} ngành theo Học phí, Xét tuyển, Ưu &amp; Hạn chế và Trường đào tạo.
             </p>
           </div>
 
@@ -289,33 +256,23 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   tone.header,
                 )}
               >
-                <div className="flex items-start gap-3">
-                  {groupObj ? (
-                    <GroupIcon group={groupObj} className="size-11 rounded-xl bg-white/90" />
-                  ) : (
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-bold text-[#0F4F50]">
-                      <LuBookOpen className="size-5" aria-hidden />
-                    </span>
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1">
-                      {code ? (
-                        <span className={cn("inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px]", tone.badge)}>
-                          {code}
-                        </span>
-                      ) : null}
-                      <span className="truncate rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-[#0F4F50]">
-                        {groupName}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {code ? (
+                      <span className={cn("inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px]", tone.badge)}>
+                        {code}
                       </span>
-                    </div>
-                    <h3 className="mt-1 line-clamp-1 text-sm font-extrabold text-[#073A3B]" title={name}>
-                      {name}
-                    </h3>
-                    <p className="truncate text-[11px] text-slate-600" title={enName ?? undefined}>
-                      {enName || (col ? `${col.trainingSchoolCount} trường đào tạo trên hệ thống` : "Đang tải hồ sơ…")}
-                    </p>
+                    ) : null}
+                    <span className="truncate rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-[#0F4F50]">
+                      {groupName}
+                    </span>
                   </div>
+                  <h3 className="mt-1.5 line-clamp-1 text-sm font-extrabold text-[#073A3B]" title={name}>
+                    {name}
+                  </h3>
+                  <p className="truncate text-[11px] text-slate-600" title={enName ?? undefined}>
+                    {enName || (col ? `${col.trainingSchoolCount} trường đào tạo` : "Đang tải hồ sơ…")}
+                  </p>
                 </div>
 
                 {/* Thanh thao tác từng ngành: Đổi thứ tự, Thay thế, Quan tâm, Xoá */}
@@ -473,14 +430,13 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
         </div>
       ) : !hasComparablePair ? (
         <div className="rounded-3xl border border-[#CFDFE2] bg-white p-10 text-center shadow-xs">
-          <LuBookOpen className="mx-auto size-12 text-slate-300" aria-hidden />
-          <h3 className="mt-3 text-lg font-extrabold text-[#073A3B]">
+          <h3 className="text-lg font-extrabold text-[#073A3B]">
             {activeMajors.length === 0
               ? "Chưa chọn ngành học nào để so sánh"
               : `Đã chọn ngành ${activeMajors[0].name} — hãy chọn thêm ít nhất 1 ngành nữa`}
           </h3>
           <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500">
-            Chọn từ 2 đến 3 ngành đào tạo để đối chiếu nhanh học phí, thời gian đào tạo, thông tin xét tuyển, ưu &amp; hạn chế và danh sách trường mở ngành.
+            Chọn từ 2 đến 3 ngành đào tạo để đối chiếu học phí, xét tuyển, ưu &amp; hạn chế và danh sách trường mở ngành.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
@@ -501,44 +457,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
         </div>
       ) : (
         <div className="space-y-6">
-          {/* 2.1. TÓM TẮT KHÁCH QUAN TỪ MAJOR COMPARISON ENGINE (TRUNG LẬP 100%) */}
-          {report!.highlights.length > 0 && (
-            <section aria-label="Điểm nổi bật khách quan giữa các ngành" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {report!.highlights.map((h) => (
-                <div
-                  key={h.key}
-                  className={cn(
-                    "rounded-2xl border bg-white p-4 shadow-2xs",
-                    h.tone === "emerald"
-                      ? "border-[#BBE5C3]"
-                      : h.tone === "amber"
-                        ? "border-amber-200"
-                        : h.tone === "sky"
-                          ? "border-sky-200"
-                          : "border-[#CFDFE2]",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold tracking-wide text-[#0F4F50] uppercase">
-                      {h.title}
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                        STATUS_BADGE_CLASSES[h.status],
-                      )}
-                    >
-                      {DATA_STATUS_META[h.status].shortLabel}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">{h.headline}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{h.detail}</p>
-                </div>
-              ))}
-            </section>
-          )}
-
-          {/* 2.2. THANH ĐIỀU KHIỂN: CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, THU GỌN, LƯU, CHIA SẺ & 5 NHÓM TRỌNG TÂM */}
+          {/* 2.2. THANH ĐIỀU KHIỂN: CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, THU GỌN, LƯU, CHIA SẺ & CÁC NHÓM */}
           <section
             aria-label="Thanh điều khiển bộ lọc so sánh ngành"
             className="rounded-3xl border border-[#CFDFE2] bg-white p-4 shadow-xs sm:p-5"
@@ -693,24 +612,15 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             aria-label="Bảng so sánh các tiêu chí trọng tâm ngành học"
             className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
-              <div>
-                <h3 className="text-base font-extrabold text-[#073A3B]">
-                  Bảng đối chiếu cấp ngành học ({activeMajors.length} ngành · {totalVisibleRows} tiêu chí đang hiển thị)
-                </h3>
-                <p className="mt-0.5 text-xs text-[#486668]">
-                  Mỗi ô gắn trạng thái xác minh minh bạch; không mặc định học phí thấp, lương cao hay thời gian ngắn là ngành tốt hơn.
-                </p>
-              </div>
-              <span className="font-mono text-[11px] font-semibold text-slate-500">
-                Major Engine v{report!.engineVersion}
-              </span>
+            <div className="border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
+              <h3 className="text-base font-extrabold text-[#073A3B]">
+                Bảng đối chiếu {activeMajors.length} ngành học
+              </h3>
             </div>
 
             {totalVisibleRows === 0 ? (
               <div className="p-10 text-center">
-                <LuInfo className="mx-auto size-10 text-slate-300" aria-hidden />
-                <p className="mt-2.5 text-sm font-bold text-[#073A3B]">
+                <p className="text-sm font-bold text-[#073A3B]">
                   Không có sự khác biệt nào trong nhóm tiêu chí đang chọn
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
@@ -772,17 +682,11 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                             )}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <GroupIcon
-                                  group={{ icon: major.groupIcon, tone: major.groupTone }}
-                                  className="size-9 rounded-lg"
-                                />
-                                {major.code ? (
-                                  <span className={cn("rounded-md px-2 py-0.5 font-mono text-[10.5px]", tone.badge)}>
-                                    {major.code}
-                                  </span>
-                                ) : null}
-                              </div>
+                              {major.code ? (
+                                <span className={cn("rounded-md px-2 py-0.5 font-mono text-[10.5px]", tone.badge)}>
+                                  {major.code}
+                                </span>
+                              ) : <span />}
                               <Link
                                 href={`/nganh/${major.slug}`}
                                 aria-label={`Mở trang chi tiết ngành ${major.name}`}
@@ -797,18 +701,9 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                             >
                               {major.name}
                             </Link>
-                            {major.englishName && (
-                              <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500" title={major.englishName}>
-                                {major.englishName}
-                              </p>
-                            )}
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                              <span>{major.groupName}</span>
-                              <span>·</span>
-                              <span title={`Tỷ lệ tiêu chí hiện có thông tin trên tổng ${MAJOR_CRITERIA_REGISTRY.length} tiêu chí trọng tâm`}>
-                                Đủ {major.dataCompletenessPercent}% tiêu chí
-                              </span>
-                            </div>
+                            <p className="mt-1 text-[11px] font-medium text-slate-500">
+                              {major.groupName}
+                            </p>
                           </th>
                         );
                       })}
@@ -828,21 +723,13 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                                 aria-expanded={!isCollapsed}
                                 className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#E4F0F2] sm:px-5"
                               >
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#96D962]">
-                                      {group.step}
-                                    </span>
-                                    <span className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
-                                      {group.title}
-                                    </span>
-                                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-600">
-                                      {rows.length} tiêu chí
-                                    </span>
-                                  </div>
-                                  <p className="mt-0.5 text-[11px] font-normal text-[#486668]">
-                                    {group.description}
-                                  </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#96D962]">
+                                    {group.step}
+                                  </span>
+                                  <span className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+                                    {group.title}
+                                  </span>
                                 </div>
                                 <span className="shrink-0 text-[#0F4F50]">
                                   {isCollapsed ? (
@@ -856,140 +743,86 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                           </tr>
 
                           {!isCollapsed &&
-                            rows.map((row) => {
-                              const tooltipOpen = openTooltipCode === row.config.code;
-                              return (
-                                <tr
-                                  key={row.config.code}
-                                  className={cn(
-                                    "transition-colors hover:bg-slate-50/70",
-                                    row.hasDifference && "bg-[#FCFFFC]",
-                                  )}
+                            rows.map((row) => (
+                              <tr
+                                key={row.config.code}
+                                className={cn(
+                                  "transition-colors hover:bg-slate-50/70",
+                                  row.hasDifference && "bg-[#FCFFFC]",
+                                )}
+                              >
+                                <th
+                                  scope="row"
+                                  className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
                                 >
-                                  <th
-                                    scope="row"
-                                    className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
-                                  >
-                                    <div className="flex items-start justify-between gap-1.5">
-                                      <span className="font-bold text-[#073A3B]">{row.config.label}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setOpenTooltipCode((cur) => (cur === row.config.code ? null : row.config.code))
-                                        }
-                                        aria-label={`Giải thích tiêu chí ${row.config.label}`}
-                                        aria-expanded={tooltipOpen}
-                                        className="mt-0.5 shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-[#073A3B]"
-                                      >
-                                        <LuCircleHelp className="size-3.5" aria-hidden />
-                                      </button>
-                                    </div>
+                                  <span className="font-bold text-[#073A3B]">{row.config.label}</span>
 
-                                    {row.config.unit && (
-                                      <p className="mt-0.5 font-mono text-[10.5px] font-medium text-slate-400">
-                                        Đơn vị: {row.config.unit}
-                                      </p>
-                                    )}
+                                  {!row.comparable && (
+                                    <p className="mt-1.5 inline-flex items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10.5px] leading-snug font-semibold text-amber-900">
+                                      <LuTriangleAlert className="mt-0.5 size-3 shrink-0 text-amber-600" aria-hidden />
+                                      <span>Không thể so sánh trực tiếp</span>
+                                    </p>
+                                  )}
+                                </th>
 
-                                    {!row.comparable && (
-                                      <p className="mt-1.5 inline-flex items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10.5px] leading-snug font-semibold text-amber-900">
-                                        <LuTriangleAlert className="mt-0.5 size-3 shrink-0 text-amber-600" aria-hidden />
-                                        <span>Không thể so sánh trực tiếp</span>
-                                      </p>
-                                    )}
+                                {row.cells.map((cell, cellIdx) => {
+                                  const isMissing = cell.evaluation === "missing";
+                                  return (
+                                    <td
+                                      key={cell.schoolId}
+                                      className={cn(
+                                        "p-4 align-top sm:px-5",
+                                        cellIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                                      )}
+                                    >
+                                      <div className="space-y-1.5">
+                                        <p
+                                          className={cn(
+                                            "leading-snug",
+                                            isMissing
+                                              ? "text-xs text-slate-400 italic"
+                                              : "font-extrabold text-[#073A3B] tabular-nums",
+                                          )}
+                                        >
+                                          {cell.displayValue}
+                                        </p>
 
-                                    {tooltipOpen && (
-                                      <div className="mt-2 rounded-xl border border-[#CFDFE2] bg-white p-2.5 text-[11px] leading-relaxed font-normal text-slate-600 shadow-xs">
-                                        <p>{row.config.tooltip}</p>
-                                        {row.incompatibilityReason && (
-                                          <p className="mt-1 font-semibold text-amber-800">
-                                            Lưu ý tương thích: {row.incompatibilityReason}
-                                          </p>
+                                        {cell.listItems && cell.listItems.length > 0 && (
+                                          <ul className="space-y-1 pt-0.5 text-[11.5px] text-slate-700">
+                                            {cell.listItems.slice(0, 5).map((it, i) => (
+                                              <li key={i} className="flex items-start gap-1.5">
+                                                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#287E29]" aria-hidden />
+                                                <span>{it}</span>
+                                              </li>
+                                            ))}
+                                          </ul>
+                                        )}
+
+                                        {cell.subText && (
+                                          <p className="text-[11px] leading-relaxed text-slate-500">{cell.subText}</p>
+                                        )}
+
+                                        <MajorCellBadge cell={cell} />
+
+                                        {cell.sourceUrl && (
+                                          <div className="pt-0.5 text-[10.5px] text-slate-400">
+                                            <a
+                                              href={cell.sourceUrl}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="inline-flex items-center gap-0.5 font-medium text-slate-500 hover:text-[#073A3B] hover:underline"
+                                            >
+                                              <span>{cell.sourceLabel || "Nguồn tham khảo"}</span>
+                                              <LuExternalLink className="size-2.5" aria-hidden />
+                                            </a>
+                                          </div>
                                         )}
                                       </div>
-                                    )}
-                                  </th>
-
-                                  {row.cells.map((cell, cellIdx) => {
-                                    const statusInfo = DATA_STATUS_META[cell.status];
-                                    const isMissing = cell.evaluation === "missing";
-                                    return (
-                                      <td
-                                        key={cell.schoolId}
-                                        className={cn(
-                                          "p-4 align-top sm:px-5",
-                                          cellIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
-                                        )}
-                                      >
-                                        <div className="space-y-1.5">
-                                          <p
-                                            className={cn(
-                                              "leading-snug",
-                                              isMissing
-                                                ? "text-xs text-slate-400 italic"
-                                                : "font-extrabold text-[#073A3B] tabular-nums",
-                                            )}
-                                          >
-                                            {cell.displayValue}
-                                          </p>
-
-                                          {cell.listItems && cell.listItems.length > 0 && (
-                                            <ul className="space-y-1 pt-0.5 text-[11.5px] text-slate-700">
-                                              {cell.listItems.slice(0, 5).map((it, i) => (
-                                                <li key={i} className="flex items-start gap-1.5">
-                                                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#287E29]" aria-hidden />
-                                                  <span>{it}</span>
-                                                </li>
-                                              ))}
-                                            </ul>
-                                          )}
-
-                                          {cell.subText && (
-                                            <p className="text-[11px] leading-relaxed text-slate-500">{cell.subText}</p>
-                                          )}
-
-                                          {cell.assumption && (
-                                            <p className="rounded-lg bg-sky-50/70 px-2 py-1 text-[10.5px] leading-snug text-sky-900">
-                                              Giả định: {cell.assumption}
-                                            </p>
-                                          )}
-
-                                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                            <span
-                                              title={statusInfo.description}
-                                              className={cn(
-                                                "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                                                STATUS_BADGE_CLASSES[cell.status],
-                                              )}
-                                            >
-                                              {statusInfo.shortLabel}
-                                            </span>
-                                            <MajorCellBadge cell={cell} />
-                                          </div>
-
-                                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-[10.5px] text-slate-400">
-                                            {cell.sourceUrl ? (
-                                              <a
-                                                href={cell.sourceUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-0.5 font-medium text-slate-500 hover:text-[#073A3B] hover:underline"
-                                              >
-                                                <span>{cell.sourceLabel || "Nguồn tham khảo"}</span>
-                                                <LuExternalLink className="size-2.5" aria-hidden />
-                                              </a>
-                                            ) : cell.sourceLabel ? (
-                                              <span>{cell.sourceLabel}</span>
-                                            ) : null}
-                                            {cell.updatedAt && <span>Cập nhật: {cell.updatedAt}</span>}
-                                          </div>
-                                        </div>
-                                      </td>
-                                    );
-                                  })}
-                                </tr>
-                              );
-                            })}
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            ))}
                         </Fragment>
                       );
                     })}
@@ -1012,12 +845,9 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                       04
                     </span>
                     <h3 className="text-base font-extrabold text-[#073A3B]">
-                      Các trường đại học đang đào tạo nhóm ngành này
+                      Các trường đại học đào tạo
                     </h3>
                   </div>
-                  <p className="mt-0.5 text-xs text-[#486668]">
-                    Chỉ giới thiệu danh sách trường theo thứ tự bảng chữ cái trung lập — không xếp hạng hay so sánh chất lượng giữa các trường.
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -1274,22 +1104,19 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                           : "border-slate-200 bg-white hover:border-[#57D061] hover:bg-[#F7FFF0]",
                       )}
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        {group && <GroupIcon group={group} className="size-10 rounded-xl" />}
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="truncate text-sm font-bold text-[#073A3B]">{major.name}</p>
-                            {major.code && (
-                              <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0F4F50]">
-                                {major.code}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 truncate text-xs text-slate-500">
-                            {enName ? `${enName} · ` : ""}
-                            {group?.name ?? "Ngành đại học"}
-                          </p>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-sm font-bold text-[#073A3B]">{major.name}</p>
+                          {major.code && (
+                            <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0F4F50]">
+                              {major.code}
+                            </span>
+                          )}
                         </div>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          {enName ? `${enName} · ` : ""}
+                          {group?.name ?? "Ngành đại học"}
+                        </p>
                       </div>
 
                       {isSelected ? (
