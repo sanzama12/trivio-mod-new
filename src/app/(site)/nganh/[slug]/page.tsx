@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LuCoins, LuGraduationCap, LuLayers, LuTrendingUp } from "react-icons/lu";
+import { LuCoins, LuLayers, LuTrendingUp } from "react-icons/lu";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, interestService, programService } from "@/services";
 import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
@@ -43,7 +43,6 @@ export default async function MajorPage({ params }: Props) {
   const { career, interests } = extra;
   const combos = [...new Set(programs.flatMap(({ program }) => program.combos))].sort();
   const scores = programs.flatMap(({ program }) => program.cutoffs.map((cutoff) => cutoff.score)).filter(Number.isFinite);
-  const schoolCount = new Set(programs.map(({ school }) => school.id)).size;
   const methods = [...new Set(programs.flatMap(({ program }) => (program.methods ?? []).map((m) => m.name)))];
   const tuitions = programs.map(({ program }) => program).filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax));
   const tuitionMin = tuitions.length ? Math.min(...tuitions.map((p) => p.tuitionMin)) : 0;
@@ -119,98 +118,74 @@ export default async function MajorPage({ params }: Props) {
         ) : null}
         {(combos.length > 0 || scores.length > 0 || methods.length > 0 || tuitions.length > 0) && (
           <section
-            aria-labelledby="major-admission-heading"
-            className="mb-10 overflow-hidden rounded-[24px] border-2 border-[#57D061] bg-white shadow-[0_6px_0_rgba(7,58,59,0.08)]"
+            aria-label="Thông tin xét tuyển trọng tâm"
+            className="mb-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#073A3B] to-[#0F4F50] px-6 py-4 text-white">
-              <div className="flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#96D962] text-[#073A3B]">
-                  <LuGraduationCap className="size-6" aria-hidden />
-                </span>
-                <div>
-                  <h2 id="major-admission-heading" className="text-xl font-black tracking-tight sm:text-2xl">
-                    Thông tin xét tuyển trọng tâm
-                  </h2>
-                  <p className="text-xs text-[#D3EBE6] sm:text-sm">
-                    Tổng hợp từ {programs.length} chương trình tại {schoolCount} trường đào tạo ngành {major.name}
-                  </p>
-                </div>
+            {/* Khối 1: Khoảng điểm chuẩn THPT lớn rõ ràng */}
+            <div className="rounded-2xl border-[1.5px] border-[#96D962] bg-[#F7FFF0] p-5">
+              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
+                <LuTrendingUp className="size-4" aria-hidden /> Khoảng điểm chuẩn THPT
               </div>
-              <Link
-                href={`/chuong-trinh?majors=${encodeURIComponent(major.id)}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#57D061] px-4 py-2 text-xs font-extrabold text-[#073A3B] shadow-[0_2px_0_#41A336] transition hover:bg-[#96D962] sm:text-sm"
-              >
-                <LuLayers className="size-4" aria-hidden /> Xem chương trình đào tạo
-              </Link>
+              {scores.length > 0 ? (
+                <p className="mt-2.5 text-3xl font-black tracking-tight text-[#073A3B] tabular-nums sm:text-4xl">
+                  {Math.min(...scores) === Math.max(...scores)
+                    ? formatScore(Math.min(...scores))
+                    : `${formatScore(Math.min(...scores))} – ${formatScore(Math.max(...scores))}`}
+                </p>
+              ) : (
+                <p className="mt-2.5 text-lg font-bold text-[#4A6B6E]">Đang cập nhật</p>
+              )}
+              <p className="mt-2 text-sm leading-relaxed text-[#4A6B6E]">
+                Khoảng điểm chuẩn các trường đang xét tuyển ngành này (thang 30).
+              </p>
             </div>
 
-            <div className="grid gap-4 p-5 sm:p-6 md:grid-cols-2 lg:grid-cols-3">
-              {/* Khối 1: Khoảng điểm chuẩn THPT lớn rõ ràng */}
-              <div className="rounded-2xl border-[1.5px] border-[#96D962] bg-[#F7FFF0] p-5">
-                <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
-                  <LuTrendingUp className="size-4" aria-hidden /> Khoảng điểm chuẩn THPT
-                </div>
-                {scores.length > 0 ? (
-                  <p className="mt-2.5 text-3xl font-black tracking-tight text-[#073A3B] tabular-nums sm:text-4xl">
-                    {Math.min(...scores) === Math.max(...scores)
-                      ? formatScore(Math.min(...scores))
-                      : `${formatScore(Math.min(...scores))} – ${formatScore(Math.max(...scores))}`}
-                  </p>
-                ) : (
-                  <p className="mt-2.5 text-lg font-bold text-[#4A6B6E]">Đang cập nhật</p>
-                )}
-                <p className="mt-2 text-sm leading-relaxed text-[#4A6B6E]">
-                  Khoảng điểm chuẩn các trường đang xét tuyển ngành này (thang 30).
-                </p>
+            {/* Khối 2: Tổ hợp xét tuyển badge lớn dễ nhìn */}
+            <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5">
+              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
+                <LuLayers className="size-4 text-[#41A336]" aria-hidden /> Tổ hợp xét tuyển ({combos.length})
               </div>
+              {combos.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {combos.map((c) => (
+                    <span
+                      key={c}
+                      className="inline-flex items-center rounded-xl border-2 border-[#0F4F50]/20 bg-white px-3.5 py-1.5 text-base font-black text-[#073A3B] shadow-2xs"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-base font-bold text-[#4A6B6E]">Theo phương thức riêng của trường</p>
+              )}
+            </div>
 
-              {/* Khối 2: Tổ hợp xét tuyển badge lớn dễ nhìn */}
-              <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5">
-                <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
-                  <LuLayers className="size-4 text-[#41A336]" aria-hidden /> Tổ hợp xét tuyển ({combos.length})
-                </div>
-                {combos.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {combos.map((c) => (
-                      <span
-                        key={c}
-                        className="inline-flex items-center rounded-xl border-2 border-[#0F4F50]/20 bg-white px-3.5 py-1.5 text-base font-black text-[#073A3B] shadow-2xs"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-3 text-base font-bold text-[#4A6B6E]">Theo phương thức riêng của trường</p>
-                )}
+            {/* Khối 3: Học phí tham khảo & Phương thức */}
+            <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5 md:col-span-2 lg:col-span-1">
+              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
+                <LuCoins className="size-4 text-[#FF6531]" aria-hidden /> Học phí &amp; Phương thức
               </div>
-
-              {/* Khối 3: Học phí tham khảo & Phương thức */}
-              <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5 md:col-span-2 lg:col-span-1">
-                <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
-                  <LuCoins className="size-4 text-[#FF6531]" aria-hidden /> Học phí &amp; Phương thức
+              <p className="mt-2.5 text-xl font-black text-[#073A3B] sm:text-2xl">
+                {tuitions.length > 0 ? formatTuition(tuitionMin, tuitionMax) : "Chưa công bố chung"}
+              </p>
+              {methods.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {methods.slice(0, 4).map((m) => (
+                    <span
+                      key={m}
+                      className="inline-flex items-center rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1 text-xs font-bold text-[#0F4F50]"
+                    >
+                      {m}
+                    </span>
+                  ))}
+                  {methods.length > 4 && (
+                    <span className="inline-flex items-center rounded-lg bg-[#E8FFD4] px-2.5 py-1 text-xs font-bold text-[#287E29]">
+                      +{methods.length - 4} phương thức
+                    </span>
+                  )}
                 </div>
-                <p className="mt-2.5 text-xl font-black text-[#073A3B] sm:text-2xl">
-                  {tuitions.length > 0 ? formatTuition(tuitionMin, tuitionMax) : "Chưa công bố chung"}
-                </p>
-                {methods.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {methods.slice(0, 4).map((m) => (
-                      <span
-                        key={m}
-                        className="inline-flex items-center rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1 text-xs font-bold text-[#0F4F50]"
-                      >
-                        {m}
-                      </span>
-                    ))}
-                    {methods.length > 4 && (
-                      <span className="inline-flex items-center rounded-lg bg-[#E8FFD4] px-2.5 py-1 text-xs font-bold text-[#287E29]">
-                        +{methods.length - 4} phương thức
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
           </section>
         )}
