@@ -97,16 +97,20 @@ export async function fetchBankHistory(fetchImpl: typeof fetch = fetch): Promise
       }
       if (raw && typeof raw === "object") {
         const rec = raw as Record<string, unknown>;
+        const safeMsg =
+          typeof rec.msg === "string"
+            ? rec.msg.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160)
+            : "";
         // dichvucheap rate-limit (10s cooldown): {"status": 99, "msg": "Vui lòng chờ 10 giây để tiếp tục!"}
+        // Lưu ý: dichvucheap cũng dùng status=99 cho lỗi token không tồn tại trên hệ thống.
         if (rec.status === 99) {
+          if (safeMsg && !/10\s*giây|vui lòng chờ/i.test(safeMsg)) {
+            console.warn("[bank-history] dichvucheap trả về lỗi (status 99):", safeMsg);
+          }
           return null;
         }
         if (rec.status !== "success") {
-          const safeMsg =
-            typeof rec.msg === "string"
-              ? rec.msg.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160)
-              : String(rec.status ?? "unknown");
-          console.warn("[bank-history] dichvucheap trả về lỗi:", safeMsg);
+          console.warn("[bank-history] dichvucheap trả về lỗi:", safeMsg || String(rec.status ?? "unknown"));
         }
       }
       return parseBankHistory(raw);

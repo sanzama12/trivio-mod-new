@@ -131,17 +131,27 @@ function buildCompactEngineFactsForAi(report: UniversityComparisonReport): strin
       `- ${s.id} | ${s.name} (${s.shortName}, mã ${s.code || "—"}, ${s.institutionKindLabel}, ${SCHOOL_TYPE_LABELS[s.type]}, ${s.city || REGION_LABELS[s.region]}, độ đầy đủ dữ liệu: ${s.dataCompletenessPercent}%)`,
   );
 
-  const rowSummaries = report.rows.map((r) => {
+  const missingLabels: string[] = [];
+  const rowSummaries: string[] = [];
+  for (const r of report.rows) {
+    if (r.cells.every((c) => c.evaluation === "missing")) {
+      missingLabels.push(r.config.label);
+      continue;
+    }
     const vals = report.schools
       .map((s, i) => {
         const c = r.cells[i];
         const tag = c.evaluation === "advantage" ? "[LỢI THẾ]" : c.evaluation === "overlapping" ? "[CHỒNG LẤN]" : c.evaluation === "missing" ? "[THIẾU DỮ LIỆU]" : "";
-        return `${s.shortName}: ${c.displayValue} (${c.status}) ${tag}`.trim();
+        const safeVal = String(c.displayValue ?? "").replace(/https?:\/\/(www\.)?/gi, "").trim();
+        return `${s.shortName}: ${safeVal} (${c.status}) ${tag}`.trim();
       })
       .join(" || ");
     const compat = r.comparable ? "" : ` [KHÔNG SO SÁNH TRỰC TIẾP: ${r.incompatibilityReason}]`;
-    return `• [${r.config.code}] ${r.config.label}${compat}: ${vals}`;
-  });
+    rowSummaries.push(`• [${r.config.code}] ${r.config.label}${compat}: ${vals}`);
+  }
+  if (missingLabels.length > 0) {
+    rowSummaries.push(`• [THIẾU DỮ LIỆU CHUNG]: ${missingLabels.join(", ")}`);
+  }
 
   return [
     "=== DANH SÁCH TRƯỜNG ĐANG SO SÁNH (CẤP TRƯỜNG) ===",
