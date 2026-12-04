@@ -54,7 +54,7 @@ export function getWusRouterBaseUrl(): string {
 }
 
 export function getWusRouterModel(): string {
-  return cleanEnv(process.env.WUSROUTER_MODEL) || "deepseek-v4.1-flash";
+  return cleanEnv(process.env.WUSROUTER_MODEL) || "claude-opus-5-5";
 }
 
 export function getWusRouterVisionModel(): string {
@@ -65,10 +65,10 @@ export function isWusRouterConfigured(): boolean {
   return !!getWusRouterApiKey();
 }
 
-const FALLBACK_CHAT_MODELS = ["claude-sonnet-4-6", "deepseek-v4-flash"] as const;
+const FALLBACK_CHAT_MODELS = ["claude-opus-4-8", "kimi-k3.1-pro", "claude-sonnet-5"] as const;
 
 function usesReasoningEffort(model: string): boolean {
-  return /deepseek|mercury|glm|qwen/i.test(model);
+  return /deepseek|mercury|glm|qwen|kimi/i.test(model);
 }
 
 export async function sendWusRouterChat(
@@ -247,19 +247,18 @@ export async function answerDeepDomainWithWusRouter(
 
   const rulesBlock = params.domainRules?.length
     ? params.domainRules.map((r, idx) => `${idx + 1}. ${r}`).join("\n")
-    : "1. Giữ vững vai trò Cố vấn Tuyển sinh, Đào tạo (Đại học, Cao đẳng, Học viện) & Hướng nghiệp của Trovio.\n2. Chỉ dùng số liệu điểm chuẩn, học phí, chỉ tiêu có trong VERIFIED WEBSITE FACTS hoặc RETRIEVED EVIDENCE; tuyệt đối không tự bịa số liệu hay cam kết tỷ lệ đỗ.\n3. Với thông tin tổng quan trường/cao đẳng hoặc lãnh đạo nhiệm kỳ hiện hành chưa có trong dữ liệu hệ thống, trả lời dựa trên RETRIEVED EVIDENCE và kiến thức giáo dục xác thực, đồng thời nhắc đối chiếu cổng thông tin chính thức của trường.\n4. Nếu câu hỏi hoàn toàn lạc đề ngoài giáo dục, học tập, trường lớp và ngành nghề, từ chối lịch sự trong 1–2 câu.";
+    : "1. Trả lời thẳng vào câu hỏi ngay dòng đầu tiên; tuyệt đối không mở đầu chào hỏi hay kết bài rào đón thừa.\n2. Chỉ dùng đúng dữ liệu trong VERIFIED WEBSITE FACTS khớp với trường/ngành người dùng đang hỏi; bỏ qua dòng dữ liệu của trường/ngành khác.\n3. Không tự bịa số liệu điểm chuẩn/học phí/chỉ tiêu, không chèn URL thô; câu đơn chỉ trả lời 1–3 câu gọn ghẽ.";
 
   const sections = [
     MASTER_CHAT_SYSTEM_PROMPT,
     params.systemFacts?.trim()
-      ? `## VERIFIED WEBSITE FACTS\nChỉ dùng số liệu điểm chuẩn, học phí, chỉ tiêu, mã ngành dưới đây (kèm mốc năm nếu có):\n${params.systemFacts.trim()}`
+      ? `## VERIFIED WEBSITE FACTS\nChỉ trích dẫn thông tin khớp đúng trường/ngành đang được hỏi (bỏ qua mục không liên quan):\n${params.systemFacts.trim()}`
       : null,
     params.externalEvidence?.trim()
       ? `## RETRIEVED EVIDENCE\n${params.externalEvidence.trim()}`
       : null,
-    `## CHẾ ĐỘ CỐ VẤN CHUYÊN SÂU TRIOVO (DEEP DOMAIN EXPERT)
-${rulesBlock}
-- Trọng tâm 120–240 từ (trừ bảng/lộ trình chi tiết), không chèn URL thô.`,
+    `## CHẾ ĐỘ CỐ VẤN CHUYÊN SÂU TRIOVO (DIRECT FOCUS)
+${rulesBlock}`,
   ].filter(Boolean);
 
   const systemContent = sections.join("\n\n");
@@ -281,9 +280,9 @@ ${rulesBlock}
   const answer = await sendWusRouterChat(
     messages,
     {
-      temperature: 0.25,
+      temperature: 0.2,
       maxTokens: resolveAdaptiveMaxTokens(questionNorm),
-      timeoutMs: 22_000,
+      timeoutMs: 20_000,
     },
     fetchImpl,
   );

@@ -98,8 +98,8 @@ const SCHOOL_ALIASES: Record<string, string[]> = {
   kha: ["kinh te quoc dan", "neu", "ktqd"],
   ftu: ["ngoai thuong", "ftu"],
   nth: ["ngoai thuong", "ftu"],
-  uet: ["cong nghe dhqghn", "uet"],
-  qhi: ["cong nghe dhqghn", "uet"],
+  uet: ["cong nghe dhqghn", "uet", "truong dai hoc cong nghe dhqghn", "dai hoc cong nghe ha noi"],
+  qhi: ["cong nghe dhqghn", "uet", "truong dai hoc cong nghe dhqghn", "dai hoc cong nghe ha noi"],
   hmu: ["y ha noi", "hmu"],
   yhb: ["y ha noi", "hmu"],
   hup: ["duoc ha noi", "hup"],
@@ -119,8 +119,15 @@ const SCHOOL_ALIASES: Record<string, string[]> = {
   ksa: ["kinh te tp hcm", "kinh te tphcm", "kinh te thanh pho ho chi minh", "ueh"],
   hcmus: ["khoa hoc tu nhien", "khtn", "hcmus"],
   qst: ["khoa hoc tu nhien", "khtn", "hcmus"],
-  qsb: ["bach khoa tp hcm", "bach khoa tphcm", "hcmut"],
-  qsc: ["cong nghe thong tin dhqg", "uit"],
+  qsb: ["bach khoa tp hcm", "bach khoa tphcm", "hcmut", "dai hoc bach khoa tp hcm", "bach khoa hcm"],
+  qsc: [
+    "cong nghe thong tin dhqg",
+    "uit",
+    "truong dai hoc cong nghe thong tin",
+    "dai hoc cong nghe thong tin",
+    "dh cong nghe thong tin",
+    "cntt dhqg",
+  ],
   tdtu: ["ton duc thang", "tdtu", "dai hoc ton duc thang"],
   dtt: ["ton duc thang", "tdtu", "dai hoc ton duc thang"],
   ctu: ["dai hoc can tho", "dh can tho", "ctu"],
@@ -319,8 +326,8 @@ function base(intent: string, kind: ChatKind, text: string, extra: Partial<ChatA
   return { kind, intent, text, items: [], sources: [], suggestions: [], context: {}, ...extra };
 }
 
-/** Tất cả thực thể khác nhau được nhắc trong câu (dùng cho so sánh). */
-function findAllEntities(n: string, index: [string, string][], raw = ""): string[] {
+/** Tìm tất cả thực thể và trả về cả chuỗi đã che các cụm từ khớp (để tên trường "Đại học Công nghệ thông tin" không bị khớp trùng sang ngành "Công nghệ thông tin"). */
+function findAllEntitiesWithMask(n: string, index: [string, string][], raw = ""): { ids: string[]; masked: string } {
   const found: { id: string; at: number }[] = [];
   let rest = n;
   for (const [alias, id] of index) {
@@ -328,10 +335,14 @@ function findAllEntities(n: string, index: [string, string][], raw = ""): string
     if (at < 0) continue;
     if (UPPERCASE_ONLY.has(alias) && !new RegExp(`\\b${alias.toUpperCase()}\\b`).test(raw)) continue;
     if (!found.some((f) => f.id === id)) found.push({ id, at });
-    // Che phần đã khớp (giữ độ dài) để "kinh doanh" không khớp lại trong "kinh doanh quoc te".
     rest = rest.slice(0, at + 1) + "#".repeat(alias.length) + rest.slice(at + 1 + alias.length);
   }
-  return found.sort((a, b) => a.at - b.at).map((f) => f.id); // theo thứ tự người dùng nhắc
+  return { ids: found.sort((a, b) => a.at - b.at).map((f) => f.id), masked: rest };
+}
+
+/** Tất cả thực thể khác nhau được nhắc trong câu (dùng cho so sánh). */
+function findAllEntities(n: string, index: [string, string][], raw = ""): string[] {
+  return findAllEntitiesWithMask(n, index, raw).ids;
 }
 
 /** Hỏi khả năng đỗ (có dấu): "... đỗ Bách khoa không?", "27 điểm có đậu không". */
@@ -430,11 +441,13 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
 
   const k = await knowledge();
 
-  // Thực thể nêu trong câu hỏi; nếu không có thì dùng ngữ cảnh của câu trước (câu hỏi nối tiếp).
-  const explicitMajor = findEntity(n, k.majorIndex, q);
-  // FPT Polytechnic and FPT University are different institutions.
+  // Thực thể nêu trong câu hỏi: ưu tiên tách trường trước rồi mới tách ngành trên phần câu còn lại
+  // để "trường đại học công nghệ thông tin" (UIT) không bị nhận nhầm sang ngành "Công nghệ thông tin".
   const mentionsFptPolytechnic = has(n, ["fpt polytechnic", "fpoly"]);
-  const explicitSchool = mentionsFptPolytechnic ? null : findEntity(n, k.schoolIndex, q);
+  const maskedForSchool = n.replace(/\bfpt polytechnic\b/g, "###############").replace(/\bfpoly\b/g, "#####");
+  const schoolMatch = findAllEntitiesWithMask(maskedForSchool, k.schoolIndex, q);
+  const explicitSchool = schoolMatch.ids[0] ?? null;
+  const explicitMajor = findEntity(schoolMatch.masked, k.majorIndex, q);
   let ctxMajor = typeof ctxIn.majorId === "string" && k.majors.some((m) => m.id === ctxIn.majorId) ? ctxIn.majorId : null;
   let ctxSchool = typeof ctxIn.schoolId === "string" && k.schools.some((s) => s.id === ctxIn.schoolId) ? ctxIn.schoolId : null;
   if (!ctxMajor && !ctxSchool) {
@@ -445,7 +458,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
   // Hỏi ngành mới → bỏ ngữ cảnh trường cũ (và ngược lại) để không trộn nhầm.
   const majorId = explicitMajor ?? (explicitSchool ? null : ctxMajor);
-  const schoolId = mentionsFptPolytechnic ? null : (explicitSchool ?? (explicitMajor ? null : ctxSchool));
+  const schoolId = explicitSchool ?? (explicitMajor || mentionsFptPolytechnic ? null : ctxSchool);
   const major = k.majors.find((m) => m.id === majorId) ?? null;
   const school = k.schools.find((s) => s.id === schoolId) ?? null;
   const ctx = { majorId: major?.id, schoolId: school?.id };
@@ -1182,7 +1195,7 @@ export const chatbotService = {
           ((smartSignals.region !== null || smartSignals.combos.length > 0) &&
             ["schools-for-major", "recommend", "cutoff", "tuition", "clarify"].includes(answer.intent)) ||
           ((smartSignals.isComparison || smartSignals.isCounseling) &&
-            ["compare", "evaluate", "recommend", "fit", "chatbot-kb"].includes(answer.intent) &&
+            ["compare", "evaluate", "recommend", "fit", "chatbot-kb", "school-major-info", "major-info", "school-info", "schools-for-major"].includes(answer.intent) &&
             wordCount >= 6));
 
       const shouldRunTier2 =
@@ -1223,8 +1236,12 @@ export const chatbotService = {
           const mentionedMajors = new Set<string>(answer.context.majorId ? [answer.context.majorId] : []);
           const mentionedSchools = new Set<string>(answer.context.schoolId ? [answer.context.schoolId] : []);
           if (k) {
-            for (const id of findAllEntities(normExpanded, k.majorIndex, q).slice(0, 3)) mentionedMajors.add(id);
-            for (const id of findAllEntities(normExpanded, k.schoolIndex, q).slice(0, 3)) mentionedSchools.add(id);
+            const maskedPoly = normExpanded
+              .replace(/\bfpt polytechnic\b/g, "###############")
+              .replace(/\bfpoly\b/g, "#####");
+            const sScan = findAllEntitiesWithMask(maskedPoly, k.schoolIndex, q);
+            for (const id of sScan.ids.slice(0, 3)) mentionedSchools.add(id);
+            for (const id of findAllEntities(sScan.masked, k.majorIndex, q).slice(0, 3)) mentionedMajors.add(id);
           }
 
           const smartRetrieval = k

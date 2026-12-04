@@ -181,7 +181,7 @@ export function extractStudentQuerySignals(rawQuestion: string, normQuestion: st
   // 6. Ý định so sánh, tư vấn sâu & đa ý định (multi-intent)
   const isComparison = /\b(so sanh|khac nhau|khac gi|nen chon|hay la|chon truong nao|tot hon)\b/.test(n);
   const isCounseling =
-    /\b(lo trinh|ky nang|co hoi viec lam|ra truong lam gi|muc luong|luong bao nhieu|co kho khong|co de xin viec|trien vong|xu huong|nen hoc|tu van|phu hop|hop voi|review|danh gia|uu nhuoc diem|thuc tap|trai nganh)\b/.test(
+    /\b(lo trinh|ky nang|co hoi viec lam|ra truong lam gi|muc luong|luong bao nhieu|co kho khong|co de xin viec|trien vong|xu huong|nen hoc|tu van|phu hop|hop voi|review|danh gia|uu nhuoc diem|thuc tap|trai nganh|lien thong|van bang 2|song nganh|chuyen nganh|chuyen truong|cao dang len dai hoc|bang cach nao|lam sao de|dieu kien)\b/.test(
       n,
     );
 
