@@ -374,9 +374,8 @@ function isDeepAnalyticalCounseling(n: string): boolean {
 }
 
 function isStrictUnverifiedFactQuery(question: string): boolean {
-  if (needsCurrentSource(question)) return true;
   const n = norm(question);
-  return has(n, ["diem cong", "diem thuong", "bang quy doi", "xep hang thu may"]);
+  return has(n, ["diem cong", "diem thuong", "bang quy doi"]);
 }
 
 export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}, userId?: string): Promise<ChatAnswer> {
@@ -432,7 +431,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   // Thực thể nêu trong câu hỏi; nếu không có thì dùng ngữ cảnh của câu trước (câu hỏi nối tiếp).
   const explicitMajor = findEntity(n, k.majorIndex, q);
   // FPT Polytechnic and FPT University are different institutions.
-  const mentionsFptPolytechnic = has(n, ["fpt polytechnic"]);
+  const mentionsFptPolytechnic = has(n, ["fpt polytechnic", "fpoly"]);
   const explicitSchool = mentionsFptPolytechnic ? null : findEntity(n, k.schoolIndex, q);
   let ctxMajor = typeof ctxIn.majorId === "string" && k.majors.some((m) => m.id === ctxIn.majorId) ? ctxIn.majorId : null;
   let ctxSchool = typeof ctxIn.schoolId === "string" && k.schools.some((s) => s.id === ctxIn.schoolId) ? ctxIn.schoolId : null;
@@ -1134,7 +1133,7 @@ export const chatbotService = {
     }
     if (image && !isWusRouterConfigured()) return { ok: false, status: 503, message: "Phân tích ảnh chưa khả dụng. Vui lòng thử lại sau." };
     const clientTurns = sanitizeConversationTurns(history?.recentTurns);
-    const imageText = image ? await withAiBudget(() => answerWithWusRouter({ question: q, image, history: clientTurns })) : null;
+    const imageText = image ? await withAiBudget(() => answerWithWusRouter({ question: q, image, history: clientTurns }), 45_000) : null;
     if (image && !imageText) return { ok: false, status: 503, message: "Chưa đọc được ảnh. Hãy thử ảnh rõ hơn hoặc hỏi bằng văn bản." };
     let answer = image
       ? base("image-analysis", "answer", imageText!, {
@@ -1169,7 +1168,7 @@ export const chatbotService = {
     // - Tầng 1 (Hệ thống & Kho `trovio_chatbot`): các câu trực tiếp về trường, ngành, điểm chuẩn, học phí, tổ hợp đã được xử lý ở trên.
     // - Tầng 2 (Cố vấn AI Chuyên Sâu ngoài): giải đáp các câu nâng cao, phân tích sâu nhưng neo chặt vào dữ liệu thật của hệ thống và giữ đúng chuyên môn giáo dục – hướng nghiệp của web.
     if (!image && answer.kind === "unknown") {
-      const blockAiForUnverifiedFact = isStrictUnverifiedFactQuery(expandedQ) || answer.intent === "missing-primary-source";
+      const blockAiForUnverifiedFact = isStrictUnverifiedFactQuery(expandedQ) || answer.intent !== "unknown";
       const normalizedQ = normExpanded.trim();
       const reliesOnUnboundHistory =
         clientTurns.length > 0 &&
@@ -1213,7 +1212,9 @@ export const chatbotService = {
             })
             .catch(() => ({ factsText: "", sources: [] as ChatSource[] })),
           repositories.chatbotKb.listDomainRules().catch(() => []),
-          !isWebsiteQuestion(expandedQ, ctx)
+          !isWebsiteQuestion(expandedQ, ctx) ||
+          (mentionedMajors.size === 0 && mentionedSchools.size === 0) ||
+          needsCurrentSource(expandedQ)
             ? Promise.race([
                 findExternalEvidence(expandedQ).catch(() => null),
                 new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_500).unref?.()),
@@ -1239,15 +1240,19 @@ export const chatbotService = {
             }
           }
 
+          const customDomainRules = rules
+            .filter((r) => !/^R(0[1-9]|10)_/.test(r.ruleCode))
+            .map((r) => r.systemInstruction);
+
           const aiText = await withAiBudget(() =>
             answerDeepDomainWithWusRouter({
-              question: q,
+              question: expandedQ,
               systemFacts: grounded.factsText || undefined,
               externalEvidence: externalEvidence?.text,
-              domainRules: rules.map((r) => r.systemInstruction),
+              domainRules: customDomainRules.length > 0 ? customDomainRules : undefined,
               history: recentHistory,
             }),
-            45_000,
+            48_000,
           );
 
           const buildGroundedFallbackText = (facts: string) =>
@@ -1299,7 +1304,9 @@ export const chatbotService = {
               note:
                 grounded.factsText
                   ? "Phân tích chuyên sâu từ Trợ lý AI Trovio dựa trên dữ liệu trường/ngành hệ thống; hãy đối chiếu đề án chính thức của trường khi chốt nguyện vọng."
-                  : "Tư vấn mở rộng từ Trợ lý AI Trovio theo chuẩn chuyên môn định hướng đại học & nghề nghiệp.",
+                  : needsCurrentSource(expandedQ)
+                    ? "Thông tin tham khảo từ Trợ lý AI Trovio; với nhân sự hoặc thông báo theo nhiệm kỳ hiện hành, bạn nên đối chiếu cổng thông tin chính thức của trường."
+                    : "Tư vấn mở rộng từ Trợ lý AI Trovio theo chuẩn chuyên môn định hướng đại học, cao đẳng & nghề nghiệp.",
               sources: combinedSources.length > 0 ? combinedSources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
               suggestions: defaultSuggestions(),
               polished: true,

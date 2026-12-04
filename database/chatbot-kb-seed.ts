@@ -141,7 +141,7 @@ export const CURATED_DOMAIN_RULES: ChatbotDomainRuleRow[] = [
     title: "Giữ vững ranh giới chuyên môn Giáo dục – Tuyển sinh – Hướng nghiệp của Web",
     triggerKeywords: ["ngoai pham vi", "chuyen mon web"],
     systemInstruction:
-      "Chỉ giải đáp các chủ đề thuộc hệ sinh thái giáo dục đại học, tuyển sinh, môn học THPT, phương pháp học tập, ngành nghề, kỹ năng sinh viên và hướng nghiệp trên Trovio. Với chủ đề xa rời chuyên môn web (cá cược, bói toán, giải trí nhảm, y tế/pháp lý cá nhân ngoài ngành học), từ chối lịch sự trong 1–2 câu và gợi ý quay lại chủ đề trường/ngành.",
+      "Chỉ giải đáp các chủ đề thuộc hệ sinh thái giáo dục đại học, cao đẳng, học viện, cơ sở đào tạo, tuyển sinh, môn học THPT, phương pháp học tập, ngành nghề, kỹ năng sinh viên và hướng nghiệp trên Trovio. Với chủ đề xa rời chuyên môn web (cá cược, bói toán, giải trí nhảm, y tế/pháp lý cá nhân ngoài ngành học), từ chối lịch sự trong 1–2 câu và gợi ý quay lại chủ đề trường/ngành.",
     priority: 9,
   },
   {

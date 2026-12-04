@@ -28,25 +28,47 @@ export interface WusRouterOptions {
   timeoutMs?: number;
 }
 
+function cleanEnv(value: string | undefined): string {
+  return (value ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
+function stripReasoningBlocks(raw: string): string {
+  return raw.replace(/^<think>[\s\S]*?<\/think>\s*/gi, "").trim();
+}
+
+function sanitizeDeepDomainOutput(raw: string): string {
+  return stripReasoningBlocks(raw)
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]+\)/gi, "$1")
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "cổng thông tin chính thức")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
 export function getWusRouterApiKey(): string | null {
-  return process.env.WUSROUTER_API_KEY?.trim() || null;
+  return cleanEnv(process.env.WUSROUTER_API_KEY) || null;
 }
 
 export function getWusRouterBaseUrl(): string {
-  const url = process.env.WUSROUTER_API_URL?.trim() || "https://wusrouter.com/v1";
+  const url = cleanEnv(process.env.WUSROUTER_API_URL) || "https://wusrouter.com/v1";
   return url.replace(/\/+$/, "");
 }
 
 export function getWusRouterModel(): string {
-  return process.env.WUSROUTER_MODEL?.trim() || "deepseek-v4.1-flash";
+  return cleanEnv(process.env.WUSROUTER_MODEL) || "deepseek-v4.1-flash";
 }
 
 export function getWusRouterVisionModel(): string {
-  return process.env.WUSROUTER_VISION_MODEL?.trim() || "deepseek-v4-flash-vision-exp";
+  return cleanEnv(process.env.WUSROUTER_VISION_MODEL) || "deepseek-v4-flash-vision-exp";
 }
 
 export function isWusRouterConfigured(): boolean {
   return !!getWusRouterApiKey();
+}
+
+const FALLBACK_CHAT_MODELS = ["claude-sonnet-4-6", "deepseek-v4-flash"] as const;
+
+function usesReasoningEffort(model: string): boolean {
+  return /deepseek|mercury|glm|qwen/i.test(model);
 }
 
 export async function sendWusRouterChat(
@@ -61,10 +83,18 @@ export async function sendWusRouterChat(
   const maxRetries = 2;
   const deadline = aiDeadline.getStore() ?? Date.now() + timeoutMs;
   const startedAt = Date.now();
+  const primaryModel = options.model || getWusRouterModel();
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return null;
+    const fallbackCandidate = FALLBACK_CHAT_MODELS[attempt - 1];
+    const activeModel =
+      options.model || fetchImpl !== fetch || attempt === 0
+        ? primaryModel
+        : (fallbackCandidate && fallbackCandidate !== primaryModel
+            ? fallbackCandidate
+            : (FALLBACK_CHAT_MODELS.find((m) => m !== primaryModel) ?? primaryModel));
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Math.min(timeoutMs, remaining));
     let status: number | null = null;
@@ -72,6 +102,15 @@ export async function sendWusRouterChat(
     let finishReason: string | null = null;
     let contentLen: number | null = null;
     try {
+      const payload: Record<string, unknown> = {
+        model: activeModel,
+        messages,
+        temperature: options.temperature ?? 0.3,
+        max_tokens: options.maxTokens ?? 240,
+      };
+      if (fetchImpl === fetch && usesReasoningEffort(activeModel)) {
+        payload.reasoning_effort = "low";
+      }
       const res = await fetchImpl(`${getWusRouterBaseUrl()}/chat/completions`, {
         method: "POST",
         signal: controller.signal,
@@ -80,22 +119,18 @@ export async function sendWusRouterChat(
           Authorization: `Bearer ${apiKey}`,
           "User-Agent": "TriOVO-Portal/1.0",
         },
-        body: JSON.stringify({
-          model: options.model || getWusRouterModel(),
-          messages,
-          temperature: options.temperature ?? 0.3,
-          max_tokens: options.maxTokens ?? 240,
-        }),
+        body: JSON.stringify(payload),
       });
       status = res.status;
 
       if (!res.ok) {
-        if (res.status >= 500 && attempt < maxRetries && deadline - Date.now() > 4000) {
+        const retryableStatus = res.status >= 500 || res.status === 429 || res.status === 402 || res.status === 403;
+        if (retryableStatus && attempt < maxRetries && deadline - Date.now() > 4000) {
           clearTimeout(timer);
-          await new Promise((r) => setTimeout(r, 1000));
+          await new Promise((r) => setTimeout(r, 800));
           continue;
         }
-        console.warn(`[wusrouter] API returned ${res.status}`);
+        console.warn(`[wusrouter] API returned ${res.status} (model=${activeModel})`);
         return null;
       }
 
@@ -106,7 +141,7 @@ export async function sendWusRouterChat(
       contentLen = typeof choice?.message?.content === "string" ? choice.message.content.trim().length : null;
       // Never display a truncated response or coerce an invalid provider payload into an answer.
       if (choice?.finish_reason === "length" || typeof choice?.message?.content !== "string") return null;
-      const answer = choice.message.content.trim();
+      const answer = stripReasoningBlocks(choice.message.content);
       if (!answer || /^upstream temporarily unavailable|^service unavailable|^please retry/i.test(answer)) {
         return null;
       }
@@ -184,8 +219,8 @@ Do not claim you searched, verified an official source, changed an account, conf
   const answer = await sendWusRouterChat(messages, {
     model: params.image ? getWusRouterVisionModel() : undefined,
     temperature: mode === "general" ? 0.3 : 0.2,
-    maxTokens: params.image ? 1800 : allowBroad ? 700 : 300,
-    timeoutMs: params.image ? 22_000 : undefined,
+    maxTokens: params.image ? 2800 : allowBroad ? 700 : 300,
+    timeoutMs: params.image ? 35_000 : undefined,
   }, fetchImpl);
   if (!answer || !isUsableGeneralAnswer(answer)) return null;
   if (params.evidence && !allowBroad && !isFaithful(answer, params.evidence)) return null;
@@ -212,7 +247,7 @@ export async function answerDeepDomainWithWusRouter(
 
   const rulesBlock = params.domainRules?.length
     ? params.domainRules.map((r, idx) => `${idx + 1}. ${r}`).join("\n")
-    : "1. Giữ vững vai trò Cố vấn Tuyển sinh & Hướng nghiệp Đại học của Trovio.\n2. Chỉ dùng số liệu điểm chuẩn, học phí, chỉ tiêu có trong VERIFIED WEBSITE FACTS; tuyệt đối không tự bịa số liệu hay cam kết tỷ lệ đỗ.\n3. Nếu câu hỏi hoàn toàn lạc đề ngoài giáo dục, học tập, ngành nghề và định hướng đại học, từ chối lịch sự trong 1–2 câu và gợi ý quay lại chuyên môn của Trovio.";
+    : "1. Giữ vững vai trò Cố vấn Tuyển sinh, Đào tạo (Đại học, Cao đẳng, Học viện) & Hướng nghiệp của Trovio.\n2. Chỉ dùng số liệu điểm chuẩn, học phí, chỉ tiêu có trong VERIFIED WEBSITE FACTS hoặc RETRIEVED EVIDENCE; tuyệt đối không tự bịa số liệu hay cam kết tỷ lệ đỗ.\n3. Với thông tin tổng quan trường/cao đẳng hoặc lãnh đạo nhiệm kỳ hiện hành chưa có trong dữ liệu hệ thống, trả lời dựa trên RETRIEVED EVIDENCE và kiến thức giáo dục xác thực, đồng thời nhắc đối chiếu cổng thông tin chính thức của trường.\n4. Nếu câu hỏi hoàn toàn lạc đề ngoài giáo dục, học tập, trường lớp và ngành nghề, từ chối lịch sự trong 1–2 câu.";
 
   const sections = [
     MASTER_CHAT_SYSTEM_PROMPT,
@@ -248,11 +283,13 @@ ${rulesBlock}
     {
       temperature: 0.25,
       maxTokens: resolveAdaptiveMaxTokens(questionNorm),
-      timeoutMs: 38_000,
+      timeoutMs: 22_000,
     },
     fetchImpl,
   );
 
-  if (!answer || !isUsableGeneralAnswer(answer)) return null;
-  return answer;
+  if (!answer) return null;
+  const cleaned = sanitizeDeepDomainOutput(answer);
+  if (!isUsableGeneralAnswer(cleaned)) return null;
+  return cleaned;
 }

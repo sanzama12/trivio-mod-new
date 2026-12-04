@@ -5,7 +5,7 @@ import { isFaithful } from '../../src/services/chatbot-llm';
 import { cleanChatAnswer, cleanChatText, safeChatHref } from '../../src/domain/chat';
 import { findExternalEvidence } from '../../src/services/external-evidence.service';
 import { findMarkdownAnswer, parseMarkdownFaq } from '../../src/services/chatbot-markdown';
-import { answerDeepDomainWithWusRouter, answerWithWusRouter, sendWusRouterChat } from '../../src/services/wusrouter-llm';
+import { answerDeepDomainWithWusRouter, answerWithWusRouter, getWusRouterApiKey, getWusRouterBaseUrl, getWusRouterModel, sendWusRouterChat } from '../../src/services/wusrouter-llm';
 import { repositories } from '../repositories';
 
 test('chatbot analytics log masks contact details', () => {
@@ -596,5 +596,100 @@ test('combined school + major overview matches real UUID/code IDs, Vietnamese ty
     repositories.programYears.listByPrograms = original.programYears;
     repositories.majorCareers.get = original.majorCareer;
     repositories.chatAliases.list = original.aliases;
+  }
+});
+
+test('WusRouter env sanitization, URL/think cleanup, and FPT Polytechnic Tier-2 routing work end-to-end', async () => {
+  const prevKey = process.env.WUSROUTER_API_KEY;
+  const prevUrl = process.env.WUSROUTER_API_URL;
+  const prevModel = process.env.WUSROUTER_MODEL;
+  const prevFetch = globalThis.fetch;
+  const original = {
+    majors: repositories.majors.findAll,
+    schools: repositories.schools.findAll,
+    programs: repositories.programs.findAll,
+    programYears: repositories.programYears.listByPrograms,
+    aliases: repositories.chatAliases.list,
+    logAdd: repositories.chatLogs.add,
+    getCached: repositories.chatbotKb.getCachedAiAnswer,
+    saveCached: repositories.chatbotKb.saveCachedAiAnswer,
+    buildGrounded: repositories.chatbotKb.buildGroundedContextForAi,
+    listRules: repositories.chatbotKb.listDomainRules,
+  };
+
+  try {
+    process.env.WUSROUTER_API_KEY = '  "test-quoted-key" \r\n';
+    process.env.WUSROUTER_API_URL = ' "https://wusrouter.com/v1/" \n';
+    process.env.WUSROUTER_MODEL = " 'deepseek-v4.1-flash'\r\n";
+
+    assert.equal(getWusRouterApiKey(), 'test-quoted-key');
+    assert.equal(getWusRouterBaseUrl(), 'https://wusrouter.com/v1');
+    assert.equal(getWusRouterModel(), 'deepseek-v4.1-flash');
+
+    repositories.majors.findAll = async () => [];
+    repositories.schools.findAll = async () => [
+      { id: 'fpt', name: 'Trường Đại học FPT', shortName: 'FPT', slug: 'dai-hoc-fpt' } as Awaited<ReturnType<typeof original.schools>>[number],
+    ];
+    repositories.programs.findAll = async () => [];
+    repositories.programYears.listByPrograms = async () => [];
+    repositories.chatAliases.list = async () => [];
+    repositories.chatLogs.add = async () => {};
+    repositories.chatbotKb.getCachedAiAnswer = async () => null;
+    repositories.chatbotKb.saveCachedAiAnswer = async () => {};
+    repositories.chatbotKb.buildGroundedContextForAi = async () => ({ factsText: '', sources: [] });
+    repositories.chatbotKb.listDomainRules = async () => [];
+
+    let capturedUserPrompt = '';
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('wusrouter.com/v1/chat/completions')) {
+        const parsed = JSON.parse(String(init?.body)) as { messages: Array<{ role: string; content: string }> };
+        capturedUserPrompt = parsed.messages.find((m) => m.role === 'user')?.content ?? '';
+        return Response.json({
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: {
+                content:
+                  '<think>Kiểm tra thông tin FPT Polytechnic</think>Trường Cao đẳng FPT Polytechnic thuộc Tổ chức Giáo dục FPT, hiện do TS. Vũ Chí Thành giữ chức vụ Hiệu trưởng. Để xem quyết định nhân sự nhiệm kỳ hiện hành, bạn nên đối chiếu tại https://caodang.fpt.edu.vn nhé.',
+              },
+            },
+          ],
+        });
+      }
+      return Response.json({});
+    }) as typeof fetch;
+
+    const asked = await chatbotService.ask('hiệu trường trường fpoly là ai');
+    assert.equal(asked.ok, true);
+    if (asked.ok) {
+      assert.equal(asked.answer.kind, 'answer');
+      assert.equal(asked.answer.intent, 'ai-deep-advisor');
+      assert.equal(asked.answer.context.schoolId, undefined);
+      assert.match(capturedUserPrompt, /hiệu trưởng/i);
+      assert.match(capturedUserPrompt, /FPT Polytechnic/);
+      assert.match(asked.answer.text, /Vũ Chí Thành/);
+      assert.equal(/https?:\/\//i.test(asked.answer.text), false);
+      assert.equal(/<think>/i.test(asked.answer.text), false);
+    }
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevKey === undefined) delete process.env.WUSROUTER_API_KEY;
+    else process.env.WUSROUTER_API_KEY = prevKey;
+    if (prevUrl === undefined) delete process.env.WUSROUTER_API_URL;
+    else process.env.WUSROUTER_API_URL = prevUrl;
+    if (prevModel === undefined) delete process.env.WUSROUTER_MODEL;
+    else process.env.WUSROUTER_MODEL = prevModel;
+
+    repositories.majors.findAll = original.majors;
+    repositories.schools.findAll = original.schools;
+    repositories.programs.findAll = original.programs;
+    repositories.programYears.listByPrograms = original.programYears;
+    repositories.chatAliases.list = original.aliases;
+    repositories.chatLogs.add = original.logAdd;
+    repositories.chatbotKb.getCachedAiAnswer = original.getCached;
+    repositories.chatbotKb.saveCachedAiAnswer = original.saveCached;
+    repositories.chatbotKb.buildGroundedContextForAi = original.buildGrounded;
+    repositories.chatbotKb.listDomainRules = original.listRules;
   }
 });
