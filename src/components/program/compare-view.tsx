@@ -242,8 +242,8 @@ export function CompareView() {
             ))}
           </colgroup>
           <thead>
-            <tr className="align-top">
-              <th scope="col" className="p-5 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">
+            <tr className="border-b-2 border-[#B8D0D4] align-top">
+              <th scope="col" className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-5 text-left text-xs font-bold tracking-wider text-[#0F4F50] uppercase">
                 Tiêu chí so sánh
               </th>
               {items.map((v, i) => {
@@ -253,8 +253,9 @@ export function CompareView() {
                     key={v.program.id}
                     scope="col"
                     className={cn(
-                      "border-l border-slate-100 p-5 text-left font-normal transition-colors",
-                      tone.header
+                      "p-5 text-left font-normal transition-colors",
+                      i > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                      tone.header,
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -276,7 +277,7 @@ export function CompareView() {
                 );
               })}
               {items.length < MAX_COMPARE && (
-                <th scope="col" className="border-l border-slate-100 p-5">
+                <th scope="col" className="border-l-2 border-[#B8D0D4] p-5">
                   <Link
                     href="/chuong-trinh"
                     className="flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 text-sm font-semibold text-slate-500 hover:border-primary-300 hover:text-primary-700"
@@ -287,12 +288,12 @@ export function CompareView() {
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-[#D5E4E6]">
             {visibleRows.map((r) => {
               const differs = new Set(items.map(r.raw)).size > 1;
               return (
-                <tr key={r.label} className="border-t border-slate-100">
-                  <th scope="row" className="bg-slate-50/60 p-4 text-left text-[13px] font-semibold text-slate-700">
+                <tr key={r.label}>
+                  <th scope="row" className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 text-left text-[13px] font-semibold text-slate-700">
                     <div className="flex items-center justify-between gap-1.5">
                       <span>{r.label}</span>
                       {differs && (
@@ -308,29 +309,37 @@ export function CompareView() {
                       <td
                         key={v.program.id}
                         className={cn(
-                          "border-l border-slate-100 p-4 transition-colors",
-                          differs ? tone.cell : "text-slate-800"
+                          "p-4 transition-colors",
+                          differs
+                            ? tone.cell
+                            : cn("text-slate-800", colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]"),
                         )}
                       >
                         {r.value(v)}
                       </td>
                     );
                   })}
-                  {items.length < MAX_COMPARE && <td className="border-l border-slate-100" />}
+                  {items.length < MAX_COMPARE && <td className="border-l-2 border-[#B8D0D4]" />}
                 </tr>
               );
             })}
-            <tr className="border-t border-slate-100">
-            <td />
-            {items.map((v) => (
-              <td key={v.program.id} className="space-y-2 border-l border-slate-100 p-4">
+            <tr>
+            <td className="border-r border-[#CFDFE2] bg-[#F3F8F9]" />
+            {items.map((v, idx) => (
+              <td
+                key={v.program.id}
+                className={cn(
+                  "space-y-2 p-4",
+                  idx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                )}
+              >
                 <WishlistButton id={v.program.id} />
                 <Link href={`/chuong-trinh/${v.program.slug}`} className="block text-center text-[13px] font-semibold text-primary-600 hover:underline">
                   Xem chi tiết →
                 </Link>
               </td>
             ))}
-            {items.length < MAX_COMPARE && <td className="border-l border-slate-100" />}
+            {items.length < MAX_COMPARE && <td className="border-l-2 border-[#B8D0D4]" />}
           </tr>
         </tbody>
       </table>

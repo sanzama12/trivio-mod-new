@@ -752,10 +752,10 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   </colgroup>
 
                   <thead className="sticky top-0 z-20 shadow-2xs">
-                    <tr className="border-b border-[#CFDFE2] bg-white align-top">
+                    <tr className="border-b-2 border-[#B8D0D4] bg-white align-top">
                       <th
                         scope="col"
-                        className="bg-[#F8FBFC] p-4 text-xs font-extrabold tracking-wider text-[#486668] uppercase md:sticky md:left-0 md:z-30 sm:p-5"
+                        className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase md:sticky md:left-0 md:z-30 sm:p-5"
                       >
                         Tiêu chí cấp ngành
                       </th>
@@ -765,7 +765,11 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                           <th
                             key={major.id}
                             scope="col"
-                            className={cn("border-l border-slate-100 bg-white p-4 align-top sm:p-5", tone.header)}
+                            className={cn(
+                              "bg-white p-4 align-top sm:p-5",
+                              idx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                              tone.header,
+                            )}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2">
@@ -811,12 +815,12 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100 text-xs sm:text-[13px]">
+                  <tbody className="divide-y divide-[#D5E4E6] text-xs sm:text-[13px]">
                     {visibleGroupsWithRows.map(({ group, rows }) => {
                       const isCollapsed = selectedGroup === "all" && Boolean(collapsedGroups[group.id]);
                       return (
                         <Fragment key={group.id}>
-                          <tr className="border-y border-[#D5E4E6] bg-[#EDF5F6]">
+                          <tr className="border-y border-[#B8D0D4] bg-[#EAF3F4]">
                             <th colSpan={activeMajors.length + 1} scope="colgroup" className="p-0">
                               <button
                                 type="button"
@@ -864,7 +868,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                                 >
                                   <th
                                     scope="row"
-                                    className="bg-[#F8FBFC] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
+                                    className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
                                   >
                                     <div className="flex items-start justify-between gap-1.5">
                                       <span className="font-bold text-[#073A3B]">{row.config.label}</span>
@@ -906,13 +910,16 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                                     )}
                                   </th>
 
-                                  {row.cells.map((cell) => {
+                                  {row.cells.map((cell, cellIdx) => {
                                     const statusInfo = DATA_STATUS_META[cell.status];
                                     const isMissing = cell.evaluation === "missing";
                                     return (
                                       <td
                                         key={cell.schoolId}
-                                        className="border-l border-slate-100 p-4 align-top sm:px-5"
+                                        className={cn(
+                                          "p-4 align-top sm:px-5",
+                                          cellIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                                        )}
                                       >
                                         <div className="space-y-1.5">
                                           <p
@@ -1046,7 +1053,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
 
               <div
                 className={cn(
-                  "grid grid-cols-1 divide-y divide-slate-100 md:divide-x md:divide-y-0",
+                  "grid grid-cols-1 divide-y-2 divide-[#B8D0D4] md:divide-x-2 md:divide-y-0",
                   activeMajors.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3",
                 )}
               >
