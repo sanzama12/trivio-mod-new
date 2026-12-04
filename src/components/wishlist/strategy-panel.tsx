@@ -20,7 +20,7 @@ const SUMMARY: Record<CheckLevel | "incomplete", string> = {
   warning: "Nên xem lại vài điểm",
   info: "Danh sách ổn, có vài gợi ý nhỏ",
   ok: "Danh sách hợp lý",
-  incomplete: "Cần nhập điểm để kiểm tra đầy đủ",
+  incomplete: "Đã kiểm tra quy chế nguyện vọng cơ bản",
 };
 
 /** "Kiểm tra danh sách của tôi" — rà thứ tự, mức an toàn, tổ hợp/phương thức, ngân sách. */

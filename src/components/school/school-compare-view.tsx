@@ -1,116 +1,37 @@
 "use client";
 
-import { Fragment, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
-  LuArrowLeft,
-  LuArrowLeftRight,
   LuArrowRight,
   LuBookmark,
-  LuBuilding2,
-  LuCheck,
-  LuChevronDown,
-  LuChevronUp,
-  LuCircleHelp,
-  LuExternalLink,
-  LuEye,
   LuHeart,
-  LuInfo,
   LuPlus,
   LuRefreshCw,
   LuRotateCcw,
   LuSearch,
   LuShare2,
-  LuSlidersHorizontal,
   LuTrash2,
   LuTriangleAlert,
   LuX,
 } from "react-icons/lu";
 import type { Region, School, SchoolType } from "@/domain/types";
-import {
-  COMPARISON_CRITERIA_REGISTRY,
-  COMPARISON_GROUPS,
-  DATA_STATUS_META,
-  type ComparisonCell,
-  type ComparisonGroupId,
-  type DataVerificationStatus,
-} from "@/domain/school-comparison";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
+import { formatScore, formatTuition } from "@/lib/format";
 import { classifySchoolInstitution } from "@/lib/school-compare-utils";
 import { SchoolLogo } from "@/components/school/school-logo";
-import { COMPARE_TONES } from "@/components/compare/compare-primitives";
 import { useModal } from "@/components/ui/use-modal";
-import { MAX_COMPARE } from "@/stores/trovio-store";
+import { MAX_SCHOOL_COMPARE } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
-import { SchoolCostAndCutoffCharts } from "./school-cost-charts";
-import { SchoolAiInsightPanel } from "./school-ai-insight-panel";
 import { useSchoolCompare } from "./use-school-compare";
 
 export interface SchoolCompareViewProps {
   initialSchools?: School[];
 }
 
-const STATUS_BADGE_CLASSES: Record<DataVerificationStatus, string> = {
-  verified: "border-[#BBE5C3] bg-[#E8FAE8] text-[#1D6320]",
-  unverified: "border-amber-200 bg-amber-50 text-amber-800",
-  estimated: "border-sky-200 bg-sky-50 text-sky-800",
-  projected: "border-sky-200 bg-sky-50 text-sky-800",
-  needs_update: "border-amber-200 bg-amber-50 text-amber-800",
-  unpublished: "border-slate-200 bg-slate-100 text-slate-600",
-  no_data: "border-slate-200 bg-slate-100 text-slate-600",
-  not_applicable: "border-slate-200 bg-slate-50 text-slate-500",
-};
-
-function CellEvaluationBadge({ cell }: { cell: ComparisonCell }) {
-  if (!cell.evaluationLabel) return null;
-  if (cell.evaluation === "advantage") {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-[#BBE5C3] bg-[#E8FAE8] px-2 py-0.5 text-[10.5px] font-extrabold text-[#1D6320]">
-        <LuCheck className="size-3" aria-hidden />
-        <span>{cell.evaluationLabel}</span>
-      </span>
-    );
-  }
-  if (cell.evaluation === "disadvantage") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-700">
-        {cell.evaluationLabel}
-      </span>
-    );
-  }
-  if (cell.evaluation === "overlapping") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10.5px] font-bold text-sky-800">
-        {cell.evaluationLabel}
-      </span>
-    );
-  }
-  if (cell.evaluation === "equivalent") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
-        {cell.evaluationLabel}
-      </span>
-    );
-  }
-  return null;
-}
-
 export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProps) {
   const searchInputId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
-
-  const [diffOnly, setDiffOnly] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState<ComparisonGroupId | "all">("all");
-  const [hiddenCriteria, setHiddenCriteria] = useState<string[]>([]);
-  const [criteriaMenuOpen, setCriteriaMenuOpen] = useState(false);
-  const [openTooltipCode, setOpenTooltipCode] = useState<string | null>(null);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    for (const g of COMPARISON_GROUPS) {
-      initial[g.id] = !g.defaultExpanded;
-    }
-    return initial;
-  });
 
   const {
     selectedIds,
@@ -118,10 +39,6 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
     loading,
     error,
     retryLoad,
-    aiInsight,
-    aiLoading,
-    aiError,
-    retryAi,
     searchQuery,
     setSearchQuery,
     searchRegion,
@@ -131,11 +48,9 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
     searchResults,
     pickerMode,
     openAddPicker,
-    openReplacePicker,
     closePicker,
     handlePickSchool,
     handleRemoveSchool,
-    handleMoveSchool,
     handleToggleFavorite,
     handleClearAll,
     handleRemoveMissingIds,
@@ -144,1021 +59,627 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
     savedSchoolComparisons,
     handleRestoreSavedComparison,
     deleteSavedSchoolComparison,
-    isSaved,
+    isFavoriteSchool,
     hydrated,
   } = useSchoolCompare({ initialSchools });
 
   useModal(modalRef, pickerMode !== null, closePicker);
 
-  const schoolLookup = useMemo(() => new Map(initialSchools.map((s) => [s.id, s])), [initialSchools]);
+  const schools = useMemo(() => report?.schools ?? [], [report?.schools]);
+  const displayYear = useMemo(() => {
+    const years = schools
+      .map((s) => s.thptCutoffYear ?? s.latestAdmissionYear)
+      .filter((y): y is number => typeof y === "number" && y > 2000);
+    return years.length > 0 ? Math.max(...years) : 2026;
+  }, [schools]);
 
-  const hiddenSet = useMemo(() => new Set(hiddenCriteria), [hiddenCriteria]);
-  const toggleCriterionVisibility = (code: string) => {
-    setHiddenCriteria((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));
-  };
-
-  const toggleGroupCollapsed = (groupId: ComparisonGroupId) => {
-    setCollapsedGroups((cur) => ({ ...cur, [groupId]: !cur[groupId] }));
-  };
-
-  const allCollapsed = useMemo(
-    () => COMPARISON_GROUPS.every((g) => Boolean(collapsedGroups[g.id])),
-    [collapsedGroups],
-  );
-
-  const toggleExpandCollapseAll = () => {
-    const nextVal = !allCollapsed;
-    const next: Record<string, boolean> = {};
-    for (const g of COMPARISON_GROUPS) next[g.id] = nextVal;
-    setCollapsedGroups(next);
-  };
-
-  const handleSelectGroup = (gid: ComparisonGroupId | "all") => {
-    setSelectedGroup(gid);
-    if (gid !== "all") {
-      setCollapsedGroups((cur) => ({ ...cur, [gid]: false }));
-    }
-  };
-
-  // Nhóm các hàng tiêu chí theo 10 nhóm chuẩn (đã áp dụng bộ lọc nhóm, ẩn tiêu chí & chỉ xem khác biệt)
-  const visibleGroupsWithRows = useMemo(() => {
-    if (!report) return [];
-    const groupsToShow =
-      selectedGroup === "all"
-        ? report.groups
-        : report.groups.filter((g) => g.id === selectedGroup);
-
-    return groupsToShow
-      .map((group) => {
-        const groupRows = report.rows.filter(
-          (r) =>
-            r.config.groupId === group.id &&
-            !hiddenSet.has(r.config.code) &&
-            (!diffOnly || r.hasDifference),
-        );
-        return { group, rows: groupRows };
-      })
-      .filter((entry) => entry.rows.length > 0);
-  }, [report, selectedGroup, hiddenSet, diffOnly]);
-
-  const totalVisibleRows = useMemo(
-    () => visibleGroupsWithRows.reduce((sum, g) => sum + g.rows.length, 0),
-    [visibleGroupsWithRows],
-  );
-
-  const activeSchools = report?.schools ?? [];
-  const hasComparablePair = activeSchools.length >= 2;
+  if (!hydrated) {
+    return <div className="h-72 animate-pulse rounded-3xl border border-[#CFDFE2] bg-white" />;
+  }
 
   return (
-    <div className="space-y-6">
-      {/* ================================================================== */}
-      {/* 1. KHU VỰC LỰA CHỌN 2–4 TRƯỜNG ĐẠI HỌC (THÊM / ĐỔI / ĐỔI THỨ TỰ / XOÁ) */}
-      {/* ================================================================== */}
-      <section
-        aria-label="Khu vực lựa chọn trường đại học để so sánh"
-        className="rounded-3xl border border-[#CFDFE2] bg-white p-5 shadow-xs sm:p-6"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#1D6320]">
-                <LuArrowLeftRight className="size-3.5" aria-hidden />
-                <span>
-                  Đang chọn {selectedIds.length}/{MAX_COMPARE} trường đại học
-                </span>
-              </span>
-              {selectedIds.length >= MAX_COMPARE && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
-                  <LuInfo className="size-3.5" aria-hidden />
-                  Đã đạt giới hạn tối đa 4 trường
-                </span>
-              )}
-            </div>
-            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
-              So sánh trường đại học cấp trường trên 10 nhóm tiêu chí chuẩn
-            </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Chọn 2–4 trường để đối chiếu học phí (VNĐ), chi phí sinh hoạt, vị trí, tuyển sinh, kiểm định, việc làm, cơ sở vật chất, học bổng và ký túc xá.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {selectedIds.length < MAX_COMPARE && (
-              <button
-                type="button"
-                onClick={openAddPicker}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-4 py-2.5 text-sm font-extrabold text-[#073A3B] shadow-2xs transition-colors hover:bg-[#96D962]"
-              >
-                <LuPlus className="size-4" aria-hidden />
-                <span>Thêm trường</span>
-              </button>
-            )}
-            {selectedIds.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
-              >
-                <LuTrash2 className="size-3.5" aria-hidden />
-                <span>Đặt lại</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 4 Ô TRƯỜNG ĐANG CHỌN */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {selectedIds.map((id, idx) => {
-            const col = activeSchools.find((s) => s.id === id);
-            const fallbackSchool = schoolLookup.get(id);
-            const name = col?.shortName ?? fallbackSchool?.shortName ?? fallbackSchool?.name ?? id;
-            const fullName = col?.name ?? fallbackSchool?.name ?? id;
-            const code = col?.code ?? fallbackSchool?.code ?? "—";
-            const city = col?.city ?? fallbackSchool?.city ?? "";
-            const region = col?.region ?? fallbackSchool?.region ?? "bac";
-            const type = col?.type ?? fallbackSchool?.type ?? "cong-lap";
-            const instLabel = col?.institutionKindLabel ?? (fallbackSchool ? classifySchoolInstitution(fallbackSchool).label : "Trường Đại học");
-            const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
-            const saved = hydrated && isSaved(`school:${id}`);
-
+    <div className="space-y-4">
+      {/* Các bộ so sánh đã lưu */}
+      {savedSchoolComparisons.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#CFDFE2] bg-white px-4 py-2.5 text-xs shadow-xs">
+          <span className="font-bold text-[#0F4F50]">Đã lưu:</span>
+          {savedSchoolComparisons.map((item) => {
+            const title = item.labels.join(" vs ");
             return (
               <div
-                key={id}
-                className={cn(
-                  "flex flex-col justify-between rounded-2xl border p-3.5 transition-all",
-                  tone.chip,
-                  tone.header,
-                )}
+                key={item.key}
+                className="inline-flex items-center overflow-hidden rounded-full border border-[#CFDFE2] bg-[#F3F9FA]"
               >
-                <div className="flex items-start gap-3">
-                  {fallbackSchool ? (
-                    <SchoolLogo school={fallbackSchool} size="md" />
-                  ) : (
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-bold text-slate-500">
-                      {code}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span className={cn("inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px] uppercase", tone.badge)}>
-                        {code}
-                      </span>
-                      {instLabel !== "Trường Đại học" && (
-                        <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          {instLabel}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-1 line-clamp-1 text-sm font-extrabold text-[#073A3B]" title={fullName}>
-                      {name}
-                    </h3>
-                    <p className="truncate text-[11.5px] text-slate-600">
-                      {city || REGION_LABELS[region]} · {SCHOOL_TYPE_LABELS[type]}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Thanh thao tác từng trường: Đổi thứ tự, Thay thế, Yêu thích, Xoá */}
-                <div className="mt-3 flex items-center justify-between gap-1 border-t border-black/5 pt-2.5">
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => handleMoveSchool(idx, -1)}
-                      aria-label={`Chuyển ${name} sang trái`}
-                      title="Chuyển sang trái"
-                      className="cursor-pointer rounded-lg border border-black/10 bg-white/90 p-1 text-slate-600 transition-colors hover:bg-white hover:text-[#073A3B] disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      <LuArrowLeft className="size-3.5" aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === selectedIds.length - 1}
-                      onClick={() => handleMoveSchool(idx, 1)}
-                      aria-label={`Chuyển ${name} sang phải`}
-                      title="Chuyển sang phải"
-                      className="cursor-pointer rounded-lg border border-black/10 bg-white/90 p-1 text-slate-600 transition-colors hover:bg-white hover:text-[#073A3B] disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      <LuArrowRight className="size-3.5" aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openReplacePicker(id, name)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/90 px-2 py-1 text-[11px] font-bold text-[#073A3B] transition-colors hover:bg-white"
-                    >
-                      <LuRefreshCw className="size-3" aria-hidden />
-                      <span>Đổi</span>
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleFavorite(id, name)}
-                      aria-label={saved ? `Bỏ lưu ${fullName}` : `Lưu ${fullName}`}
-                      className={cn(
-                        "cursor-pointer rounded-lg p-1 transition-colors",
-                        saved ? "text-rose-500" : "text-slate-400 hover:bg-white hover:text-rose-500",
-                      )}
-                    >
-                      <LuHeart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSchool(id, name)}
-                      aria-label={`Bỏ ${fullName} khỏi so sánh`}
-                      className="cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-white hover:text-rose-600"
-                    >
-                      <LuX className="size-3.5" aria-hidden />
-                    </button>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRestoreSavedComparison(item.ids)}
+                  className="cursor-pointer px-3 py-1 font-semibold text-[#073A3B] hover:bg-[#E8FAE8]"
+                >
+                  {title}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteSavedSchoolComparison(item.key)}
+                  aria-label={`Xoá bộ so sánh ${title}`}
+                  className="cursor-pointer border-l border-[#CFDFE2] px-2 py-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                >
+                  <LuTrash2 className="size-3" />
+                </button>
               </div>
             );
           })}
-
-          {Array.from({ length: Math.max(0, MAX_COMPARE - selectedIds.length) }).map((_, i) => (
-            <button
-              key={`empty-slot-${i}`}
-              type="button"
-              onClick={openAddPicker}
-              className="flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-200 bg-paper-50/60 p-4 text-xs font-bold text-slate-500 transition-colors hover:border-[#57D061] hover:bg-[#F7FFF0] hover:text-[#073A3B]"
-            >
-              <LuPlus className="size-4.5" aria-hidden />
-              <span>Thêm trường thứ {selectedIds.length + i + 1}</span>
-            </button>
-          ))}
         </div>
+      ) : null}
 
-        {/* CÁC BỘ SO SÁNH ĐÃ LƯU CỤC BỘ (KHÔNG CẦN ĐĂNG NHẬP) */}
-        {hydrated && savedSchoolComparisons.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5 text-xs">
-            <span className="inline-flex items-center gap-1 font-bold text-slate-500">
-              <LuBookmark className="size-3.5 text-[#287E29]" aria-hidden />
-              Đã lưu:
-            </span>
-            {savedSchoolComparisons.slice(0, 5).map((entry) => (
-              <span
-                key={entry.key}
-                className="inline-flex items-center gap-1 rounded-full border border-[#CFDFE2] bg-[#F8FBFC] py-0.5 pr-1.5 pl-2.5 font-semibold text-[#073A3B]"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleRestoreSavedComparison(entry.ids)}
-                  className="cursor-pointer hover:text-[#287E29] hover:underline"
-                >
-                  {entry.labels.join(" vs ")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteSavedSchoolComparison(entry.key)}
-                  aria-label="Xoá bộ so sánh đã lưu"
-                  className="cursor-pointer rounded-full p-0.5 text-slate-400 hover:bg-white hover:text-rose-600"
-                >
-                  <LuX className="size-3" aria-hidden />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* CẢNH BÁO TRƯỜNG KHÔNG CÒN TỒN TẠI TRONG LIÊN KẾT CHIA SẺ */}
-      {report && report.missingIds.length > 0 && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"
-        >
-          <div className="flex items-start gap-2">
-            <LuTriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-            <p>
-              Một số mã trường không còn tồn tại trong hệ thống (<strong>{report.missingIds.join(", ")}</strong>) đã được loại khỏi bảng đối chiếu.
-            </p>
-          </div>
+      {/* Cảnh báo mã trường không còn tồn tại */}
+      {report && report.missingIds.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <p className="flex items-center gap-2 font-medium">
+            <LuTriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden />
+            <span>Có {report.missingIds.length} mã trường không còn tồn tại trong danh mục hiện hành.</span>
+          </p>
           <button
             type="button"
             onClick={handleRemoveMissingIds}
             className="cursor-pointer rounded-lg border border-amber-300 bg-white px-3 py-1 font-bold text-amber-900 hover:bg-amber-100"
           >
-            Dọn sạch mã lỗi
+            Loại bỏ mã lỗi
           </button>
         </div>
-      )}
+      ) : null}
 
-      {/* ================================================================== */}
-      {/* 2. CÁC TRẠNG THÁI: LỖI MẠNG / ĐANG TẢI / CHƯA ĐỦ 2 TRƯỜNG / HOẠT ĐỘNG */}
-      {/* ================================================================== */}
-      {error ? (
-        <div role="alert" className="rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs">
-          <LuTriangleAlert className="mx-auto size-10 text-rose-500" aria-hidden />
-          <h3 className="mt-3 text-base font-extrabold text-slate-900">Không thể tải dữ liệu so sánh</h3>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">{error}</p>
-          <button
-            type="button"
-            onClick={retryLoad}
-            className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0F4F50]"
-          >
-            <LuRefreshCw className="size-4" aria-hidden />
-            <span>Thử tải lại</span>
-          </button>
-        </div>
-      ) : loading ? (
-        <div className="space-y-4" role="status" aria-live="polite">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
-            <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
-            <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
-          </div>
-          <div className="h-[420px] animate-pulse rounded-3xl bg-slate-100" />
-        </div>
-      ) : !hasComparablePair ? (
-        <div className="rounded-3xl border border-[#CFDFE2] bg-white p-10 text-center shadow-xs">
-          <LuBuilding2 className="mx-auto size-12 text-slate-300" aria-hidden />
-          <h3 className="mt-3 text-lg font-extrabold text-[#073A3B]">
-            {activeSchools.length === 0
-              ? "Chưa lựa chọn trường đại học nào"
-              : `Đã chọn ${activeSchools[0].shortName} — hãy chọn thêm ít nhất 1 trường nữa`}
-          </h3>
-          <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500">
-            Hệ thống hỗ trợ so sánh trực tiếp từ 2 đến 4 trường đại học ở cấp trường (không cần đăng nhập, không cần nhập điểm thi) trên đủ 10 nhóm tiêu chí chuẩn hóa.
+      {/* ======================================================== */}
+      {/* KHUNG SO SÁNH ĐƠN GIẢN 7 TIÊU CHÍ */}
+      {/* ======================================================== */}
+      {selectedIds.length === 0 ? (
+        <div className="rounded-3xl border border-[#CFDFE2] bg-white px-6 py-12 text-center shadow-xs sm:px-10">
+          <h2 className="text-xl font-extrabold text-[#073A3B]">Chưa chọn trường nào để so sánh</h2>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+            Thêm từ 2 đến {MAX_SCHOOL_COMPARE} trường đại học để đối chiếu nhanh khu vực, loại hình, học phí, điểm chuẩn, ngành đào tạo và phương thức xét tuyển.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={openAddPicker}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#57D061] px-5 py-2.5 text-sm font-extrabold text-[#073A3B] hover:bg-[#96D962]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#57D061] px-5 py-2.5 text-sm font-extrabold text-[#073A3B] shadow-[0_2px_0_rgba(7,58,59,0.14)] hover:bg-[#96D962]"
             >
               <LuPlus className="size-4" aria-hidden />
-              <span>{activeSchools.length === 0 ? "Chọn trường đại học" : "Chọn trường thứ 2"}</span>
+              <span>Chọn trường ngay</span>
             </button>
             <Link
               href="/truong"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-5 py-2.5 text-sm font-bold text-[#073A3B] hover:bg-[#F3F9FA]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-5 py-2.5 text-sm font-bold text-[#073A3B] hover:bg-[#F3F9FA]"
             >
-              Mở trang Tìm trường
+              <span>Duyệt danh sách trường</span>
+              <LuArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
         </div>
-      ) : (
-        <div className="space-y-6">
-          {/* 2.1. TÓM TẮT KHÁCH QUAN TỪ COMPARISON ENGINE */}
-          {report!.highlights.length > 0 && (
-            <section aria-label="Điểm nổi bật khách quan từ hệ thống" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {report!.highlights.map((h) => (
-                <div
-                  key={h.key}
-                  className={cn(
-                    "rounded-2xl border bg-white p-4 shadow-2xs",
-                    h.tone === "emerald"
-                      ? "border-[#BBE5C3]"
-                      : h.tone === "amber"
-                        ? "border-amber-200"
-                        : "border-sky-200",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold tracking-wide text-[#0F4F50] uppercase">
-                      {h.title}
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                        STATUS_BADGE_CLASSES[h.status],
-                      )}
-                    >
-                      {DATA_STATUS_META[h.status].shortLabel}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-base font-extrabold text-[#073A3B]">{h.headline}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{h.detail}</p>
-                </div>
-              ))}
-            </section>
-          )}
-
-          {/* 2.2. KHU VỰC ĐIỀU KHIỂN: LỌC 10 NHÓM, CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, LƯU & CHIA SẺ */}
-          <section
-            aria-label="Thanh điều khiển bộ lọc so sánh"
-            className="rounded-3xl border border-[#CFDFE2] bg-white p-4 shadow-xs sm:p-5"
+      ) : error ? (
+        <div className="rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs">
+          <p className="text-sm font-semibold text-rose-700">{error}</p>
+          <button
+            type="button"
+            onClick={retryLoad}
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F4F50]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-2">
+            <LuRefreshCw className="size-3.5" aria-hidden />
+            <span>Thử tải lại</span>
+          </button>
+        </div>
+      ) : loading && schools.length === 0 ? (
+        <div className="h-96 animate-pulse rounded-3xl border border-[#CFDFE2] bg-white" />
+      ) : (
+        <div className={cn("overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs", loading && "opacity-75")}>
+          {/* Thanh tiêu đề gộp liền đầu bảng */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8F1F2] px-5 py-4">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B]">
+                So sánh {schools.length} trường
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Số liệu lấy theo dữ liệu tuyển sinh công bố mới nhất của từng trường.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedIds.length < MAX_SCHOOL_COMPARE ? (
                 <button
                   type="button"
-                  onClick={() => setDiffOnly((v) => !v)}
-                  aria-pressed={diffOnly}
-                  className={cn(
-                    "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
-                    diffOnly
-                      ? "border-[#41A336] bg-[#E8FAE8] text-[#073A3B]"
-                      : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-slate-50",
-                  )}
+                  onClick={openAddPicker}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#57D061] px-3.5 py-2 text-xs font-extrabold text-[#073A3B] shadow-[0_2px_0_rgba(7,58,59,0.14)] transition-colors hover:bg-[#96D962]"
                 >
-                  <LuEye className="size-3.5 text-[#287E29]" aria-hidden />
-                  <span>{diffOnly ? "Đang lọc: Chỉ sự khác biệt" : "Chỉ hiển thị sự khác biệt"}</span>
+                  <LuPlus className="size-3.5" aria-hidden />
+                  <span>Thêm trường ({selectedIds.length}/{MAX_SCHOOL_COMPARE})</span>
                 </button>
+              ) : null}
 
-                <div className="relative">
+              {schools.length >= 2 ? (
+                <>
                   <button
                     type="button"
-                    onClick={() => setCriteriaMenuOpen((v) => !v)}
-                    aria-expanded={criteriaMenuOpen}
-                    className={cn(
-                      "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
-                      hiddenCriteria.length > 0
-                        ? "border-amber-300 bg-amber-50 text-amber-900"
-                        : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-slate-50",
-                    )}
+                    onClick={handleSaveComparison}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
                   >
-                    <LuSlidersHorizontal className="size-3.5" aria-hidden />
-                    <span>
-                      Ẩn / hiện tiêu chí
-                      {hiddenCriteria.length > 0 ? ` (đang ẩn ${hiddenCriteria.length})` : ""}
-                    </span>
+                    <LuBookmark className="size-3.5 text-[#0F4F50]" aria-hidden />
+                    <span>Lưu</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleShareComparison}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
+                  >
+                    <LuShare2 className="size-3.5 text-[#0F4F50]" aria-hidden />
+                    <span>Chia sẻ</span>
+                  </button>
+                </>
+              ) : null}
 
-                  {criteriaMenuOpen && (
-                    <div className="absolute top-full left-0 z-40 mt-2 w-80 max-w-[90vw] rounded-2xl border border-[#CFDFE2] bg-white p-3 shadow-xl">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                        <span className="text-xs font-extrabold text-[#073A3B]">Tuỳ chọn tiêu chí hiển thị</span>
-                        <div className="flex items-center gap-2">
-                          {hiddenCriteria.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => setHiddenCriteria([])}
-                              className="cursor-pointer text-[11px] font-bold text-[#287E29] hover:underline"
-                            >
-                              Hiện tất cả
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setCriteriaMenuOpen(false)}
-                            aria-label="Đóng danh sách tiêu chí"
-                            className="cursor-pointer rounded p-0.5 text-slate-400 hover:text-slate-700"
-                          >
-                            <LuX className="size-4" aria-hidden />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="mt-2 max-h-64 space-y-1 overflow-y-auto pr-1">
-                        {COMPARISON_CRITERIA_REGISTRY.map((c) => {
-                          const visible = !hiddenSet.has(c.code);
-                          return (
-                            <label
-                              key={c.code}
-                              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={visible}
-                                onChange={() => toggleCriterionVisibility(c.code)}
-                                className="size-3.5 rounded border-slate-300 accent-[#073A3B]"
-                              />
-                              <span className="truncate">{c.label}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={toggleExpandCollapseAll}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"
-                >
-                  {allCollapsed ? <LuChevronDown className="size-3.5" aria-hidden /> : <LuChevronUp className="size-3.5" aria-hidden />}
-                  <span>{allCollapsed ? "Mở rộng 10 nhóm" : "Thu gọn tất cả"}</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSaveComparison}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
-                >
-                  <LuBookmark className="size-3.5 text-[#287E29]" aria-hidden />
-                  <span>Lưu kết quả</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShareComparison}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
-                >
-                  <LuShare2 className="size-3.5 text-[#96D962]" aria-hidden />
-                  <span>Chia sẻ</span>
-                </button>
-              </div>
-            </div>
-
-            {/* LỌC NHANH THEO 10 NHÓM TIÊU CHÍ (THỨ TỰ ƯU TIÊN NHU CẦU MỤC 14) */}
-            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
               <button
                 type="button"
-                onClick={() => handleSelectGroup("all")}
-                className={cn(
-                  "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
-                  selectedGroup === "all"
-                    ? "bg-[#073A3B] text-white"
-                    : "border border-[#CFDFE2] bg-[#F8FBFC] text-slate-700 hover:bg-slate-100",
-                )}
+                onClick={handleClearAll}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
               >
-                Tất cả 10 nhóm
+                <LuRotateCcw className="size-3.5" aria-hidden />
+                <span>Xoá hết</span>
               </button>
-              {COMPARISON_GROUPS.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => handleSelectGroup(g.id)}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
-                    selectedGroup === g.id
-                      ? "bg-[#073A3B] text-white"
-                      : "border border-[#CFDFE2] bg-white text-slate-600 hover:border-[#57D061] hover:text-[#073A3B]",
-                  )}
-                >
-                  {g.step}. {g.shortTitle}
-                </button>
-              ))}
             </div>
-          </section>
+          </div>
 
-          {/* 2.3. BẢNG SO SÁNH 10 NHÓM TIÊU CHÍ (STICKY HEADER & CỘT TIÊU CHÍ, RESPONSIVE) */}
-          <section
-            aria-label="Bảng so sánh chi tiết 10 nhóm tiêu chí cấp trường"
-            className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
-              <div>
-                <h3 className="text-base font-extrabold text-[#073A3B]">
-                  Bảng đối chiếu cấp trường ({activeSchools.length} trường · {totalVisibleRows} tiêu chí đang hiển thị)
-                </h3>
-                <p className="mt-0.5 text-xs text-[#486668]">
-                  Mọi ô đều gắn trạng thái kiểm chứng, nguồn tham chiếu và giữ nguyên khoảng giá trị (không đánh đồng dữ liệu thiếu bằng 0).
-                </p>
-              </div>
-              <span className="font-mono text-[11px] font-semibold text-slate-500">
-                Engine v{report!.engineVersion}
+          {schools.length === 1 ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8F1F2] bg-[#F3F9FA] px-5 py-3 text-xs text-[#0F4F50]">
+              <span className="font-semibold">
+                Bạn mới chọn 1 trường. Thêm ít nhất 1 trường nữa để đặt cạnh đối chiếu trực tiếp.
               </span>
+              <button
+                type="button"
+                onClick={openAddPicker}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#073A3B] px-3 py-1 font-bold text-white hover:bg-[#0F4F50]"
+              >
+                <LuPlus className="size-3.5" aria-hidden />
+                <span>Thêm trường thứ 2</span>
+              </button>
             </div>
+          ) : null}
 
-            {totalVisibleRows === 0 ? (
-              <div className="p-10 text-center">
-                <LuInfo className="mx-auto size-10 text-slate-300" aria-hidden />
-                <p className="mt-2.5 text-sm font-bold text-[#073A3B]">
-                  Không có sự khác biệt nào trong nhóm tiêu chí đang chọn
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Các trường đang có dữ liệu giống nhau ở các tiêu chí hiện hành hoặc bạn đang ẩn nhiều tiêu chí.
-                </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {diffOnly && (
-                    <button
-                      type="button"
-                      onClick={() => setDiffOnly(false)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-4 py-2 text-xs font-bold text-[#073A3B] hover:bg-slate-50"
-                    >
-                      <LuRotateCcw className="size-3.5" aria-hidden />
-                      Tắt lọc &ldquo;Chỉ sự khác biệt&rdquo;
-                    </button>
-                  )}
-                  {(selectedGroup !== "all" || hiddenCriteria.length > 0) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedGroup("all");
-                        setHiddenCriteria([]);
-                      }}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F4F50]"
-                    >
-                      Hiển thị lại tất cả 10 nhóm tiêu chí
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[780px] table-fixed border-collapse text-left text-sm">
-                  <colgroup>
-                    <col className="w-60" />
-                    {activeSchools.map((s) => (
-                      <col key={s.id} />
-                    ))}
-                  </colgroup>
-
-                  <thead className="sticky top-0 z-20 shadow-2xs">
-                    <tr className="border-b border-[#CFDFE2] bg-white align-top">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#CFDFE2] bg-[#F3F9FA]">
+                  <th className="sticky left-0 z-10 w-[180px] border-r border-[#CFDFE2] bg-[#F3F9FA] px-4 py-4 align-middle text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase sm:w-[220px] sm:px-5">
+                    Tiêu chí
+                  </th>
+                  {schools.map((s, idx) => {
+                    const saved = isFavoriteSchool(s.id);
+                    return (
                       <th
-                        scope="col"
-                        className="bg-[#F8FBFC] p-4 text-xs font-extrabold tracking-wider text-[#486668] uppercase md:sticky md:left-0 md:z-30 sm:p-5"
+                        key={s.id}
+                        className={cn(
+                          "min-w-[260px] px-5 py-4 align-top font-normal",
+                          idx > 0 && "border-l-2 border-[#B8D0D4]",
+                        )}
                       >
-                        Tiêu chí cấp trường
-                      </th>
-                      {activeSchools.map((school, idx) => {
-                        const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
-                        const fullSchoolObj = schoolLookup.get(school.id);
-                        return (
-                          <th
-                            key={school.id}
-                            scope="col"
-                            className={cn("border-l border-slate-100 bg-white p-4 align-top sm:p-5", tone.header)}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                {fullSchoolObj && <SchoolLogo school={fullSchoolObj} size="sm" />}
-                                <span className={cn("rounded-md px-2 py-0.5 font-mono text-[10.5px]", tone.badge)}>
-                                  {school.code || "—"}
-                                </span>
-                              </div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <SchoolLogo school={s} size="sm" className="shrink-0" />
+                            <div className="min-w-0">
                               <Link
-                                href={`/truong/${school.slug}`}
-                                aria-label={`Mở hồ sơ ${school.name}`}
-                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-[#57D061] hover:text-[#073A3B]"
+                                href={`/truong/${s.slug}`}
+                                className="block text-base leading-snug font-extrabold text-[#073A3B] hover:text-[#287E29] hover:underline"
                               >
-                                <LuExternalLink className="size-3.5" aria-hidden />
+                                {s.name}
                               </Link>
-                            </div>
-                            <Link
-                              href={`/truong/${school.slug}`}
-                              className="mt-2 block text-sm leading-snug font-extrabold text-[#073A3B] hover:text-primary-700 hover:underline"
-                            >
-                              {school.name}
-                            </Link>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                              <span>{school.institutionKindLabel}</span>
-                              <span>·</span>
-                              <span title="Tỷ lệ tiêu chí hiện có thông tin trên tổng 32 tiêu chí">
-                                Đủ {school.dataCompletenessPercent}% tiêu chí
+                              <span className="mt-1 inline-block rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">
+                                {s.code}
                               </span>
                             </div>
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
+                          </div>
 
-                  <tbody className="divide-y divide-slate-100 text-xs sm:text-[13px]">
-                    {visibleGroupsWithRows.map(({ group, rows }) => {
-                      const isCollapsed = selectedGroup === "all" && Boolean(collapsedGroups[group.id]);
-                      return (
-                        <Fragment key={group.id}>
-                          <tr className="border-y border-[#D5E4E6] bg-[#EDF5F6]">
-                            <th colSpan={activeSchools.length + 1} scope="colgroup" className="p-0">
-                              <button
-                                type="button"
-                                onClick={() => toggleGroupCollapsed(group.id)}
-                                aria-expanded={!isCollapsed}
-                                className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#E4F0F2] sm:px-5"
-                              >
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#96D962]">
-                                      {group.step}
-                                    </span>
-                                    <span className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
-                                      {group.title}
-                                    </span>
-                                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-600">
-                                      {rows.length} tiêu chí
-                                    </span>
-                                  </div>
-                                  <p className="mt-0.5 text-[11px] font-normal text-[#486668]">
-                                    {group.description}
-                                  </p>
-                                </div>
-                                <span className="shrink-0 text-[#0F4F50]">
-                                  {isCollapsed ? (
-                                    <LuChevronDown className="size-4" aria-hidden />
-                                  ) : (
-                                    <LuChevronUp className="size-4" aria-hidden />
-                                  )}
-                                </span>
-                              </button>
-                            </th>
-                          </tr>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFavorite(s.id, s.shortName || s.name)}
+                              aria-label={saved ? `Bỏ lưu ${s.name}` : `Lưu ${s.name}`}
+                              className={cn(
+                                "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border transition-colors",
+                                saved
+                                  ? "border-rose-200 bg-rose-50 text-rose-500"
+                                  : "border-[#CFDFE2] bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500",
+                              )}
+                            >
+                              <LuHeart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSchool(s.id, s.shortName || s.name)}
+                              aria-label={`Bỏ ${s.name} khỏi so sánh`}
+                              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                            >
+                              <LuX className="size-4" aria-hidden />
+                            </button>
+                          </div>
+                        </div>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
 
-                          {!isCollapsed &&
-                            rows.map((row) => {
-                              const tooltipOpen = openTooltipCode === row.config.code;
+              <tbody className="divide-y divide-[#E8F1F2]">
+                {/* 1. Khu vực */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Khu vực
+                  </th>
+                  {schools.map((s, idx) => (
+                    <td
+                      key={s.id}
+                      className={cn(
+                        "px-5 py-4 font-bold text-[#073A3B]",
+                        idx > 0 && "border-l-2 border-[#B8D0D4]",
+                      )}
+                    >
+                      {s.city || REGION_LABELS[s.region]}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* 2. Loại hình */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Loại hình
+                  </th>
+                  {schools.map((s, idx) => (
+                    <td
+                      key={s.id}
+                      className={cn(
+                        "px-5 py-4 font-semibold text-slate-800",
+                        idx > 0 && "border-l-2 border-[#B8D0D4]",
+                      )}
+                    >
+                      {SCHOOL_TYPE_LABELS[s.type] || "Công lập"}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* 3. Học phí/năm */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Học phí/năm
+                  </th>
+                  {schools.map((s, idx) => (
+                    <td
+                      key={s.id}
+                      className={cn(
+                        "px-5 py-4 font-bold text-[#073A3B] tabular-nums",
+                        idx > 0 && "border-l-2 border-[#B8D0D4]",
+                      )}
+                    >
+                      {s.tuitionMinMillion != null && s.tuitionMaxMillion != null ? (
+                        formatTuition(s.tuitionMinMillion, s.tuitionMaxMillion)
+                      ) : (
+                        <span className="font-normal text-slate-500">Chưa cập nhật</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* 4. Khoảng điểm chuẩn THPT (cả trường) */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Khoảng điểm chuẩn THPT {displayYear} (cả trường)
+                  </th>
+                  {schools.map((s, idx) => (
+                    <td
+                      key={s.id}
+                      className={cn(
+                        "px-5 py-4 align-top",
+                        idx > 0 && "border-l-2 border-[#B8D0D4]",
+                      )}
+                    >
+                      {s.thptCutoffMin != null && s.thptCutoffMax != null ? (
+                        <>
+                          <p className="font-extrabold text-[#073A3B] tabular-nums">
+                            {s.thptCutoffMin === s.thptCutoffMax
+                              ? formatScore(s.thptCutoffMin)
+                              : `${formatScore(s.thptCutoffMin)}–${formatScore(s.thptCutoffMax)}`}
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Điểm {s.thptCutoffYear ?? displayYear} THPT
+                          </p>
+                        </>
+                      ) : (
+                        <span className="text-slate-500">Chưa cập nhật</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* 5. Ngành đào tạo tiêu biểu */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Ngành đào tạo tiêu biểu
+                  </th>
+                  {schools.map((s, idx) => {
+                    const list = s.featuredPrograms ?? [];
+                    const totalCount = s.programCount ?? list.length;
+                    return (
+                      <td
+                        key={s.id}
+                        className={cn(
+                          "px-5 py-4 align-top",
+                          idx > 0 && "border-l-2 border-[#B8D0D4]",
+                        )}
+                      >
+                        {list.length > 0 ? (
+                          <div className="space-y-3">
+                            {list.map((p) => {
+                              const metaParts = [
+                                p.admissionCode || null,
+                                p.latestScore !== null ? formatScore(p.latestScore) : null,
+                                p.combos.length > 0 ? p.combos.join(", ") : null,
+                              ].filter(Boolean);
                               return (
-                                <tr
-                                  key={row.config.code}
-                                  className={cn(
-                                    "transition-colors hover:bg-slate-50/70",
-                                    row.hasDifference && "bg-[#FCFFFC]",
-                                  )}
-                                >
-                                  <th
-                                    scope="row"
-                                    className="bg-[#F8FBFC] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
+                                <div key={p.id}>
+                                  <Link
+                                    href={`/chuong-trinh/${p.slug}`}
+                                    className="block font-bold leading-snug text-[#073A3B] hover:text-[#287E29] hover:underline"
                                   >
-                                    <div className="flex items-start justify-between gap-1.5">
-                                      <span className="font-bold text-[#073A3B]">{row.config.label}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setOpenTooltipCode((cur) => (cur === row.config.code ? null : row.config.code))
-                                        }
-                                        aria-label={`Giải thích tiêu chí ${row.config.label}`}
-                                        aria-expanded={tooltipOpen}
-                                        className="mt-0.5 shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-[#073A3B]"
-                                      >
-                                        <LuCircleHelp className="size-3.5" aria-hidden />
-                                      </button>
-                                    </div>
-
-                                    {row.config.unit && (
-                                      <p className="mt-0.5 font-mono text-[10.5px] font-medium text-slate-400">
-                                        Đơn vị: {row.config.unit}
-                                      </p>
-                                    )}
-
-                                    {!row.comparable && (
-                                      <p className="mt-1.5 inline-flex items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10.5px] leading-snug font-semibold text-amber-900">
-                                        <LuTriangleAlert className="mt-0.5 size-3 shrink-0 text-amber-600" aria-hidden />
-                                        <span>Không thể so sánh trực tiếp</span>
-                                      </p>
-                                    )}
-
-                                    {tooltipOpen && (
-                                      <div className="mt-2 rounded-xl border border-[#CFDFE2] bg-white p-2.5 text-[11px] leading-relaxed font-normal text-slate-600 shadow-xs">
-                                        <p>{row.config.tooltip}</p>
-                                        {row.incompatibilityReason && (
-                                          <p className="mt-1 font-semibold text-amber-800">
-                                            Lưu ý tương thích: {row.incompatibilityReason}
-                                          </p>
-                                        )}
-                                      </div>
-                                    )}
-                                  </th>
-
-                                  {row.cells.map((cell) => {
-                                    const statusInfo = DATA_STATUS_META[cell.status];
-                                    const isMissing = cell.evaluation === "missing";
-                                    return (
-                                      <td
-                                        key={cell.schoolId}
-                                        className={cn(
-                                          "border-l border-slate-100 p-4 align-top sm:px-5",
-                                          cell.evaluation === "advantage" && "bg-[#F4FFF6]/60",
-                                        )}
-                                      >
-                                        <div className="space-y-1.5">
-                                          <p
-                                            className={cn(
-                                              "leading-snug",
-                                              isMissing
-                                                ? "text-xs text-slate-400 italic"
-                                                : "font-extrabold text-[#073A3B] tabular-nums",
-                                            )}
-                                          >
-                                            {cell.displayValue}
-                                          </p>
-
-                                          {cell.listItems && cell.listItems.length > 0 && (
-                                            <ul className="space-y-1 pt-0.5 text-[11.5px] text-slate-700">
-                                              {cell.listItems.slice(0, 6).map((it, i) => (
-                                                <li key={i} className="flex items-start gap-1.5">
-                                                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#287E29]" aria-hidden />
-                                                  <span>{it}</span>
-                                                </li>
-                                              ))}
-                                            </ul>
-                                          )}
-
-                                          {cell.subText && (
-                                            <p className="text-[11px] leading-relaxed text-slate-500">{cell.subText}</p>
-                                          )}
-
-                                          {cell.assumption && (
-                                            <p className="rounded-lg bg-sky-50/70 px-2 py-1 text-[10.5px] leading-snug text-sky-900">
-                                              Giả định: {cell.assumption}
-                                            </p>
-                                          )}
-
-                                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                            <span
-                                              title={statusInfo.description}
-                                              className={cn(
-                                                "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                                                STATUS_BADGE_CLASSES[cell.status],
-                                              )}
-                                            >
-                                              {statusInfo.shortLabel}
-                                            </span>
-                                            <CellEvaluationBadge cell={cell} />
-                                          </div>
-
-                                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-[10.5px] text-slate-400">
-                                            {cell.linkUrl && (
-                                              <a
-                                                href={cell.linkUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1 font-bold text-[#287E29] hover:underline"
-                                              >
-                                                <span>{cell.linkLabel || "Mở liên kết"}</span>
-                                                <LuExternalLink className="size-3" aria-hidden />
-                                              </a>
-                                            )}
-                                            {cell.sourceUrl && cell.sourceUrl !== cell.linkUrl && (
-                                              <a
-                                                href={cell.sourceUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-0.5 font-medium text-slate-500 hover:text-[#073A3B] hover:underline"
-                                              >
-                                                <span>{cell.sourceLabel || "Nguồn tham khảo"}</span>
-                                                <LuExternalLink className="size-2.5" aria-hidden />
-                                              </a>
-                                            )}
-                                            {!cell.sourceUrl && cell.sourceLabel && <span>{cell.sourceLabel}</span>}
-                                            {cell.updatedAt && <span>Cập nhật: {cell.updatedAt}</span>}
-                                          </div>
-                                        </div>
-                                      </td>
-                                    );
-                                  })}
-                                </tr>
+                                    {p.name}
+                                  </Link>
+                                  {metaParts.length > 0 ? (
+                                    <p className="mt-0.5 font-mono text-xs text-slate-500 tabular-nums">
+                                      {metaParts.join(" · ")}
+                                    </p>
+                                  ) : null}
+                                </div>
                               );
                             })}
-                        </Fragment>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                            {totalCount > list.length ? (
+                              <Link
+                                href={`/truong/${s.slug}`}
+                                className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#287E29] hover:underline"
+                              >
+                                <span>Xem tất cả {totalCount} ngành</span>
+                                <LuArrowRight className="size-3.5" aria-hidden />
+                              </Link>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <span className="text-slate-500">Đang cập nhật</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
 
-          {/* 2.4. KHU VỰC BIỂU ĐỒ TRỰC QUAN CẤP TRƯỜNG (CHỈ HIỂN THỊ KHI DỮ LIỆU PHÙ HỢP) */}
-          <SchoolCostAndCutoffCharts report={report!} />
+                {/* 6. Phương thức xét tuyển */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Phương thức xét tuyển {displayYear}
+                  </th>
+                  {schools.map((s, idx) => {
+                    const tags = s.admissionMethodTags ?? [];
+                    return (
+                      <td
+                        key={s.id}
+                        className={cn(
+                          "px-5 py-4 align-top",
+                          idx > 0 && "border-l-2 border-[#B8D0D4]",
+                        )}
+                      >
+                        {tags.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="inline-flex items-center rounded-full border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 text-xs font-bold text-[#073A3B]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-slate-500">Chưa cập nhật</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
 
-          {/* 2.5. KHU VỰC AI INSIGHT ĐỘC LẬP (CHỊU LỖI — KHÔNG LÀM GIÁN ĐOẠN BẢNG SO SÁNH) */}
-          <SchoolAiInsightPanel
-            insight={aiInsight}
-            loading={aiLoading}
-            error={aiError}
-            onRetry={retryAi}
-          />
+                {/* 7. Số ngành đào tạo */}
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
+                  >
+                    Số ngành đào tạo
+                  </th>
+                  {schools.map((s, idx) => (
+                    <td
+                      key={s.id}
+                      className={cn(
+                        "px-5 py-4 font-extrabold text-[#073A3B] tabular-nums",
+                        idx > 0 && "border-l-2 border-[#B8D0D4]",
+                      )}
+                    >
+                      {s.programCount ?? 0}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      {/* ================================================================== */}
-      {/* 3. MODAL TÌM KIẾM & THÊM / THAY THẾ TRƯỜNG ĐẠI HỌC THÔNG MINH */}
-      {/* ================================================================== */}
-      {pickerMode !== null && (
+      {/* ======================================================== */}
+      {/* MODAL CHỌN / THÊM TRƯỜNG VÀO SO SÁNH */}
+      {/* ======================================================== */}
+      {pickerMode !== null ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
-          onClick={(e) => {
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chọn trường đại học để so sánh"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) closePicker();
           }}
         >
           <div
             ref={modalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="school-compare-dialog-title"
             className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <div className="flex items-center justify-between gap-3 border-b border-[#E8F1F2] px-5 py-4">
               <div>
-                <h3 id="school-compare-dialog-title" className="text-lg font-extrabold text-[#073A3B]">
+                <h3 className="text-base font-extrabold text-[#073A3B]">
                   {pickerMode.kind === "replace"
-                    ? `Thay thế "${pickerMode.targetSchoolName}" bằng trường khác`
-                    : `Thêm trường đại học vào bàn cân (${selectedIds.length}/${MAX_COMPARE})`}
+                    ? `Đổi trường thay cho ${pickerMode.targetSchoolName}`
+                    : "Thêm trường vào bảng so sánh"}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Tìm kiếm thông minh không dấu theo tên trường, viết tắt, mã trường, tỉnh/thành phố hoặc cơ sở
+                  Tìm theo tên trường, mã trường, viết tắt hoặc tỉnh/thành phố.
                 </p>
               </div>
               <button
-                aria-label="Đóng"
                 type="button"
                 onClick={closePicker}
-                className="cursor-pointer rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Đóng hộp thoại chọn trường"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] text-slate-500 hover:bg-[#F3F9FA] hover:text-[#073A3B]"
               >
-                <LuX className="size-5" aria-hidden />
+                <LuX className="size-4.5" />
               </button>
             </div>
 
-            <div className="space-y-3 border-b border-slate-100 bg-paper-50 px-6 py-4">
+            <div className="space-y-3 border-b border-[#E8F1F2] bg-[#F3F9FA]/70 px-5 py-3.5">
               <div className="relative">
-                <LuSearch className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <LuSearch className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500" />
+                <label htmlFor={searchInputId} className="sr-only">
+                  Tìm kiếm trường đại học
+                </label>
                 <input
                   id={searchInputId}
                   type="text"
-                  data-autofocus
+                  autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Nhập tên trường, viết tắt hoặc mã trường, VD: Bách Khoa, NEU, QSB, Đà Nẵng..."
-                  className="w-full rounded-xl border border-[#CFDFE2] bg-white py-2.5 pr-4 pl-10 text-sm font-medium text-slate-900 focus:border-[#57D061] focus:ring-2 focus:ring-[#57D061]/25 focus:outline-none"
+                  placeholder="Nhập tên trường hoặc mã trường (VD: Bách khoa, QSB, Phenikaa)..."
+                  className="w-full rounded-xl border border-[#CFDFE2] bg-white py-2.5 pr-10 pl-10 text-sm font-medium text-slate-900 focus:border-[#073A3B] focus:outline-none"
                 />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Xoá từ khoá"
+                    className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:text-slate-700"
+                  >
+                    <LuX className="size-4" />
+                  </button>
+                ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(["all", "bac", "trung", "nam"] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setSearchRegion(r)}
-                    className={cn(
-                      "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
-                      searchRegion === r
-                        ? "bg-[#073A3B] text-white"
-                        : "border border-[#CFDFE2] bg-white text-slate-600 hover:bg-slate-100",
-                    )}
-                  >
-                    {r === "all" ? "Mọi khu vực" : REGION_LABELS[r as Region]}
-                  </button>
-                ))}
-                <span className="mx-1 h-4 w-px bg-slate-200" aria-hidden />
-                {(["all", "cong-lap", "tu-thuc", "quoc-te"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setSearchType(t)}
-                    className={cn(
-                      "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
-                      searchType === t
-                        ? "bg-[#287E29] text-white"
-                        : "border border-[#CFDFE2] bg-white text-slate-600 hover:bg-slate-100",
-                    )}
-                  >
-                    {t === "all" ? "Mọi loại hình" : SCHOOL_TYPE_LABELS[t as SchoolType]}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Lọc theo khu vực"
+                  value={searchRegion}
+                  onChange={(e) => setSearchRegion(e.target.value as Region | "all")}
+                  className="rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#073A3B]"
+                >
+                  <option value="all">Tất cả khu vực</option>
+                  {(Object.keys(REGION_LABELS) as Region[]).map((r) => (
+                    <option key={r} value={r}>
+                      {REGION_LABELS[r]}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Lọc theo loại hình"
+                  value={searchType}
+                  onChange={(e) => setSearchType(e.target.value as SchoolType | "all")}
+                  className="rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#073A3B]"
+                >
+                  <option value="all">Tất cả loại hình</option>
+                  {(Object.keys(SCHOOL_TYPE_LABELS) as SchoolType[]).map((t) => (
+                    <option key={t} value={t}>
+                      {SCHOOL_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            <div className="flex-1 space-y-2 overflow-y-auto p-4 sm:p-6">
+            <div className="flex-1 overflow-y-auto p-3">
               {searchResults.length === 0 ? (
                 <p className="py-10 text-center text-sm text-slate-500">
-                  Không tìm thấy trường đại học khớp từ khóa hoặc bộ lọc hiện tại.
+                  Không tìm thấy trường phù hợp.
                 </p>
               ) : (
-                searchResults.map((school) => {
-                  const isSelected = selectedIds.includes(school.id);
-                  const inst = classifySchoolInstitution(school);
-                  return (
-                    <button
-                      key={school.id}
-                      type="button"
-                      disabled={isSelected}
-                      onClick={() => handlePickSchool(school)}
-                      className={cn(
-                        "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all",
-                        isSelected
-                          ? "cursor-not-allowed border-[#C9F7CE] bg-[#F4FFF4] opacity-75"
-                          : "border-slate-200 bg-white hover:border-[#57D061] hover:bg-[#F7FFF0]",
-                      )}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <SchoolLogo school={school} size="sm" />
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
+                <ul className="divide-y divide-[#E8F1F2]">
+                  {searchResults.map((school) => {
+                    const already = selectedIds.includes(school.id);
+                    const inst = classifySchoolInstitution(school);
+                    return (
+                      <li key={school.id} className="flex items-center justify-between gap-3 px-2 py-2.5">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <SchoolLogo school={school} size="sm" />
+                          <div className="min-w-0">
                             <p className="truncate text-sm font-bold text-[#073A3B]">{school.name}</p>
-                            {inst.kind !== "truong-dai-hoc" && (
-                              <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                                {inst.label}
+                            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                              <span className="rounded bg-[#E8FAE8] px-1.5 py-0.5 font-mono font-bold text-[#287E29]">
+                                {school.code}
                               </span>
-                            )}
+                              {inst.kind !== "truong-dai-hoc" ? (
+                                <span className="rounded bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-800">
+                                  {inst.label}
+                                </span>
+                              ) : null}
+                              <span>{SCHOOL_TYPE_LABELS[school.type]}</span>
+                              <span>·</span>
+                              <span>{school.city || REGION_LABELS[school.region]}</span>
+                            </p>
                           </div>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            Mã <strong className="font-mono text-slate-700">{school.code || "—"}</strong> ·{" "}
-                            {SCHOOL_TYPE_LABELS[school.type]} · {school.city || REGION_LABELS[school.region]}
-                          </p>
                         </div>
-                      </div>
 
-                      {isSelected ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#E8FAE8] px-2.5 py-1 text-xs font-bold text-[#1D6320]">
-                          <LuCheck className="size-3.5" aria-hidden /> Đã chọn
-                        </span>
-                      ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-bold text-[#073A3B]">
-                          {pickerMode.kind === "replace" ? (
-                            <>
-                              <LuRefreshCw className="size-3.5" aria-hidden /> Chọn thay
-                            </>
-                          ) : (
-                            <>
-                              <LuPlus className="size-3.5" aria-hidden /> Thêm
-                            </>
+                        <button
+                          type="button"
+                          disabled={already}
+                          onClick={() => handlePickSchool(school)}
+                          className={cn(
+                            "shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors",
+                            already
+                              ? "cursor-not-allowed border border-[#CFDFE2] bg-slate-100 text-slate-400"
+                              : "cursor-pointer bg-[#57D061] text-[#073A3B] hover:bg-[#96D962]",
                           )}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
+                        >
+                          {already ? "Đã chọn" : "Chọn"}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

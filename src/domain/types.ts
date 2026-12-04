@@ -3,6 +3,15 @@
  * Kiểu dữ liệu thuần (entity, value object). Không phụ thuộc framework, không import từ lớp khác.
  */
 
+import type {
+  AssessmentHistoryRecord,
+  FavoriteEntityRecord,
+  GradeLevel,
+  PersonalChoiceRecord,
+  SavedComparisonRecord,
+  UserPrivacySettings,
+} from "./profile-hub";
+
 export type Region = "bac" | "trung" | "nam";
 export type SchoolType = "cong-lap" | "tu-thuc" | "quoc-te";
 export type RiasecType = "R" | "I" | "A" | "S" | "E" | "C";
@@ -302,6 +311,11 @@ export interface AdmissionScore {
 }
 
 export interface RiasecResult {
+  /** Điểm gốc 6 nhóm theo chuẩn O*NET Mini-IP (0–20) hoặc legacy 60 câu (0–40). */
+  scores?: Record<RiasecType, number>;
+  /** Điểm tối đa mỗi nhóm (20 cho Mini-IP 30 câu, 40 cho bản 60 câu cũ). */
+  maxScore?: number;
+  /** Quy đổi tương ứng sang thang 0–100 cho tương thích ngược với các luồng cũ. */
   percents: Record<RiasecType, number>;
   ranking: RiasecType[];
   code: [RiasecType, RiasecType, RiasecType];
@@ -311,13 +325,27 @@ export interface RiasecResult {
   assessmentVersion: string;
   /** Phiên bản thuật toán chấm điểm. */
   scoringModelVersion: string;
-  /** Tổng số câu của phiên bản bài đánh giá. */
+  /** Tổng số câu của phiên bản bài đánh giá (30 cho Mini-IP, 60 cho legacy). */
   questionCount: number;
-  /** Độ phân hóa của kết quả (độ lệch chuẩn giữa 6 nhóm). < 8 = chưa phân hóa rõ nét (flat profile). */
+  /** Trạng thái hợp lệ theo báo cáo O*NET Career Returns 2025. */
+  status?: "VALID" | "INVALID_PROFILE";
+  /** Lý do không hợp lệ khi tất cả đáp án giống nhau hoặc 6 nhóm điểm bằng nhau. */
+  invalidReason?: "ALL_SAME_ANSWERS" | "FLAT_PROFILE" | null;
+  /** Ghi chú diễn giải khi các nhóm điểm gần nhau (không loại bỏ hồ sơ khỏi Pearson). */
+  lowDifferentiationNote?: boolean;
+  /** Các nhóm điểm bằng nhau tuyệt đối (không ám chỉ nhóm nào vượt trội hơn nhóm nào). */
+  tiedGroups?: RiasecType[][];
+  /** ID bản ghi lịch sử lưu trong bảng `trovio.ket_qua_trac_nghiem`. */
+  resultId?: string;
+  /** Phiên bản dữ liệu nghề nghiệp O*NET dùng để đối chiếu. */
+  onetDataVersion?: string;
+  /** Phiên bản bảng liên kết ngành Việt Nam – nghề O*NET. */
+  mappingVersion?: string;
+  /** Độ phân hóa của kết quả (độ lệch chuẩn giữa 6 nhóm). */
   differentiation?: number;
-  /** Đánh dấu bài làm chọn quá đều cần nhắc nhở học sinh làm lại cẩn thận. */
+  /** Đánh dấu hồ sơ phẳng (tất cả 6 nhóm bằng nhau -> không tính được tương quan Pearson). */
   isFlatProfile?: boolean;
-  /** Các nhóm có điểm xấp xỉ nhau (chênh <= 2%) cần xem xét như profile kết hợp */
+  /** Các nhóm đồng điểm ở vị trí dẫn đầu. */
   tiedDimensions?: RiasecType[];
   /** Ghi chú khoa học: công cụ định hướng tham khảo, không cấu thành chẩn đoán tâm lý lâm sàng */
   caveat?: string;
@@ -382,8 +410,20 @@ export interface UserData {
   goal?: Goal | null;
   /** Sở thích và môn thế mạnh do học sinh chủ động cung cấp cho bộ gợi ý ngành. */
   preferences?: RecommendationPreferences | null;
-  /** Mini-test phong cách làm việc; thiếu = chưa làm. */
-  /** Mã MBTI tự nhập; thiếu = chưa nhập. */
+  /** Thông tin học sinh tuỳ chọn trên trung tâm hồ sơ cá nhân. */
+  phone?: string | null;
+  gradeLevel?: GradeLevel | null;
+  /** Trường đại học & ngành học yêu thích (chỉ lưu ID + thời gian lưu). */
+  favoriteSchools?: FavoriteEntityRecord[];
+  favoriteMajors?: FavoriteEntityRecord[];
+  /** Lịch sử kết quả các bài trắc nghiệm (không ghi đè lần làm trước). */
+  assessmentHistory?: AssessmentHistoryRecord[];
+  /** Các bản so sánh trường/ngành người dùng chủ động lưu. */
+  savedComparisons?: SavedComparisonRecord[];
+  /** Danh sách nguyện vọng cá nhân tham khảo (không phải đăng ký xét tuyển chính thức). */
+  myChoices?: PersonalChoiceRecord[];
+  /** Cài đặt thông báo & quyền riêng tư cá nhân hoá AI. */
+  privacySettings?: UserPrivacySettings;
   updatedAt: string;
 }
 

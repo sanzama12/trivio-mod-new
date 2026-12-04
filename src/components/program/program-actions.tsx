@@ -149,7 +149,7 @@ import { useState } from "react";
 import { CompareModal } from "./compare-modal";
 
 /** Thanh nổi cuối trang khi đang chọn chương trình để so sánh. */
-const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai", "/diem-cua-toi"];
+const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai"];
 
 /** Thanh so sánh có đang hiển thị không (để các nút nổi khác tránh che nhau). */
 export function useCompareBarVisible(): boolean {

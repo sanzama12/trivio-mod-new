@@ -136,10 +136,10 @@ const subjectsMap = new Map<string, Subject>([
   ["sinh", { id: "sinh", name: "Sinh học", short: "Sinh" }],
 ]);
 
-test("MBR-01: sanitizeMajorCompareIds deduplicates, preserves order, and caps at 4 majors", () => {
+test("MBR-01: sanitizeMajorCompareIds deduplicates, preserves order, and caps at 3 majors", () => {
   assert.deepEqual(
     sanitizeMajorCompareIds(["cntt", "marketing", "cntt", " ", "y-khoa", "luat", "duoc-hoc"]),
-    ["cntt", "marketing", "y-khoa", "luat"],
+    ["cntt", "marketing", "y-khoa"],
   );
 });
 

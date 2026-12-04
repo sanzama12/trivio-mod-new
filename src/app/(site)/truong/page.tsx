@@ -14,7 +14,7 @@ import { buildSchoolDirectorySeo } from "@/lib/school-seo";
 export const metadata: Metadata = {
   title: "Tìm trường đại học & học viện tại Việt Nam — Điểm chuẩn & Học phí",
   description:
-    "Tra cứu danh mục trường đại học, học viện công lập, tư thục và quốc tế tại Việt Nam. Lọc nhanh theo khu vực, loại hình trường, khung học phí và so sánh trực tiếp 2–4 trường.",
+    "Tra cứu danh mục trường đại học, học viện công lập, tư thục và quốc tế tại Việt Nam. Lọc nhanh theo khu vực, loại hình trường, khung học phí và so sánh trực tiếp 2–3 trường.",
   keywords: [
     "tìm trường đại học",
     "danh sách trường đại học Việt Nam",
@@ -96,9 +96,7 @@ export default async function SchoolsPage({ searchParams }: Props) {
         </section>
 
         <SchoolSeoArticle
-          kicker="CẨM NANG TÌM TRƯỜNG"
-          title="Giới thiệu & Hướng dẫn tra cứu trường đại học chuẩn xác"
-          sections={seo.sections}
+          description="Giải đáp nhanh về bộ lọc tìm trường theo mã trường, nguồn dữ liệu tuyển sinh và cách so sánh nhiều trường."
           faqs={seo.faqs}
           showQuickLinks={false}
         />

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { LuArrowDown, LuArrowUp, LuBookmark, LuCloud, LuCloudOff, LuImage, LuListChecks, LuLock, LuPrinter, LuShare2, LuTrash2, LuTriangleAlert, LuWallet, LuX } from "react-icons/lu";
+import { useEffect, useState, type ReactNode } from "react";
+import { LuArrowDown, LuArrowUp, LuBookmark, LuCloud, LuCloudOff, LuImage, LuListChecks, LuLock, LuPrinter, LuShare2, LuTrash2, LuTriangleAlert, LuX } from "react-icons/lu";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileMethod } from "@/services/scoring.service";
 import type { StrategyItem } from "@/services/wishlist-strategy";
 import type { ProgramView } from "@/services/program.service";
@@ -25,15 +25,31 @@ import { CompareButton } from "./program-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { useProgramViews } from "./use-program-views";
 
-export function SavedView() {
+export type SavedViewSubTab = "saved" | "wish" | "choices";
+
+export function SavedView({
+  embedded = false,
+  initialTab = "saved",
+  choicesSlot,
+  choicesCount,
+}: {
+  embedded?: boolean;
+  initialTab?: SavedViewSubTab;
+  choicesSlot?: ReactNode;
+  choicesCount?: number;
+} = {}) {
   const store = useTrovio();
   const toast = useToast();
   const { requireLogin } = useLoginGate();
-  const [tab, setTab] = useState<"saved" | "wish">("saved");
+  const [tab, setTab] = useState<SavedViewSubTab>(initialTab);
   const [banner, setBanner] = useState(true);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   const allIds = Array.from(new Set([...store.saved, ...store.wishlist.map((w) => w.id)]));
   const views = useProgramViews(allIds, store.hydrated);
@@ -60,12 +76,29 @@ export function SavedView() {
 
   const loading = !store.hydrated || (allIds.length > 0 && views === null);
 
+  const tabs: ReadonlyArray<readonly [SavedViewSubTab, string]> = choicesSlot
+    ? [
+        ["saved", `Chương trình đã lưu (${store.hydrated ? store.saved.length : 0})`],
+        ["wish", `Nguyện vọng dự kiến (${store.hydrated ? store.wishlist.length : 0})`],
+        ["choices", `Nguyện vọng trường & ngành (${choicesCount ?? 0})`],
+      ]
+    : [
+        ["saved", `Đã lưu (${store.hydrated ? store.saved.length : 0})`],
+        ["wish", `Nguyện vọng dự kiến (${store.hydrated ? store.wishlist.length : 0})`],
+      ];
+
   return (
-    <div>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+    <div className={embedded ? "rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs" : undefined}>
+      <div className={cn("flex flex-wrap items-end justify-between gap-4", !embedded && "mt-4")}>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Lựa chọn của tôi</h1>
-          <p className="mt-1 text-sm text-slate-500">Quản lý các chương trình đã lưu và lập danh sách nguyện vọng dự kiến.</p>
+          {embedded ? (
+            <h2 className="text-base font-bold text-slate-900">Đã lưu & nguyện vọng</h2>
+          ) : (
+            <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Lựa chọn của tôi</h1>
+          )}
+          <p className={cn("mt-1 text-slate-500", embedded ? "text-xs" : "text-sm")}>
+            Quản lý các chương trình đã lưu và lập danh sách nguyện vọng dự kiến.
+          </p>
           {store.hydrated && <SyncHint />}
         </div>
         <div className="flex flex-wrap gap-2" data-print-hide>
@@ -81,20 +114,18 @@ export function SavedView() {
         </div>
       </div>
 
-      <div role="tablist" className="mt-6 flex gap-6 border-b border-slate-200" data-print-hide>
-        {(
-          [
-            ["saved", `Đã lưu (${store.hydrated ? store.saved.length : 0})`],
-            ["wish", `Nguyện vọng dự kiến (${store.hydrated ? store.wishlist.length : 0})`],
-          ] as const
-        ).map(([k, label]) => (
+      <div role="tablist" className="mt-5 flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200" data-print-hide>
+        {tabs.map(([k, label]) => (
           <button
             key={k}
             role="tab"
             type="button"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={cn("-mb-px border-b-2 py-3 text-sm", tab === k ? "border-primary-600 font-semibold text-primary-700" : "border-transparent text-slate-500 hover:text-slate-800")}
+            className={cn(
+              "-mb-px cursor-pointer border-b-2 py-3 text-sm transition-colors",
+              tab === k ? "border-[#073A3B] font-semibold text-[#073A3B]" : "border-transparent text-slate-500 hover:text-slate-800",
+            )}
           >
             {label}
           </button>
@@ -120,16 +151,11 @@ export function SavedView() {
         />
       )}
 
-      {!store.profile && store.hydrated && allIds.length > 0 && (
-        <p className="mt-4 text-sm text-slate-500" data-print-hide>
-          <Link href="/diem-cua-toi" className="font-semibold text-primary-600 hover:underline">
-            Nhập điểm của bạn
-          </Link>{" "}
-          để xem mức An toàn / Vừa sức / Thử sức cho từng lựa chọn.
-        </p>
-      )}
-
       <div className="mt-6">
+        {tab === "choices" && choicesSlot ? (
+          choicesSlot
+        ) : (
+          <>
         {!loading && store.profile && (tab === "saved" ? savedViews.length > 0 : !!store.user && wishViews.length > 0) && (
           <WhatIfSimulator items={(tab === "saved" ? savedViews : wishViews.map((x) => x.v)).map(toStrategy)} profile={store.profile} />
         )}
@@ -252,7 +278,7 @@ export function SavedView() {
               <>
               <StrategyPanel items={wishViews.map(({ v }) => toStrategy(v))} profile={store.profile} onReorder={store.reorderWishlist} />
               <Card className="overflow-x-auto">
-                <table className="w-full min-w-[860px] text-left text-sm">
+                <table className={cn("w-full text-left text-sm", embedded ? "min-w-[740px]" : "min-w-[860px]")}>
                   <thead className="bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
                     <tr>
                       <th scope="col" className="px-4 py-3">Thứ tự</th>
@@ -365,6 +391,8 @@ export function SavedView() {
               </>
             )}
             {store.user && <ParentComments programName={(id) => byId.get(id)?.program.name ?? null} />}
+          </>
+        )}
           </>
         )}
       </div>

@@ -17,7 +17,8 @@ import { getCurrentUser } from "../lib/auth";
 import { apiError, apiOk, withApiErrors } from "../lib/api-response";
 import { jsonBody } from "../lib/http";
 import { sanitizeRiasec, sanitizeRiasecResult } from "../services/riasec.service";
-import { getRiasecMajorSuggestions } from "../services/riasec-major-suggestion.service";
+import { getRiasecRecommendationReport } from "../services/riasec-major-suggestion.service";
+import type { MatchedFitTier } from "../domain/onet-riasec";
 import { sanitizeContentViews } from "../domain/browsing";
 
 export class RecommendationController {
@@ -112,7 +113,12 @@ export class RecommendationController {
   /** POST /api/v1/quiz/major-suggestions */
   static async getQuizMajorSuggestions(request: Request): Promise<Response> {
     return withApiErrors(async () => {
-      const { body, error } = await jsonBody<{ result?: unknown }>(request, 8 * 1024);
+      const { body, error } = await jsonBody<{
+        result?: unknown;
+        jobZones?: unknown;
+        fitTiers?: unknown;
+        override200Cap?: unknown;
+      }>(request, 12 * 1024);
       if (error) return error;
       const result = sanitizeRiasecResult(body?.result);
       if (!result) {
@@ -120,7 +126,20 @@ export class RecommendationController {
         response.headers.set("Cache-Control", "private, no-store");
         return response;
       }
-      return apiOk(await getRiasecMajorSuggestions(result), {
+      const jobZones = Array.isArray(body?.jobZones)
+        ? body.jobZones.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5)
+        : [];
+      const validTiers: MatchedFitTier[] = ["BEST", "GOOD", "OKAY"];
+      const fitTiers = Array.isArray(body?.fitTiers)
+        ? body.fitTiers.filter((t): t is MatchedFitTier => typeof t === "string" && validTiers.includes(t as MatchedFitTier))
+        : [];
+      const report = await getRiasecRecommendationReport(result, {
+        jobZones,
+        fitTiers,
+        override200Cap: body?.override200Cap === true,
+      });
+      return apiOk(report.majors, {
+        meta: { report },
         headers: { "Cache-Control": "private, no-store" },
       });
     });

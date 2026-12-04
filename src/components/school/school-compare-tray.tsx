@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { LuArrowRight, LuScale, LuTrash2, LuX } from "react-icons/lu";
 import type { School } from "@/domain/types";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { SchoolLogo } from "./school-logo";
 import { cn } from "@/lib/cn";
@@ -35,13 +35,13 @@ export function OpenSchoolCompareButton({ className }: { className?: string }) {
           count > 0 ? "bg-[#073A3B] text-[#96D962]" : "bg-slate-100 text-slate-600",
         )}
       >
-        {count}/{MAX_COMPARE}
+        {count}/{MAX_SCHOOL_COMPARE}
       </span>
     </Link>
   );
 }
 
-/** Thanh nổi phía dưới trang Tìm trường khi người dùng đã chọn 1–4 trường đại học để so sánh. */
+/** Thanh nổi phía dưới trang Tìm trường khi người dùng đã chọn 1–3 trường đại học để so sánh. */
 export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
   const { schoolCompare, toggleSchoolCompare, clearSchoolCompare, hydrated } = useTrovio();
   const toast = useToast();
@@ -64,20 +64,20 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
       aria-label="Danh sách trường đại học đang chọn để so sánh"
       className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4"
     >
-      <div className="flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#57D061]/70 bg-white/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md sm:px-4">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E8FAE8] px-2.5 py-1 text-xs font-extrabold text-[#1D6320]">
-            <LuScale className="size-3.5" aria-hidden />
+      <div className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#57D061]/80 bg-white px-4 py-3 shadow-[0_18px_44px_rgba(7,58,59,0.22)] sm:px-5 sm:py-3.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#1D6320] sm:text-sm">
+            <LuScale className="size-4" aria-hidden />
             <span>
-              {selected.length}/{MAX_COMPARE} trường
+              {selected.length}/{MAX_SCHOOL_COMPARE} trường
             </span>
           </span>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {selected.map((school) => (
               <span
                 key={school.id}
-                className="inline-flex max-w-[175px] items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] py-1 pr-1.5 pl-2 text-xs font-bold text-[#073A3B]"
+                className="inline-flex max-w-[220px] items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] py-1 pr-1.5 pl-2.5 text-xs font-bold text-[#073A3B] sm:text-[13px]"
               >
                 <SchoolLogo school={school} size="xs" />
                 <span className="truncate">{school.shortName || school.name}</span>
@@ -88,7 +88,7 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
                     toast(`Đã bỏ ${school.shortName || school.name} khỏi so sánh trường`, "info");
                   }}
                   aria-label={`Bỏ ${school.name}`}
-                  className="cursor-pointer rounded-md p-0.5 text-slate-400 transition-colors hover:bg-white hover:text-slate-800"
+                  className="cursor-pointer rounded-md p-1 text-slate-500 transition-colors hover:bg-white hover:text-rose-600"
                 >
                   <LuX className="size-3.5" aria-hidden />
                 </button>
@@ -97,13 +97,13 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
           </div>
 
           {!canCompare && (
-            <span className="text-[11px] font-medium text-amber-700">
+            <span className="text-xs font-semibold text-amber-700">
               Chọn thêm ít nhất 1 trường nữa để so sánh
             </span>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
             onClick={() => {
@@ -111,17 +111,17 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
               toast("Đã xoá danh sách trường đang chọn", "info");
             }}
             aria-label="Xoá tất cả trường đang so sánh"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 sm:text-sm"
           >
-            <LuTrash2 className="size-3.5" aria-hidden />
-            <span className="hidden sm:inline">Xoá</span>
+            <LuTrash2 className="size-4" aria-hidden />
+            <span>Xoá hết</span>
           </button>
 
           <Link
             href={href}
             aria-disabled={!canCompare}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition-colors sm:text-sm",
+              "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition-colors sm:text-sm",
               canCompare
                 ? "bg-[#073A3B] text-white shadow-xs hover:bg-[#0F4F50]"
                 : "border border-[#CFDFE2] bg-slate-100 text-slate-500 hover:bg-slate-200",

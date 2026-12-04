@@ -25,7 +25,7 @@ export const TOUR_STEPS: TourStep[] = [
   { target: null, title: "Bắt đầu với Trovio", body: "Xem nhanh các mục chính. Bạn có thể bỏ qua bất cứ lúc nào." },
   { target: "search", title: "Tìm chương trình", body: "Tìm theo trường, ngành hoặc mã chương trình; xem điểm chuẩn, học phí và phương thức xét tuyển." },
   { target: "nav-quiz", title: "Khám phá sở thích", body: "Trả lời câu hỏi RIASEC để xem nhóm nghề bạn quan tâm. Kết quả không đánh giá năng lực học tập." },
-  { target: "for-you", title: "Xem gợi ý có lý do", body: "Thêm điểm và sở thích để xem gợi ý. Mỗi mức tham khảo cần được đối chiếu với đề án tuyển sinh mới nhất." },
+  { target: "for-you", title: "Xem gợi ý có lý do", body: "Khám phá trường và ngành phù hợp với sở thích của bạn. Luôn đối chiếu với đề án tuyển sinh mới nhất." },
   { target: "saved", title: "Lưu nguyện vọng", body: "Lưu chương trình, sắp xếp thứ tự và chia sẻ danh sách với gia đình." },
   { target: "chat", title: "Hỏi trợ lý", body: "Hỏi về ngành, điểm chuẩn hoặc học phí. Kiểm tra nguồn trước khi quyết định." },
 ];

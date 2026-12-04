@@ -18,7 +18,7 @@ import Link from "next/link";
 import type { Region, School, SchoolType } from "@/domain/types";
 import { classifySchoolInstitution, scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
 import { SchoolLogo } from "./school-logo";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import {
   REGION_LABELS,
@@ -141,9 +141,9 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
 
   const handleQuickCompare = (school: School) => {
     const res = toggleSchoolCompare(school.id);
-    if (res === "added") toast(`Đã thêm ${school.shortName || school.name} vào so sánh trường (${schoolCompare.length + 1}/${MAX_COMPARE})`, "success");
+    if (res === "added") toast(`Đã thêm ${school.shortName || school.name} vào so sánh trường (${schoolCompare.length + 1}/${MAX_SCHOOL_COMPARE})`, "success");
     else if (res === "removed") toast(`Đã bỏ ${school.shortName || school.name} khỏi so sánh trường`, "info");
-    else toast(`Đã đạt giới hạn tối đa ${MAX_COMPARE} trường đại học. Bỏ bớt 1 trường để thêm mới.`, "warning");
+    else toast(`Đã đạt giới hạn tối đa ${MAX_SCHOOL_COMPARE} trường đại học. Bỏ bớt 1 trường để thêm mới.`, "warning");
   };
 
   const handleClearSearch = () => {

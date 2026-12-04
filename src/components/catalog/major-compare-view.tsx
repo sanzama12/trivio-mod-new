@@ -44,7 +44,7 @@ import { GroupIcon } from "@/components/ui/group-icon";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { COMPARE_TONES } from "@/components/compare/compare-primitives";
 import { useModal } from "@/components/ui/use-modal";
-import { MAX_COMPARE } from "@/stores/trovio-store";
+import { MAX_MAJOR_COMPARE } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
 import { MajorCompareCharts } from "./major-compare-charts";
 import { MajorAiInsightPanel } from "./major-ai-insight-panel";
@@ -211,7 +211,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
   return (
     <div className="space-y-6">
       {/* ================================================================== */}
-      {/* 1. KHU VỰC LỰA CHỌN 2–4 NGÀNH HỌC (THÊM / ĐỔI / ĐỔI THỨ TỰ / XOÁ) */}
+      {/* 1. KHU VỰC LỰA CHỌN 2–3 NGÀNH HỌC (THÊM / ĐỔI / ĐỔI THỨ TỰ / XOÁ) */}
       {/* ================================================================== */}
       <section
         aria-label="Khu vực lựa chọn ngành học để so sánh"
@@ -223,13 +223,13 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               <span className="inline-flex items-center gap-2 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#1D6320]">
                 <LuArrowLeftRight className="size-3.5" aria-hidden />
                 <span>
-                  Đang chọn {selectedIds.length}/{MAX_COMPARE} ngành đào tạo
+                  Đang chọn {selectedIds.length}/{MAX_MAJOR_COMPARE} ngành đào tạo
                 </span>
               </span>
-              {selectedIds.length >= MAX_COMPARE && (
+              {selectedIds.length >= MAX_MAJOR_COMPARE && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
                   <LuInfo className="size-3.5" aria-hidden />
-                  Đã đạt giới hạn tối đa 4 ngành
+                  Đã đạt giới hạn tối đa {MAX_MAJOR_COMPARE} ngành
                 </span>
               )}
             </div>
@@ -237,12 +237,12 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               So sánh ngành học trên 11 nhóm tiêu chí chuẩn hướng nghiệp
             </h2>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Đặt song song 2–4 ngành để hiểu rõ nội dung học tập, cơ hội việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành (không cần đăng nhập, không cần làm bài trắc nghiệm trước).
+              Đặt song song 2–3 ngành để hiểu rõ nội dung học tập, cơ hội việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành (không cần đăng nhập, không cần làm bài trắc nghiệm trước).
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {selectedIds.length < MAX_COMPARE && (
+            {selectedIds.length < MAX_MAJOR_COMPARE && (
               <button
                 type="button"
                 onClick={openAddPicker}
@@ -265,8 +265,8 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
           </div>
         </div>
 
-        {/* 4 Ô NGÀNH ĐANG CHỌN */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 3 Ô NGÀNH ĐANG CHỌN */}
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {selectedIds.map((id, idx) => {
             const col = activeMajors.find((m) => m.id === id);
             const fallbackMajor = majorLookup.get(id);
@@ -377,7 +377,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             );
           })}
 
-          {Array.from({ length: Math.max(0, MAX_COMPARE - selectedIds.length) }).map((_, i) => (
+          {Array.from({ length: Math.max(0, MAX_MAJOR_COMPARE - selectedIds.length) }).map((_, i) => (
             <button
               key={`empty-major-slot-${i}`}
               type="button"
@@ -480,7 +480,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               : `Đã chọn ngành ${activeMajors[0].name} — hãy chọn thêm ít nhất 1 ngành nữa`}
           </h3>
           <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500">
-            Chọn từ 2 đến 4 ngành đào tạo để đặt song song nội dung học, việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành.
+            Chọn từ 2 đến 3 ngành đào tạo để đặt song song nội dung học, việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
@@ -1047,11 +1047,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               <div
                 className={cn(
                   "grid grid-cols-1 divide-y divide-slate-100 md:divide-x md:divide-y-0",
-                  activeMajors.length === 2
-                    ? "md:grid-cols-2"
-                    : activeMajors.length === 3
-                      ? "md:grid-cols-3"
-                      : "md:grid-cols-2 xl:grid-cols-4",
+                  activeMajors.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3",
                 )}
               >
                 {activeMajors.map((major, idx) => {
@@ -1187,7 +1183,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                 <h3 id="major-compare-dialog-title" className="text-lg font-extrabold text-[#073A3B]">
                   {pickerMode.kind === "replace"
                     ? `Thay thế ngành "${pickerMode.targetMajorName}" bằng ngành khác`
-                    : `Thêm ngành học vào bàn cân (${selectedIds.length}/${MAX_COMPARE})`}
+                    : `Thêm ngành học vào bàn cân (${selectedIds.length}/${MAX_MAJOR_COMPARE})`}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Tìm kiếm thông minh không dấu theo tên tiếng Việt, tên tiếng Anh hoặc mã ngành 7 chữ số Bộ GD&amp;ĐT

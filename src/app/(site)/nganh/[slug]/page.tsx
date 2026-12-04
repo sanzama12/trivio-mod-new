@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LuCalculator, LuCoins, LuGraduationCap, LuLayers, LuTrendingUp } from "react-icons/lu";
+import { LuCoins, LuGraduationCap, LuLayers, LuTrendingUp } from "react-icons/lu";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, interestService, programService } from "@/services";
 import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
@@ -139,10 +139,10 @@ export default async function MajorPage({ params }: Props) {
                 </div>
               </div>
               <Link
-                href="/diem-cua-toi"
+                href={`/chuong-trinh?majors=${encodeURIComponent(major.id)}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#57D061] px-4 py-2 text-xs font-extrabold text-[#073A3B] shadow-[0_2px_0_#41A336] transition hover:bg-[#96D962] sm:text-sm"
               >
-                <LuCalculator className="size-4" aria-hidden /> Đối chiếu điểm của bạn
+                <LuLayers className="size-4" aria-hidden /> Xem chương trình đào tạo
               </Link>
             </div>
 

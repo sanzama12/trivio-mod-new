@@ -2,465 +2,473 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  LuArrowUpRight,
-  LuBadgeCheck,
-  LuBookOpen,
-  LuChevronRight,
-  LuDatabase,
-  LuGitCompare,
+  LuBookmark,
+  LuClipboardCheck,
+  LuHandHeart,
   LuHeart,
-  LuHistory,
   LuKeyRound,
+  LuLayoutDashboard,
+  LuLink2,
   LuLogOut,
-  LuPencil,
+  LuMessageSquare,
+  LuRefreshCw,
+  LuScale,
   LuSettings,
-  LuShieldCheck,
-  LuSlidersHorizontal,
-  LuSparkles,
   LuUserRound,
 } from "react-icons/lu";
-import { formatDateVi } from "@/lib/format";
-import { ROLE_LABELS } from "@/domain/provinces";
-import { useTrovio } from "@/stores/trovio-store";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toast";
-import type { Combo, MajorGroup, PublicUser, Subject } from "@/domain/types";
+import type { PublicUser } from "@/domain/types";
+import type { ProfileHubPayload, UserPrivacySettings } from "@/domain/profile-hub";
 import { Avatar } from "@/components/ui/avatar";
-import { FieldError, Input, Label } from "@/components/ui/field";
-import { ProfileFields, type ProfileFormValue } from "@/components/account/profile-fields";
-import { LoginMethods } from "@/components/account/login-methods";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { AcademicDossier } from "./academic-dossier";
+import { useToast } from "@/components/ui/toast";
+import { SavedView, type SavedViewSubTab } from "@/components/program/saved-view";
+import { useTrovio } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
+import { ProfileOverviewSection, type ProfileTabKey } from "./profile-overview-section";
+import { ProfilePersonalSection } from "./profile-personal-section";
+import { ProfileAssessmentsSection } from "./profile-assessments-section";
+import { ProfileFavoritesSection } from "./profile-favorites-section";
+import { ProfileComparisonsSection } from "./profile-comparisons-section";
+import { ProfileChoicesSection } from "./profile-choices-section";
+import { ProfileChatHistorySection } from "./profile-chat-history-section";
+import { ProfileDonationsSection } from "./profile-donations-section";
+import {
+  ProfileConnectedSection,
+  ProfilePrivacySection,
+  ProfileSecuritySection,
+} from "./profile-account-sections";
 
-function ResendVerification({ email }: { email: string }) {
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);
-  return <div className="mt-2 rounded-lg bg-white/10 p-3 text-sm"><p>Email chưa xác thực.</p><button type="button" disabled={busy} className="min-h-11 font-semibold underline" onClick={async () => {
-    setBusy(true); setMessage(""); setError(false);
-    try {
-      const res = await fetch("/api/auth/verify-email/resend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok !== true) throw new Error(data.message ?? "Không gửi lại được mã.");
-      setMessage("Đã yêu cầu gửi lại mã.");
-    } catch (e) { setError(true); setMessage(e instanceof Error ? e.message : "Không thể kết nối."); } finally { setBusy(false); }
-  }}>{busy ? "Đang gửi…" : "Gửi lại mã"}</button> · <Link href={`/xac-thuc-email?email=${encodeURIComponent(email)}&next=%2Fho-so`} className="font-semibold underline">Nhập mã xác thực</Link>{message && <p role={error ? "alert" : "status"}>{message}</p>}</div>;
+interface NavItem {
+  key: ProfileTabKey;
+  label: string;
+  icon: typeof LuLayoutDashboard;
+  badge?: number;
 }
 
-const NAV = [
-  { href: "#hoat-dong", label: "Hoạt động", icon: LuHistory },
-  { href: "#tong-quan", label: "Thông tin cơ bản", icon: LuUserRound },
-  { href: "#dieu-kien", label: "Học lực & xét tuyển", icon: LuSlidersHorizontal },
-  { href: "#dang-nhap", label: "Phương thức đăng nhập", icon: LuKeyRound },
-  { href: "#cai-dat", label: "Cài đặt tài khoản", icon: LuSettings },
+const VALID_TABS: readonly ProfileTabKey[] = [
+  "overview",
+  "personal",
+  "assessments",
+  "favorites",
+  "saved",
+  "comparisons",
+  "choices",
+  "chat-history",
+  "donations",
+  "security",
+  "connected",
+  "privacy",
 ];
 
+function isTabKey(value: string | undefined | null): value is ProfileTabKey {
+  return Boolean(value && (VALID_TABS as readonly string[]).includes(value));
+}
+
+function resolveTabRoute(raw: string | undefined | null): { tab: ProfileTabKey; savedSubTab?: SavedViewSubTab } {
+  if (raw === "wishlist") return { tab: "saved", savedSubTab: "wish" };
+  if (raw === "choices") return { tab: "saved", savedSubTab: "choices" };
+  if (raw === "saved") return { tab: "saved", savedSubTab: "saved" };
+  if (isTabKey(raw)) return { tab: raw };
+  return { tab: "overview" };
+}
+
 export interface ProfileClientProps {
-  user: PublicUser;
+  initialUser: PublicUser;
+  initialHub: ProfileHubPayload | null;
   googleConfigured: boolean;
+  initialTab?: string;
   notice?: { linked?: string; error?: string };
-  combos?: Combo[];
-  subjects?: Subject[];
-  groups?: MajorGroup[];
-  majors?: { id: string; name: string; groupId: string }[];
 }
 
 export function ProfileClient({
-  user,
+  initialUser,
+  initialHub,
   googleConfigured,
+  initialTab,
   notice,
-  combos = [],
-  subjects = [],
-  groups = [],
-  majors = [],
 }: ProfileClientProps) {
   const router = useRouter();
   const toast = useToast();
   const store = useTrovio();
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [activeNav, setActiveNav] = useState("#hoat-dong");
-  const [name, setName] = useState(user.name);
-  const [fields, setFields] = useState<ProfileFormValue>({
-    gradYear: user.gradYear,
-    province: user.province,
-    under16: user.under16,
-    parentConsent: user.parentConsent,
+
+  const [user, setUser] = useState<PublicUser>(initialUser);
+  const [hub, setHub] = useState<ProfileHubPayload | null>(initialHub);
+  const [loading, setLoading] = useState(!initialHub);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const initialRoute = resolveTabRoute(initialTab);
+  const [activeTab, setActiveTab] = useState<ProfileTabKey>(() => {
+    if (notice?.linked === "google" || notice?.error) return "connected";
+    return initialRoute.tab;
   });
-  const [formError, setFormError] = useState<string | null>(null);
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [askDiscard, setAskDiscard] = useState(false);
-  const initialFields = { gradYear: user.gradYear, province: user.province, under16: user.under16, parentConsent: user.parentConsent };
-  const dirty = name.trim() !== user.name || JSON.stringify(fields) !== JSON.stringify(initialFields);
-  const discard = () => {
-    setName(user.name);
-    setFields(initialFields);
-    setFormError(null);
-    setNameError(null);
-    setEditing(false);
-    setAskDiscard(false);
-  };
+  const [savedSubTab, setSavedSubTab] = useState<SavedViewSubTab>(initialRoute.savedSubTab ?? "saved");
 
   useEffect(() => {
-    if (editing) return;
-    setName(user.name);
-    setFields({ gradYear: user.gradYear, province: user.province, under16: user.under16, parentConsent: user.parentConsent });
-  }, [editing, user]);
+    if (!initialTab) return;
+    const resolved = resolveTabRoute(initialTab);
+    setActiveTab(resolved.tab);
+    if (resolved.savedSubTab) setSavedSubTab(resolved.savedSubTab);
+  }, [initialTab]);
 
   useEffect(() => {
-    if (notice?.linked === "google") toast("Đã liên kết tài khoản Google", "success");
+    if (notice?.linked === "google") {
+      toast("Đã liên kết tài khoản Google thành công", "success");
+    }
   }, [notice?.linked, toast]);
 
-  // Rời trang khi đang sửa dở → trình duyệt hỏi lại.
+  const refreshHub = useCallback(async () => {
+    setLoadError(null);
+    if (!hub) setLoading(true);
+    try {
+      const res = await fetch("/api/account/profile-hub", { cache: "no-store" });
+      if (res.status === 401) {
+        toast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "warning");
+        router.push("/dang-nhap?next=/ho-so");
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        user?: PublicUser;
+        hub?: ProfileHubPayload;
+        message?: string;
+      } | null;
+      if (!res.ok || !data?.ok || !data.hub) {
+        setLoadError(data?.message ?? "Không tải được dữ liệu hồ sơ cá nhân.");
+        return;
+      }
+      if (data.user) setUser(data.user);
+      setHub(data.hub);
+    } catch {
+      setLoadError("Lỗi kết nối mạng khi tải hồ sơ. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
+    }
+  }, [hub, router, toast]);
+
   useEffect(() => {
-    if (!editing || !dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [editing, dirty]);
+    if (!initialHub) void refreshHub();
+  }, [initialHub, refreshHub]);
 
-  const saveProfile = async () => {
-    setSaving(true);
-    setFormError(null);
-    setNameError(null);
-    const res = await fetch("/api/account", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name.trim(), ...fields }),
-    }).catch(() => null);
-    setSaving(false);
-    if (!res) return setFormError("Không lưu được, thử lại sau.");
-    const data = await res.json().catch(() => null);
-    if (!data?.ok) {
-      const message = typeof data?.message === "string" ? data.message : "Không lưu được hồ sơ.";
-      if (data?.field === "name") setNameError(message);
-      else setFormError(message);
-      return;
+  const selectTab = useCallback((tab: ProfileTabKey) => {
+    const resolved = resolveTabRoute(tab);
+    setActiveTab(resolved.tab);
+    if (resolved.savedSubTab) setSavedSubTab(resolved.savedSubTab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (tab === "overview") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", tab);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
     }
-    setEditing(false);
-    toast("Đã cập nhật hồ sơ", "success");
-    router.refresh();
-  };
+  }, []);
 
-  const deleteAccount = async () => {
-    if (deleting) return;
-    setDeleting(true);
-    const res = await fetch("/api/account", { method: "DELETE" }).catch(() => null);
-    const data = await res?.json().catch(() => null);
-    setDeleting(false);
-    if (!res?.ok || data?.ok === false) {
-      setConfirmDelete(false);
-      return toast(typeof data?.message === "string" ? data.message : "Không xoá được tài khoản, vui lòng thử lại", "warning");
-    }
-    toast("Đã xoá tài khoản và toàn bộ dữ liệu", "info");
-    router.push("/");
-    router.refresh();
-  };
-
-  const logout = async () => {
+  const handleLogout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    toast("Đã đăng xuất tài khoản", "info");
     router.push("/");
     router.refresh();
-  };
+  }, [router, toast]);
 
-  const missing = [
-    user.gradYear == null && "năm tốt nghiệp",
-    !user.province && "tỉnh/thành sinh sống",
-    !(store.preferences?.strongSubjectIds?.length) && "môn học thế mạnh",
-    !(store.preferences?.groupIds?.length || store.profile?.groupIds?.length) && "lĩnh vực yêu thích",
-    !(store.preferences?.academicPerformance || store.profile?.academicPerformance || store.preferences?.estimatedScore || store.profile?.admission) && "học lực / điểm dự kiến",
-    !(store.preferences?.targetRegions?.length || store.profile?.regions?.length) && "địa điểm học tập",
-    !(store.preferences?.budgetMax != null || store.profile?.budgetMax != null) && "mức học phí mong muốn",
-  ].filter((item): item is string => Boolean(item));
+  const handleUpdatePrivacy = useCallback(
+    async (
+      patch: Partial<
+        Pick<
+          UserPrivacySettings,
+          "notificationsEnabled" | "admissionAlertsEnabled" | "aiPersonalizationEnabled"
+        >
+      >,
+    ) => {
+      try {
+        const res = await fetch("/api/account/profile-hub", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "update-privacy", ...patch }),
+        });
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          settings?: UserPrivacySettings;
+          message?: string;
+        } | null;
+        if (!res.ok || !data?.ok || !data.settings) {
+          toast(data?.message ?? "Không cập nhật được cài đặt quyền riêng tư.", "error");
+          return;
+        }
+        setHub((prev) => (prev ? { ...prev, privacy: data.settings! } : prev));
+        toast("Đã cập nhật cài đặt quyền riêng tư", "success");
+      } catch {
+        toast("Lỗi kết nối mạng.", "error");
+      }
+    },
+    [toast],
+  );
 
-  const facts: [string, string][] = [
-    ["Email", user.email],
-    ...(user.role ? [["Vai trò", ROLE_LABELS[user.role]] as [string, string]] : []),
-    ...(user.gradYear != null
-      ? [["Năm tốt nghiệp THPT", String(user.gradYear)] as [string, string]]
-      : []),
-    ...(user.province ? [["Tỉnh/thành", user.province] as [string, string]] : []),
-    ["Ngày tạo", formatDateVi(user.createdAt)],
-    ...(user.lastLoginAt ? [["Đăng nhập gần nhất", formatDateVi(user.lastLoginAt)] as [string, string]] : []),
+  const navGroups: Array<{ title: string; items: NavItem[] }> = [
+    {
+      title: "Tổng quan",
+      items: [
+        { key: "overview", label: "Trang tổng quan", icon: LuLayoutDashboard },
+        { key: "personal", label: "Thông tin cá nhân", icon: LuUserRound },
+      ],
+    },
+    {
+      title: "Hoạt động cá nhân",
+      items: [
+        {
+          key: "assessments",
+          label: "Kết quả trắc nghiệm",
+          icon: LuClipboardCheck,
+          badge: hub?.overview.completedAssessmentsCount,
+        },
+        {
+          key: "favorites",
+          label: "Trường & ngành yêu thích",
+          icon: LuHeart,
+          badge: hub ? hub.overview.savedSchoolsCount + hub.overview.savedMajorsCount : undefined,
+        },
+        {
+          key: "saved",
+          label: "Đã lưu & nguyện vọng",
+          icon: LuBookmark,
+          badge:
+            (store.hydrated ? store.saved.length + store.wishlist.length : 0) +
+            (hub?.overview.choicesCount ?? 0),
+        },
+        {
+          key: "comparisons",
+          label: "So sánh đã lưu",
+          icon: LuScale,
+          badge: hub?.overview.savedComparisonsCount,
+        },
+        {
+          key: "chat-history",
+          label: "Lịch sử tư vấn AI",
+          icon: LuMessageSquare,
+          badge: hub?.overview.chatConversationsCount,
+        },
+        {
+          key: "donations",
+          label: "Lịch sử đóng góp",
+          icon: LuHandHeart,
+          badge: hub?.overview.donationsCount,
+        },
+      ],
+    },
+    {
+      title: "Tài khoản",
+      items: [
+        { key: "security", label: "Mật khẩu & bảo mật", icon: LuKeyRound },
+        { key: "connected", label: "Tài khoản liên kết", icon: LuLink2 },
+        { key: "privacy", label: "Cài đặt & quyền riêng tư", icon: LuSettings },
+      ],
+    },
   ];
 
-  const totalCriteria = 7;
-  const profileCompletion = Math.round(((totalCriteria - missing.length) / totalCriteria) * 100);
-  const activity = [
-    { n: store.saved.length, label: "Chương trình đã lưu", detail: "Xem lại & theo dõi nhanh", href: "/da-luu", icon: LuHeart, accent: "bg-[#57D061] text-[#073A3B]" },
-    { n: store.wishlist.length, label: "Nguyện vọng dự kiến", detail: "Sắp xếp thứ tự ưu tiên", href: "/da-luu", icon: LuBookOpen, accent: "bg-[#FF6531] text-white" },
-    { n: store.compare.length, label: "Đang so sánh", detail: "Đối chiếu điểm chuẩn & học phí", href: "/so-sanh", icon: LuGitCompare, accent: "bg-[#0F4F50] text-white" },
-  ];
+  const allNavItems = navGroups.flatMap((g) => g.items);
 
   return (
-    <div className="mx-auto max-w-6xl">
-      {/* Banner hồ sơ phong cách Dungmori: nền teal rừng sâu #073A3B -> #0F4F50 + nhấn xanh lá #57D061 / lime #96D962 */}
-      <section className="relative overflow-hidden rounded-3xl border-2 border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0B4546] to-[#0F4F50] text-white shadow-[0_6px_0_rgba(7,58,59,0.16)]">
-        <span aria-hidden className="pointer-events-none absolute -top-20 right-10 size-60 rounded-full border-[32px] border-[#96D962]/10" />
-        <span aria-hidden className="pointer-events-none absolute -right-12 -bottom-16 size-48 rounded-full bg-[#57D061]/15 blur-2xl" />
-        <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-          <div className="shrink-0 rounded-2xl border-2 border-[#96D962]/60 bg-white p-1.5 shadow-lg">
-            <Avatar name={user.name} src={user.avatarUrl} className="size-20 rounded-xl text-2xl sm:size-24" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#96D962] uppercase ring-1 ring-white/15">
-              Không gian cá nhân
-            </div>
-            <h1 className="mt-2 truncate text-2xl font-black tracking-tight sm:text-4xl">{user.name}</h1>
-            <p className="mt-1 truncate text-sm text-[#D3EBE6]">{user.email}</p>
-            <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              {!user.verified && <ResendVerification email={user.email} />}
-              {user.verified && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#57D061]/40 bg-[#57D061]/20 px-3 py-1 text-xs font-bold text-[#E8FFD4]">
-                  <LuBadgeCheck className="size-4 text-[#96D962]" aria-hidden /> Email đã xác thực
-                </span>
+    <div className="space-y-5">
+      {/* Thanh tiêu đề tối giản */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">
+          <Link href="/" className="font-normal text-slate-400 transition-colors hover:text-[#073A3B]">
+            TriOVO
+          </Link>
+          <span className="mx-1.5 font-normal text-slate-300">/</span>
+          <span>Hồ sơ cá nhân</span>
+        </h1>
+      </div>
+
+      {/* Thanh chọn mục ngang gọn cho điện thoại / tablet */}
+      <nav aria-label="Menu hồ sơ di động" className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
+        {allNavItems.map((item) => {
+          const active = activeTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => selectTab(item.key)}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors",
+                active
+                  ? "border-[#073A3B] bg-[#073A3B] text-white"
+                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
               )}
-              {user.role && (
-                <span className="rounded-full bg-[#96D962] px-3 py-1 text-xs font-extrabold text-[#073A3B]">
-                  {ROLE_LABELS[user.role]}
-                </span>
-              )}
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-                Hoàn thiện {profileCompletion}%
-              </span>
+            >
+              <item.icon className="size-3.5" aria-hidden />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Bố cục chính: Sidebar trái + Nội dung chính */}
+      <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block">
+          {/* Thẻ người dùng gọn trên đầu Sidebar */}
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200/85 bg-white p-4 shadow-2xs">
+            <Avatar name={user.name} src={user.avatarUrl} className="size-11 shrink-0 rounded-xl text-sm" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-slate-900">{user.name}</p>
+              <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2.5 sm:flex-col sm:items-end lg:flex-row">
-            {!editing && (
+
+          {/* Menu 3 nhóm theo chuẩn trung tâm cá nhân */}
+          <nav
+            aria-label="Menu trung tâm hồ sơ cá nhân"
+            className="space-y-4 rounded-xl border border-slate-200/85 bg-white p-3 shadow-2xs"
+          >
+            {navGroups.map((group) => (
+              <div key={group.title}>
+                <p className="px-2.5 pb-1.5 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                  {group.title}
+                </p>
+                <ul className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = activeTab === item.key;
+                    return (
+                      <li key={item.key}>
+                        <button
+                          type="button"
+                          onClick={() => selectTab(item.key)}
+                          className={cn(
+                            "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-semibold transition-colors",
+                            active
+                              ? "bg-[#EBF5F6] text-[#073A3B]"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                          )}
+                        >
+                          <item.icon
+                            className={cn("size-4 shrink-0", active ? "text-[#0F4F50]" : "text-slate-400")}
+                            aria-hidden
+                          />
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                          {typeof item.badge === "number" && item.badge > 0 && (
+                            <span
+                              className={cn(
+                                "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
+                                active ? "bg-[#073A3B] text-white" : "bg-slate-100 text-slate-600",
+                              )}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+
+            <div className="border-t border-slate-100 pt-2">
               <button
                 type="button"
-                onClick={() => setEditing(true)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#57D061] px-4 py-2.5 text-sm font-extrabold text-[#073A3B] shadow-[0_3px_0_#41A336] transition hover:-translate-y-0.5 hover:bg-[#96D962]"
+                onClick={() => void handleLogout()}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
               >
-                <LuPencil className="size-4" aria-hidden /> Chỉnh sửa hồ sơ
+                <LuLogOut className="size-4 shrink-0" aria-hidden />
+                <span>Đăng xuất</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
-            >
-              <LuLogOut className="size-4" aria-hidden /> Đăng xuất
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <div className="mt-7 grid items-start gap-6 lg:grid-cols-[268px_minmax(0,1fr)]">
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <nav aria-label="Mục hồ sơ" className="overflow-hidden rounded-[22px] border-[1.5px] border-[#CFDFE2] bg-white p-2.5 shadow-[0_4px_0_rgba(7,58,59,0.05)]">
-            {NAV.map((n) => {
-              const active = activeNav === n.href;
-              return (
-                <a
-                  key={n.href}
-                  href={n.href}
-                  onClick={() => setActiveNav(n.href)}
-                  className={cn(
-                    "group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold transition-colors",
-                    active
-                      ? "bg-[#F7FFF0] text-[#073A3B]"
-                      : "text-[#4A6B6E] hover:bg-[#F3F9FA] hover:text-[#073A3B]",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                      active
-                        ? "bg-[#57D061] text-[#073A3B]"
-                        : "bg-[#E9F3F4] text-[#0F4F50] group-hover:bg-[#E8FFD4] group-hover:text-[#287E29]",
-                    )}
-                  >
-                    <n.icon className="size-4" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">{n.label}</span>
-                  <LuChevronRight
-                    className={cn("size-4 transition-transform", active ? "text-[#41A336] translate-x-0.5" : "text-slate-300")}
-                    aria-hidden
-                  />
-                </a>
-              );
-            })}
+            </div>
           </nav>
-
-          <div className="rounded-[22px] border-[1.5px] border-[#CFDFE2] bg-white p-5 shadow-[0_4px_0_rgba(7,58,59,0.05)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-extrabold text-[#073A3B]">Tiến độ hồ sơ</p>
-              <span className="rounded-full bg-[#E8FFD4] px-2.5 py-0.5 text-xs font-extrabold text-[#287E29]">
-                {profileCompletion}%
-              </span>
-            </div>
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#E9F3F4]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#57D061] to-[#96D962] transition-all duration-300"
-                style={{ width: `${profileCompletion}%` }}
-              />
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#4A6B6E]">
-              {missing.length
-                ? `Bổ sung ${missing.slice(0, 2).join(", ")}${missing.length > 2 ? ` và ${missing.length - 2} mục khác` : ""} để gợi ý sát hơn.`
-                : "Hồ sơ đã đầy đủ thông tin để Trovio đối chiếu và gợi ý chuẩn xác."}
-            </p>
-          </div>
-
-          {user.admin && (
-            <Link
-              href="/quan-tri"
-              className="flex items-center justify-between gap-3 rounded-[22px] border-2 border-[#0F4F50] bg-[#073A3B] p-4 text-sm font-extrabold text-white shadow-[0_4px_0_rgba(7,58,59,0.16)] transition hover:-translate-y-0.5 hover:bg-[#0F4F50]"
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-[#96D962] text-[#073A3B]">
-                  <LuDatabase className="size-4" aria-hidden />
-                </span>
-                Mở trang quản trị
-              </span>
-              <LuArrowUpRight className="size-4 text-[#96D962]" aria-hidden />
-            </Link>
-          )}
         </aside>
 
-        <div className="min-w-0 space-y-6">
-          {/* Hoạt động nhanh 3 ô cân đối */}
-          <section id="hoat-dong" className="scroll-mt-24">
-            <div className="grid gap-3.5 sm:grid-cols-3">
-              {activity.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="group flex flex-col justify-between rounded-[20px] border-[1.5px] border-[#CFDFE2] bg-white p-4.5 shadow-[0_3px_0_rgba(7,58,59,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-[#57D061] hover:bg-[#F7FFF0]/60 hover:shadow-[0_10px_24px_rgba(7,58,59,0.08)]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={cn("flex size-10 items-center justify-center rounded-xl", item.accent)}>
-                      <item.icon className="size-4.5" aria-hidden />
-                    </span>
-                    <LuArrowUpRight className="size-4 text-[#67878A] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#073A3B]" aria-hidden />
-                  </div>
-                  <div className="mt-4">
-                    <p className="text-3xl font-black tracking-tight text-[#073A3B] tabular-nums">{store.hydrated ? item.n : "–"}</p>
-                    <p className="mt-1 text-sm font-bold text-[#073A3B]">{item.label}</p>
-                    <p className="text-xs text-[#4A6B6E]">{item.detail}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section id="tong-quan" className="scroll-mt-24 overflow-hidden rounded-[22px] border-[1.5px] border-[#CFDFE2] bg-white shadow-[0_4px_0_rgba(7,58,59,0.05)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9F3F4] bg-[#F7FFF0]/70 px-5 py-4 sm:px-6">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8FFD4] text-[#287E29]">
-                  <LuUserRound className="size-5" aria-hidden />
-                </span>
-                <div>
-                  <h2 className="text-lg font-extrabold tracking-tight text-[#073A3B]">Thông tin cơ bản</h2>
-                  <p className="text-xs text-[#4A6B6E]">Thông tin tài khoản và khu vực ưu tiên của bạn</p>
-                </div>
+        {/* Khu vực nội dung chính */}
+        <main className="min-w-0">
+          {loading ? (
+            <div className="space-y-4">
+              <div className="h-44 animate-pulse rounded-xl bg-white ring-1 ring-slate-200/80" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="h-52 animate-pulse rounded-xl bg-white ring-1 ring-slate-200/80" />
+                <div className="h-52 animate-pulse rounded-xl bg-white ring-1 ring-slate-200/80" />
               </div>
-              {!editing && (
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3.5 py-2 text-xs font-bold text-[#0F4F50] transition hover:border-[#57D061] hover:bg-[#F7FFF0]"
-                >
-                  Chỉnh sửa <LuPencil className="size-3.5" aria-hidden />
-                </button>
+            </div>
+          ) : loadError && !hub ? (
+            <div className="rounded-xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
+              <p className="text-sm font-bold text-rose-700">{loadError}</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Kiểm tra kết nối mạng và thử tải lại dữ liệu hồ sơ của bạn.
+              </p>
+              <button
+                type="button"
+                onClick={() => void refreshHub()}
+                className="mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+              >
+                <LuRefreshCw className="size-4" aria-hidden /> Tải lại hồ sơ
+              </button>
+            </div>
+          ) : hub ? (
+            <>
+              {activeTab === "overview" && (
+                <ProfileOverviewSection user={user} overview={hub.overview} onNavigate={selectTab} />
               )}
-            </div>
-            <div className="p-5 sm:p-6">
-              {editing ? (
-                <div className="space-y-5">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor="pf-name">Họ và tên</Label>
-                      <Input id="pf-name" value={name} onChange={(e) => (setName(e.target.value), setNameError(null))} autoComplete="name" invalid={!!nameError} />
-                      <FieldError>{nameError}</FieldError>
-                    </div>
-                    <div>
-                      <Label htmlFor="pf-email">Email</Label>
-                      <Input id="pf-email" value={user.email} disabled readOnly />
-                      <p className="mt-1 text-xs text-slate-600">Email được dùng chung cho mọi phương thức đăng nhập.</p>
-                    </div>
-                  </div>
-                  <ProfileFields value={fields} onChange={(v) => (setFields(v), setFormError(null))} error={formError} />
-                  <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5">
-                    <Button variant="ghost" size="sm" onClick={() => (dirty ? setAskDiscard(true) : setEditing(false))} disabled={saving}>Huỷ</Button>
-                    <Button size="sm" onClick={saveProfile} disabled={saving || !dirty}>{saving ? "Đang lưu…" : "Lưu thay đổi"}</Button>
-                  </div>
-                  <ConfirmDialog
-                    open={askDiscard}
-                    tone="warning"
-                    title="Chưa lưu thay đổi"
-                    confirmLabel="Lưu thay đổi"
-                    cancelLabel="Huỷ"
-                    secondary={{ label: "Không lưu", onClick: discard }}
-                    onCancel={() => setAskDiscard(false)}
-                    onConfirm={() => (setAskDiscard(false), void saveProfile())}
-                  >
-                    Bạn vừa thay đổi thông tin hồ sơ nhưng chưa lưu lại. Bạn có muốn lưu trước khi thoát?
-                  </ConfirmDialog>
-                </div>
-              ) : (
-                <>
-                  <dl className="grid gap-3 sm:grid-cols-2">
-                    {facts.map(([k, v], index) => (
-                      <div key={k} className="min-w-0 rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 px-4 py-3.5">
-                        <dt className="flex items-center gap-2 text-xs font-bold text-[#4A6B6E]">
-                          <span className={cn("size-2 rounded-full", index % 3 === 0 ? "bg-[#FF6531]" : index % 3 === 1 ? "bg-[#57D061]" : "bg-[#0F4F50]")} aria-hidden /> {k}
-                        </dt>
-                        <dd className="mt-1.5 truncate font-bold text-[#073A3B]">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {missing.length > 0 && (
-                    <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#FFC7A6] bg-[#FFF4EE] p-4 text-sm text-[#073A3B]">
-                      <LuSparkles className="mt-0.5 size-5 shrink-0 text-[#FF6531]" aria-hidden />
-                      <p>Hồ sơ còn thiếu <strong>{missing.join(", ")}</strong>. Bổ sung để Trovio cá nhân hoá gợi ý sát hơn.</p>
-                    </div>
-                  )}
-                  {user.under16 && (
-                    <p className="mt-3 flex items-center gap-2 text-sm text-[#4A6B6E]"><LuShieldCheck className="size-4 text-[#41A336]" aria-hidden /> Đã ghi nhận dưới 16 tuổi{user.parentConsent ? ", có đồng ý của cha mẹ hoặc người giám hộ" : ""}.</p>
-                  )}
-                </>
+              {activeTab === "personal" && (
+                <ProfilePersonalSection user={user} personal={hub.personal} onUpdated={refreshHub} />
               )}
-            </div>
-          </section>
-
-          <AcademicDossier
-            combos={combos}
-            subjects={subjects}
-            groups={groups}
-            majors={majors}
-            userProvince={user.province}
-          />
-
-          <LoginMethods user={user} googleConfigured={googleConfigured} error={notice?.error} />
-
-          <section id="cai-dat" className="scroll-mt-24 rounded-[22px] border-[1.5px] border-danger-200 bg-danger-50/50 p-5 shadow-xs sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="max-w-2xl">
-                <p className="text-xs font-extrabold tracking-wide text-danger-700 uppercase">Vùng nguy hiểm</p>
-                <h2 className="mt-1 text-lg font-extrabold text-[#073A3B]">Xoá tài khoản</h2>
-                <p className="mt-1 max-w-prose text-sm leading-relaxed text-[#4A6B6E]">Xoá vĩnh viễn tài khoản và toàn bộ dữ liệu. Hành động này không thể hoàn tác.</p>
-              </div>
-              <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)} disabled={deleting}>Xoá tài khoản</Button>
-            </div>
-            <ConfirmDialog
-              open={confirmDelete}
-              tone="danger"
-              title="Xoá tài khoản"
-              confirmLabel={deleting ? "Đang xoá…" : "Xác nhận xoá"}
-              onCancel={() => { if (!deleting) setConfirmDelete(false); }}
-              onConfirm={() => void deleteAccount()}
-            >
-              Xoá vĩnh viễn tài khoản {user.email}, hồ sơ, danh sách đã lưu, nguyện vọng và kết quả trắc nghiệm. Không hoàn tác được.
-            </ConfirmDialog>
-          </section>
-        </div>
+              {activeTab === "assessments" && (
+                <ProfileAssessmentsSection assessments={hub.assessments} onRefresh={refreshHub} />
+              )}
+              {activeTab === "favorites" && (
+                <ProfileFavoritesSection
+                  favoriteSchools={hub.favoriteSchools}
+                  favoriteMajors={hub.favoriteMajors}
+                  onRefresh={refreshHub}
+                />
+              )}
+              {activeTab === "comparisons" && (
+                <ProfileComparisonsSection comparisons={hub.savedComparisons} onRefresh={refreshHub} />
+              )}
+              {activeTab === "saved" && (
+                <SavedView
+                  embedded
+                  initialTab={savedSubTab}
+                  choicesCount={hub.choices.length}
+                  choicesSlot={
+                    <ProfileChoicesSection
+                      embedded
+                      choices={hub.choices}
+                      choiceCatalog={hub.choiceCatalog}
+                      defaultYear={user.gradYear ?? new Date().getFullYear()}
+                      onRefresh={refreshHub}
+                    />
+                  }
+                />
+              )}
+              {activeTab === "chat-history" && (
+                <ProfileChatHistorySection
+                  privacy={hub.privacy}
+                  onToggleAiPersonalization={(enabled) =>
+                    handleUpdatePrivacy({ aiPersonalizationEnabled: enabled })
+                  }
+                  onChanged={refreshHub}
+                />
+              )}
+              {activeTab === "donations" && (
+                <ProfileDonationsSection initialDonations={hub.donations} onUpdated={refreshHub} />
+              )}
+              {activeTab === "security" && (
+                <ProfileSecuritySection user={user} onUpdated={refreshHub} onLogout={handleLogout} />
+              )}
+              {activeTab === "connected" && (
+                <ProfileConnectedSection
+                  user={user}
+                  googleConfigured={googleConfigured}
+                  oauthErrorCode={notice?.error}
+                  onUpdated={refreshHub}
+                  onGoToSecurity={() => selectTab("security")}
+                />
+              )}
+              {activeTab === "privacy" && (
+                <ProfilePrivacySection
+                  user={user}
+                  privacy={hub.privacy}
+                  onUpdatePrivacy={handleUpdatePrivacy}
+                  onLogout={handleLogout}
+                />
+              )}
+            </>
+          ) : null}
+        </main>
       </div>
     </div>
   );

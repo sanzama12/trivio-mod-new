@@ -3,7 +3,7 @@
 /** Hộp thoại xác nhận (UI Patterns · Section 2): "Xác nhận xoá" (đỏ) và "Chưa lưu thay đổi" (cam, 3 nút). */
 import { buttonClass } from "@/components/ui/button";
 import { useRef, type ReactNode } from "react";
-import { LuCircleAlert, LuTrash2 } from "react-icons/lu";
+import { LuX } from "react-icons/lu";
 import { useModal } from "./use-modal";
 import { cn } from "@/lib/cn";
 
@@ -32,34 +32,45 @@ export function ConfirmDialog({
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, open, onCancel);
   if (!open) return null;
-  const Icon = tone === "danger" ? LuTrash2 : LuCircleAlert;
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <button type="button" tabIndex={-1} aria-label="Đóng" className="absolute inset-0 bg-slate-900/50" onClick={onCancel} />
-      <div ref={ref} role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-body" className="relative w-full max-w-[440px] rounded-2xl border border-slate-200 bg-white p-6 shadow-elevated">
-        <div className="flex gap-4">
-          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", tone === "danger" ? "bg-danger-50 text-danger-600" : "bg-accent-50 text-accent-800")} aria-hidden>
-            <Icon className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <h2 id="cf-title" className="text-lg font-semibold text-slate-900">
-              {title}
-            </h2>
-            <div id="cf-body" className="mt-1.5 text-sm text-slate-600">
-              {children}
-            </div>
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6">
+      <button type="button" tabIndex={-1} aria-label="Đóng" className="absolute inset-0 bg-slate-950/55 backdrop-blur-xs" onClick={onCancel} />
+      <div
+        ref={ref}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="cf-title"
+        aria-describedby="cf-body"
+        className="relative w-full max-w-[520px] rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_24px_64px_rgba(7,58,59,0.22)] sm:p-7"
+      >
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label="Đóng hộp thoại"
+          className="absolute top-4 right-4 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+        >
+          <LuX className="size-5" aria-hidden />
+        </button>
+
+        <div className="pr-8">
+          <h2 id="cf-title" className="text-xl font-extrabold tracking-tight text-slate-900">
+            {title}
+          </h2>
+          <div id="cf-body" className="mt-2 text-[15px] leading-relaxed text-slate-600">
+            {children}
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+
+        <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5">
           {secondary && (
-            <button type="button" onClick={secondary.onClick} className={buttonClass({ variant: "secondary" })}>
+            <button type="button" onClick={secondary.onClick} className={cn(buttonClass({ variant: "secondary" }), "min-h-11 px-5 font-bold")}>
               {secondary.label}
             </button>
           )}
-          <button type="button" onClick={onCancel} className={buttonClass({ variant: "secondary" })}>
+          <button type="button" onClick={onCancel} className={cn(buttonClass({ variant: "secondary" }), "min-h-11 px-5 font-bold")}>
             {cancelLabel}
           </button>
-          <button type="button" data-autofocus onClick={onConfirm} className={buttonClass({ variant: tone === "danger" ? "danger" : "primary" })}>
+          <button type="button" data-autofocus onClick={onConfirm} className={cn(buttonClass({ variant: tone === "danger" ? "danger" : "primary" }), "min-h-11 px-5 font-bold")}>
             {confirmLabel}
           </button>
         </div>

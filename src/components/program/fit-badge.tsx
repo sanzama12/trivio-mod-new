@@ -32,8 +32,3 @@ export function FitGapBadge({ reason }: { reason: "no-score" | "few-years" }) {
     </span>
   );
 }
-
-export function CompetitionBadge({ level }: { level: "Cao" | "Trung bình" | "Thấp" }) {
-  const t = level === "Cao" ? "danger" : level === "Trung bình" ? "warning" : "success";
-  return <Badge tone={t}>Cạnh tranh {level.toLowerCase()}</Badge>;
-}

@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/track";
 import { useModal } from "@/components/ui/use-modal";
+import { useTrovio } from "@/stores/trovio-store";
 
 interface ActiveShare {
   id: string;
@@ -20,10 +21,11 @@ interface ActiveShare {
 /** Hộp thoại tạo / thu hồi link chỉ xem cho phụ huynh. */
 export function ShareDialog({ onClose, plainText }: { onClose: () => void; plainText: string }) {
   const toast = useToast();
+  const { profile } = useTrovio();
   const [share, setShare] = useState<ActiveShare | null | undefined>(undefined);
   const [days, setDays] = useState<7 | 30>(7);
   const [showNotes, setShowNotes] = useState(false);
-  const [showScore, setShowScore] = useState(true);
+  const [showScore, setShowScore] = useState(Boolean(profile));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -150,7 +152,9 @@ export function ShareDialog({ onClose, plainText }: { onClose: () => void; plain
               </div>
             </fieldset>
             <div className="space-y-2">
-              <Checkbox label="Hiện điểm của tôi và mức An toàn / Vừa sức / Thử sức" checked={showScore} onChange={(e) => setShowScore(e.target.checked)} />
+              {profile && (
+                <Checkbox label="Hiện điểm của tôi và mức An toàn / Vừa sức / Thử sức" checked={showScore} onChange={(e) => setShowScore(e.target.checked)} />
+              )}
               <Checkbox label="Hiện ghi chú riêng của từng nguyện vọng" checked={showNotes} onChange={(e) => setShowNotes(e.target.checked)} />
             </div>
             <p className="text-xs text-slate-600">Link không hiện email của bạn. Tạo link mới sẽ tự thu hồi link cũ.</p>

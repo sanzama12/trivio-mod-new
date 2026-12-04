@@ -10,6 +10,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Goal, RecommendationPreferences, RiasecResult, StoredProfile, UserData, WishlistItem } from "@/domain/types";
+import type { FavoriteEntityRecord } from "@/domain/profile-hub";
 import { sanitizeRiasecResult } from "@/services/riasec.service";
 import { track, trackUsage } from "@/lib/track";
 import { useToast } from "@/components/ui/toast";
@@ -17,6 +18,8 @@ import { useToast } from "@/components/ui/toast";
 export type { Goal, StoredProfile, WishlistItem } from "@/domain/types";
 
 export const MAX_COMPARE = 4;
+export const MAX_SCHOOL_COMPARE = 3;
+export const MAX_MAJOR_COMPARE = 3;
 const STORAGE_KEY = "trovio:v1";
 const INTENT_KEY = "trovio:intent";
 
@@ -52,6 +55,8 @@ export interface SavedMajorComparison {
 interface State {
   saved: string[];
   wishlist: WishlistItem[];
+  favoriteSchools: FavoriteEntityRecord[];
+  favoriteMajors: FavoriteEntityRecord[];
   compare: string[];
   schoolCompare: string[];
   savedSchoolComparisons: SavedSchoolComparison[];
@@ -69,6 +74,8 @@ interface State {
 const initialState: State = {
   saved: [],
   wishlist: [],
+  favoriteSchools: [],
+  favoriteMajors: [],
   compare: [],
   schoolCompare: [],
   savedSchoolComparisons: [],
@@ -119,6 +126,8 @@ interface Store extends Omit<State, "owner"> {
   setRecommendationPreferences: (preferences: RecommendationPreferences) => void;
   isInterestedMajor: (id: string) => boolean;
   toggleInterestedMajor: (id: string) => boolean;
+  isFavoriteSchool: (id: string) => boolean;
+  toggleFavoriteSchool: (id: string) => boolean;
   resetAll: () => void;
   setPendingIntent: (intent: PendingIntent | null) => void;
 }
@@ -147,9 +156,19 @@ function load(): State {
       owner: s.owner ?? null,
       saved: Array.isArray(s.saved) ? s.saved : [],
       wishlist: Array.isArray(s.wishlist) ? s.wishlist : [],
+      favoriteSchools: Array.isArray(s.favoriteSchools)
+        ? s.favoriteSchools.filter(
+            (x): x is FavoriteEntityRecord => !!x && typeof x === "object" && typeof x.id === "string" && typeof x.savedAt === "string",
+          )
+        : [],
+      favoriteMajors: Array.isArray(s.favoriteMajors)
+        ? s.favoriteMajors.filter(
+            (x): x is FavoriteEntityRecord => !!x && typeof x === "object" && typeof x.id === "string" && typeof x.savedAt === "string",
+          )
+        : [],
       compare: Array.isArray(s.compare) ? s.compare : [],
       schoolCompare: Array.isArray(s.schoolCompare)
-        ? [...new Set(s.schoolCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_COMPARE)
+        ? [...new Set(s.schoolCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_SCHOOL_COMPARE)
         : [],
       savedSchoolComparisons: Array.isArray(s.savedSchoolComparisons)
         ? s.savedSchoolComparisons.filter(
@@ -162,7 +181,7 @@ function load(): State {
           ).slice(0, 12)
         : [],
       majorCompare: Array.isArray(s.majorCompare)
-        ? [...new Set(s.majorCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_COMPARE)
+        ? [...new Set(s.majorCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_MAJOR_COMPARE)
         : [],
       savedMajorComparisons: Array.isArray(s.savedMajorComparisons)
         ? s.savedMajorComparisons
@@ -184,9 +203,25 @@ function load(): State {
   }
 }
 
-const syncedPart = (s: State) => ({ saved: s.saved, wishlist: s.wishlist, profile: s.profile, riasec: s.riasec, goal: s.goal, preferences: s.preferences });
+const syncedPart = (s: State) => ({
+  saved: s.saved,
+  wishlist: s.wishlist,
+  favoriteSchools: s.favoriteSchools,
+  favoriteMajors: s.favoriteMajors,
+  profile: s.profile,
+  riasec: s.riasec,
+  goal: s.goal,
+  preferences: s.preferences,
+});
 const hasGuestData = (s: State) =>
-  s.saved.length > 0 || s.wishlist.length > 0 || !!s.profile || !!s.riasec || !!s.goal || !!s.preferences;
+  s.saved.length > 0 ||
+  s.wishlist.length > 0 ||
+  s.favoriteSchools.length > 0 ||
+  s.favoriteMajors.length > 0 ||
+  !!s.profile ||
+  !!s.riasec ||
+  !!s.goal ||
+  !!s.preferences;
 
 function takeIntent(): PendingIntent | null {
   try {
@@ -320,7 +355,16 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         inflight.current = null;
         syncedFor.current = uid;
         serverVersion.current = data.updatedAt;
-        acknowledged.current = JSON.stringify({ saved: data.saved, wishlist: data.wishlist, profile: data.profile, riasec: sanitizeRiasecResult(data.riasec), goal: data.goal ?? null, preferences: data.preferences ?? null });
+        acknowledged.current = JSON.stringify({
+          saved: data.saved,
+          wishlist: data.wishlist,
+          favoriteSchools: data.favoriteSchools ?? [],
+          favoriteMajors: data.favoriteMajors ?? [],
+          profile: data.profile,
+          riasec: sanitizeRiasecResult(data.riasec),
+          goal: data.goal ?? null,
+          preferences: data.preferences ?? null,
+        });
         conflict.current = false;
         update((s) => ({
           ...initialState,
@@ -331,6 +375,8 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           savedMajorComparisons: s.savedMajorComparisons,
           saved: data.saved,
           wishlist: data.wishlist,
+          favoriteSchools: data.favoriteSchools ?? [],
+          favoriteMajors: data.favoriteMajors ?? [],
           profile: data.profile,
           riasec: sanitizeRiasecResult(data.riasec),
           goal: data.goal ?? null,
@@ -358,7 +404,7 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     setSync(conflict.current ? "error" : "syncing");
     const timer = setTimeout(() => void pushPending(), 600);
     return () => clearTimeout(timer);
-  }, [uid, state.saved, state.wishlist, state.profile, state.riasec, state.goal, state.preferences, state.owner, pushPending]);
+  }, [uid, state.saved, state.wishlist, state.favoriteSchools, state.favoriteMajors, state.profile, state.riasec, state.goal, state.preferences, state.owner, pushPending]);
 
   useEffect(() => {
     const retry = () => void pushPending();
@@ -377,6 +423,8 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     () => ({
       saved: state.saved,
       wishlist: state.wishlist,
+      favoriteSchools: state.favoriteSchools,
+      favoriteMajors: state.favoriteMajors,
       compare: state.compare,
       schoolCompare: state.schoolCompare,
       savedSchoolComparisons: state.savedSchoolComparisons,
@@ -450,10 +498,10 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           update((s) => ({ ...s, schoolCompare: s.schoolCompare.filter((x) => x !== id) }));
           return "removed";
         }
-        if (state.schoolCompare.length >= MAX_COMPARE) return "full";
+        if (state.schoolCompare.length >= MAX_SCHOOL_COMPARE) return "full";
         update((s) => ({
           ...s,
-          schoolCompare: s.schoolCompare.includes(id) ? s.schoolCompare : [...s.schoolCompare, id].slice(0, MAX_COMPARE),
+          schoolCompare: s.schoolCompare.includes(id) ? s.schoolCompare : [...s.schoolCompare, id].slice(0, MAX_SCHOOL_COMPARE),
         }));
         return "added";
       },
@@ -484,24 +532,36 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         });
       },
       setSchoolCompare: (ids) => {
-        const clean = [...new Set(ids.filter((x) => typeof x === "string" && x.trim().length > 0))].slice(0, MAX_COMPARE);
+        const clean = [...new Set(ids.filter((x) => typeof x === "string" && x.trim().length > 0))].slice(0, MAX_SCHOOL_COMPARE);
         update((s) => ({ ...s, schoolCompare: clean }));
       },
       clearSchoolCompare: () => update((s) => ({ ...s, schoolCompare: [] })),
       saveSchoolComparison: (ids, labels) => {
-        const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_COMPARE);
+        const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_SCHOOL_COMPARE);
         if (clean.length < 2) return false;
         const key = clean.join("|");
         const entry: SavedSchoolComparison = {
           key,
           ids: clean,
-          labels: labels.slice(0, MAX_COMPARE),
+          labels: labels.slice(0, MAX_SCHOOL_COMPARE),
           savedAt: new Date().toISOString(),
         };
         update((s) => ({
           ...s,
           savedSchoolComparisons: [entry, ...s.savedSchoolComparisons.filter((x) => x.key !== key)].slice(0, 12),
         }));
+        if (user) {
+          void fetch("/api/account/profile-hub", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "save-comparison",
+              kind: "school",
+              name: entry.labels.join(" vs ").slice(0, 120) || "So sánh trường",
+              itemIds: clean,
+            }),
+          }).catch(() => undefined);
+        }
         return true;
       },
       deleteSavedSchoolComparison: (key) =>
@@ -515,10 +575,10 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           update((s) => ({ ...s, majorCompare: s.majorCompare.filter((x) => x !== id) }));
           return "removed";
         }
-        if (state.majorCompare.length >= MAX_COMPARE) return "full";
+        if (state.majorCompare.length >= MAX_MAJOR_COMPARE) return "full";
         update((s) => ({
           ...s,
-          majorCompare: s.majorCompare.includes(id) ? s.majorCompare : [...s.majorCompare, id].slice(0, MAX_COMPARE),
+          majorCompare: s.majorCompare.includes(id) ? s.majorCompare : [...s.majorCompare, id].slice(0, MAX_MAJOR_COMPARE),
         }));
         return "added";
       },
@@ -549,24 +609,36 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         });
       },
       setMajorCompare: (ids) => {
-        const clean = [...new Set(ids.filter((x) => typeof x === "string" && x.trim().length > 0))].slice(0, MAX_COMPARE);
+        const clean = [...new Set(ids.filter((x) => typeof x === "string" && x.trim().length > 0))].slice(0, MAX_MAJOR_COMPARE);
         update((s) => ({ ...s, majorCompare: clean }));
       },
       clearMajorCompare: () => update((s) => ({ ...s, majorCompare: [] })),
       saveMajorComparison: (ids, labels) => {
-        const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_COMPARE);
+        const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_MAJOR_COMPARE);
         if (clean.length < 2) return false;
         const key = clean.join("|");
         const entry: SavedMajorComparison = {
           key,
           ids: clean,
-          labels: labels.slice(0, MAX_COMPARE),
+          labels: labels.slice(0, MAX_MAJOR_COMPARE),
           savedAt: new Date().toISOString(),
         };
         update((s) => ({
           ...s,
           savedMajorComparisons: [entry, ...s.savedMajorComparisons.filter((x) => x.key !== key)].slice(0, 12),
         }));
+        if (user) {
+          void fetch("/api/account/profile-hub", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "save-comparison",
+              kind: "major",
+              name: entry.labels.join(" vs ").slice(0, 120) || "So sánh ngành",
+              itemIds: clean,
+            }),
+          }).catch(() => undefined);
+        }
         return true;
       },
       deleteSavedMajorComparison: (key) =>
@@ -578,23 +650,50 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       setRiasec: (result) => update((s) => ({ ...s, riasec: sanitizeRiasecResult(result) })),
       setGoal: (goal) => update((s) => ({ ...s, goal })),
       setRecommendationPreferences: (preferences) => update((s) => ({ ...s, preferences })),
-      isInterestedMajor: (id) => state.preferences?.interestMajorIds.includes(id) ?? false,
-      toggleInterestedMajor: (id) => {
-        const current = state.preferences?.interestMajorIds ?? [];
-        const added = !current.includes(id);
-        if (added) trackUsage("major_save", id);
+      isFavoriteSchool: (id) =>
+        state.favoriteSchools.some((f) => f.id === id) || state.saved.includes(`school:${id}`),
+      toggleFavoriteSchool: (id) => {
+        const exists = state.favoriteSchools.some((f) => f.id === id) || state.saved.includes(`school:${id}`);
+        const added = !exists;
+        if (added) trackUsage("school_save", id);
+        const now = new Date().toISOString();
         update((s) => ({
           ...s,
-          preferences: {
-            ...s.preferences,
-            groupIds: s.preferences?.groupIds ?? s.profile?.groupIds ?? [],
-            strongSubjectIds: s.preferences?.strongSubjectIds ?? [],
-            useSavedBehavior: s.preferences?.useSavedBehavior ?? false,
-            ...(s.preferences?.interestIds?.length ? { interestIds: s.preferences.interestIds } : {}),
-            interestMajorIds: added ? [id, ...current].slice(0, 20) : current.filter((item) => item !== id),
-            updatedAt: new Date().toISOString(),
-          },
+          saved: s.saved.filter((x) => x !== `school:${id}`),
+          favoriteSchools: added
+            ? [{ id, savedAt: now }, ...s.favoriteSchools.filter((f) => f.id !== id)].slice(0, 100)
+            : s.favoriteSchools.filter((f) => f.id !== id),
         }));
+        return added;
+      },
+      isInterestedMajor: (id) =>
+        state.favoriteMajors.some((f) => f.id === id) || (state.preferences?.interestMajorIds.includes(id) ?? false),
+      toggleInterestedMajor: (id) => {
+        const exists = state.favoriteMajors.some((f) => f.id === id) || (state.preferences?.interestMajorIds.includes(id) ?? false);
+        const added = !exists;
+        if (added) trackUsage("major_save", id);
+        const now = new Date().toISOString();
+        update((s) => {
+          const current = s.preferences?.interestMajorIds ?? [];
+          const nextMajors = added
+            ? [{ id, savedAt: now }, ...s.favoriteMajors.filter((f) => f.id !== id)].slice(0, 100)
+            : s.favoriteMajors.filter((f) => f.id !== id);
+          return {
+            ...s,
+            favoriteMajors: nextMajors,
+            preferences: {
+              ...s.preferences,
+              groupIds: s.preferences?.groupIds ?? s.profile?.groupIds ?? [],
+              strongSubjectIds: s.preferences?.strongSubjectIds ?? [],
+              useSavedBehavior: s.preferences?.useSavedBehavior ?? false,
+              ...(s.preferences?.interestIds?.length ? { interestIds: s.preferences.interestIds } : {}),
+              interestMajorIds: added
+                ? [id, ...current.filter((item) => item !== id)].slice(0, 20)
+                : current.filter((item) => item !== id),
+              updatedAt: now,
+            },
+          };
+        });
         return added;
       },
       resetAll: () => update(() => initialState),

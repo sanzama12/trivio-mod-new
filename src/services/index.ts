@@ -37,3 +37,4 @@ export { buildUniversityComparisonReport, COMPARISON_ENGINE_VERSION } from "./sc
 export { majorComparisonService, sanitizeMajorCompareIds, invalidateMajorComparisonCache } from "./major-comparison.service";
 export { majorComparisonAiService, buildDeterministicMajorFallbackInsight } from "./major-comparison-ai.service";
 export { buildMajorComparisonReport, MAJOR_COMPARISON_ENGINE_VERSION } from "./major-comparison.engine";
+export { profileHubService } from "./profile-hub.service";

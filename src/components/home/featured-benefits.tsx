@@ -2,15 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  LuArrowUpRight,
-  LuChartNoAxesCombined,
-  LuCompass,
-  LuGraduationCap,
-  LuLayers,
-  LuSchool,
-  LuSparkles,
-} from "react-icons/lu";
+import { LuArrowUpRight } from "react-icons/lu";
 import { cn } from "@/lib/cn";
 import styles from "./featured-benefits.module.css";
 
@@ -18,27 +10,24 @@ const BRANCH_BENEFITS = [
   {
     id: "riasec",
     side: "left" as const,
-    icon: LuCompass,
     tag: "NHÁNH 01",
     title: "Hiểu sở thích nghề nghiệp",
-    description: "Làm trắc nghiệm RIASEC 60 câu để khám phá nhóm ngành phù hợp với tính cách của bạn.",
+    description: "Làm trắc nghiệm Holland Mini-IP 30 câu để khám phá nghề nghiệp và ngành học tương đồng với sở thích của bạn.",
     href: "/trac-nghiem",
     action: "Làm trắc nghiệm",
   },
   {
-    id: "score",
+    id: "trends",
     side: "left" as const,
-    icon: LuChartNoAxesCombined,
     tag: "NHÁNH 02",
-    title: "Đối chiếu điểm của bạn",
-    description: "Nhập điểm THPT, học bạ, ĐGNL và quy đổi chứng chỉ ngoại ngữ theo từng phương thức.",
-    href: "/diem-cua-toi",
-    action: "Nhập điểm hồ sơ",
+    title: "Xu hướng điểm chuẩn",
+    description: "Theo dõi biến động điểm chuẩn nhiều năm theo từng trường, ngành và phương thức xét tuyển.",
+    href: "/xu-huong-diem-chuan",
+    action: "Xem xu hướng",
   },
   {
     id: "schools",
     side: "left" as const,
-    icon: LuSchool,
     tag: "NHÁNH 03",
     title: "Tra cứu trường đại học",
     description: "Xem thông tin tổng quan, cơ sở đào tạo, học phí và ngưỡng điểm chuẩn nhiều năm.",
@@ -48,7 +37,6 @@ const BRANCH_BENEFITS = [
   {
     id: "majors",
     side: "right" as const,
-    icon: LuGraduationCap,
     tag: "NHÁNH 04",
     title: "Khám phá & lọc ngành học",
     description: "Lọc nhanh ngành đào tạo theo điểm chuẩn, tổ hợp môn, khu vực và mức học phí.",
@@ -58,7 +46,6 @@ const BRANCH_BENEFITS = [
   {
     id: "compare",
     side: "right" as const,
-    icon: LuLayers,
     tag: "NHÁNH 05",
     title: "So sánh trường & ngành",
     description: "Đặt cạnh nhau tối đa 4 lựa chọn để đối chiếu học phí, chỉ tiêu và xu hướng điểm.",
@@ -68,7 +55,6 @@ const BRANCH_BENEFITS = [
   {
     id: "assistant",
     side: "right" as const,
-    icon: LuSparkles,
     tag: "NHÁNH 06",
     title: "Trợ lý AI tư vấn 24/7",
     description: "Hỏi đáp nhanh về quy chế tuyển sinh, chọn tổ hợp, gợi ý ngành và giải đáp thắc mắc.",
@@ -405,7 +391,6 @@ function BenefitCard({
   active: boolean;
   onHoverChange: (hover: boolean) => void;
 }) {
-  const Icon = benefit.icon;
   return (
     <article
       className={cn(styles.card, active && styles.cardActive)}
@@ -415,9 +400,6 @@ function BenefitCard({
       onBlur={() => onHoverChange(false)}
     >
       <div className={styles.cardTop}>
-        <span className={styles.icon}>
-          <Icon aria-hidden />
-        </span>
         <span className={styles.tag}>{benefit.tag}</span>
       </div>
       <h3>{benefit.title}</h3>

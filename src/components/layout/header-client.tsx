@@ -10,15 +10,40 @@
  * để HTML ban đầu không bao giờ tràn ngang).
  */
 import Link from "next/link";
-import { CareerMenu } from "./career-menu";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LuBookmark, LuBuilding2, LuChevronDown, LuDatabase, LuGraduationCap, LuHandHeart, LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
+import {
+  LuBrain,
+  LuBuilding2,
+  LuChevronDown,
+  LuCompass,
+  LuDatabase,
+  LuGraduationCap,
+  LuLogOut,
+  LuMenu,
+  LuUser,
+  LuX,
+} from "react-icons/lu";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { Logo } from "./logo";
+
+const QUIZ_ITEMS = [
+  {
+    href: "/trac-nghiem",
+    label: "Holland RIASEC (30 câu)",
+    desc: "Sở thích nghề nghiệp · O*NET® Mini-IP & gợi ý ngành",
+    icon: LuCompass,
+  },
+  {
+    href: "/trac-nghiem/big-five",
+    label: "Big Five OCEAN (50 câu)",
+    desc: "Khám phá 5 chiều tính cách · IPIP-BFM-50",
+    icon: LuBrain,
+  },
+] as const;
 
 const COMPARE_ITEMS = [
   {
@@ -36,10 +61,9 @@ const COMPARE_ITEMS = [
 ] as const;
 
 const NAV = [
-  { href: "/diem-cua-toi", label: "Nhập điểm", match: ["/diem-cua-toi"] },
   { href: "/truong", label: "Tìm trường", match: ["/truong"] },
   { href: "/nganh", label: "Tìm ngành", match: ["/nganh"] },
-  { href: "/trac-nghiem", label: "Trắc nghiệm", match: ["/trac-nghiem", "/dinh-huong-nghe-nghiep"] },
+  { href: "/trac-nghiem", label: "Trắc nghiệm", match: ["/trac-nghiem"] },
   { href: "/so-sanh", label: "So sánh", match: ["/so-sanh"] },
   { href: "/gioi-thieu", label: "Giới thiệu", match: ["/gioi-thieu"] },
   { href: "/lien-he", label: "Liên hệ", match: ["/lien-he"] },
@@ -59,11 +83,14 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [mobileQuizOpen, setMobileQuizOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
   /** null = chưa đo (trước khi JS chạy) → dùng breakpoint CSS. */
   const [mode, setMode] = useState<Mode | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const quizRef = useRef<HTMLDivElement>(null);
   const compareRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
@@ -74,6 +101,8 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   useEffect(() => {
     setOpen(false);
     setMenu(false);
+    setQuizOpen(false);
+    setMobileQuizOpen(false);
     setCompareOpen(false);
     setMobileCompareOpen(false);
   }, [pathname]);
@@ -81,11 +110,13 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false);
+      if (quizRef.current && !quizRef.current.contains(e.target as Node)) setQuizOpen(false);
       if (compareRef.current && !compareRef.current.contains(e.target as Node)) setCompareOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenu(false);
+        setQuizOpen(false);
         setCompareOpen(false);
       }
     };
@@ -166,12 +197,68 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
             <nav aria-label="Điều hướng chính" className={cn("items-center whitespace-nowrap", navVisible, navText, navGap)}>
               {NAV.map((n) =>
                 n.href === "/trac-nghiem" ? (
-                  <CareerMenu key={n.href} active={isActive(n.match)} />
+                  <div key={n.href} ref={quizRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuizOpen((v) => !v);
+                        setCompareOpen(false);
+                      }}
+                      aria-expanded={quizOpen}
+                      aria-haspopup="menu"
+                      aria-current={isActive(n.match) ? "page" : undefined}
+                      data-tour="nav-quiz"
+                      className={cn(
+                        "relative inline-flex cursor-pointer items-center gap-1 py-2 transition-colors",
+                        isActive(n.match) || quizOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                      )}
+                    >
+                      <span>{n.label}</span>
+                      <LuChevronDown className={cn("size-3.5 transition-transform duration-200", quizOpen && "rotate-180")} aria-hidden />
+                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                    </button>
+
+                    {quizOpen && (
+                      <div
+                        role="menu"
+                        aria-label="Chọn bài trắc nghiệm"
+                        className="absolute left-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
+                      >
+                        {QUIZ_ITEMS.map((item) => {
+                          const Icon = item.icon;
+                          const itemActive = pathname === item.href;
+                          return (
+                            <Link
+                              key={item.href}
+                              role="menuitem"
+                              href={item.href}
+                              onClick={() => setQuizOpen(false)}
+                              className={cn(
+                                "flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]",
+                                itemActive && "bg-[#F4FFF4]",
+                              )}
+                            >
+                              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50]">
+                                <Icon className="size-4" aria-hidden />
+                              </span>
+                              <span className="min-w-0 flex-1 whitespace-normal">
+                                <span className="block text-sm font-bold text-[#073A3B]">{item.label}</span>
+                                <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 ) : n.href === "/so-sanh" ? (
                   <div key={n.href} ref={compareRef} className="relative">
                     <button
                       type="button"
-                      onClick={() => setCompareOpen((v) => !v)}
+                      onClick={() => {
+                        setCompareOpen((v) => !v);
+                        setQuizOpen(false);
+                      }}
                       aria-expanded={compareOpen}
                       aria-haspopup="menu"
                       aria-current={isActive(n.match) ? "page" : undefined}
@@ -219,7 +306,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     key={n.href}
                     href={n.href}
                     aria-current={isActive(n.match) ? "page" : undefined}
-                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : n.href === "/diem-cua-toi" ? "nav-score" : undefined}
+                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : undefined}
                     className={cn(
                       "relative py-2 transition-colors",
                       isActive(n.match) ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
@@ -256,12 +343,6 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     <p className="truncate px-4 pb-2 text-xs text-slate-600">{user.email}</p>
                     <Link role="menuitem" href="/ho-so" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
                       <LuUser className="size-4" aria-hidden /> Hồ sơ cá nhân
-                    </Link>
-                    <Link role="menuitem" href="/da-luu" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
-                      <LuBookmark className="size-4" aria-hidden /> Đã lưu & nguyện vọng
-                    </Link>
-                    <Link role="menuitem" href="/ung-ho/lich-su" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
-                      <LuHandHeart className="size-4" aria-hidden /> Lịch sử đóng góp
                     </Link>
                     {user.admin ? (
                       <Link role="menuitem" href="/quan-tri" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
@@ -303,7 +384,42 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
             <div className="container-page grid gap-1 py-2 sm:grid-cols-2">
               {NAV.map((n) =>
                 n.href === "/trac-nghiem" ? (
-                  <CareerMenu key={n.href} active={isActive(n.match)} mobile onNavigate={() => setOpen(false)} />
+                  <div key={n.href} className="sm:col-span-2">
+                    <button
+                      type="button"
+                      aria-expanded={mobileQuizOpen}
+                      data-tour="nav-quiz"
+                      onClick={() => setMobileQuizOpen((v) => !v)}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-base",
+                        isActive(n.match) ? "bg-primary-50 font-semibold text-primary-700" : "text-slate-700 hover:bg-slate-50",
+                      )}
+                    >
+                      <span>{n.label}</span>
+                      <LuChevronDown className={cn("size-4 transition-transform duration-200", mobileQuizOpen && "rotate-180")} aria-hidden />
+                    </button>
+                    {mobileQuizOpen && (
+                      <div className="mt-1 ml-3 grid gap-1 border-l-2 border-primary-100 pl-3 sm:grid-cols-2">
+                        {QUIZ_ITEMS.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => {
+                                setMobileQuizOpen(false);
+                                setOpen(false);
+                              }}
+                              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-primary-50 hover:text-primary-700"
+                            >
+                              <Icon className="size-4 text-primary-600" aria-hidden />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 ) : n.href === "/so-sanh" ? (
                   <div key={n.href} className="sm:col-span-2">
                     <button
@@ -345,7 +461,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     key={n.href}
                     href={n.href}
                     aria-current={isActive(n.match) ? "page" : undefined}
-                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : n.href === "/diem-cua-toi" ? "nav-score" : undefined}
+                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : undefined}
                     className={cn("rounded-lg px-3 py-3 text-base", isActive(n.match) ? "bg-primary-50 font-semibold text-primary-700" : "text-slate-700 hover:bg-slate-50")}
                   >
                     {n.label}

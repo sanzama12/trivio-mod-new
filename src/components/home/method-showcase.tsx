@@ -133,10 +133,10 @@ export function MethodShowcase() {
         <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-[#E8F1F2] pt-2.5 text-xs">
           <span className="font-medium text-[#5B787A]">Bấm từng mức để xem gợi ý</span>
           <Link
-            href="/diem-cua-toi"
+            href="/chuong-trinh"
             className="inline-flex items-center gap-1 font-bold text-[#287E29] transition-colors hover:text-[#073A3B] hover:underline"
           >
-            Thử đối chiếu điểm <LuArrowRight className="size-3.5" aria-hidden />
+            Tra cứu điểm chuẩn <LuArrowRight className="size-3.5" aria-hidden />
           </Link>
         </div>
       </div>

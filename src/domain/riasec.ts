@@ -1,8 +1,18 @@
 import type { RiasecResult, RiasecType } from "./types";
-export const RIASEC_ORDER: RiasecType[] = ["R","I","A","S","E","C"];
 
-/** Relative interest index weighted by the major's ordered RIASEC tags. */
-export function matchMajor(result: Pick<RiasecResult, "percents"> | null | undefined, major: { riasec: RiasecType[] }): number {
+export const RIASEC_ORDER: readonly RiasecType[] = ["R", "I", "A", "S", "E", "C"] as const;
+
+/**
+ * Legacy helper retained only for non-quiz multi-criteria program scoring
+ * (`recommendation.service.ts` / `major-recommendation.service.ts`) where
+ * general program-level MCDA preferences combine score, budget, and broad major tags.
+ * Official Holland RIASEC quiz career/major recommendations NEVER use this function;
+ * they use Pearson Correlation against O*NET 31.0 occupations + verified major mappings.
+ */
+export function matchMajor(
+  result: Pick<RiasecResult, "percents"> | null | undefined,
+  major: { riasec: RiasecType[] },
+): number {
   if (!result || !major.riasec.length) return 50;
   const types = [...new Set(major.riasec)].filter((type) => RIASEC_ORDER.includes(type)).slice(0, 3);
   if (!types.length) return 50;
@@ -15,35 +25,51 @@ export function matchMajor(result: Pick<RiasecResult, "percents"> | null | undef
   });
   return Math.round(total / weights);
 }
-export const RIASEC_INFO: Record<RiasecType, { label: string; name: string; desc: string }> = {
+
+export const RIASEC_INFO: Record<
+  RiasecType,
+  { label: string; shortLabel: string; englishName: string; name: string; desc: string }
+> = {
   R: {
-    label: "Thực tế",
-    name: "Thực tế (Realistic)",
-    desc: "Hứng thú thực hành kỹ thuật, cơ khí – điện tử, xây dựng, nông sinh và vận hành thiết bị thực tế.",
+    label: "Kỹ thuật & Thực hành",
+    shortLabel: "Thực tế",
+    englishName: "Realistic",
+    name: "Kỹ thuật & Thực hành (Realistic)",
+    desc: "Thích làm việc trực tiếp với công cụ, máy móc, thiết bị, kỹ thuật, vật liệu hoặc hoạt động thực địa ngoài trời.",
   },
   I: {
-    label: "Nghiên cứu",
-    name: "Nghiên cứu (Investigative)",
-    desc: "Hứng thú tìm tòi bản chất khoa học, lập trình, phân tích dữ liệu, y sinh và giải quyết bài toán logic.",
+    label: "Nghiên cứu & Phân tích",
+    shortLabel: "Nghiên cứu",
+    englishName: "Investigative",
+    name: "Nghiên cứu & Phân tích (Investigative)",
+    desc: "Thích quan sát, tìm hiểu bản chất khoa học, thí nghiệm, phân tích dữ liệu và giải quyết vấn đề bằng tư duy logic.",
   },
   A: {
-    label: "Nghệ thuật",
-    name: "Nghệ thuật (Artistic)",
-    desc: "Hứng thú thiết kế mỹ thuật, kiến trúc, truyền thông đa phương tiện, ngôn ngữ và sáng tạo nội dung.",
+    label: "Nghệ thuật & Sáng tạo",
+    shortLabel: "Nghệ thuật",
+    englishName: "Artistic",
+    name: "Nghệ thuật & Sáng tạo (Artistic)",
+    desc: "Thích sáng tạo ý tưởng độc đáo, thiết kế thẩm mỹ, viết lách, âm nhạc, biểu diễn và làm việc trong môi trường linh hoạt.",
   },
   S: {
-    label: "Xã hội",
-    name: "Xã hội (Social)",
-    desc: "Hứng thú giảng dạy sư phạm, chăm sóc y tế, tâm lý học, công tác xã hội và phát triển con người.",
+    label: "Xã hội & Hỗ trợ",
+    shortLabel: "Xã hội",
+    englishName: "Social",
+    name: "Xã hội & Hỗ trợ con người (Social)",
+    desc: "Thích giảng dạy, tư vấn, lắng nghe, chăm sóc sức khỏe, hỗ trợ cộng đồng và đồng hành phát triển con người.",
   },
   E: {
-    label: "Lãnh đạo",
-    name: "Lãnh đạo (Enterprising)",
-    desc: "Hứng thú quản trị kinh doanh, marketing, thương mại, luật pháp, đàm phán và dẫn dắt dự án.",
+    label: "Kinh doanh & Lãnh đạo",
+    shortLabel: "Kinh doanh",
+    englishName: "Enterprising",
+    name: "Kinh doanh & Lãnh đạo (Enterprising)",
+    desc: "Thích khởi xướng dự án, thuyết phục, đàm phán, tiếp thị, quản trị đội nhóm và dẫn dắt mục tiêu kinh doanh.",
   },
   C: {
-    label: "Nghiệp vụ",
-    name: "Nghiệp vụ (Conventional)",
-    desc: "Hứng thú kế toán – kiểm toán, tài chính – ngân hàng, hệ thống thông tin và quản lý quy trình chuẩn xác.",
+    label: "Tổ chức & Nghiệp vụ",
+    shortLabel: "Nghiệp vụ",
+    englishName: "Conventional",
+    name: "Tổ chức & Nghiệp vụ (Conventional)",
+    desc: "Thích làm việc có quy trình rõ ràng, tổ chức thông tin, quản lý số liệu, sổ sách, kế toán và đảm bảo độ chính xác.",
   },
 };

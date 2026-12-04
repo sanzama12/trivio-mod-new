@@ -5,22 +5,12 @@ import type { ComponentType, ReactNode } from "react";
 import {
   LuArrowRight,
   LuBadgeCheck,
-  LuBrainCircuit,
   LuCheck,
   LuChevronDown,
-  LuCompass,
   LuEye,
   LuFileCheck2,
-  LuGraduationCap,
   LuHeartHandshake,
-  LuListChecks,
   LuLockKeyhole,
-  LuScale,
-  LuSearch,
-  LuShieldAlert,
-  LuSparkles,
-  LuTarget,
-  LuUsers,
 } from "react-icons/lu";
 import { AboutBannerCenter, Reveal } from "@/components/about/about-banner-center";
 import { AboutTimeline } from "@/components/about/about-timeline";
@@ -37,7 +27,6 @@ export const metadata: Metadata = {
     "học phí các trường đại học",
     "trắc nghiệm hướng nghiệp Holland RIASEC",
     "so sánh trường đại học và ngành học",
-    "cách tính điểm xét tuyển THPT",
   ],
   alternates: { canonical: "/gioi-thieu" },
   openGraph: {
@@ -52,32 +41,24 @@ export const metadata: Metadata = {
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
 const foundations: Array<{
-  icon: Icon;
   accentBar: string;
-  badgeTone: string;
   title: string;
   description: ReactNode;
 }> = [
   {
-    icon: LuTarget,
     accentBar: "bg-[#0F4F50]",
-    badgeTone: "border-[#CBE2E0] bg-[#EAF5F4] text-[#0F4F50]",
     title: "Tầm nhìn",
     description:
       "Mọi học sinh Việt Nam — dù ở thành phố hay vùng xa — đều có quyền tiếp cận dữ liệu tuyển sinh rõ nguồn, dễ đối chiếu và không bị dẫn dắt bởi tin đồn.",
   },
   {
-    icon: LuSparkles,
     accentBar: "bg-[#287E29]",
-    badgeTone: "border-[#CCE6CD] bg-[#EEF8EE] text-[#1F6A23]",
     title: "Sứ mệnh",
     description:
       "Tổ chức lại thông tin trường, ngành, tổ hợp, học phí và quy chế xét tuyển thành một hành trình liền mạch giúp sĩ tử tự tin quyết định tương lai.",
   },
   {
-    icon: LuGraduationCap,
     accentBar: "bg-[#1B6B5A]",
-    badgeTone: "border-[#C7E4DC] bg-[#EBF6F2] text-[#16594B]",
     title: "Giá trị cốt lõi",
     description: (
       <ul className="space-y-2 text-left">
@@ -104,14 +85,12 @@ const foundations: Array<{
 
 const psychologyInsights: Array<{
   step: string;
-  icon: Icon;
   title: string;
   pain: string;
   solution: string;
 }> = [
   {
     step: "01",
-    icon: LuScale,
     title: "Quá tải nhận thức & nhiễu thang điểm",
     pain: "Học sinh dễ bị choáng ngợp khi so lẫn điểm thi THPT (thang 30), học bạ, ĐGNL ĐHQG-HN (150) và ĐGNL ĐHQG-HCM (1200).",
     solution:
@@ -119,15 +98,13 @@ const psychologyInsights: Array<{
   },
   {
     step: "02",
-    icon: LuBrainCircuit,
     title: "Hiệu ứng đám đông & bẫy hồ sơ phẳng",
     pain: "Nhiều bạn chọn ngành theo xu hướng hoặc làm trắc nghiệm cho điểm các nhóm ngang nhau nhưng vẫn bị ép ra kết luận cứng nhắc.",
     solution:
-      "Bộ trắc nghiệm Holland RIASEC 60 câu, Big Five và Năng lực chọn trường phát hiện hồ sơ phẳng, công khai trọng số đối chiếu trực tiếp với ngành đào tạo thực tế.",
+      "Bài trắc nghiệm hướng nghiệp Holland RIASEC (O*NET Mini-IP 30 câu) phát hiện hồ sơ phẳng, đối chiếu Pearson với 923 nghề nghiệp O*NET 31.0 và liên kết sang ngành đào tạo Việt Nam đã xác minh.",
   },
   {
     step: "03",
-    icon: LuShieldAlert,
     title: "Tâm lý sợ trượt & đặt ngược nguyện vọng",
     pain: "Do sợ rớt đại học, nhiều thí sinh đẩy ngành điểm thấp lên NV1 và vô tình bỏ lỡ ngành mơ ước dù hệ thống xét từ NV1 xuống theo mong muốn thật.",
     solution:
@@ -135,7 +112,6 @@ const psychologyInsights: Array<{
   },
   {
     step: "04",
-    icon: LuUsers,
     title: "Khoảng cách trao đổi với phụ huynh",
     pain: "Học sinh thường ngại đưa mật khẩu tài khoản cho gia đình nhưng vẫn cần người thân góp ý cho lựa chọn quan trọng.",
     solution:
@@ -144,9 +120,7 @@ const psychologyInsights: Array<{
 ];
 
 const products: Array<{
-  icon: Icon;
   tag: string;
-  badgeClass: string;
   tagClass: string;
   title: string;
   description: string;
@@ -154,9 +128,7 @@ const products: Array<{
   label: string;
 }> = [
   {
-    icon: LuSearch,
     tag: "Dữ liệu thực",
-    badgeClass: "border-[#CBE2E0] bg-[#EAF5F4] text-[#0F4F50]",
     tagClass: "bg-[#EAF5F4] text-[#0F4F50]",
     title: "Tra cứu và so sánh trường · ngành",
     description:
@@ -165,31 +137,25 @@ const products: Array<{
     label: "Khám phá chương trình",
   },
   {
-    icon: LuScale,
-    tag: "Chuẩn quy chế",
-    badgeClass: "border-[#CCE6CD] bg-[#EEF8EE] text-[#1F6A23]",
+    tag: "Dữ liệu nhiều năm",
     tagClass: "bg-[#EEF8EE] text-[#1F6A23]",
-    title: "Tính & đối chiếu điểm xét tuyển",
+    title: "Xu hướng điểm chuẩn nhiều năm",
     description:
-      "Tính điểm thi THPT, học bạ, ĐGNL, quy đổi chứng chỉ ngoại ngữ hợp lệ và cộng điểm ưu tiên giảm dần theo đúng ngưỡng quy chế Bộ GD&ĐT.",
-    href: "/diem-cua-toi",
-    label: "Nhập điểm của tôi",
+      "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (THPT, học bạ, ĐGNL) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
+    href: "/xu-huong-diem-chuan",
+    label: "Xem xu hướng điểm chuẩn",
   },
   {
-    icon: LuCompass,
     tag: "Đa chiều",
-    badgeClass: "border-[#C7E4DC] bg-[#EBF6F2] text-[#16594B]",
     tagClass: "bg-[#EBF6F2] text-[#16594B]",
     title: "Trắc nghiệm sở thích & chọn trường",
     description:
-      "Kết hợp Holland RIASEC 60 câu, tính cách học tập Big Five (Mini-IPIP) và khung năng lực chọn trường O*NET® đối chiếu trực tiếp vào 153 trường đại học.",
+      "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET Mini-IP 30 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
     href: "/trac-nghiem",
     label: "Làm bài trắc nghiệm",
   },
   {
-    icon: LuListChecks,
     tag: "Chiến lược NV",
-    badgeClass: "border-[#E9D9BE] bg-[#FDF6EA] text-[#8F5314]",
     tagClass: "bg-[#FDF6EA] text-[#8F5314]",
     title: "Kế hoạch & ma trận nguyện vọng",
     description:
@@ -253,7 +219,7 @@ const aboutFaqs = [
   {
     question: "Các công cụ trên Trovio có mất phí hay bắt buộc đăng nhập không?",
     answer:
-      "Toàn bộ công cụ cốt lõi gồm tra cứu trường, ngành, tính điểm xét tuyển, bộ trắc nghiệm định hướng và so sánh trường/ngành đều mở miễn phí và có thể sử dụng ngay không cần đăng nhập.",
+      "Toàn bộ công cụ cốt lõi gồm tra cứu trường, ngành, bộ trắc nghiệm định hướng và so sánh trường/ngành đều mở miễn phí và có thể sử dụng ngay không cần đăng nhập.",
   },
   {
     question: "Trovio tách bạch dữ liệu giữa các phương thức xét tuyển như thế nào?",
@@ -377,12 +343,6 @@ export default function AboutPage() {
               Danh mục mã ngành học
             </Link>
             <Link
-              href="/diem-cua-toi"
-              className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
-            >
-              Tính điểm xét tuyển THPT &amp; học bạ
-            </Link>
-            <Link
               href="/trac-nghiem"
               className="rounded-full border border-[#CBE2E0] bg-white px-3.5 py-1.5 text-[#0F4F50] transition hover:border-[#68BF70] hover:bg-[#EEF8EE]"
             >
@@ -397,16 +357,13 @@ export default function AboutPage() {
           </nav>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {foundations.map(({ icon: Icon, accentBar, badgeTone, title, description }) => (
+            {foundations.map(({ accentBar, title, description }) => (
               <article
                 key={title}
                 className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#D4E4E6] bg-white p-7 shadow-[0_10px_28px_-16px_rgba(7,58,59,0.1)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8CC992] hover:shadow-[0_18px_36px_-16px_rgba(7,58,59,0.14)]"
               >
                 <span aria-hidden className={`absolute inset-x-7 top-0 h-1 rounded-b-full ${accentBar}`} />
-                <div className={`flex size-13 items-center justify-center rounded-2xl border ${badgeTone}`}>
-                  <Icon className="size-6" aria-hidden />
-                </div>
-                <h3 className="mt-5 text-xl font-extrabold tracking-[-0.015em] text-[#073A3B]">{title}</h3>
+                <h3 className="text-xl font-extrabold tracking-[-0.015em] text-[#073A3B]">{title}</h3>
                 <div className="mt-3 text-sm leading-7 text-[#456365]">{description}</div>
               </article>
             ))}
@@ -424,20 +381,15 @@ export default function AboutPage() {
           />
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {psychologyInsights.map(({ step, icon: Icon, title, pain, solution }) => (
+            {psychologyInsights.map(({ step, title, pain, solution }) => (
               <article
                 key={title}
                 className="flex flex-col justify-between rounded-[24px] border border-[#D2E3E5] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(7,58,59,0.1)] transition-all duration-300 hover:border-[#8CC992] sm:p-7"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[#CBE2E0] bg-[#EAF5F4] text-[#0F4F50]">
-                        <Icon className="size-5" aria-hidden />
-                      </span>
-                      <h3 className="text-lg leading-snug font-extrabold text-[#073A3B]">{title}</h3>
-                    </div>
-                    <span className="font-mono text-xs font-extrabold text-[#7B999B] tabular-nums">{step}</span>
+                    <h3 className="text-lg leading-snug font-extrabold text-[#073A3B]">{title}</h3>
+                    <span className="shrink-0 text-xs font-extrabold tracking-wider text-[#7B999B] tabular-nums">{step}</span>
                   </div>
 
                   <p className="mt-4 text-sm leading-relaxed text-[#537173]">
@@ -482,22 +434,17 @@ export default function AboutPage() {
             />
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">
-              {products.map(({ icon: Icon, tag, badgeClass, tagClass, title, description, href, label }) => (
+              {products.map(({ tag, tagClass, title, description, href, label }) => (
                 <article
                   key={title}
                   className="group flex flex-col justify-between rounded-[24px] border border-[#D4E4E6] bg-white p-6 shadow-[0_10px_28px_-16px_rgba(7,58,59,0.09)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8CC992] hover:shadow-[0_18px_36px_-16px_rgba(7,58,59,0.14)] sm:p-7"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className={`flex size-12 items-center justify-center rounded-2xl border ${badgeClass}`}>
-                        <Icon className="size-6" aria-hidden />
-                      </span>
-                      <span className={`rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${tagClass}`}>
-                        {tag}
-                      </span>
-                    </div>
+                    <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${tagClass}`}>
+                      {tag}
+                    </span>
 
-                    <h3 className="mt-5 text-xl font-extrabold tracking-[-0.015em] text-[#073A3B]">{title}</h3>
+                    <h3 className="mt-4 text-xl font-extrabold tracking-[-0.015em] text-[#073A3B]">{title}</h3>
                     <p className="mt-2.5 text-sm leading-7 text-[#486668]">{description}</p>
                   </div>
 

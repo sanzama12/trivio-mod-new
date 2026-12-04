@@ -28,7 +28,7 @@ import {
   type TuitionRange,
 } from "@/services/program.filters";
 import { resolveMajorEnglishName, scoreMajorSearchMatch } from "@/lib/major-compare-utils";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { GroupIcon } from "@/components/ui/group-icon";
 import { cn } from "@/lib/cn";
@@ -126,7 +126,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
     const res = toggleMajorCompare(major.id);
     if (res === "added") toast(`Đã thêm ${major.name} vào bảng so sánh ngành`, "success");
     else if (res === "removed") toast(`Đã bỏ ${major.name} khỏi danh sách so sánh`, "info");
-    else if (res === "full") toast(`Đã chọn tối đa ${MAX_COMPARE} ngành để so sánh.`, "warning");
+    else if (res === "full") toast(`Đã chọn tối đa ${MAX_MAJOR_COMPARE} ngành để so sánh.`, "warning");
   };
 
   const formatComboSubjects = useCallback(

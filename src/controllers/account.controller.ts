@@ -6,7 +6,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authService, shareService, type ProfilePatch } from "@/services";
 import { userDataService } from "@/services/user-data.service";
 import { appOrigin, attachSession, clearSession, requireUser } from "@/lib/auth";
-import { jsonBody } from "@/lib/http";
+import { clientIp, jsonBody, tooMany } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 const serializeShare = (req: Request, share: Awaited<ReturnType<typeof shareService.getActive>>) =>
   share
@@ -44,11 +45,26 @@ export class AccountController {
     return NextResponse.json(result, { status: result.ok ? 200 : 400 });
   }
 
-  static async deleteAccount(): Promise<Response> {
+  static async deleteAccount(req?: Request): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
-    const deleted = await authService.deleteAccount(user.id);
-    if (!deleted) return NextResponse.json({ ok: false, message: "Không tìm thấy tài khoản để xoá." }, { status: 404 });
+    if (req) {
+      const wait = await rateLimit(`acct-del:${user.id}:${clientIp(req)}`, 5, 900);
+      if (wait) return tooMany(wait);
+    }
+    let verification: { currentPassword?: string; confirmEmail?: string } | undefined;
+    if (req && req.headers.get("content-type")?.includes("application/json")) {
+      const parsed = await jsonBody<{ currentPassword?: unknown; confirmEmail?: unknown }>(req, 4 * 1024);
+      if (parsed.error) return parsed.error;
+      verification = {
+        currentPassword: typeof parsed.body?.currentPassword === "string" ? parsed.body.currentPassword : undefined,
+        confirmEmail: typeof parsed.body?.confirmEmail === "string" ? parsed.body.confirmEmail : undefined,
+      };
+    } else if (req) {
+      verification = {};
+    }
+    const result = await authService.deleteAccount(user.id, verification);
+    if (!result.ok) return NextResponse.json(result, { status: 400 });
     return clearSession(NextResponse.json({ ok: true }));
   }
 
@@ -86,16 +102,28 @@ export class AccountController {
     return NextResponse.json({ ok: true, data, added });
   }
 
-  static async unlinkGoogle(): Promise<Response> {
+  static async unlinkGoogle(req?: Request): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
-    const result = await authService.unlinkGoogle(user.id);
+    if (req) {
+      const wait = await rateLimit(`acct-unlink-google:${user.id}:${clientIp(req)}`, 8, 900);
+      if (wait) return tooMany(wait);
+    }
+    let currentPassword: string | undefined;
+    if (req && req.headers.get("content-type")?.includes("application/json")) {
+      const parsed = await jsonBody<{ currentPassword?: unknown }>(req, 4 * 1024);
+      if (parsed.error) return parsed.error;
+      currentPassword = typeof parsed.body?.currentPassword === "string" ? parsed.body.currentPassword : "";
+    }
+    const result = await authService.unlinkGoogle(user.id, currentPassword);
     return NextResponse.json(result, { status: result.ok ? 200 : 400 });
   }
 
   static async setPassword(req: Request): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
+    const wait = await rateLimit(`acct-pw:${user.id}:${clientIp(req)}`, 8, 900);
+    if (wait) return tooMany(wait);
     const parsed = await jsonBody(req, 8 * 1024);
     if (parsed.error) return parsed.error;
     const body = parsed.body ?? {};

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LuArrowUpRight, LuHeart, LuScale } from "react-icons/lu";
 import type { MajorListItem } from "@/services/catalog.service";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { GroupIcon } from "@/components/ui/group-icon";
@@ -26,7 +26,7 @@ export function MajorCard({ item }: { item: MajorListItem }) {
     const result = toggleMajorCompare(major.id);
     if (result === "added") toast(`Đã thêm ${major.name} vào bảng so sánh ngành`, "success");
     else if (result === "removed") toast(`Đã bỏ ${major.name} khỏi so sánh ngành`, "info");
-    else if (result === "full") toast(`Đã chọn tối đa ${MAX_COMPARE} ngành để so sánh.`, "warning");
+    else if (result === "full") toast(`Đã chọn tối đa ${MAX_MAJOR_COMPARE} ngành để so sánh.`, "warning");
   };
 
   return (

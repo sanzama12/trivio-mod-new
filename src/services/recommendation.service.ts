@@ -295,7 +295,7 @@ export const recommendationService = {
         interest = matchMajor(input.riasec, major);
         const shared = major.riasec.filter((t) => input.riasec!.code.includes(t));
         interestDetail = `Mã của bạn ${input.riasec.code.join("-")} · ngành cần ${major.riasec.join("-")} → chung ${shared.length}/3 nhóm chính${shared.length ? ` (${riasecLabels(shared)})` : ""}.`;
-        if (interest >= 60 && shared.length) reasons.unshift(`Hợp sở thích ${riasecLabels(shared)} (${interest}% phù hợp)`);
+        if (interest >= 60 && shared.length) reasons.unshift(`Trùng nhóm sở thích nổi trội ${riasecLabels(shared)}`);
       }
 
       // --- Ngành quan tâm & vị trí

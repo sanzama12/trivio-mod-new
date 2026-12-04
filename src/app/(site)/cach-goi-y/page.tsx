@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuDatabase, LuFileText, LuFilter, LuListChecks, LuReceipt, LuScale, LuTriangleAlert } from "react-icons/lu";
+import { LuFilter, LuListChecks, LuScale, LuTriangleAlert } from "react-icons/lu";
 import { ADMISSION_METHODS, METHOD_KEYS, PRIORITY_REDUCTION_THRESHOLD } from "@/services";
 import { buttonClass } from "@/components/ui/button";
 import { Card, SectionHeading } from "@/components/ui/card";
@@ -9,9 +9,9 @@ import { Breadcrumb } from "@/components/ui/misc";
 export const metadata: Metadata = { title: "Cách Trovio gợi ý & nguồn dữ liệu" };
 
 const sources = [
-  { icon: LuFileText, title: "Đề án tuyển sinh từ trường", desc: "Thông tin chỉ tiêu, tổ hợp, mã ngành và điều kiện xét tuyển lấy từ văn bản đề án công bố hằng năm." },
-  { icon: LuReceipt, title: "Thông báo học phí chính thức", desc: "Biểu phí được cập nhật từ cổng thông tin và website chính thức của từng trường." },
-  { icon: LuDatabase, title: "Điểm chuẩn theo phương thức", desc: "Điểm chuẩn 3 năm của phương thức điểm thi THPT và năm gần nhất của học bạ, ĐGNL — so sánh đúng thang điểm với điểm của bạn." },
+  { title: "Đề án tuyển sinh từ trường", desc: "Thông tin chỉ tiêu, tổ hợp, mã ngành và điều kiện xét tuyển lấy từ văn bản đề án công bố hằng năm." },
+  { title: "Thông báo học phí chính thức", desc: "Biểu phí được cập nhật từ cổng thông tin và website chính thức của từng trường." },
+  { title: "Điểm chuẩn theo phương thức", desc: "Điểm chuẩn 3 năm của phương thức điểm thi THPT và năm gần nhất của học bạ, ĐGNL — so sánh đúng thang điểm với điểm của bạn." },
 ];
 
 const steps = [
@@ -46,10 +46,7 @@ export default function HowItWorksPage() {
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {sources.map((s) => (
               <Card key={s.title} className="p-6">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
-                  <s.icon className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-4 font-bold">{s.title}</h3>
+                <h3 className="font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{s.desc}</p>
               </Card>
             ))}
@@ -119,7 +116,7 @@ export default function HowItWorksPage() {
               ["45%", "Sở thích", "Độ khớp giữa mã RIASEC của bạn và mã Holland của ngành."],
               ["35%", "Khả năng trúng tuyển", "Vừa sức được ưu tiên nhất, rồi An toàn, sau đó Thử sức — theo đúng phương thức bạn nhập."],
               ["10%", "Vị trí", "Trường cùng miền với tỉnh/thành trong hồ sơ của bạn."],
-              ["10%", "Nhóm ngành", "Thuộc nhóm ngành bạn chọn ở bước nhập điểm."],
+              ["10%", "Nhóm ngành", "Thuộc nhóm ngành bạn quan tâm trong hồ sơ."],
             ].map(([w, t, d]) => (
               <Card key={t} className="p-5">
                 <p className="text-2xl font-extrabold text-primary-600">{w}</p>

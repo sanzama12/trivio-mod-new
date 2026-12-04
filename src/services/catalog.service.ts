@@ -193,9 +193,9 @@ export const catalogService = {
     return repositories.schools.findBySlug(slug);
   },
 
-  /** So sánh từ 2 đến 4 trường đại học chi tiết. */
+  /** So sánh từ 2 đến 3 trường đại học chi tiết. */
   async compareSchools(schoolIds: string[]): Promise<SchoolCompareItem[]> {
-    const safeIds = schoolIds.slice(0, 4);
+    const safeIds = schoolIds.slice(0, 3);
     if (safeIds.length === 0) return [];
 
     const [allSchools, allMajors] = await Promise.all([
@@ -353,9 +353,9 @@ export const catalogService = {
     return result;
   },
 
-  /** So sánh từ 2 đến 4 ngành học chi tiết. */
+  /** So sánh từ 2 đến 3 ngành học chi tiết. */
   async compareMajors(majorIds: string[]): Promise<MajorCompareItem[]> {
-    const safeIds = majorIds.slice(0, 4);
+    const safeIds = majorIds.slice(0, 3);
     if (safeIds.length === 0) return [];
 
     const [allMajors, allGroups, allSchools] = await Promise.all([

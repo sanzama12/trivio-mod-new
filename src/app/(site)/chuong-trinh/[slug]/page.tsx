@@ -9,14 +9,11 @@ import { formatMonthVi, formatScore, formatTuition, hasTuitionData } from "@/lib
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Breadcrumb, StatTile } from "@/components/ui/misc";
-import { CompetitionBadge } from "@/components/program/fit-badge";
 import { FitPanel } from "@/components/program/fit-panel";
 import { CompareButton, SaveButton, WishlistButton } from "@/components/program/program-actions";
-import { CutoffHistory } from "@/components/program/cutoff-history";
 import { YearDataTable } from "@/components/program/year-data-table";
 import { CutoffTrend } from "@/components/program/cutoff-trend";
 import { SchoolLogo } from "@/components/school/school-logo";
-import { QaSection } from "@/components/program/qa-section";
 import { FinanceBlock } from "@/components/program/finance-block";
 import { verifiedStatus } from "@/services/verification";
 import { dataEvidenceFor, resolvedSourceUrl } from "@/services/data-trust.service";
@@ -33,7 +30,6 @@ const sections = [
   { id: "tong-quan", label: "Tổng quan" },
   { id: "tuyen-sinh", label: "Tuyển sinh" },
   { id: "hoc-phi", label: "Học phí" },
-  { id: "hoi-sinh-vien", label: "Hỏi sinh viên" },
 ];
 
 export default async function ProgramDetailPage({ params }: Props) {
@@ -90,7 +86,6 @@ export default async function ProgramDetailPage({ params }: Props) {
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Badge tone="slate">Cập nhật: {formatMonthVi(program.updatedAt)}</Badge>
-              <CompetitionBadge level={program.competition} />
             </div>
           </div>
         </div>
@@ -147,12 +142,6 @@ export default async function ProgramDetailPage({ params }: Props) {
           <Card id="tuyen-sinh" className="p-6">
             <YearDataTable rows={yearRows} />
             <CutoffTrend cutoffs={program.cutoffs} />
-            {program.cutoffs.length > 0 && (
-              <div className="mb-6 border-b border-slate-200 pb-6">
-                <h3 className="mb-3 font-semibold text-slate-900">Điểm chuẩn 3 năm gần nhất</h3>
-                <CutoffHistory cutoffs={program.cutoffs} />
-              </div>
-            )}
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Tuyển sinh</h2>
               <span className="text-sm text-slate-600">{program.methods.length} phương thức</span>
@@ -195,9 +184,6 @@ export default async function ProgramDetailPage({ params }: Props) {
             )}
             <FinanceBlock school={school} />
           </Card>
-
-
-          <QaSection programId={program.id} schoolName={school.shortName} />
         </div>
 
         <aside className="contents lg:order-2 lg:block lg:space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Hành động">

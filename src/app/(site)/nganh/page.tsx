@@ -102,26 +102,17 @@ export default async function MajorsPage({ searchParams }: Props) {
       : []),
   ];
 
-  const seoSections = [
-    {
-      id: "cach-tra-cuu-nganh-hoc",
-      heading: "Cách tra cứu ngành học và mã ngành đại học hiệu quả",
-      paragraphs: [
-        "Trên hệ thống tìm ngành của Trovio, bạn có thể nhập trực tiếp tên ngành (ví dụ: Công nghệ thông tin, Marketing, Y khoa) hoặc mã ngành theo quy định của Bộ GD&ĐT để thu hẹp danh mục nhanh chóng.",
-        "Bộ lọc nhanh ngay trên thanh tìm kiếm hỗ trợ kết hợp đồng thời Nhóm ngành, Khu vực trường đào tạo, Tổ hợp xét tuyển (A00, A01, D01, B00…) và mức Học phí tham khảo theo năm.",
-      ],
-    },
-    {
-      id: "chon-nganh-hay-chon-truong",
-      heading: "Nên chọn ngành trước hay chọn trường trước?",
-      paragraphs: [
-        "Nếu bạn đã có định hướng nghề nghiệp rõ ràng (hoặc vừa hoàn thành trắc nghiệm sở thích Holland RIASEC), việc tìm ngành trước sẽ giúp bạn nhìn thấy toàn cảnh các trường đang đào tạo cùng một ngành, từ đó so sánh điểm chuẩn, học phí và chương trình đào tạo khách quan hơn.",
-        "Ngược lại, nếu bạn ưu tiên vị trí địa lý hoặc môi trường học tập của một trường cụ thể, bạn có thể chuyển sang mục Tìm trường hoặc Đối chiếu chương trình để cân bằng cả hai tiêu chí.",
-      ],
-    },
-  ];
-
   const seoFaqs = [
+    {
+      question: "Làm thế nào để tra cứu ngành học và mã ngành đại học hiệu quả?",
+      answer:
+        "Bạn có thể nhập trực tiếp tên ngành (ví dụ: Công nghệ thông tin, Marketing, Y khoa) hoặc mã ngành theo quy định của Bộ GD&ĐT vào ô tìm kiếm. Thanh lọc nhanh hỗ trợ kết hợp đồng thời Nhóm ngành, Khu vực trường đào tạo, Tổ hợp xét tuyển (A00, A01, D01, B00…) và mức Học phí tham khảo theo năm.",
+    },
+    {
+      question: "Nên chọn ngành trước hay chọn trường trước?",
+      answer:
+        "Nếu đã có định hướng nghề nghiệp rõ ràng (hoặc vừa hoàn thành trắc nghiệm Holland RIASEC), chọn ngành trước giúp bạn nhìn toàn cảnh các trường đang đào tạo cùng một ngành để so sánh điểm chuẩn và học phí khách quan hơn. Ngược lại, nếu ưu tiên vị trí địa lý hoặc môi trường của một trường cụ thể, bạn có thể chuyển sang mục Tìm trường hoặc Đối chiếu chương trình để cân bằng cả hai tiêu chí.",
+    },
     {
       question: "Mã ngành 7 chữ số trên Trovio có ý nghĩa gì?",
       answer:
@@ -135,7 +126,7 @@ export default async function MajorsPage({ searchParams }: Props) {
     {
       question: "Nếu chưa biết mình hợp ngành nào thì làm sao?",
       answer:
-        "Bạn có thể làm bài trắc nghiệm sở thích Holland RIASEC (60 câu miễn phí) trên Trovio để nhận gợi ý nhóm ngành phù hợp với tính cách và năng lực học tập.",
+        "Bạn có thể làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC (O*NET Mini-IP 30 câu miễn phí) trên TriOVO để khám phá các nghề nghiệp O*NET và nhóm ngành có liên kết tương đồng với sở thích của mình.",
     },
   ];
 
@@ -239,9 +230,7 @@ export default async function MajorsPage({ searchParams }: Props) {
         </section>
 
         <SchoolSeoArticle
-          kicker="CẨM NANG TÌM NGÀNH"
-          title="Giới thiệu & Hướng dẫn tra cứu ngành đào tạo chuẩn xác"
-          sections={seoSections}
+          description="Giải đáp nhanh về cách tìm mã ngành 7 chữ số, dùng bộ lọc tổ hợp môn và lựa chọn ngành học phù hợp."
           faqs={seoFaqs}
           showQuickLinks
         />

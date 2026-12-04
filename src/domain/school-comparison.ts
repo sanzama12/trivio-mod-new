@@ -970,6 +970,16 @@ export interface ComparisonCriterionRow {
   incompatibilityReason?: string | null;
 }
 
+export interface ComparisonFeaturedProgram {
+  id: string;
+  slug: string;
+  name: string;
+  admissionCode: string;
+  latestScore: number | null;
+  latestYear: number | null;
+  combos: string[];
+}
+
 export interface ComparisonUniversityColumn {
   id: string;
   slug: string;
@@ -994,6 +1004,16 @@ export interface ComparisonUniversityColumn {
   dataCompletenessPercent: number;
   verifiedCriteriaCount: number;
   totalCriteriaCount: number;
+  /** Thông số tóm tắt gọn cho bảng so sánh đơn giản 7 tiêu chí. */
+  tuitionMinMillion?: number | null;
+  tuitionMaxMillion?: number | null;
+  thptCutoffYear?: number | null;
+  thptCutoffMin?: number | null;
+  thptCutoffMax?: number | null;
+  admissionMethodTags?: string[];
+  programCount?: number;
+  majorCount?: number;
+  featuredPrograms?: ComparisonFeaturedProgram[];
 }
 
 export interface TuitionChartSeries {

@@ -3,11 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   LuArrowUpRight,
-  LuBookOpenCheck,
   LuChevronRight,
-  LuCompass,
   LuHeartHandshake,
-  LuServer,
   LuShieldCheck,
   LuSparkles,
 } from "react-icons/lu";
@@ -27,17 +24,14 @@ export const metadata: Metadata = {
 
 const allocations = [
   {
-    icon: LuServer,
     title: "Hạ tầng & cơ sở dữ liệu",
     detail: "Duy trì máy chủ, kết nối PostgreSQL ổn định trong mùa cao điểm xét tuyển.",
   },
   {
-    icon: LuBookOpenCheck,
     title: "Rà soát dữ liệu tuyển sinh",
     detail: "Cập nhật điểm chuẩn, tổ hợp môn và học phí theo công bố chính thức.",
   },
   {
-    icon: LuCompass,
     title: "Công cụ định hướng miễn phí",
     detail: "Mở rộng trắc nghiệm RIASEC, tính điểm và sắp xếp nguyện vọng cho sĩ tử.",
   },
@@ -105,7 +99,7 @@ export default async function DonatePage() {
                 </h1>
 
                 <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-slate-600">
-                  Mỗi mùa tuyển sinh, hàng nghìn học sinh cần một nơi tra cứu điểm chuẩn, tính điểm xét tuyển và định
+                  Mỗi mùa tuyển sinh, hàng nghìn học sinh cần một nơi tra cứu điểm chuẩn, so sánh trường – ngành và định
                   hướng ngành học rõ ràng mà không bị làm phiền bởi quảng cáo. Sự đóng góp tự nguyện của bạn giúp dự án
                   tiếp tục vận hành bền vững.
                 </p>
@@ -116,14 +110,11 @@ export default async function DonatePage() {
                   Khoản ủng hộ được dùng vào việc gì?
                 </h2>
                 <ul className="mt-3 divide-y divide-[#E8F1F2]">
-                  {allocations.map(({ icon: Icon, title, detail }) => (
+                  {allocations.map(({ title, detail }) => (
                     <li
                       key={title}
-                      className="group flex items-start gap-3.5 rounded-xl px-2 py-3.5 transition-colors duration-200 hover:bg-[#F3F9FA]"
+                      className="rounded-xl px-2.5 py-3 transition-colors duration-200 hover:bg-[#F3F9FA]"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:scale-105 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
-                        <Icon className="h-5 w-5" aria-hidden />
-                      </span>
                       <div className="min-w-0">
                         <strong className="block text-sm font-bold text-[#073A3B]">{title}</strong>
                         <p className="mt-0.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">{detail}</p>

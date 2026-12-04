@@ -15,7 +15,6 @@ import type {
   School,
   SchoolType,
 } from "../domain/types";
-import type { CuratedAssessment } from "../domain/curated-assessments";
 import type { ProgramFilters } from "../services/program.filters";
 
 // ==========================================
@@ -261,38 +260,4 @@ export interface DonationRangeReport {
   pending: number;
   average: number;
   daily: { day: string; amount: number; count: number }[];
-}
-
-// ==========================================
-// 6. QUIZ & CAREER ASSESSMENT DTOs
-// ==========================================
-
-export interface CatalogSchoolBrief {
-  id: string;
-  slug: string;
-  code: string;
-  name: string;
-  shortName?: string;
-  region: Region;
-  city: string;
-  type: SchoolType;
-}
-
-export interface CatalogMajorBrief {
-  id: string;
-  slug: string;
-  code: string;
-  name: string;
-  groupId: string;
-  groupName: string;
-  programCount: number;
-  schoolCount: number;
-}
-
-export interface CuratedAssessmentPageData {
-  assessment: CuratedAssessment;
-  groups: MajorGroup[];
-  schools: CatalogSchoolBrief[];
-  majors: CatalogMajorBrief[];
-  schoolIdsByGroup: Record<string, string[]>;
 }

@@ -10,7 +10,6 @@ import { buttonClass } from "@/components/ui/button";
 import { FilterPanel } from "@/components/search/filter-panel";
 import { ProgramCard } from "@/components/program/program-card";
 import { OpenCompareButton } from "@/components/program/program-actions";
-import { SavedScoreHint } from "@/components/search/saved-score-hint";
 import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import { buildProgramsDirectorySeo, serializeJsonLd } from "@/lib/site-seo";
 
@@ -73,12 +72,6 @@ export default async function SearchPage({ searchParams }: Props) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm break-words text-slate-600">
           Tìm thấy <strong className="text-[#073A3B]">{result.total}</strong> {filtered ? "chương trình khớp bộ lọc" : "chương trình đào tạo"}
-          {filters.score == null && (
-            <>
-              {" "}·{" "}
-              <SavedScoreHint filters={filters} />
-            </>
-          )}
         </p>
         <OpenCompareButton />
       </div>
@@ -119,9 +112,6 @@ export default async function SearchPage({ searchParams }: Props) {
                 <Link href="/chuong-trinh" className={buttonClass({ variant: "outline", size: "sm" })}>
                   Xoá bộ lọc
                 </Link>
-                <Link href="/diem-cua-toi" className={buttonClass({ variant: "ghost", size: "sm" })}>
-                  Sửa điều kiện điểm
-                </Link>
               </EmptyState>
             </div>
           ) : (
@@ -140,9 +130,7 @@ export default async function SearchPage({ searchParams }: Props) {
       </div>
 
       <SchoolSeoArticle
-        kicker="CẨM NANG CHƯƠNG TRÌNH ĐÀO TẠO"
-        title="Cách tra cứu và lọc chương trình tuyển sinh đại học sát năng lực điểm số"
-        sections={seo.sections}
+        description="Giải đáp nhanh về cách lọc chương trình đào tạo theo hệ đào tạo, điểm chuẩn, tổ hợp môn và mức học phí."
         faqs={seo.faqs}
         showQuickLinks
       />

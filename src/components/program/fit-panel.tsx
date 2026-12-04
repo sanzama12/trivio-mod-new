@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { LuCalculator } from "react-icons/lu";
 import type { Program } from "@/domain/types";
 import { combos } from "@/domain/admission-reference";
 import {
@@ -14,7 +12,6 @@ import {
 } from "@/services/scoring.service";
 import { useTrovio } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
-import { buttonClass } from "@/components/ui/button";
 
 const FIT_TEXT = { "an-toan": "text-success-700", "vua-suc": "text-primary-700", "thu-suc": "text-accent-700" } as const;
 const BOX = {
@@ -38,21 +35,7 @@ export function FitPanel({ program }: { program: Pick<Program, "cutoffs" | "altC
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="rounded-2xl border border-primary-200 bg-primary-50 p-5">
-        <p className="flex items-center gap-2 text-sm font-bold text-primary-800">
-          <LuCalculator className="size-4" aria-hidden /> So điểm của bạn với điểm chuẩn
-        </p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-primary-900/80">
-          Nhập điểm ({accepted.map((k) => ADMISSION_METHODS[k].short).join(", ")}) và thông tin ưu tiên để xem mức tham khảo.
-        </p>
-        <Link href="/diem-cua-toi" className={buttonClass({ size: "sm", className: "mt-4" })}>
-          Nhập điểm của tôi
-        </Link>
-      </div>
-    );
-  }
+  if (!profile) return null;
 
   const rows = listScoresForProgram(profile, program, combos);
   const best = rows[0]
@@ -103,10 +86,6 @@ export function FitPanel({ program }: { program: Pick<Program, "cutoffs" | "altC
           </li>
         ))}
       </ul>
-
-      <Link href="/diem-cua-toi" className="mt-3 inline-block text-[13px] font-semibold text-primary-600 hover:underline">
-        Cập nhật điểm
-      </Link>
     </div>
   );
 }

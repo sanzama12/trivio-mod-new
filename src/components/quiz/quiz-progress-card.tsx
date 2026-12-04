@@ -39,10 +39,10 @@ export function QuizProgressCard({
   const ringOffset = RING_CIRCUMFERENCE - (progressPct / 100) * RING_CIRCUMFERENCE;
 
   return (
-    <div className="rounded-[24px] border border-[#CFDFE2] bg-white/95 p-5 shadow-[0_12px_34px_rgba(7,58,59,0.06)] backdrop-blur-md">
+    <div className="rounded-[24px] border border-[#C7D8DC] bg-white p-6 shadow-[0_12px_34px_rgba(7,58,59,0.06)]">
       <div className="flex items-center gap-4">
-        <div className="relative flex size-16 shrink-0 items-center justify-center">
-          <svg className="size-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+        <div className="relative flex size-[72px] shrink-0 items-center justify-center">
+          <svg className="size-[72px] -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
             <circle cx="32" cy="32" r={RING_RADIUS} fill="none" stroke="#E9F3F4" strokeWidth="6" />
             <circle
               cx="32"
@@ -57,16 +57,16 @@ export function QuizProgressCard({
               className="transition-all duration-300 motion-reduce:transition-none"
             />
           </svg>
-          <span className="absolute font-mono text-xs font-extrabold text-[#073A3B] tabular-nums">
+          <span className="absolute font-mono text-sm font-extrabold text-[#073A3B] tabular-nums">
             {progressPct}%
           </span>
         </div>
 
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-slate-500">Tiến độ hoàn thành</p>
-          <p className="mt-0.5 text-xl font-extrabold text-[#073A3B] tabular-nums">
+          <p className="text-sm font-semibold text-slate-500">Tiến độ hoàn thành</p>
+          <p className="mt-0.5 text-2xl font-extrabold text-[#073A3B] tabular-nums">
             {completedCount}{" "}
-            <span className="text-sm font-semibold text-slate-400">/ {totalQuestions} câu</span>
+            <span className="text-base font-semibold text-slate-400">/ {totalQuestions} câu</span>
           </p>
           {statusNode}
         </div>
@@ -79,16 +79,16 @@ export function QuizProgressCard({
         className="sr-only"
       />
 
-      <div className="mt-5 border-t border-[#E9F3F4] pt-4">
-        <div className="flex items-center justify-between text-xs font-bold text-[#073A3B]">
+      <div className="mt-5 border-t border-[#E4EFF1] pt-4">
+        <div className="flex items-center justify-between text-sm font-bold text-[#073A3B]">
           <span>{mapLabel}</span>
-          <span className="font-mono text-slate-400 tabular-nums">
-            Trang {page + 1}/{pageCount}
+          <span className="font-mono text-xs text-slate-500 tabular-nums">
+            {page + 1}/{pageCount}
           </span>
         </div>
 
         <div
-          className={cn("mt-2.5 grid gap-2", gridColsClass)}
+          className={cn("mt-3 grid gap-2", gridColsClass)}
           role="group"
           aria-label="Chọn nhanh trang câu hỏi để kiểm tra hoặc sửa"
         >
@@ -104,16 +104,16 @@ export function QuizProgressCard({
                 aria-current={isCurrent ? "page" : undefined}
                 title={`Chuyển tới trang ${pageIndex + 1}${pageDone ? " (đã trả lời đủ)" : ""}`}
                 className={cn(
-                  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-0.5 rounded-xl border font-mono text-xs font-bold transition-colors tabular-nums",
+                  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-0.5 rounded-xl border font-mono text-sm font-bold transition-colors tabular-nums",
                   isCurrent
                     ? "border-[#073A3B] bg-[#073A3B] text-white shadow-2xs"
                     : pageDone
-                      ? "border-[#C9F7CE] bg-[#E8FAE8] text-[#1D6320] hover:border-[#57D061]"
-                      : "border-[#DCE8EA] bg-white text-slate-600 hover:border-[#57D061] hover:text-[#073A3B]",
+                      ? "border-[#8BD791] bg-[#E8FAE8] text-[#1D6320] hover:border-[#41A336]"
+                      : "border-[#CFDFE2] bg-white text-slate-700 hover:border-[#57D061] hover:text-[#073A3B]",
                 )}
               >
                 <span>{pageIndex + 1}</span>
-                {pageDone && !isCurrent && <LuCheck className="size-3" aria-hidden />}
+                {pageDone && !isCurrent && <LuCheck className="size-3.5" aria-hidden />}
               </button>
             );
           })}

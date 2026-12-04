@@ -403,9 +403,9 @@ export const CURATED_ENCYCLOPEDIA_ENTRIES: ChatbotKbSeedRow[] = [
     keywords: ["loc ao", "thu tu nguyen vong", "nv1", "nv2", "truot oan", "xep nguyen vong"],
     answerSummary:
       "Hệ thống xét tuyển chung của Bộ GD&ĐT xét bình đẳng về điểm giữa các nguyện vọng của nhiều thí sinh ở cùng một ngành (trừ tiêu chí phụ khi bằng đúng điểm chuẩn cuối bảng), nhưng với RIÊNG BẠN hệ thống duyệt tuần tự từ NV1 xuống dưới và dừng ngay ở nguyện vọng đầu tiên bạn đủ điểm đỗ. Vì vậy:\n1. Xếp nhóm Thử sức (ngành bạn yêu thích nhất dù điểm chuẩn nhỉnh hơn điểm dự kiến 0,5–1,5 điểm) ở đầu danh sách (NV1–NV3).\n2. Xếp nhóm Vừa sức (chênh lệch ±0,5 điểm) ở giữa.\n3. Bắt buộc khoá đuôi bằng 2–3 nguyện vọng An toàn (điểm của bạn cao hơn điểm chuẩn các năm từ 1,0–2,0 điểm trở lên).",
-    structuredFacts: { relatedPaths: ["/da-luu", "/diem-cua-toi"] },
+    structuredFacts: { relatedPaths: ["/ho-so?tab=saved", "/chuong-trinh"] },
     sourceLabel: "Kiểm tra chiến lược nguyện vọng trên Trovio",
-    sourceHref: "/da-luu",
+    sourceHref: "/ho-so?tab=saved",
     priority: 9,
   },
   {
@@ -459,9 +459,9 @@ export const CURATED_ENCYCLOPEDIA_ENTRIES: ChatbotKbSeedRow[] = [
     keywords: ["nhan he so", "thang 40", "quy ve thang 30", "tieu chi phu", "bang diem chuan"],
     answerSummary:
       "• Nhân hệ số môn chính: Khi ngành nhân hệ số 2 cho một môn chính (ví dụ Tiếng Anh hoặc Toán) và quy về thang 30, công thức chuẩn là: Điểm tổ hợp thang 30 = [(Môn 1 + Môn 2 + Môn chính × 2) × 3] / 4, sau đó mới áp dụng công thức tính điểm ưu tiên trên thang 30.\n• Tiêu chí phụ (Tie-breaker): Chỉ áp dụng cho các thí sinh có tổng điểm xét tuyển BẰNG ĐÚNG mức điểm chuẩn ở vị trí cuối chỉ tiêu (thường xét điểm môn chính như Toán/Anh hoặc thứ tự nguyện vọng). Thí sinh có điểm cao hơn điểm chuẩn thì trúng tuyển thẳng không cần xét tiêu chí phụ.",
-    structuredFacts: { relatedPaths: ["/diem-cua-toi"] },
-    sourceLabel: "Công cụ tính điểm xét tuyển chuẩn quy chế",
-    sourceHref: "/diem-cua-toi",
+    structuredFacts: { relatedPaths: ["/cach-goi-y", "/chuong-trinh"] },
+    sourceLabel: "Tìm hiểu quy tắc điểm xét tuyển trên Trovio",
+    sourceHref: "/cach-goi-y",
     priority: 8,
   },
 ];

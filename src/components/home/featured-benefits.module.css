@@ -90,25 +90,8 @@
 .cardTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: #f4fff4;
-  border: 1px solid #c9f7ce;
-  color: #0f4f50;
-}
-
-.icon svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.8;
+  justify-content: flex-start;
+  margin-bottom: 10px;
 }
 
 .tag {

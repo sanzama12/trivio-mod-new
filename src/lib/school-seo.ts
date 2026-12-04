@@ -138,7 +138,7 @@ export function buildSchoolProfileSeo(school: School, programs: ProgramView[]): 
     },
     {
       question: `Làm sao so sánh ${school.shortName || school.name} với các trường khác?`,
-      answer: `Bạn có thể nhấn nút "So sánh trường" ở đầu trang để đặt tối đa 4 trường cạnh nhau về học phí, khu vực, phương thức xét tuyển và biểu đồ điểm chuẩn nhiều năm.`,
+      answer: `Bạn có thể nhấn nút "So sánh trường" ở đầu trang để đặt tối đa 3 trường cạnh nhau về khu vực, loại hình, học phí, khoảng điểm chuẩn, ngành đào tạo và phương thức xét tuyển.`,
     },
   ];
 
@@ -200,7 +200,7 @@ export function buildSchoolProfileSeo(school: School, programs: ProgramView[]): 
   };
 }
 
-/** Tạo dữ liệu bài viết chuẩn SEO & Schema.org cho trang danh mục Tìm trường (/truong). */
+/** Tạo dữ liệu câu hỏi thường gặp chuẩn SEO & Schema.org cho trang danh mục Tìm trường (/truong). */
 export function buildSchoolDirectorySeo(totalSchools: number): {
   sections: SchoolSeoSection[];
   faqs: SeoFaqItem[];
@@ -208,34 +208,18 @@ export function buildSchoolDirectorySeo(totalSchools: number): {
 } {
   const countText = totalSchools > 0 ? `${totalSchools} trường đại học, học viện` : "hệ thống trường đại học, học viện";
 
-  const sections: SchoolSeoSection[] = [
-    {
-      id: "gioi-thieu-danh-muc-truong",
-      heading: "1. Tổng quan công cụ tìm trường đại học & cao đẳng trên Trovio",
-      paragraphs: [
-        `Danh mục Tìm trường trên Trovio tổng hợp thông tin từ ${countText} thuộc khối công lập, tư thục và trường quốc tế trên cả 3 miền Bắc – Trung – Nam. Tại một màn hình tra cứu duy nhất, thí sinh và phụ huynh có thể kiểm tra nhanh mã trường quy ước, loại hình đào tạo, khu vực địa lý, khung học phí và khoảng điểm chuẩn cập nhật.`,
-      ],
-      highlights: [
-        "Tìm nhanh theo tên trường, tên viết tắt, mã trường (VD: BKA, KHA, QSB) hoặc tỉnh/thành phố.",
-        "Lọc đồng thời theo khu vực (Miền Bắc, Miền Trung, Miền Nam), loại hình trường (Công lập, Tư thục, Quốc tế) và khung học phí / năm.",
-        "Cho phép chọn từ 2 đến 4 trường đại học để so sánh trực tiếp trên 10 nhóm tiêu chí chuẩn ở cấp trường.",
-      ],
-    },
-    {
-      id: "tieu-chi-chon-truong-hieu-qua",
-      heading: "2. Ba tiêu chí cốt lõi khi tìm và so sánh trường đại học",
-      paragraphs: [
-        "Trước khi lựa chọn trường đại học phù hợp, học sinh và phụ huynh nên đối chiếu đồng thời ba nhóm yếu tố cấp trường: mức học phí dự kiến kèm chi phí sinh hoạt tại tỉnh/thành phố đặt cơ sở đào tạo, mô hình trường (công lập, tư thục hay quốc tế), và môi trường học tập – cơ sở vật chất – ký túc xá.",
-        "Từ mỗi thẻ trường, bạn có thể bấm So sánh để đưa trường vào bàn cân 2–4 trường hoặc mở trang chi tiết để tra cứu địa chỉ cơ sở, học bổng và liên kết trực tiếp tới website chính thức của nhà trường.",
-      ],
-    },
-  ];
+  const sections: SchoolSeoSection[] = [];
 
   const faqs: SeoFaqItem[] = [
     {
-      question: "Có thể lọc tìm trường theo những tiêu chí nào trên Trovio?",
+      question: "Có thể tìm và lọc trường đại học theo những tiêu chí nào trên Trovio?",
       answer:
-        "Bạn có thể tìm theo tên trường, viết tắt, mã trường (VD: BKA, KHA, UEL) hoặc thành phố, đồng thời kết hợp lọc theo khu vực, loại hình (Trường công lập, Tư thục, Quốc tế) và khung học phí tham khảo.",
+        `Danh mục tổng hợp ${countText} trên cả 3 miền Bắc – Trung – Nam. Bạn có thể tìm theo tên trường, tên viết tắt, mã trường quy ước (như BKA, KHA, UEL, QSB) hoặc thành phố, đồng thời kết hợp lọc theo khu vực, loại hình (Công lập, Tư thục, Quốc tế) và khung học phí tham khảo mỗi năm.`,
+    },
+    {
+      question: "Nên cân nhắc những yếu tố nào khi chọn và so sánh trường đại học?",
+      answer:
+        "Bạn nên đối chiếu đồng thời ba yếu tố cấp trường: mức học phí dự kiến kèm chi phí sinh hoạt tại khu vực đào tạo, mô hình trường (công lập, tư thục hay quốc tế), cùng điều kiện học tập thực tế (cơ sở vật chất, ký túc xá, học bổng) trên trang chi tiết của từng trường.",
     },
     {
       question: "Thông tin điểm chuẩn và học phí trên trang tìm trường lấy từ đâu?",
@@ -245,7 +229,7 @@ export function buildSchoolDirectorySeo(totalSchools: number): {
     {
       question: "Làm sao so sánh nhiều trường đại học cùng lúc?",
       answer:
-        'Ở mỗi thẻ trường hoặc ngay trong ô gợi ý tìm kiếm, nhấn nút "So sánh" để chọn từ 2 đến 4 trường rồi bấm "So sánh ngay" để đối chiếu học phí, chi phí sinh hoạt, vị trí, kiểm định, cơ sở vật chất và ký túc xá.',
+        'Ở mỗi thẻ trường hoặc ngay trong ô gợi ý tìm kiếm, nhấn nút "So sánh" để chọn từ 2 đến 3 trường rồi bấm "So sánh ngay" để đối chiếu khu vực, loại hình, học phí, điểm chuẩn, ngành đào tạo và phương thức xét tuyển.',
     },
   ];
 

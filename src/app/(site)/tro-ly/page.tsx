@@ -6,10 +6,13 @@ export const metadata: Metadata = {
   description: "Hỏi đáp ngành học, điểm chuẩn tuyển sinh TriOVO và tri thức mở rộng với giao diện ChatGPT nền pixel.",
 };
 
-export default function ChatbotPage() {
+type Props = { searchParams: Promise<{ c?: string }> };
+
+export default async function ChatbotPage({ searchParams }: Props) {
+  const { c } = await searchParams;
   return (
     <main className="w-full bg-slate-950">
-      <ChatWorkspace variant="page" active />
+      <ChatWorkspace variant="page" active initialConversationId={typeof c === "string" ? c : undefined} />
     </main>
   );
 }

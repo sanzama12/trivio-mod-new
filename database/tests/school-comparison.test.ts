@@ -99,10 +99,10 @@ const mkProfile = (
   ...patch,
 });
 
-test("BR-01: sanitizeSchoolCompareIds deduplicates, preserves order, and caps at 4 schools", () => {
+test("BR-01: sanitizeSchoolCompareIds deduplicates, preserves order, and caps at 3 schools", () => {
   assert.deepEqual(
     sanitizeSchoolCompareIds(["hust", "neu", "hust", " ", "ftu", "ueh", "rmit"]),
-    ["hust", "neu", "ftu", "ueh"],
+    ["hust", "neu", "ftu"],
   );
 });
 

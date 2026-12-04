@@ -149,8 +149,8 @@ export function analyzeWishlist(
     checks.push({
       id: "no-profile",
       level: "info",
-      title: "Chưa có điểm để kiểm tra mức an toàn",
-      detail: "Nhập điểm (điểm thi THPT, học bạ hoặc ĐGNL) để Trovio đánh giá từng nguyện vọng là An toàn, Vừa sức hay Thử sức và hỗ trợ rà soát chiến lược.",
+      title: "Chưa đối chiếu điểm chuẩn theo hồ sơ điểm",
+      detail: "Bạn có thể đối chiếu điểm chuẩn lịch sử của từng nguyện vọng trực tiếp trên bảng bên dưới và rà soát thứ tự ưu tiên theo quy chế.",
     });
 
     const evaluatedItems: EvaluatedWishItem[] = items.map((it, idx) => ({
@@ -198,7 +198,7 @@ export function analyzeWishlist(
       id: "method",
       level: "danger",
       title: `${joinNv(methodIdx)} không xét phương thức ${ADMISSION_METHODS[method].short}`,
-      detail: "Chương trình không có điểm chuẩn hoặc không công bố phương thức bạn đang dùng. Hãy kiểm tra phương thức khác tại trang Điểm của tôi hoặc chọn chương trình phù hợp.",
+      detail: "Chương trình không có điểm chuẩn hoặc không công bố phương thức bạn đang dùng. Hãy kiểm tra đề án tuyển sinh chính thức của trường hoặc chọn chương trình phù hợp.",
       programIds: methodIdx.map((i) => items[i].id),
     });
   }

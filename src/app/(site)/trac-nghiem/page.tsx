@@ -2,33 +2,42 @@ import type { Metadata } from "next";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { Breadcrumb } from "@/components/ui/misc";
 import { RiasecQuiz } from "@/components/quiz/riasec-quiz";
-import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import { buildRiasecQuizSeo, serializeJsonLd } from "@/lib/site-seo";
-import { quizPageService } from "@/services";
 
 export const metadata: Metadata = {
-  title: "Trắc nghiệm Holland RIASEC 60 câu miễn phí — Chọn ngành đại học",
+  title: "Trắc nghiệm Holland RIASEC Mini-IP 30 câu (chuẩn O*NET) — Chọn ngành đại học",
   description:
-    "Làm bài trắc nghiệm hướng nghiệp Holland RIASEC 60 câu miễn phí trên Trovio. Nhận diện 6 nhóm sở thích nghề nghiệp và gợi ý ngành học, trường đại học phù hợp.",
+    "Làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC 30 câu theo O*NET Mini Interest Profiler miễn phí trên TriOVO. Đối chiếu Pearson với dữ liệu O*NET 31.0 và ngành đại học Việt Nam.",
   keywords: [
     "trắc nghiệm Holland RIASEC",
-    "trắc nghiệm hướng nghiệp miễn phí",
+    "O*NET Mini Interest Profiler",
+    "trắc nghiệm hướng nghiệp 30 câu",
     "trắc nghiệm chọn ngành đại học",
-    "mật mã Holland 60 câu",
     "định hướng nghề nghiệp học sinh THPT",
   ],
   alternates: { canonical: "/trac-nghiem" },
   openGraph: {
-    title: "Trắc nghiệm hướng nghiệp Holland RIASEC 60 câu — Trovio",
+    title: "Trắc nghiệm Holland RIASEC Mini-IP 30 câu — TriOVO",
     description:
-      "Khám phá mã sở thích nghề nghiệp 3 ký tự qua 60 câu hỏi chuẩn hoá và đối chiếu trực tiếp với ngành đào tạo đại học tại Việt Nam.",
+      "Khám phá hồ sơ 6 nhóm sở thích nghề nghiệp theo thang điểm O*NET Mini-IP (0–20/nhóm) và đối chiếu nghề nghiệp, ngành đại học Việt Nam.",
     url: "/trac-nghiem",
     type: "website",
   },
 };
 
-export default async function RiasecPage() {
-  const studyGroups = await quizPageService.getRiasecStudyGroups();
+export default async function RiasecPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ resultId?: string | string[] }>;
+}) {
+  const params = searchParams ? await searchParams : undefined;
+  const rawResultId = params?.resultId;
+  const initialResultId =
+    typeof rawResultId === "string" && rawResultId.trim()
+      ? rawResultId.trim()
+      : Array.isArray(rawResultId) && typeof rawResultId[0] === "string"
+        ? rawResultId[0].trim()
+        : null;
   const seo = buildRiasecQuizSeo();
 
   return (
@@ -38,17 +47,9 @@ export default async function RiasecPage() {
       <div id="lam-bai" className="container-page pt-5 md:pt-7">
         <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Trắc nghiệm hướng nghiệp RIASEC" }]} />
         <h1 className="sr-only">
-          Trắc nghiệm hướng nghiệp Holland RIASEC 60 câu miễn phí — Chọn ngành và trường đại học
+          Trắc nghiệm hướng nghiệp Holland RIASEC Mini-IP 30 câu (chuẩn O*NET) — Định hướng nghề nghiệp và chọn ngành đại học
         </h1>
-        <RiasecQuiz groups={studyGroups} />
-
-        <SchoolSeoArticle
-          kicker="KHOA HỌC HƯỚNG NGHIỆP"
-          title="Tìm hiểu mô hình mật mã nghề nghiệp Holland RIASEC và cách chọn ngành đại học"
-          sections={seo.sections}
-          faqs={seo.faqs}
-          showQuickLinks
-        />
+        <RiasecQuiz initialResultId={initialResultId} />
       </div>
 
       <script

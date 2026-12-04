@@ -4,7 +4,6 @@ import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, programService } from "@/services";
 import { Breadcrumb } from "@/components/ui/misc";
 import { SchoolDetailView } from "@/components/school/school-detail-view";
-import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import { buildSchoolProfileSeo } from "@/lib/school-seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -33,7 +32,10 @@ export default async function SchoolPage({ params }: Props) {
   const school = await catalogService.getSchoolBySlug(slug);
   if (!school) notFound();
 
-  const programs = await programService.listBySchool(school.id);
+  const [programs, groups] = await Promise.all([
+    programService.listBySchool(school.id),
+    catalogService.getGroups(),
+  ]);
   const seo = buildSchoolProfileSeo(school, programs);
 
   return (
@@ -48,15 +50,12 @@ export default async function SchoolPage({ params }: Props) {
           ]}
         />
         <div className="mt-4">
-          <SchoolDetailView school={school} programs={programs} />
+          <SchoolDetailView
+            school={school}
+            programs={programs}
+            majorGroupsCatalog={groups}
+          />
         </div>
-        <SchoolSeoArticle
-          kicker={`HỒ SƠ TRƯỜNG · ${school.code}`}
-          title={`Bài giới thiệu chi tiết về ${school.name}`}
-          sections={seo.sections}
-          faqs={seo.faqs}
-          showQuickLinks
-        />
       </div>
       <script
         type="application/ld+json"

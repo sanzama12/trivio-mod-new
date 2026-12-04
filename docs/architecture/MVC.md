@@ -12,7 +12,7 @@ View (Server Pages & Client Components)
 
 ## 1. Model Layer (`src/domain`, `src/models`, `database/repositories`)
 
-- **`src/domain/*`**: Thực thể cốt lõi (Entities), Value Objects và thuật toán thuần TypeScript (tính điểm THPT/Học bạ/ĐGNL, Holland RIASEC, Big Five Mini-IPIP, khung năng lực O*NET®). Không phụ thuộc React, Next.js hay cơ sở dữ liệu.
+- **`src/domain/*`**: Thực thể cốt lõi (Entities), Value Objects và thuật toán thuần TypeScript (tính điểm THPT/Học bạ, Holland RIASEC). Không phụ thuộc React, Next.js hay cơ sở dữ liệu.
 - **`src/models/*`**: Tập hợp DTOs (`dtos.ts`) và barrel chuẩn hoá toàn bộ kiểu dữ liệu truyền tải giữa các tầng.
 - **`database/repositories/*` & `database/client.ts`**: Tầng truy xuất dữ liệu PostgreSQL duy nhất (Connection Pool, Transaction, SQL).
 

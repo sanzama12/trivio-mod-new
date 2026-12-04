@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { LuArrowLeftRight, LuArrowRight, LuPlus, LuScale, LuSearch, LuSparkles, LuX } from "react-icons/lu";
+import { LuArrowLeftRight, LuArrowRight, LuPlus, LuSearch, LuSparkles, LuX } from "react-icons/lu";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileScore } from "@/services/scoring.service";
 import { ADMISSION_STATUS_LABELS, type AltMethodKey, type ProgramYearData } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
@@ -12,7 +12,6 @@ import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/misc";
-import { CompetitionBadge } from "./fit-badge";
 import { WishlistButton } from "./program-actions";
 import { useProgramViews } from "./use-program-views";
 import { useProgramYears } from "./use-program-years";
@@ -31,10 +30,7 @@ export function CompareView() {
   if (items.length === 0) {
     return (
       <div className="rounded-[24px] border border-[#CFDFE2] bg-white p-8 text-center shadow-xs sm:p-12">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-[#C9F7CE] bg-[#E8FAE8] text-[#0F4F50]">
-          <LuScale className="size-7" aria-hidden />
-        </div>
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#F3F9FA] px-3 py-1 text-xs font-bold text-[#0F4F50]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F9FA] px-3 py-1 text-xs font-bold text-[#0F4F50]">
           Chưa có chương trình nào được chọn
         </span>
         <h2 className="mt-3 text-2xl font-extrabold text-[#073A3B] sm:text-3xl">
@@ -143,7 +139,6 @@ export function CompareView() {
     { label: "Tổ hợp xét tuyển", value: (v) => v.program.combos.join(", ") || "Học bạ / IELTS", raw: (v) => v.program.combos.join(",") },
     { label: "Phương thức", value: (v) => v.program.methods.map((m) => m.tag).join(", "), raw: (v) => v.program.methods.map((m) => m.tag).join(",") },
     { label: "Chỉ tiêu", value: (v) => `${v.program.quota}`, raw: (v) => String(v.program.quota) },
-    { label: "Cạnh tranh", value: (v) => <CompetitionBadge level={v.program.competition} />, raw: (v) => v.program.competition },
     ...(hasYearData
       ? [
           {

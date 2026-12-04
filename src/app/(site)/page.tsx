@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     absolute: "Trovio — Tra cứu điểm chuẩn đại học, học phí & chọn ngành",
   },
   description:
-    "Tra cứu điểm chuẩn đại học, học phí, mã ngành và tổ hợp xét tuyển toàn quốc. Tính điểm THPT, học bạ, so sánh trường và làm trắc nghiệm Holland RIASEC miễn phí.",
+    "Tra cứu điểm chuẩn đại học, học phí, mã ngành và tổ hợp xét tuyển toàn quốc. So sánh trường – ngành và làm trắc nghiệm Holland RIASEC miễn phí.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Trovio — Tra cứu điểm chuẩn đại học, học phí & chọn ngành",
@@ -87,14 +87,14 @@ export default async function HomePage() {
           <div className={styles.methodCopy}>
             <span className={styles.kicker}>XEM TRƯỚC KHI CHỌN</span>
             <h2 id="method-title">Một lựa chọn tốt<br /><span>cần đủ thông tin.</span></h2>
-            <p>Đối chiếu điểm của bạn với điểm chuẩn, học phí và phương thức xét tuyển trước khi sắp xếp nguyện vọng.</p>
+            <p>Đối chiếu điểm chuẩn nhiều năm, học phí và phương thức xét tuyển trước khi sắp xếp nguyện vọng.</p>
             <ul>
               <li><span className={styles.checkBadge}><LuCheck aria-hidden /></span><span>So sánh trực tiếp các chương trình theo học phí, chỉ tiêu &amp; tổ hợp</span></li>
               <li><span className={styles.checkBadge}><LuCheck aria-hidden /></span><span>Xem lịch sử điểm chuẩn nhiều năm kèm nguồn công bố minh bạch</span></li>
               <li><span className={styles.checkBadge}><LuCheck aria-hidden /></span><span>Cân nhắc hài hòa sở thích RIASEC và điều kiện học tập thực tế</span></li>
             </ul>
             <div className={styles.methodActions}>
-              <Link href="/diem-cua-toi" className={styles.methodCta}>Nhập điểm hồ sơ <LuArrowRight aria-hidden /></Link>
+              <Link href="/chuong-trinh" className={styles.methodCta}>Tra cứu chương trình <LuArrowRight aria-hidden /></Link>
               <Link href="/cach-goi-y" className={styles.textLink}>Cách Trovio gợi ý <LuArrowUpRight aria-hidden /></Link>
             </div>
             <small>Mức gợi ý chỉ để tham khảo; kết quả tuyển sinh phụ thuộc quy định từng năm.</small>
@@ -107,9 +107,7 @@ export default async function HomePage() {
 
       <div className="container-page pb-12">
         <SchoolSeoArticle
-          kicker="CẨM NANG TUYỂN SINH ĐẠI HỌC"
-          title="Tra cứu điểm chuẩn, so sánh trường đại học và định hướng nghề nghiệp trên Trovio"
-          sections={homeSeo.sections}
+          description="Giải đáp nhanh về nguồn dữ liệu tuyển sinh, cách tra cứu miễn phí và lộ trình chọn ngành, chọn trường."
           faqs={homeSeo.faqs}
           showQuickLinks
         />
@@ -120,7 +118,7 @@ export default async function HomePage() {
         <div className={`container-page ${styles.finalInner}`}>
           <span className={styles.eyebrow}>ĐỊNH HƯỚNG NGHỀ NGHIỆP</span>
           <h2 id="start-title">Chưa biết chọn ngành đại học nào?<br /><span>Khám phá sở thích cùng Holland RIASEC.</span></h2>
-          <p>Bài trắc nghiệm 60 câu đối chiếu trực tiếp mã sở thích của bạn với danh mục ngành và trường đại học thực tế.</p>
+          <p>Bài trắc nghiệm Holland Mini-IP 30 câu đối chiếu hồ sơ 6 nhóm sở thích của bạn với dữ liệu nghề nghiệp O*NET và danh mục ngành đại học thực tế.</p>
           <Link href="/trac-nghiem" className={styles.primaryButton}>Làm trắc nghiệm hướng nghiệp <LuArrowUpRight aria-hidden /></Link>
           <Link href="/chuong-trinh" className={styles.finalLink}>Tra cứu chương trình đào tạo <LuArrowRight aria-hidden /></Link>
         </div>

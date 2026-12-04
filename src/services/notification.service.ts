@@ -127,6 +127,16 @@ export const notificationService = {
   async notify(input: NotifyInput): Promise<AppNotification | null> {
     const user = await repositories.users.findById(input.userId);
     if (!user) return null;
+    // Tôn trọng cài đặt nhận thông báo và cảnh báo tuyển sinh trong Hồ sơ cá nhân
+    const userData = await repositories.userData.get(user.id).catch(() => null);
+    const privacy = userData?.privacySettings;
+    if (privacy?.notificationsEnabled === false) return null;
+    if (
+      (input.kind === "supplementary" || input.kind === "school-submission") &&
+      privacy?.admissionAlertsEnabled === false
+    ) {
+      return null;
+    }
     const n: AppNotification = {
       id: randomUUID(),
       userId: user.id,

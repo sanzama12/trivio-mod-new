@@ -15,6 +15,10 @@ export async function GET() {
   return ChatbotController.history();
 }
 
+export async function PATCH(req: Request) {
+  return ChatbotController.renameHistory(req);
+}
+
 export async function DELETE(req: Request) {
   return ChatbotController.deleteHistory(req);
 }

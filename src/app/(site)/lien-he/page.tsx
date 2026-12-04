@@ -4,14 +4,9 @@ import {
   LuArrowRight,
   LuArrowUpRight,
   LuBadgeCheck,
-  LuBookOpen,
   LuChevronDown,
   LuCircleAlert,
   LuCircleHelp,
-  LuClock3,
-  LuHandHeart,
-  LuHeadphones,
-  LuMail,
   LuMapPin,
   LuNavigation,
   LuSparkles,
@@ -116,25 +111,21 @@ const contactJsonLd = [
 export default function ContactPage() {
   const contactCards = [
     {
-      icon: LuMapPin,
       title: "Địa chỉ",
       line1: "TP. Hồ Chí Minh, Việt Nam",
       line2: "Hỗ trợ tra cứu trực tuyến toàn quốc",
     },
     {
-      icon: LuClock3,
       title: "Thời gian làm việc",
       line1: "Thứ 2 – Thứ 7: 08:00 – 21:00",
       line2: "Phản hồi email trong 24 giờ làm việc",
     },
     {
-      icon: LuHeadphones,
       title: "Hỗ trợ trực tuyến",
       line1: "Trung tâm trợ giúp & Trợ lý AI",
       line2: "Giải đáp thắc mắc 24/7 trên nền tảng",
     },
     {
-      icon: LuMail,
       title: "Email",
       line1: siteContact.email,
       line2: siteContact.demo ? "Kênh tiếp nhận góp ý & hợp tác" : "Kênh phản hồi chính thức",
@@ -185,14 +176,11 @@ export default function ContactPage() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {contactCards.map(({ icon: Icon, title, line1, line2, href }) => (
+            {contactCards.map(({ title, line1, line2, href }) => (
               <div
                 key={title}
-                className="group flex items-start gap-4 rounded-[20px] border border-white/85 bg-white/88 p-5 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#57D061] hover:bg-white hover:shadow-md"
+                className="group rounded-[20px] border border-white/85 bg-white/88 p-5 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#57D061] hover:bg-white hover:shadow-md"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:scale-105 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
                 <div className="min-w-0">
                   <h3 className="text-sm font-extrabold text-[#073A3B]">{title}</h3>
                   {href ? (
@@ -387,10 +375,7 @@ export default function ContactPage() {
               href="/tro-giup"
               className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
-                <LuCircleHelp className="h-5 w-5" aria-hidden />
-              </span>
-              <strong className="mt-4 block text-base font-extrabold text-[#073A3B]">Trung tâm trợ giúp</strong>
+              <strong className="block text-base font-extrabold text-[#073A3B]">Trung tâm trợ giúp</strong>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 Hướng dẫn sử dụng công cụ tính điểm, gợi ý RIASEC và giải đáp tài khoản.
               </p>
@@ -403,10 +388,7 @@ export default function ContactPage() {
               href="/ung-ho/lich-su"
               className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
-                <LuHandHeart className="h-5 w-5" aria-hidden />
-              </span>
-              <strong className="mt-4 block text-base font-extrabold text-[#073A3B]">Lịch sử ủng hộ</strong>
+              <strong className="block text-base font-extrabold text-[#073A3B]">Lịch sử ủng hộ</strong>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 Kiểm tra trạng thái giao dịch và lấy mã tham chiếu khi cần hỗ trợ.
               </p>
@@ -419,10 +401,7 @@ export default function ContactPage() {
               href="/chuong-trinh"
               className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#57D061] hover:bg-white hover:shadow-lg"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50] transition-all duration-300 group-hover:border-[#41A336] group-hover:bg-[#57D061] group-hover:text-[#073A3B]">
-                <LuBookOpen className="h-5 w-5" aria-hidden />
-              </span>
-              <strong className="mt-4 block text-base font-extrabold text-[#073A3B]">Thông tin tuyển sinh</strong>
+              <strong className="block text-base font-extrabold text-[#073A3B]">Thông tin tuyển sinh</strong>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 Đối chiếu ngành, trường, điểm chuẩn và học phí trước khi đặt câu hỏi.
               </p>

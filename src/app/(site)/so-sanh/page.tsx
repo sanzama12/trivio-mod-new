@@ -9,7 +9,7 @@ import { CompareTabsClient, type CompareTab } from "@/components/compare/compare
 export const metadata: Metadata = {
   title: "So sánh trường đại học, ngành học & điểm chuẩn trực quan",
   description:
-    "So sánh trực quan từ 2 đến 4 trường đại học, ngành đào tạo hoặc chương trình tuyển sinh theo điểm chuẩn THPT, học bạ, học phí trọn khoá, tổ hợp môn và cơ hội nghề nghiệp.",
+    "So sánh trực quan tối đa 3 trường đại học hoặc 3 ngành đào tạo theo điểm chuẩn THPT, học bạ, học phí, tổ hợp môn và cơ hội nghề nghiệp.",
   keywords: [
     "so sánh trường đại học",
     "so sánh ngành học",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "So sánh trường đại học, ngành học & chương trình đào tạo — Trovio",
     description:
-      "Đặt song song tối đa 4 trường đại học hoặc ngành học để đối chiếu điểm chuẩn, học phí trọn khoá, tổ hợp xét tuyển và đầu ra nghề nghiệp.",
+      "Đặt song song tối đa 3 trường đại học hoặc 3 ngành học để đối chiếu điểm chuẩn, học phí, tổ hợp xét tuyển và đầu ra nghề nghiệp.",
     url: "/so-sanh",
     type: "website",
   },
@@ -73,13 +73,13 @@ export default async function ComparePage({ searchParams }: Props) {
           />
         </div>
 
-        <SchoolSeoArticle
-          kicker="CẨM NANG SO SÁNH TUYỂN SINH"
-          title="Cách so sánh trường đại học và ngành đào tạo khách quan, đúng thang điểm"
-          sections={seo.sections}
-          faqs={seo.faqs}
-          showQuickLinks
-        />
+        {tab !== "truong" ? (
+          <SchoolSeoArticle
+            description="Giải đáp nhanh về nguyên tắc đối chiếu thang điểm, học phí trọn khoá và cách so sánh trường – ngành hiệu quả."
+            faqs={seo.faqs}
+            showQuickLinks
+          />
+        ) : null}
       </div>
 
       <script

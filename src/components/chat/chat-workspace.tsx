@@ -24,6 +24,7 @@ interface ChatWorkspaceProps {
   variant: "widget" | "page";
   active?: boolean;
   initialPrompt?: string | null;
+  initialConversationId?: string;
   onConsumeInitialPrompt?: () => void;
   onClose?: () => void;
 }
@@ -32,6 +33,7 @@ export function ChatWorkspace({
   variant,
   active = true,
   initialPrompt,
+  initialConversationId,
   onConsumeInitialPrompt,
   onClose,
 }: ChatWorkspaceProps) {
@@ -39,6 +41,7 @@ export function ChatWorkspace({
   const [sidebarOpen, setSidebarOpen] = useState(variant === "page");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const openedInitialRef = useRef<string | null>(null);
   const panelId = useId();
   const titleId = useId();
 
@@ -50,6 +53,14 @@ export function ChatWorkspace({
       void session.loadHistory();
     }
   }, [isPage, session.loadHistory]);
+
+  useEffect(() => {
+    if (!initialConversationId || openedInitialRef.current === initialConversationId) return;
+    const match = session.history.find((item) => item.id === initialConversationId);
+    if (!match) return;
+    openedInitialRef.current = initialConversationId;
+    session.selectHistory(match);
+  }, [initialConversationId, session.history, session.selectHistory]);
 
   useEffect(() => {
     if (!initialPrompt) return;

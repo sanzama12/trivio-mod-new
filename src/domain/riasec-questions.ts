@@ -1,95 +1,268 @@
 import type { RiasecType } from "./types";
-import { RIASEC_ORDER } from "./riasec";
 
-// Original Vietnamese activity items for Trovio. This is not a translated
-// or normed O*NET assessment. Ten items per Holland interest dimension.
-export const RIASEC_ASSESSMENT_VERSION = "trovio-holland-60-vi-v1";
-export const RIASEC_SCORING_VERSION = "sum-0-4-v1";
-export const RIASEC_SOURCE_URL = "https://www.onetcenter.org/reports/IP_Manual.html";
+/**
+ * O*NET® Mini Interest Profiler (Mini-IP) — 30 câu hỏi (5 câu / mỗi nhóm RIASEC).
+ * Nguồn gốc câu hỏi tiếng Anh: Phụ lục A, "Development of an O*NET® Mini Interest Profiler
+ * (Mini-IP) for Mobile Devices: Psychometric Characteristics" (Rounds et al., 2016),
+ * National Center for O*NET Development, USDOL/ETA.
+ *
+ * Bản dịch tiếng Việt được TriOVO điều chỉnh cho học sinh THPT theo O*NET Tools Developer License.
+ * USDOL/ETA không phê duyệt, xác nhận hay kiểm định bản dịch/điều chỉnh này.
+ * Bản dịch tiếng Việt chưa qua kiểm định chuẩn hóa tâm lý học trên quần thể học sinh Việt Nam.
+ */
+export const RIASEC_ASSESSMENT_VERSION = "onet-mini-ip-30-vi-v1";
+export const RIASEC_SCORING_VERSION = "onet-mini-ip-sum-0-20-v1";
+export const RIASEC_MATCHING_VERSION = "onet-mini-ip-pearson-2025-v1";
+export const ONET_DATA_VERSION = "onet-31.0";
+export const VN_MAJOR_MAPPING_VERSION = "vn-onet-31.0-v1";
 
-const ACTIVITIES: Record<RiasecType, string[]> = {
-  R: [
-    "Lắp ráp một thiết bị từ các linh kiện và bản hướng dẫn.",
-    "Sửa chiếc xe đạp hoặc đồ dùng bị hỏng.",
-    "Chăm sóc cây trồng và quan sát chúng phát triển.",
-    "Sử dụng dụng cụ để làm một món đồ bằng gỗ.",
-    "Thực hành vận hành một loại máy móc.",
-    "Lắp đặt hệ thống điện hoặc thiết bị trong nhà.",
-    "Tham gia công việc khảo sát thực địa ngoài trời.",
-    "Chế tạo mô hình có thể chuyển động hoặc hoạt động.",
-    "Kiểm tra và bảo dưỡng thiết bị để hoạt động ổn định.",
-    "Thực hành kỹ thuật trong xưởng hoặc phòng thực hành.",
-  ],
-  I: [
-    "Tìm nguyên nhân của một hiện tượng tự nhiên.",
-    "Thực hiện thí nghiệm để kiểm tra một giả thuyết.",
-    "Phân tích số liệu để tìm ra quy luật.",
-    "Tìm hiểu cơ chế hoạt động của cơ thể con người.",
-    "Giải một vấn đề đòi hỏi suy luận logic.",
-    "Đọc tài liệu khoa học để hiểu sâu một chủ đề.",
-    "So sánh bằng chứng trước khi đưa ra kết luận.",
-    "Lập trình để thử nghiệm cách giải một bài toán.",
-    "Nghiên cứu tác động của một chất lên môi trường.",
-    "Thiết kế cách khảo sát để trả lời một câu hỏi mới.",
-  ],
-  A: [
-    "Thiết kế hình ảnh cho một câu chuyện hoặc ý tưởng.",
-    "Viết truyện, thơ hoặc lời bài hát.",
-    "Sáng tác hoặc biểu diễn một tiết mục âm nhạc.",
-    "Thử nhiều cách phối màu và bố cục cho một sản phẩm.",
-    "Diễn xuất hoặc xây dựng nhân vật cho một vở kịch.",
-    "Chụp ảnh để thể hiện góc nhìn riêng.",
-    "Làm video với phong cách kể chuyện do mình sáng tạo.",
-    "Thiết kế trang phục hoặc không gian theo ý tưởng mới.",
-    "Vẽ hoặc làm đồ thủ công để bộc lộ cảm xúc.",
-    "Nghĩ ra một cách trình bày độc đáo cho thông điệp.",
-  ],
-  S: [
-    "Hướng dẫn một bạn học hiểu phần kiến thức khó.",
-    "Lắng nghe người khác chia sẻ vấn đề của họ.",
-    "Tham gia hoạt động hỗ trợ cộng đồng.",
-    "Giúp người mới làm quen với một môi trường học tập.",
-    "Chăm sóc và hỗ trợ người cần giúp đỡ.",
-    "Tổ chức hoạt động để mọi người học hỏi cùng nhau.",
-    "Giải thích thông tin để người khác đưa ra lựa chọn.",
-    "Hướng dẫn trẻ em thực hiện một hoạt động mới.",
-    "Hỗ trợ giải quyết bất đồng giữa các thành viên.",
-    "Đồng hành cùng người khác trong quá trình rèn luyện.",
-  ],
-  E: [
-    "Thuyết phục mọi người cùng thực hiện một ý tưởng.",
-    "Dẫn dắt nhóm hoàn thành một mục tiêu chung.",
-    "Giới thiệu và bán một sản phẩm mình tin tưởng.",
-    "Thương lượng để đạt được thỏa thuận giữa hai bên.",
-    "Lập kế hoạch phát triển một hoạt động kinh doanh.",
-    "Đại diện nhóm trình bày đề xuất trước người khác.",
-    "Điều phối nhân lực và nguồn lực cho một sự kiện.",
-    "Tìm cơ hội để đưa một sản phẩm mới ra thị trường.",
-    "Kết nối đối tác để cùng triển khai một dự án.",
-    "Ra quyết định và chịu trách nhiệm cho công việc của nhóm.",
-  ],
-  C: [
-    "Sắp xếp hồ sơ để có thể tìm lại nhanh chóng.",
-    "Kiểm tra bảng số liệu để phát hiện sai sót.",
-    "Lập bảng tính theo dõi thu chi.",
-    "Ghi chép và cập nhật thông tin chính xác theo biểu mẫu.",
-    "Thực hiện công việc theo quy trình rõ ràng.",
-    "Phân loại tài liệu theo một hệ thống thống nhất.",
-    "Đối chiếu chứng từ và số liệu trước khi xác nhận.",
-    "Theo dõi lịch trình và các mốc công việc.",
-    "Kiểm kê đồ dùng và cập nhật số lượng còn lại.",
-    "Chuẩn bị báo cáo theo các yêu cầu chi tiết.",
-  ],
-};
+export const RIASEC_MINI_IP_ITEMS_PER_GROUP = 5;
+export const RIASEC_MINI_IP_MAX_GROUP_SCORE = 20;
+export const RIASEC_MINI_IP_QUESTION_COUNT = 30;
 
-export const RIASEC_QUESTIONS = Array.from({ length: 10 }, (_, index) =>
-  RIASEC_ORDER.map((type) => ({ id: `${type}${index + 1}`, type, text: ACTIVITIES[type][index] })),
-).flat();
+export const RIASEC_SOURCE_URL = "https://www.onetcenter.org/reports/Mini-IP.html";
+export const RIASEC_MANUAL_URL = "https://www.onetcenter.org/reports/IP_Manual.html";
+export const RIASEC_CAREER_RETURNS_URL = "https://www.onetcenter.org/reports/IP_Career_Returns.html";
+export const ONET_DATABASE_URL = "https://www.onetcenter.org/database.html";
+export const ONET_TOOLS_LICENSE_URL = "https://www.onetcenter.org/license_tools.html";
+export const ONET_DB_LICENSE_URL = "https://www.onetcenter.org/license_db.html";
+export const CC_BY_4_URL = "https://creativecommons.org/licenses/by/4.0/";
 
+export interface MiniIpQuestionItem {
+  /** ID ổn định gắn cứng với câu hỏi, không phụ thuộc vị trí hiển thị. */
+  readonly id: string;
+  /** Số thứ tự đề xuất theo Phụ lục A của O*NET Mini-IP (1..30). */
+  readonly order: number;
+  /** Nhóm RIASEC chính thức của câu hỏi. */
+  readonly type: RiasecType;
+  /** Nội dung hoạt động tiếng Việt trung tính cho học sinh THPT. */
+  readonly text: string;
+  /** Nguyên văn tiếng Anh từ O*NET Mini-IP (Rounds et al., 2016, Phụ lục A). */
+  readonly englishText: string;
+}
+
+export const RIASEC_QUESTIONS: readonly MiniIpQuestionItem[] = [
+  {
+    id: "MIP-01",
+    order: 1,
+    type: "R",
+    text: "Đóng tủ bếp bằng gỗ",
+    englishText: "Build kitchen cabinets",
+  },
+  {
+    id: "MIP-02",
+    order: 2,
+    type: "I",
+    text: "Nghiên cứu phát triển một loại thuốc mới",
+    englishText: "Develop a new medicine",
+  },
+  {
+    id: "MIP-03",
+    order: 3,
+    type: "A",
+    text: "Viết sách hoặc viết kịch bản sân khấu",
+    englishText: "Write books or plays",
+  },
+  {
+    id: "MIP-04",
+    order: 4,
+    type: "S",
+    text: "Giúp đỡ người khác vượt qua khó khăn cá nhân hoặc tâm lý",
+    englishText: "Help people with personal or emotional problems",
+  },
+  {
+    id: "MIP-05",
+    order: 5,
+    type: "E",
+    text: "Quản lý một phòng ban trong một công ty lớn",
+    englishText: "Manage a department within a large company",
+  },
+  {
+    id: "MIP-06",
+    order: 6,
+    type: "C",
+    text: "Cài đặt phần mềm cho hệ thống máy tính trong một mạng lớn",
+    englishText: "Install software across computers on a large network",
+  },
+  {
+    id: "MIP-07",
+    order: 7,
+    type: "R",
+    text: "Sửa chữa các thiết bị điện gia dụng",
+    englishText: "Repair household appliances",
+  },
+  {
+    id: "MIP-08",
+    order: 8,
+    type: "I",
+    text: "Nghiên cứu các giải pháp giảm ô nhiễm nguồn nước",
+    englishText: "Study ways to reduce water pollution",
+  },
+  {
+    id: "MIP-09",
+    order: 9,
+    type: "A",
+    text: "Sáng tác hoặc hòa âm phối khí âm nhạc",
+    englishText: "Compose or arrange music",
+  },
+  {
+    id: "MIP-10",
+    order: 10,
+    type: "S",
+    text: "Tư vấn và định hướng nghề nghiệp cho người khác",
+    englishText: "Give career guidance to people",
+  },
+  {
+    id: "MIP-11",
+    order: 11,
+    type: "E",
+    text: "Tự khởi nghiệp và xây dựng doanh nghiệp riêng",
+    englishText: "Start your own business",
+  },
+  {
+    id: "MIP-12",
+    order: 12,
+    type: "C",
+    text: "Sử dụng máy tính cầm tay để tính toán số liệu",
+    englishText: "Operate a calculator",
+  },
+  {
+    id: "MIP-13",
+    order: 13,
+    type: "R",
+    text: "Lắp ráp các linh kiện điện tử",
+    englishText: "Assemble electronic parts",
+  },
+  {
+    id: "MIP-14",
+    order: 14,
+    type: "I",
+    text: "Thực hiện các thí nghiệm hóa học",
+    englishText: "Conduct chemical experiments",
+  },
+  {
+    id: "MIP-15",
+    order: 15,
+    type: "A",
+    text: "Tạo hiệu ứng đặc biệt (kỹ xảo) cho phim ảnh",
+    englishText: "Create special effects for movies",
+  },
+  {
+    id: "MIP-16",
+    order: 16,
+    type: "S",
+    text: "Thực hiện trị liệu phục hồi chức năng cho người bệnh",
+    englishText: "Perform rehabilitation therapy",
+  },
+  {
+    id: "MIP-17",
+    order: 17,
+    type: "E",
+    text: "Đàm phán các hợp đồng kinh doanh",
+    englishText: "Negotiate business contracts",
+  },
+  {
+    id: "MIP-18",
+    order: 18,
+    type: "C",
+    text: "Ghi chép và lưu giữ sổ sách xuất nhập hàng hóa",
+    englishText: "Keep shipping and receiving records",
+  },
+  {
+    id: "MIP-19",
+    order: 19,
+    type: "R",
+    text: "Lái xe tải giao bưu kiện đến văn phòng và nhà dân",
+    englishText: "Drive a truck to deliver packages to offices and homes",
+  },
+  {
+    id: "MIP-20",
+    order: 20,
+    type: "I",
+    text: "Kiểm tra mẫu máu dưới kính hiển vi",
+    englishText: "Examine blood samples using a microscope",
+  },
+  {
+    id: "MIP-21",
+    order: 21,
+    type: "A",
+    text: "Vẽ và trang trí phông nền sân khấu cho vở kịch",
+    englishText: "Paint sets for plays",
+  },
+  {
+    id: "MIP-22",
+    order: 22,
+    type: "S",
+    text: "Tham gia công việc tình nguyện tại tổ chức phi lợi nhuận",
+    englishText: "Do volunteer work at a non-profit organization",
+  },
+  {
+    id: "MIP-23",
+    order: 23,
+    type: "E",
+    text: "Tiếp thị và quảng bá một dòng sản phẩm thời trang mới",
+    englishText: "Market a new line of clothing",
+  },
+  {
+    id: "MIP-24",
+    order: 24,
+    type: "C",
+    text: "Kiểm kê vật tư, hàng hóa bằng máy tính cầm tay",
+    englishText: "Inventory supplies using a hand-held computer",
+  },
+  {
+    id: "MIP-25",
+    order: 25,
+    type: "R",
+    text: "Kiểm tra chất lượng linh kiện trước khi xuất xưởng",
+    englishText: "Test the quality of parts before shipment",
+  },
+  {
+    id: "MIP-26",
+    order: 26,
+    type: "I",
+    text: "Nghiên cứu phương pháp dự báo thời tiết chính xác hơn",
+    englishText: "Develop a way to better predict the weather",
+  },
+  {
+    id: "MIP-27",
+    order: 27,
+    type: "A",
+    text: "Viết kịch bản cho phim ảnh hoặc chương trình truyền hình",
+    englishText: "Write scripts for movies or television shows",
+  },
+  {
+    id: "MIP-28",
+    order: 28,
+    type: "S",
+    text: "Giảng dạy một lớp học bậc trung học phổ thông",
+    englishText: "Teach a high-school class",
+  },
+  {
+    id: "MIP-29",
+    order: 29,
+    type: "E",
+    text: "Bán hàng hóa tại cửa hàng bách hóa hoặc trung tâm thương mại",
+    englishText: "Sell merchandise at a department store",
+  },
+  {
+    id: "MIP-30",
+    order: 30,
+    type: "C",
+    text: "Đóng dấu, phân loại và chuyển phát thư từ cho một tổ chức",
+    englishText: "Stamp, sort, and distribute mail for an organization",
+  },
+] as const;
+
+export const RIASEC_QUESTION_BY_ID: ReadonlyMap<string, MiniIpQuestionItem> = new Map(
+  RIASEC_QUESTIONS.map((item) => [item.id, item]),
+);
+
+/** Thang 5 mức điểm 0–4 theo tài liệu chấm điểm O*NET Mini-IP (Rounds et al., 2016, tr. 13). */
 export const RIASEC_ANSWERS = [
-  { value: 0, label: "Rất không thích" },
-  { value: 1, label: "Không thích" },
-  { value: 2, label: "Chưa rõ" },
-  { value: 3, label: "Thích" },
-  { value: 4, label: "Rất thích" },
+  { value: 0, label: "Rất không thích", englishLabel: "Strongly Dislike" },
+  { value: 1, label: "Không thích", englishLabel: "Dislike" },
+  { value: 2, label: "Phân vân", englishLabel: "Unsure" },
+  { value: 3, label: "Thích", englishLabel: "Like" },
+  { value: 4, label: "Rất thích", englishLabel: "Strongly Like" },
 ] as const;

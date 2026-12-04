@@ -35,14 +35,13 @@ export const metadata: Metadata = {
     template: "%s | Trovio",
   },
   description:
-    "Tra cứu điểm chuẩn đại học, học phí, mã ngành và tổ hợp xét tuyển toàn quốc. Tính điểm THPT, học bạ, so sánh trường và làm trắc nghiệm Holland RIASEC miễn phí.",
+    "Tra cứu điểm chuẩn đại học, học phí, mã ngành và tổ hợp xét tuyển toàn quốc. So sánh trường – ngành và làm trắc nghiệm Holland RIASEC miễn phí.",
   keywords: [
     "tra cứu điểm chuẩn đại học",
     "điểm chuẩn đại học 2026",
     "học phí đại học",
     "tra cứu mã ngành đại học",
     "so sánh trường đại học",
-    "tính điểm xét tuyển THPT",
     "trắc nghiệm hướng nghiệp Holland RIASEC",
     "Trovio",
   ],

@@ -1,0 +1,5036 @@
+{
+  "version": "vn-onet-31.0-v1",
+  "onetDataVersion": "onet-31.0",
+  "cipCrosswalkReference": "O*NET-SOC 2019 to 2020 CIP Crosswalk (Education_CIP_to_ONET_SOC.xlsx) — US reference only",
+  "vietnamCatalogReference": "Thông tư 09/2022/TT-BGDĐT (Danh mục thống kê ngành đào tạo của giáo dục đại học)",
+  "note": "Mỗi liên kết được đối chiếu chéo giữa mã ngành 7 chữ số Bộ GD&ĐT trong database TriOVO, chuẩn đầu ra ngành học và bảng tham chiếu 2020 CIP -> O*NET-SOC 2019. Các ngành đặc thù/chưa đủ căn cứ đối chiếu được giữ trống thay vì gán cưỡng ép.",
+  "stats": {
+    "totalLiveMajors": 362,
+    "verifiedMajorCount": 175,
+    "unmappedMajorCount": 187,
+    "uniqueMappedOccupations": 210,
+    "totalVerifiedLinks": 375,
+    "directLinks": 260,
+    "extendedLinks": 115
+  },
+  "mappings": [
+    {
+      "majorId": "maj-1f7ad123-a958-4f6f-b055-33eab7921738",
+      "moetCode": "7480101",
+      "majorName": "Khoa học máy tính",
+      "onetSocCode": "15-1221.00",
+      "onetTitleEn": "Computer and Information Research Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu chuẩn đào tạo Khoa học máy tính (Thông tư 09/2022/TT-BGDĐT mã 7480101) và tham chiếu CIP 11.0701 (Computer Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1f7ad123-a958-4f6f-b055-33eab7921738",
+      "moetCode": "7480101",
+      "majorName": "Khoa học máy tính",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu chuẩn đào tạo Khoa học máy tính (Thông tư 09/2022/TT-BGDĐT mã 7480101) và tham chiếu CIP 11.0701 (Computer Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1f7ad123-a958-4f6f-b055-33eab7921738",
+      "moetCode": "7480101",
+      "majorName": "Khoa học máy tính",
+      "onetSocCode": "15-1251.00",
+      "onetTitleEn": "Computer Programmers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu chuẩn đào tạo Khoa học máy tính (Thông tư 09/2022/TT-BGDĐT mã 7480101) và tham chiếu CIP 11.0701 (Computer Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1f7ad123-a958-4f6f-b055-33eab7921738",
+      "moetCode": "7480101",
+      "majorName": "Khoa học máy tính",
+      "onetSocCode": "15-2051.00",
+      "onetTitleEn": "Data Scientists",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu chuẩn đào tạo Khoa học máy tính (Thông tư 09/2022/TT-BGDĐT mã 7480101) và tham chiếu CIP 11.0701 (Computer Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1f7ad123-a958-4f6f-b055-33eab7921738",
+      "moetCode": "7480101",
+      "majorName": "Khoa học máy tính",
+      "onetSocCode": "15-1299.08",
+      "onetTitleEn": "Computer Systems Engineers/Architects",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu chuẩn đào tạo Khoa học máy tính (Thông tư 09/2022/TT-BGDĐT mã 7480101) và tham chiếu CIP 11.0701 (Computer Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1c5ed5c4-b898-4224-8963-8f9b28170ac6",
+      "moetCode": "7480102",
+      "majorName": "Kỹ thuật dữ liệu",
+      "onetSocCode": "15-1243.00",
+      "onetTitleEn": "Database Architects",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0802",
+        "30.7001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật dữ liệu (7480102) với vị trí kiến trúc/kho dữ liệu và quản trị CSDL theo tham chiếu CIP 11.0802, 30.7001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1c5ed5c4-b898-4224-8963-8f9b28170ac6",
+      "moetCode": "7480102",
+      "majorName": "Kỹ thuật dữ liệu",
+      "onetSocCode": "15-1243.01",
+      "onetTitleEn": "Data Warehousing Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0802",
+        "30.7001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật dữ liệu (7480102) với vị trí kiến trúc/kho dữ liệu và quản trị CSDL theo tham chiếu CIP 11.0802, 30.7001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1c5ed5c4-b898-4224-8963-8f9b28170ac6",
+      "moetCode": "7480102",
+      "majorName": "Kỹ thuật dữ liệu",
+      "onetSocCode": "15-1242.00",
+      "onetTitleEn": "Database Administrators",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0802",
+        "30.7001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật dữ liệu (7480102) với vị trí kiến trúc/kho dữ liệu và quản trị CSDL theo tham chiếu CIP 11.0802, 30.7001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1c5ed5c4-b898-4224-8963-8f9b28170ac6",
+      "moetCode": "7480102",
+      "majorName": "Kỹ thuật dữ liệu",
+      "onetSocCode": "15-2051.00",
+      "onetTitleEn": "Data Scientists",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0802",
+        "30.7001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật dữ liệu (7480102) với vị trí kiến trúc/kho dữ liệu và quản trị CSDL theo tham chiếu CIP 11.0802, 30.7001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8e2ab9a1-47de-4cb3-aa01-9c9ca4fdfbf3",
+      "moetCode": "7480103",
+      "majorName": "Kỹ thuật phần mềm",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0903",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật phần mềm (7480103) với kỹ sư phát triển và kiểm thử phần mềm theo tham chiếu CIP 14.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8e2ab9a1-47de-4cb3-aa01-9c9ca4fdfbf3",
+      "moetCode": "7480103",
+      "majorName": "Kỹ thuật phần mềm",
+      "onetSocCode": "15-1253.00",
+      "onetTitleEn": "Software Quality Assurance Analysts and Testers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0903",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật phần mềm (7480103) với kỹ sư phát triển và kiểm thử phần mềm theo tham chiếu CIP 14.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8e2ab9a1-47de-4cb3-aa01-9c9ca4fdfbf3",
+      "moetCode": "7480103",
+      "majorName": "Kỹ thuật phần mềm",
+      "onetSocCode": "15-1254.00",
+      "onetTitleEn": "Web Developers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.0903",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật phần mềm (7480103) với kỹ sư phát triển và kiểm thử phần mềm theo tham chiếu CIP 14.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8e2ab9a1-47de-4cb3-aa01-9c9ca4fdfbf3",
+      "moetCode": "7480103",
+      "majorName": "Kỹ thuật phần mềm",
+      "onetSocCode": "15-1299.08",
+      "onetTitleEn": "Computer Systems Engineers/Architects",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.0903",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật phần mềm (7480103) với kỹ sư phát triển và kiểm thử phần mềm theo tham chiếu CIP 14.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-df22c278-1bf9-490f-bbbf-91420e266f1c",
+      "moetCode": "7480104",
+      "majorName": "Hệ thống thông tin",
+      "onetSocCode": "15-1211.00",
+      "onetTitleEn": "Computer Systems Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0401",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin (7480104) với chuyên viên phân tích hệ thống & kiến trúc dữ liệu theo tham chiếu CIP 11.0401, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-df22c278-1bf9-490f-bbbf-91420e266f1c",
+      "moetCode": "7480104",
+      "majorName": "Hệ thống thông tin",
+      "onetSocCode": "15-1243.00",
+      "onetTitleEn": "Database Architects",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0401",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin (7480104) với chuyên viên phân tích hệ thống & kiến trúc dữ liệu theo tham chiếu CIP 11.0401, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-df22c278-1bf9-490f-bbbf-91420e266f1c",
+      "moetCode": "7480104",
+      "majorName": "Hệ thống thông tin",
+      "onetSocCode": "11-3021.00",
+      "onetTitleEn": "Computer and Information Systems Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0401",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin (7480104) với chuyên viên phân tích hệ thống & kiến trúc dữ liệu theo tham chiếu CIP 11.0401, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-df22c278-1bf9-490f-bbbf-91420e266f1c",
+      "moetCode": "7480104",
+      "majorName": "Hệ thống thông tin",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0401",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin (7480104) với chuyên viên phân tích hệ thống & kiến trúc dữ liệu theo tham chiếu CIP 11.0401, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-62a57c24-f830-4301-95fc-f91eef19024a",
+      "moetCode": "7480106",
+      "majorName": "Kỹ thuật máy tính",
+      "onetSocCode": "17-2061.00",
+      "onetTitleEn": "Computer Hardware Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0901"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật máy tính (7480106) với kỹ sư phần cứng máy tính & kiến trúc mạng theo tham chiếu CIP 14.0901.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-62a57c24-f830-4301-95fc-f91eef19024a",
+      "moetCode": "7480106",
+      "majorName": "Kỹ thuật máy tính",
+      "onetSocCode": "15-1241.00",
+      "onetTitleEn": "Computer Network Architects",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0901"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật máy tính (7480106) với kỹ sư phần cứng máy tính & kiến trúc mạng theo tham chiếu CIP 14.0901.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-62a57c24-f830-4301-95fc-f91eef19024a",
+      "moetCode": "7480106",
+      "majorName": "Kỹ thuật máy tính",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.0901"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật máy tính (7480106) với kỹ sư phần cứng máy tính & kiến trúc mạng theo tham chiếu CIP 14.0901.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d8623efc-189f-44ef-be7c-1a7d4436af63",
+      "moetCode": "7480107",
+      "majorName": "Trí tuệ nhân tạo",
+      "onetSocCode": "15-1221.00",
+      "onetTitleEn": "Computer and Information Research Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Trí tuệ nhân tạo (7480107) với nhà nghiên cứu KHMT, khoa học dữ liệu và phát triển phần mềm AI theo tham chiếu CIP 11.0102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d8623efc-189f-44ef-be7c-1a7d4436af63",
+      "moetCode": "7480107",
+      "majorName": "Trí tuệ nhân tạo",
+      "onetSocCode": "15-2051.00",
+      "onetTitleEn": "Data Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Trí tuệ nhân tạo (7480107) với nhà nghiên cứu KHMT, khoa học dữ liệu và phát triển phần mềm AI theo tham chiếu CIP 11.0102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d8623efc-189f-44ef-be7c-1a7d4436af63",
+      "moetCode": "7480107",
+      "majorName": "Trí tuệ nhân tạo",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Trí tuệ nhân tạo (7480107) với nhà nghiên cứu KHMT, khoa học dữ liệu và phát triển phần mềm AI theo tham chiếu CIP 11.0102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d8623efc-189f-44ef-be7c-1a7d4436af63",
+      "moetCode": "7480107",
+      "majorName": "Trí tuệ nhân tạo",
+      "onetSocCode": "15-2051.01",
+      "onetTitleEn": "Business Intelligence Analysts",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Trí tuệ nhân tạo (7480107) với nhà nghiên cứu KHMT, khoa học dữ liệu và phát triển phần mềm AI theo tham chiếu CIP 11.0102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ef8ab771-a568-473f-8dac-b801df92be95",
+      "moetCode": "7480201",
+      "majorName": "Công nghệ thông tin",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0103",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thông tin (7480201) theo chuẩn đầu ra đại học Việt Nam và tham chiếu CIP 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ef8ab771-a568-473f-8dac-b801df92be95",
+      "moetCode": "7480201",
+      "majorName": "Công nghệ thông tin",
+      "onetSocCode": "15-1211.00",
+      "onetTitleEn": "Computer Systems Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0103",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thông tin (7480201) theo chuẩn đầu ra đại học Việt Nam và tham chiếu CIP 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ef8ab771-a568-473f-8dac-b801df92be95",
+      "moetCode": "7480201",
+      "majorName": "Công nghệ thông tin",
+      "onetSocCode": "15-1254.00",
+      "onetTitleEn": "Web Developers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.0103",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thông tin (7480201) theo chuẩn đầu ra đại học Việt Nam và tham chiếu CIP 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ef8ab771-a568-473f-8dac-b801df92be95",
+      "moetCode": "7480201",
+      "majorName": "Công nghệ thông tin",
+      "onetSocCode": "15-1241.00",
+      "onetTitleEn": "Computer Network Architects",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0103",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thông tin (7480201) theo chuẩn đầu ra đại học Việt Nam và tham chiếu CIP 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ef8ab771-a568-473f-8dac-b801df92be95",
+      "moetCode": "7480201",
+      "majorName": "Công nghệ thông tin",
+      "onetSocCode": "11-3021.00",
+      "onetTitleEn": "Computer and Information Systems Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.0103",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thông tin (7480201) theo chuẩn đầu ra đại học Việt Nam và tham chiếu CIP 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-869bb579-0d80-4745-9064-40ccbbdd0be5",
+      "moetCode": "7480202",
+      "majorName": "An toàn thông tin",
+      "onetSocCode": "15-1212.00",
+      "onetTitleEn": "Information Security Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An toàn thông tin (7480202) với chuyên viên phân tích/kỹ sư an ninh thông tin theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-869bb579-0d80-4745-9064-40ccbbdd0be5",
+      "moetCode": "7480202",
+      "majorName": "An toàn thông tin",
+      "onetSocCode": "15-1299.05",
+      "onetTitleEn": "Information Security Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An toàn thông tin (7480202) với chuyên viên phân tích/kỹ sư an ninh thông tin theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-869bb579-0d80-4745-9064-40ccbbdd0be5",
+      "moetCode": "7480202",
+      "majorName": "An toàn thông tin",
+      "onetSocCode": "15-1299.04",
+      "onetTitleEn": "Penetration Testers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An toàn thông tin (7480202) với chuyên viên phân tích/kỹ sư an ninh thông tin theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-869bb579-0d80-4745-9064-40ccbbdd0be5",
+      "moetCode": "7480202",
+      "majorName": "An toàn thông tin",
+      "onetSocCode": "15-1299.06",
+      "onetTitleEn": "Digital Forensics Analysts",
+      "relationType": "extended",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An toàn thông tin (7480202) với chuyên viên phân tích/kỹ sư an ninh thông tin theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5d59b10d-faae-4e1d-96c2-3d0596b1d136",
+      "moetCode": "7480208",
+      "majorName": "An ninh mạng",
+      "onetSocCode": "15-1212.00",
+      "onetTitleEn": "Information Security Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An ninh mạng (7480208) với chuyên viên an ninh mạng, kiểm thử xâm nhập và điều tra số theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5d59b10d-faae-4e1d-96c2-3d0596b1d136",
+      "moetCode": "7480208",
+      "majorName": "An ninh mạng",
+      "onetSocCode": "15-1299.05",
+      "onetTitleEn": "Information Security Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An ninh mạng (7480208) với chuyên viên an ninh mạng, kiểm thử xâm nhập và điều tra số theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5d59b10d-faae-4e1d-96c2-3d0596b1d136",
+      "moetCode": "7480208",
+      "majorName": "An ninh mạng",
+      "onetSocCode": "15-1299.04",
+      "onetTitleEn": "Penetration Testers",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An ninh mạng (7480208) với chuyên viên an ninh mạng, kiểm thử xâm nhập và điều tra số theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5d59b10d-faae-4e1d-96c2-3d0596b1d136",
+      "moetCode": "7480208",
+      "majorName": "An ninh mạng",
+      "onetSocCode": "15-1299.06",
+      "onetTitleEn": "Digital Forensics Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "11.1003",
+        "11.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo An ninh mạng (7480208) với chuyên viên an ninh mạng, kiểm thử xâm nhập và điều tra số theo tham chiếu CIP 11.1003.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7090c26a-9c85-43c2-a995-87213d89fcef",
+      "moetCode": "7460108",
+      "majorName": "Khoa học dữ liệu",
+      "onetSocCode": "15-2051.00",
+      "onetTitleEn": "Data Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "30.7001",
+        "30.7101"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học dữ liệu (7460108) theo tham chiếu CIP 30.7001, 30.7101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7090c26a-9c85-43c2-a995-87213d89fcef",
+      "moetCode": "7460108",
+      "majorName": "Khoa học dữ liệu",
+      "onetSocCode": "15-2051.01",
+      "onetTitleEn": "Business Intelligence Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "30.7001",
+        "30.7101"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học dữ liệu (7460108) theo tham chiếu CIP 30.7001, 30.7101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7090c26a-9c85-43c2-a995-87213d89fcef",
+      "moetCode": "7460108",
+      "majorName": "Khoa học dữ liệu",
+      "onetSocCode": "15-2041.00",
+      "onetTitleEn": "Statisticians",
+      "relationType": "extended",
+      "cipRefs": [
+        "30.7001",
+        "30.7101"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học dữ liệu (7460108) theo tham chiếu CIP 30.7001, 30.7101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7090c26a-9c85-43c2-a995-87213d89fcef",
+      "moetCode": "7460108",
+      "majorName": "Khoa học dữ liệu",
+      "onetSocCode": "15-1243.00",
+      "onetTitleEn": "Database Architects",
+      "relationType": "extended",
+      "cipRefs": [
+        "30.7001",
+        "30.7101"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học dữ liệu (7460108) theo tham chiếu CIP 30.7001, 30.7101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fd5cf184-7729-4a54-bef4-1dc63fb054c9",
+      "moetCode": "7460112",
+      "majorName": "Toán ứng dụng",
+      "onetSocCode": "15-2021.00",
+      "onetTitleEn": "Mathematicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Toán ứng dụng (7460112) theo tham chiếu CIP 27.0301 (Applied Mathematics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fd5cf184-7729-4a54-bef4-1dc63fb054c9",
+      "moetCode": "7460112",
+      "majorName": "Toán ứng dụng",
+      "onetSocCode": "15-2041.00",
+      "onetTitleEn": "Statisticians",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Toán ứng dụng (7460112) theo tham chiếu CIP 27.0301 (Applied Mathematics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fd5cf184-7729-4a54-bef4-1dc63fb054c9",
+      "moetCode": "7460112",
+      "majorName": "Toán ứng dụng",
+      "onetSocCode": "15-2011.00",
+      "onetTitleEn": "Actuaries",
+      "relationType": "extended",
+      "cipRefs": [
+        "27.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Toán ứng dụng (7460112) theo tham chiếu CIP 27.0301 (Applied Mathematics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-db7d64e3-c55b-47ec-aeb4-a2adcddcd775",
+      "moetCode": "7460201",
+      "majorName": "Thống kê",
+      "onetSocCode": "15-2041.00",
+      "onetTitleEn": "Statisticians",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Thống kê (7460201) theo tham chiếu CIP 27.0501 (Statistics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-db7d64e3-c55b-47ec-aeb4-a2adcddcd775",
+      "moetCode": "7460201",
+      "majorName": "Thống kê",
+      "onetSocCode": "15-2041.01",
+      "onetTitleEn": "Biostatisticians",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Thống kê (7460201) theo tham chiếu CIP 27.0501 (Statistics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-db7d64e3-c55b-47ec-aeb4-a2adcddcd775",
+      "moetCode": "7460201",
+      "majorName": "Thống kê",
+      "onetSocCode": "15-2011.00",
+      "onetTitleEn": "Actuaries",
+      "relationType": "extended",
+      "cipRefs": [
+        "27.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Thống kê (7460201) theo tham chiếu CIP 27.0501 (Statistics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-280e916f-80f7-498b-b88b-92a4306b1a4d",
+      "moetCode": "7440112",
+      "majorName": "Hóa học (Hóa sinh)",
+      "onetSocCode": "19-2031.00",
+      "onetTitleEn": "Chemists",
+      "relationType": "direct",
+      "cipRefs": [
+        "40.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Hóa học (7440112) theo tham chiếu CIP 40.0501 (Chemistry).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-280e916f-80f7-498b-b88b-92a4306b1a4d",
+      "moetCode": "7440112",
+      "majorName": "Hóa học (Hóa sinh)",
+      "onetSocCode": "19-4031.00",
+      "onetTitleEn": "Chemical Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "40.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Hóa học (7440112) theo tham chiếu CIP 40.0501 (Chemistry).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-bd8f1680-8dc0-4b84-93ef-aa2884cc6928",
+      "moetCode": "7440201",
+      "majorName": "Địa chất học",
+      "onetSocCode": "19-2042.00",
+      "onetTitleEn": "Geoscientists, Except Hydrologists and Geographers",
+      "relationType": "direct",
+      "cipRefs": [
+        "40.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Địa chất học (7440201) theo tham chiếu CIP 40.0601 (Geology/Earth Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-bd8f1680-8dc0-4b84-93ef-aa2884cc6928",
+      "moetCode": "7440201",
+      "majorName": "Địa chất học",
+      "onetSocCode": "19-4043.00",
+      "onetTitleEn": "Geological Technicians, Except Hydrologic Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "40.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Địa chất học (7440201) theo tham chiếu CIP 40.0601 (Geology/Earth Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1b8bc76f-35af-450f-a3fa-cf1eb849cdb8",
+      "moetCode": "7440222",
+      "majorName": "Khí tượng và Khí hậu học",
+      "onetSocCode": "19-2021.00",
+      "onetTitleEn": "Atmospheric and Space Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "40.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Khí tượng và Khí hậu học (7440222) theo tham chiếu CIP 40.0401 (Atmospheric Sciences and Meteorology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8632620f-2814-4f1f-96dd-3e22694c5597",
+      "moetCode": "7440224",
+      "majorName": "Thủy văn học",
+      "onetSocCode": "19-2043.00",
+      "onetTitleEn": "Hydrologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "40.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Thủy văn học (7440224) theo tham chiếu CIP 40.0601 (Hydrologists).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4b7e6013-8f4b-476b-a627-eb2ae687fce3",
+      "moetCode": "7440228",
+      "majorName": "Hải dương học",
+      "onetSocCode": "19-2042.00",
+      "onetTitleEn": "Geoscientists, Except Hydrologists and Geographers",
+      "relationType": "direct",
+      "cipRefs": [
+        "40.0607"
+      ],
+      "evidence": "Đối chiếu đào tạo Hải dương học (7440228) theo tham chiếu CIP 40.0607 (Oceanography).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4b7e6013-8f4b-476b-a627-eb2ae687fce3",
+      "moetCode": "7440228",
+      "majorName": "Hải dương học",
+      "onetSocCode": "19-2043.00",
+      "onetTitleEn": "Hydrologists",
+      "relationType": "extended",
+      "cipRefs": [
+        "40.0607"
+      ],
+      "evidence": "Đối chiếu đào tạo Hải dương học (7440228) theo tham chiếu CIP 40.0607 (Oceanography).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-45e74e15-9535-4ceb-b73c-261d56b1811c",
+      "moetCode": "7440301",
+      "majorName": "Khoa học môi trường",
+      "onetSocCode": "19-2041.00",
+      "onetTitleEn": "Environmental Scientists and Specialists, Including Health",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0104"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học môi trường (7440301) theo tham chiếu CIP 03.0104 (Environmental Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-45e74e15-9535-4ceb-b73c-261d56b1811c",
+      "moetCode": "7440301",
+      "majorName": "Khoa học môi trường",
+      "onetSocCode": "13-1041.01",
+      "onetTitleEn": "Environmental Compliance Inspectors",
+      "relationType": "extended",
+      "cipRefs": [
+        "03.0104"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học môi trường (7440301) theo tham chiếu CIP 03.0104 (Environmental Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d6807411-e45d-4e51-8d5c-ba5f1498d4dd",
+      "moetCode": "7420101",
+      "majorName": "Sinh học",
+      "onetSocCode": "19-1029.02",
+      "onetTitleEn": "Molecular and Cellular Biologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "26.0101",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Sinh học (7420101) theo tham chiếu CIP 26.0101 (Biology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d6807411-e45d-4e51-8d5c-ba5f1498d4dd",
+      "moetCode": "7420101",
+      "majorName": "Sinh học",
+      "onetSocCode": "19-1029.03",
+      "onetTitleEn": "Geneticists",
+      "relationType": "direct",
+      "cipRefs": [
+        "26.0101",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Sinh học (7420101) theo tham chiếu CIP 26.0101 (Biology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d6807411-e45d-4e51-8d5c-ba5f1498d4dd",
+      "moetCode": "7420101",
+      "majorName": "Sinh học",
+      "onetSocCode": "19-1021.00",
+      "onetTitleEn": "Biochemists and Biophysicists",
+      "relationType": "extended",
+      "cipRefs": [
+        "26.0101",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Sinh học (7420101) theo tham chiếu CIP 26.0101 (Biology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2b5bc180-1969-4c95-8f2a-5b1be07e392d",
+      "moetCode": "7420201",
+      "majorName": "Công nghệ sinh học* gồm 03 chuyên ngành: Công nghệ sinh học thẩm mỹ; Công nghệ sinh học y dược; Công nghệ sinh học nông ",
+      "onetSocCode": "19-1029.02",
+      "onetTitleEn": "Molecular and Cellular Biologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "26.1201",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ sinh học (7420201) theo tham chiếu CIP 26.1201 (Biotechnology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2b5bc180-1969-4c95-8f2a-5b1be07e392d",
+      "moetCode": "7420201",
+      "majorName": "Công nghệ sinh học* gồm 03 chuyên ngành: Công nghệ sinh học thẩm mỹ; Công nghệ sinh học y dược; Công nghệ sinh học nông ",
+      "onetSocCode": "19-1029.01",
+      "onetTitleEn": "Bioinformatics Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "26.1201",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ sinh học (7420201) theo tham chiếu CIP 26.1201 (Biotechnology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2b5bc180-1969-4c95-8f2a-5b1be07e392d",
+      "moetCode": "7420201",
+      "majorName": "Công nghệ sinh học* gồm 03 chuyên ngành: Công nghệ sinh học thẩm mỹ; Công nghệ sinh học y dược; Công nghệ sinh học nông ",
+      "onetSocCode": "19-1021.00",
+      "onetTitleEn": "Biochemists and Biophysicists",
+      "relationType": "extended",
+      "cipRefs": [
+        "26.1201",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ sinh học (7420201) theo tham chiếu CIP 26.1201 (Biotechnology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2b5bc180-1969-4c95-8f2a-5b1be07e392d",
+      "moetCode": "7420201",
+      "majorName": "Công nghệ sinh học* gồm 03 chuyên ngành: Công nghệ sinh học thẩm mỹ; Công nghệ sinh học y dược; Công nghệ sinh học nông ",
+      "onetSocCode": "19-4021.00",
+      "onetTitleEn": "Biological Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "26.1201",
+        "26.0202"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ sinh học (7420201) theo tham chiếu CIP 26.1201 (Biotechnology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a9f523d3-72b1-48b6-b25d-fa60c3fbe8bf",
+      "moetCode": "7420204",
+      "majorName": "Khoa học y sinh",
+      "onetSocCode": "19-1042.00",
+      "onetTitleEn": "Medical Scientists, Except Epidemiologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "26.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học y sinh (7420204) theo tham chiếu CIP 26.0102 (Biomedical Sciences).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a9f523d3-72b1-48b6-b25d-fa60c3fbe8bf",
+      "moetCode": "7420204",
+      "majorName": "Khoa học y sinh",
+      "onetSocCode": "19-4021.00",
+      "onetTitleEn": "Biological Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "26.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học y sinh (7420204) theo tham chiếu CIP 26.0102 (Biomedical Sciences).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4fb91e1c-61df-4790-a88d-fe2edbacc246",
+      "moetCode": "7340101",
+      "majorName": "Quản trị kinh doanh",
+      "onetSocCode": "11-1021.00",
+      "onetTitleEn": "General and Operations Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị kinh doanh (7340101) theo tham chiếu CIP 52.0201 (Business Administration and Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4fb91e1c-61df-4790-a88d-fe2edbacc246",
+      "moetCode": "7340101",
+      "majorName": "Quản trị kinh doanh",
+      "onetSocCode": "11-2022.00",
+      "onetTitleEn": "Sales Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị kinh doanh (7340101) theo tham chiếu CIP 52.0201 (Business Administration and Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4fb91e1c-61df-4790-a88d-fe2edbacc246",
+      "moetCode": "7340101",
+      "majorName": "Quản trị kinh doanh",
+      "onetSocCode": "11-3012.00",
+      "onetTitleEn": "Administrative Services Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị kinh doanh (7340101) theo tham chiếu CIP 52.0201 (Business Administration and Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4fb91e1c-61df-4790-a88d-fe2edbacc246",
+      "moetCode": "7340101",
+      "majorName": "Quản trị kinh doanh",
+      "onetSocCode": "11-1011.00",
+      "onetTitleEn": "Chief Executives",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị kinh doanh (7340101) theo tham chiếu CIP 52.0201 (Business Administration and Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3fe6b9fa-9f5a-4b24-9097-01a45a0e6340",
+      "moetCode": "7340114",
+      "majorName": "Digital Marketing",
+      "onetSocCode": "13-1161.01",
+      "onetTitleEn": "Search Marketing Strategists",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1404"
+      ],
+      "evidence": "Đối chiếu đào tạo Digital Marketing (7340114) theo tham chiếu CIP 52.1404 (Digital Marketing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3fe6b9fa-9f5a-4b24-9097-01a45a0e6340",
+      "moetCode": "7340114",
+      "majorName": "Digital Marketing",
+      "onetSocCode": "13-1161.00",
+      "onetTitleEn": "Market Research Analysts and Marketing Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1404"
+      ],
+      "evidence": "Đối chiếu đào tạo Digital Marketing (7340114) theo tham chiếu CIP 52.1404 (Digital Marketing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3fe6b9fa-9f5a-4b24-9097-01a45a0e6340",
+      "moetCode": "7340114",
+      "majorName": "Digital Marketing",
+      "onetSocCode": "11-2021.00",
+      "onetTitleEn": "Marketing Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1404"
+      ],
+      "evidence": "Đối chiếu đào tạo Digital Marketing (7340114) theo tham chiếu CIP 52.1404 (Digital Marketing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e25d6782-d61e-439e-acd0-1adf1e9b95b6",
+      "moetCode": "7340115",
+      "majorName": "Marketing",
+      "onetSocCode": "13-1161.00",
+      "onetTitleEn": "Market Research Analysts and Marketing Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1401"
+      ],
+      "evidence": "Đối chiếu đào tạo Marketing (7340115) theo tham chiếu CIP 52.1401 (Marketing/Marketing Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e25d6782-d61e-439e-acd0-1adf1e9b95b6",
+      "moetCode": "7340115",
+      "majorName": "Marketing",
+      "onetSocCode": "11-2021.00",
+      "onetTitleEn": "Marketing Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1401"
+      ],
+      "evidence": "Đối chiếu đào tạo Marketing (7340115) theo tham chiếu CIP 52.1401 (Marketing/Marketing Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e25d6782-d61e-439e-acd0-1adf1e9b95b6",
+      "moetCode": "7340115",
+      "majorName": "Marketing",
+      "onetSocCode": "11-2011.00",
+      "onetTitleEn": "Advertising and Promotions Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1401"
+      ],
+      "evidence": "Đối chiếu đào tạo Marketing (7340115) theo tham chiếu CIP 52.1401 (Marketing/Marketing Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e25d6782-d61e-439e-acd0-1adf1e9b95b6",
+      "moetCode": "7340115",
+      "majorName": "Marketing",
+      "onetSocCode": "11-2022.00",
+      "onetTitleEn": "Sales Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1401"
+      ],
+      "evidence": "Đối chiếu đào tạo Marketing (7340115) theo tham chiếu CIP 52.1401 (Marketing/Marketing Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4d2255cc-61f6-4a3c-9ea7-02153b4cf9db",
+      "moetCode": "7340116",
+      "majorName": "Bất động sản",
+      "onetSocCode": "11-9141.00",
+      "onetTitleEn": "Property, Real Estate, and Community Association Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1501"
+      ],
+      "evidence": "Đối chiếu đào tạo Bất động sản (7340116) theo tham chiếu CIP 52.1501 (Real Estate).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4d2255cc-61f6-4a3c-9ea7-02153b4cf9db",
+      "moetCode": "7340116",
+      "majorName": "Bất động sản",
+      "onetSocCode": "13-2023.00",
+      "onetTitleEn": "Appraisers and Assessors of Real Estate",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1501"
+      ],
+      "evidence": "Đối chiếu đào tạo Bất động sản (7340116) theo tham chiếu CIP 52.1501 (Real Estate).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4d2255cc-61f6-4a3c-9ea7-02153b4cf9db",
+      "moetCode": "7340116",
+      "majorName": "Bất động sản",
+      "onetSocCode": "41-9021.00",
+      "onetTitleEn": "Real Estate Brokers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1501"
+      ],
+      "evidence": "Đối chiếu đào tạo Bất động sản (7340116) theo tham chiếu CIP 52.1501 (Real Estate).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4d2255cc-61f6-4a3c-9ea7-02153b4cf9db",
+      "moetCode": "7340116",
+      "majorName": "Bất động sản",
+      "onetSocCode": "41-9022.00",
+      "onetTitleEn": "Real Estate Sales Agents",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1501"
+      ],
+      "evidence": "Đối chiếu đào tạo Bất động sản (7340116) theo tham chiếu CIP 52.1501 (Real Estate).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9d19f3fd-6954-4fe8-ae3c-e3c5c1090dfa",
+      "moetCode": "7340120",
+      "majorName": "Kinh doanh quốc tế",
+      "onetSocCode": "11-1021.00",
+      "onetTitleEn": "General and Operations Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1101",
+        "52.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh doanh quốc tế (7340120) theo tham chiếu CIP 52.1101 (International Business).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9d19f3fd-6954-4fe8-ae3c-e3c5c1090dfa",
+      "moetCode": "7340120",
+      "majorName": "Kinh doanh quốc tế",
+      "onetSocCode": "11-2022.00",
+      "onetTitleEn": "Sales Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1101",
+        "52.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh doanh quốc tế (7340120) theo tham chiếu CIP 52.1101 (International Business).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ecc4bb74-c49e-4896-8ca2-a5e7cf30559d",
+      "moetCode": "7340122",
+      "majorName": "Thương mại điện tử",
+      "onetSocCode": "13-1199.06",
+      "onetTitleEn": "Online Merchants",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0208",
+        "52.1404"
+      ],
+      "evidence": "Đối chiếu đào tạo Thương mại điện tử (7340122) theo tham chiếu CIP 52.0208 (E-Commerce).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ecc4bb74-c49e-4896-8ca2-a5e7cf30559d",
+      "moetCode": "7340122",
+      "majorName": "Thương mại điện tử",
+      "onetSocCode": "13-1161.01",
+      "onetTitleEn": "Search Marketing Strategists",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0208",
+        "52.1404"
+      ],
+      "evidence": "Đối chiếu đào tạo Thương mại điện tử (7340122) theo tham chiếu CIP 52.0208 (E-Commerce).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aed55151-3ea4-4ee3-9373-ad96501c7874",
+      "moetCode": "7340201",
+      "majorName": "Tài chính - Ngân hàng",
+      "onetSocCode": "13-2051.00",
+      "onetTitleEn": "Financial and Investment Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0801",
+        "52.0803",
+        "52.0804"
+      ],
+      "evidence": "Đối chiếu đào tạo Tài chính - Ngân hàng (7340201) theo tham chiếu CIP 52.0801, 52.0803, 52.0804.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aed55151-3ea4-4ee3-9373-ad96501c7874",
+      "moetCode": "7340201",
+      "majorName": "Tài chính - Ngân hàng",
+      "onetSocCode": "11-3031.00",
+      "onetTitleEn": "Financial Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0801",
+        "52.0803",
+        "52.0804"
+      ],
+      "evidence": "Đối chiếu đào tạo Tài chính - Ngân hàng (7340201) theo tham chiếu CIP 52.0801, 52.0803, 52.0804.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aed55151-3ea4-4ee3-9373-ad96501c7874",
+      "moetCode": "7340201",
+      "majorName": "Tài chính - Ngân hàng",
+      "onetSocCode": "13-2041.00",
+      "onetTitleEn": "Credit Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0801",
+        "52.0803",
+        "52.0804"
+      ],
+      "evidence": "Đối chiếu đào tạo Tài chính - Ngân hàng (7340201) theo tham chiếu CIP 52.0801, 52.0803, 52.0804.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aed55151-3ea4-4ee3-9373-ad96501c7874",
+      "moetCode": "7340201",
+      "majorName": "Tài chính - Ngân hàng",
+      "onetSocCode": "13-2072.00",
+      "onetTitleEn": "Loan Officers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0801",
+        "52.0803",
+        "52.0804"
+      ],
+      "evidence": "Đối chiếu đào tạo Tài chính - Ngân hàng (7340201) theo tham chiếu CIP 52.0801, 52.0803, 52.0804.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aed55151-3ea4-4ee3-9373-ad96501c7874",
+      "moetCode": "7340201",
+      "majorName": "Tài chính - Ngân hàng",
+      "onetSocCode": "13-2052.00",
+      "onetTitleEn": "Personal Financial Advisors",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0801",
+        "52.0803",
+        "52.0804"
+      ],
+      "evidence": "Đối chiếu đào tạo Tài chính - Ngân hàng (7340201) theo tham chiếu CIP 52.0801, 52.0803, 52.0804.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aed55151-3ea4-4ee3-9373-ad96501c7874",
+      "moetCode": "7340201",
+      "majorName": "Tài chính - Ngân hàng",
+      "onetSocCode": "13-2054.00",
+      "onetTitleEn": "Financial Risk Specialists",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0801",
+        "52.0803",
+        "52.0804"
+      ],
+      "evidence": "Đối chiếu đào tạo Tài chính - Ngân hàng (7340201) theo tham chiếu CIP 52.0801, 52.0803, 52.0804.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0cc81e4c-63c7-46a7-946b-59ba9dbdbc3f",
+      "moetCode": "7340204",
+      "majorName": "Bảo hiểm",
+      "onetSocCode": "13-2053.00",
+      "onetTitleEn": "Insurance Underwriters",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1701"
+      ],
+      "evidence": "Đối chiếu đào tạo Bảo hiểm (7340204) theo tham chiếu CIP 52.1701 (Insurance).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0cc81e4c-63c7-46a7-946b-59ba9dbdbc3f",
+      "moetCode": "7340204",
+      "majorName": "Bảo hiểm",
+      "onetSocCode": "13-1031.00",
+      "onetTitleEn": "Claims Adjusters, Examiners, and Investigators",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1701"
+      ],
+      "evidence": "Đối chiếu đào tạo Bảo hiểm (7340204) theo tham chiếu CIP 52.1701 (Insurance).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dc303d70-82d0-41bc-a11c-1ea6901fc376",
+      "moetCode": "7340205",
+      "majorName": "Công nghệ tài chính(Fintech)",
+      "onetSocCode": "13-2099.01",
+      "onetTitleEn": "Financial Quantitative Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0801",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ tài chính (7340205) với phân tích tài chính định lượng & phát triển hệ thống tài chính theo tham chiếu CIP 52.0801, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dc303d70-82d0-41bc-a11c-1ea6901fc376",
+      "moetCode": "7340205",
+      "majorName": "Công nghệ tài chính(Fintech)",
+      "onetSocCode": "13-2051.00",
+      "onetTitleEn": "Financial and Investment Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0801",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ tài chính (7340205) với phân tích tài chính định lượng & phát triển hệ thống tài chính theo tham chiếu CIP 52.0801, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dc303d70-82d0-41bc-a11c-1ea6901fc376",
+      "moetCode": "7340205",
+      "majorName": "Công nghệ tài chính(Fintech)",
+      "onetSocCode": "15-1252.00",
+      "onetTitleEn": "Software Developers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0801",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ tài chính (7340205) với phân tích tài chính định lượng & phát triển hệ thống tài chính theo tham chiếu CIP 52.0801, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dc303d70-82d0-41bc-a11c-1ea6901fc376",
+      "moetCode": "7340205",
+      "majorName": "Công nghệ tài chính(Fintech)",
+      "onetSocCode": "15-2051.00",
+      "onetTitleEn": "Data Scientists",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0801",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ tài chính (7340205) với phân tích tài chính định lượng & phát triển hệ thống tài chính theo tham chiếu CIP 52.0801, 11.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-76a292d9-3a50-4ec4-9d2d-9f04cb51a271",
+      "moetCode": "7340301",
+      "majorName": "Kế toán",
+      "onetSocCode": "13-2011.00",
+      "onetTitleEn": "Accountants and Auditors",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kế toán (7340301) theo tham chiếu CIP 52.0301 (Accounting).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-76a292d9-3a50-4ec4-9d2d-9f04cb51a271",
+      "moetCode": "7340301",
+      "majorName": "Kế toán",
+      "onetSocCode": "13-2031.00",
+      "onetTitleEn": "Budget Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kế toán (7340301) theo tham chiếu CIP 52.0301 (Accounting).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-76a292d9-3a50-4ec4-9d2d-9f04cb51a271",
+      "moetCode": "7340301",
+      "majorName": "Kế toán",
+      "onetSocCode": "13-2061.00",
+      "onetTitleEn": "Financial Examiners",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kế toán (7340301) theo tham chiếu CIP 52.0301 (Accounting).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-224a7b06-2a37-4446-bcc9-62ad2f0d3953",
+      "moetCode": "7340302",
+      "majorName": "Kiểm toán",
+      "onetSocCode": "13-2011.00",
+      "onetTitleEn": "Accountants and Auditors",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0303",
+        "52.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kiểm toán (7340302) theo tham chiếu CIP 52.0303 (Auditing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-224a7b06-2a37-4446-bcc9-62ad2f0d3953",
+      "moetCode": "7340302",
+      "majorName": "Kiểm toán",
+      "onetSocCode": "13-2061.00",
+      "onetTitleEn": "Financial Examiners",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0303",
+        "52.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kiểm toán (7340302) theo tham chiếu CIP 52.0303 (Auditing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7551446b-f73f-435c-a8f3-dcfca2a29056",
+      "moetCode": "7340404",
+      "majorName": "Quản trị nhân lực",
+      "onetSocCode": "13-1071.00",
+      "onetTitleEn": "Human Resources Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị nhân lực (7340404) theo tham chiếu CIP 52.1001 (Human Resources Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7551446b-f73f-435c-a8f3-dcfca2a29056",
+      "moetCode": "7340404",
+      "majorName": "Quản trị nhân lực",
+      "onetSocCode": "11-3121.00",
+      "onetTitleEn": "Human Resources Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị nhân lực (7340404) theo tham chiếu CIP 52.1001 (Human Resources Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7551446b-f73f-435c-a8f3-dcfca2a29056",
+      "moetCode": "7340404",
+      "majorName": "Quản trị nhân lực",
+      "onetSocCode": "13-1151.00",
+      "onetTitleEn": "Training and Development Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị nhân lực (7340404) theo tham chiếu CIP 52.1001 (Human Resources Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-7551446b-f73f-435c-a8f3-dcfca2a29056",
+      "moetCode": "7340404",
+      "majorName": "Quản trị nhân lực",
+      "onetSocCode": "13-1141.00",
+      "onetTitleEn": "Compensation, Benefits, and Job Analysis Specialists",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị nhân lực (7340404) theo tham chiếu CIP 52.1001 (Human Resources Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f0a0b6ca-4016-41de-baad-b996f843b53d",
+      "moetCode": "7340405",
+      "majorName": "Hệ thống thông tin quản lý",
+      "onetSocCode": "15-1211.00",
+      "onetTitleEn": "Computer Systems Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1201",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin quản lý (7340405) theo tham chiếu CIP 52.1201 (Management Information Systems).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f0a0b6ca-4016-41de-baad-b996f843b53d",
+      "moetCode": "7340405",
+      "majorName": "Hệ thống thông tin quản lý",
+      "onetSocCode": "11-3021.00",
+      "onetTitleEn": "Computer and Information Systems Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.1201",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin quản lý (7340405) theo tham chiếu CIP 52.1201 (Management Information Systems).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f0a0b6ca-4016-41de-baad-b996f843b53d",
+      "moetCode": "7340405",
+      "majorName": "Hệ thống thông tin quản lý",
+      "onetSocCode": "15-1243.00",
+      "onetTitleEn": "Database Architects",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1201",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin quản lý (7340405) theo tham chiếu CIP 52.1201 (Management Information Systems).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f0a0b6ca-4016-41de-baad-b996f843b53d",
+      "moetCode": "7340405",
+      "majorName": "Hệ thống thông tin quản lý",
+      "onetSocCode": "15-2051.01",
+      "onetTitleEn": "Business Intelligence Analysts",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.1201",
+        "11.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Hệ thống thông tin quản lý (7340405) theo tham chiếu CIP 52.1201 (Management Information Systems).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-cd0bb6bc-bede-4030-936d-a5a64a47e988",
+      "moetCode": "7340406",
+      "majorName": "Quản trị văn phòng",
+      "onetSocCode": "11-3012.00",
+      "onetTitleEn": "Administrative Services Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0204"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị văn phòng (7340406) theo tham chiếu CIP 52.0204 (Office Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-cd0bb6bc-bede-4030-936d-a5a64a47e988",
+      "moetCode": "7340406",
+      "majorName": "Quản trị văn phòng",
+      "onetSocCode": "43-1011.00",
+      "onetTitleEn": "First-Line Supervisors of Office and Administrative Support Workers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0204"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị văn phòng (7340406) theo tham chiếu CIP 52.0204 (Office Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3e1ea65a-3ef6-487d-891d-69e1520aab79",
+      "moetCode": "7340412",
+      "majorName": "Quản trị sự kiện",
+      "onetSocCode": "13-1121.00",
+      "onetTitleEn": "Meeting, Convention, and Event Planners",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0907"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị sự kiện (7340412) theo tham chiếu CIP 52.0907 (Meeting and Event Planning).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-020ddb48-0292-4219-9baa-6cbde87264b0",
+      "moetCode": "7310101",
+      "majorName": "Kinh tế lao động",
+      "onetSocCode": "19-3011.00",
+      "onetTitleEn": "Economists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu nhóm đào tạo Kinh tế (7310101) theo tham chiếu CIP 45.0601 (Economics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-020ddb48-0292-4219-9baa-6cbde87264b0",
+      "moetCode": "7310101",
+      "majorName": "Kinh tế lao động",
+      "onetSocCode": "19-3022.00",
+      "onetTitleEn": "Survey Researchers",
+      "relationType": "extended",
+      "cipRefs": [
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu nhóm đào tạo Kinh tế (7310101) theo tham chiếu CIP 45.0601 (Economics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c340aaa1-1672-44e8-8b81-81f91b999975",
+      "moetCode": "7310104",
+      "majorName": "Kinh tế đầu tư",
+      "onetSocCode": "19-3011.00",
+      "onetTitleEn": "Economists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0601",
+        "52.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế đầu tư (7310104) theo tham chiếu CIP 45.0601, 52.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c340aaa1-1672-44e8-8b81-81f91b999975",
+      "moetCode": "7310104",
+      "majorName": "Kinh tế đầu tư",
+      "onetSocCode": "13-2051.00",
+      "onetTitleEn": "Financial and Investment Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0601",
+        "52.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế đầu tư (7310104) theo tham chiếu CIP 45.0601, 52.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5f781108-6d89-48cf-b755-bbd976d8304d",
+      "moetCode": "7310105",
+      "majorName": "Kinh tế phát triển",
+      "onetSocCode": "19-3011.00",
+      "onetTitleEn": "Economists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế phát triển (7310105) theo tham chiếu CIP 45.0601.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5f781108-6d89-48cf-b755-bbd976d8304d",
+      "moetCode": "7310105",
+      "majorName": "Kinh tế phát triển",
+      "onetSocCode": "19-3011.01",
+      "onetTitleEn": "Environmental Economists",
+      "relationType": "extended",
+      "cipRefs": [
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế phát triển (7310105) theo tham chiếu CIP 45.0601.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6b4be710-5260-4fa3-b902-7c05d9a23197",
+      "moetCode": "7310106",
+      "majorName": "Kinh tế quốc tế",
+      "onetSocCode": "19-3011.00",
+      "onetTitleEn": "Economists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế quốc tế (7310106) theo tham chiếu CIP 45.0601.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-002d404b-48eb-414a-98fb-0c42a303c57f",
+      "moetCode": "7310107",
+      "majorName": "Thống kê kinh doanh",
+      "onetSocCode": "15-2041.00",
+      "onetTitleEn": "Statisticians",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0501",
+        "30.7102"
+      ],
+      "evidence": "Đối chiếu đào tạo Thống kê kinh doanh/kinh tế (7310107) theo tham chiếu CIP 27.0501, 30.7102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-002d404b-48eb-414a-98fb-0c42a303c57f",
+      "moetCode": "7310107",
+      "majorName": "Thống kê kinh doanh",
+      "onetSocCode": "13-1161.00",
+      "onetTitleEn": "Market Research Analysts and Marketing Specialists",
+      "relationType": "extended",
+      "cipRefs": [
+        "27.0501",
+        "30.7102"
+      ],
+      "evidence": "Đối chiếu đào tạo Thống kê kinh doanh/kinh tế (7310107) theo tham chiếu CIP 27.0501, 30.7102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-002d404b-48eb-414a-98fb-0c42a303c57f",
+      "moetCode": "7310107",
+      "majorName": "Thống kê kinh doanh",
+      "onetSocCode": "15-2051.00",
+      "onetTitleEn": "Data Scientists",
+      "relationType": "extended",
+      "cipRefs": [
+        "27.0501",
+        "30.7102"
+      ],
+      "evidence": "Đối chiếu đào tạo Thống kê kinh doanh/kinh tế (7310107) theo tham chiếu CIP 27.0501, 30.7102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b12c62db-8883-48f3-ac5a-6dd732a95846",
+      "moetCode": "7310108",
+      "majorName": "Toán kinh tế",
+      "onetSocCode": "19-3011.00",
+      "onetTitleEn": "Economists",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0301",
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Toán kinh tế (7310108) theo tham chiếu CIP 27.0301, 45.0601.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b12c62db-8883-48f3-ac5a-6dd732a95846",
+      "moetCode": "7310108",
+      "majorName": "Toán kinh tế",
+      "onetSocCode": "15-2041.00",
+      "onetTitleEn": "Statisticians",
+      "relationType": "direct",
+      "cipRefs": [
+        "27.0301",
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Toán kinh tế (7310108) theo tham chiếu CIP 27.0301, 45.0601.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b12c62db-8883-48f3-ac5a-6dd732a95846",
+      "moetCode": "7310108",
+      "majorName": "Toán kinh tế",
+      "onetSocCode": "15-2011.00",
+      "onetTitleEn": "Actuaries",
+      "relationType": "extended",
+      "cipRefs": [
+        "27.0301",
+        "45.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Toán kinh tế (7310108) theo tham chiếu CIP 27.0301, 45.0601.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b8c5f186-d43d-4de3-9571-f7f2850c167f",
+      "moetCode": "7810101",
+      "majorName": "Du lịch",
+      "onetSocCode": "39-7012.00",
+      "onetTitleEn": "Travel Guides",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0903"
+      ],
+      "evidence": "Đối chiếu đào tạo Du lịch (7810101) theo tham chiếu CIP 52.0903 (Tourism and Travel Services Management).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c68d105c-20d4-4790-a332-369793c4d548",
+      "moetCode": "7810103",
+      "majorName": "Quản trị Du lịch – Nhà hàng – Khách sạn",
+      "onetSocCode": "11-9081.00",
+      "onetTitleEn": "Lodging Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0901",
+        "52.0903"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị Du lịch - Nhà hàng - Khách sạn (7810103) theo tham chiếu CIP 52.0901, 52.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c68d105c-20d4-4790-a332-369793c4d548",
+      "moetCode": "7810103",
+      "majorName": "Quản trị Du lịch – Nhà hàng – Khách sạn",
+      "onetSocCode": "11-9051.00",
+      "onetTitleEn": "Food Service Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0901",
+        "52.0903"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị Du lịch - Nhà hàng - Khách sạn (7810103) theo tham chiếu CIP 52.0901, 52.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c68d105c-20d4-4790-a332-369793c4d548",
+      "moetCode": "7810103",
+      "majorName": "Quản trị Du lịch – Nhà hàng – Khách sạn",
+      "onetSocCode": "39-7012.00",
+      "onetTitleEn": "Travel Guides",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0901",
+        "52.0903"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị Du lịch - Nhà hàng - Khách sạn (7810103) theo tham chiếu CIP 52.0901, 52.0903.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-db5a7108-032b-46d3-8d5e-2688f4b1c990",
+      "moetCode": "7810201",
+      "majorName": "Quản trị khách sạn",
+      "onetSocCode": "11-9081.00",
+      "onetTitleEn": "Lodging Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0904"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị khách sạn (7810201) theo tham chiếu CIP 52.0904 (Hotel/Motel Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-db5a7108-032b-46d3-8d5e-2688f4b1c990",
+      "moetCode": "7810201",
+      "majorName": "Quản trị khách sạn",
+      "onetSocCode": "11-9051.00",
+      "onetTitleEn": "Food Service Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0904"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị khách sạn (7810201) theo tham chiếu CIP 52.0904 (Hotel/Motel Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8e5edcc6-7bab-48eb-8471-992d0eab023b",
+      "moetCode": "7810202",
+      "majorName": "Quản trị nhà hàng và dịch vụ ăn uống",
+      "onetSocCode": "11-9051.00",
+      "onetTitleEn": "Food Service Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0905"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị nhà hàng và dịch vụ ăn uống (7810202) theo tham chiếu CIP 52.0905.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8e5edcc6-7bab-48eb-8471-992d0eab023b",
+      "moetCode": "7810202",
+      "majorName": "Quản trị nhà hàng và dịch vụ ăn uống",
+      "onetSocCode": "11-9081.00",
+      "onetTitleEn": "Lodging Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0905"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản trị nhà hàng và dịch vụ ăn uống (7810202) theo tham chiếu CIP 52.0905.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-49bb6633-6b9e-4d3e-846a-f8785bb42922",
+      "moetCode": "7810301",
+      "majorName": "Quản lý thể dục thể thao",
+      "onetSocCode": "11-9072.00",
+      "onetTitleEn": "Entertainment and Recreation Managers, Except Gambling",
+      "relationType": "direct",
+      "cipRefs": [
+        "31.0504"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý thể dục thể thao (7810301) theo tham chiếu CIP 31.0504 (Sport and Fitness Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-49bb6633-6b9e-4d3e-846a-f8785bb42922",
+      "moetCode": "7810301",
+      "majorName": "Quản lý thể dục thể thao",
+      "onetSocCode": "27-2022.00",
+      "onetTitleEn": "Coaches and Scouts",
+      "relationType": "extended",
+      "cipRefs": [
+        "31.0504"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý thể dục thể thao (7810301) theo tham chiếu CIP 31.0504 (Sport and Fitness Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4228f050-418e-4359-b5f9-447f77b61c9b",
+      "moetCode": "7810302",
+      "majorName": "Huấn luyện thể thao",
+      "onetSocCode": "27-2022.00",
+      "onetTitleEn": "Coaches and Scouts",
+      "relationType": "direct",
+      "cipRefs": [
+        "31.0504"
+      ],
+      "evidence": "Đối chiếu đào tạo Huấn luyện thể thao (7810302) theo tham chiếu CIP 31.0504.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4228f050-418e-4359-b5f9-447f77b61c9b",
+      "moetCode": "7810302",
+      "majorName": "Huấn luyện thể thao",
+      "onetSocCode": "39-9031.00",
+      "onetTitleEn": "Exercise Trainers and Group Fitness Instructors",
+      "relationType": "extended",
+      "cipRefs": [
+        "31.0504"
+      ],
+      "evidence": "Đối chiếu đào tạo Huấn luyện thể thao (7810302) theo tham chiếu CIP 31.0504.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dd958c39-5e0d-4238-bac7-798225d4bdb2",
+      "moetCode": "7720101",
+      "majorName": "Y khoa",
+      "onetSocCode": "29-1215.00",
+      "onetTitleEn": "Family Medicine Physicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.1201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y khoa / Bác sĩ đa khoa (7720101) theo tham chiếu CIP 51.1201 (Medicine).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dd958c39-5e0d-4238-bac7-798225d4bdb2",
+      "moetCode": "7720101",
+      "majorName": "Y khoa",
+      "onetSocCode": "29-1216.00",
+      "onetTitleEn": "General Internal Medicine Physicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.1201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y khoa / Bác sĩ đa khoa (7720101) theo tham chiếu CIP 51.1201 (Medicine).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dd958c39-5e0d-4238-bac7-798225d4bdb2",
+      "moetCode": "7720101",
+      "majorName": "Y khoa",
+      "onetSocCode": "29-1214.00",
+      "onetTitleEn": "Emergency Medicine Physicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.1201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y khoa / Bác sĩ đa khoa (7720101) theo tham chiếu CIP 51.1201 (Medicine).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d520f937-ca24-4756-950d-0f29e47c1f1c",
+      "moetCode": "7720110",
+      "majorName": "Y học dự phòng",
+      "onetSocCode": "19-1041.00",
+      "onetTitleEn": "Epidemiologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.2202",
+        "51.2201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y học dự phòng (7720110) với dịch tễ học & phòng bệnh theo tham chiếu CIP 51.2202, 51.2201.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d520f937-ca24-4756-950d-0f29e47c1f1c",
+      "moetCode": "7720110",
+      "majorName": "Y học dự phòng",
+      "onetSocCode": "21-1091.00",
+      "onetTitleEn": "Health Education Specialists",
+      "relationType": "extended",
+      "cipRefs": [
+        "51.2202",
+        "51.2201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y học dự phòng (7720110) với dịch tễ học & phòng bệnh theo tham chiếu CIP 51.2202, 51.2201.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ca27800c-3bda-4603-b8f8-dfd8af00df8c",
+      "moetCode": "7720201",
+      "majorName": "Dược học",
+      "onetSocCode": "29-1051.00",
+      "onetTitleEn": "Pharmacists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.2001"
+      ],
+      "evidence": "Đối chiếu đào tạo Dược học (7720201) theo tham chiếu CIP 51.2001 (Pharmacy).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3ce9b463-1aa5-40e3-b139-e1ecc9a2b878",
+      "moetCode": "7720203",
+      "majorName": "Hoá dược",
+      "onetSocCode": "19-2031.00",
+      "onetTitleEn": "Chemists",
+      "relationType": "direct",
+      "cipRefs": [
+        "40.0501",
+        "51.2001"
+      ],
+      "evidence": "Đối chiếu đào tạo Hóa dược (7720203) với nhà hóa học nghiên cứu dược chất theo tham chiếu CIP 40.0501, 51.2001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3ce9b463-1aa5-40e3-b139-e1ecc9a2b878",
+      "moetCode": "7720203",
+      "majorName": "Hoá dược",
+      "onetSocCode": "29-1051.00",
+      "onetTitleEn": "Pharmacists",
+      "relationType": "extended",
+      "cipRefs": [
+        "40.0501",
+        "51.2001"
+      ],
+      "evidence": "Đối chiếu đào tạo Hóa dược (7720203) với nhà hóa học nghiên cứu dược chất theo tham chiếu CIP 40.0501, 51.2001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3cf901ac-a51c-4a42-93b8-445a0fb187e9",
+      "moetCode": "7720301",
+      "majorName": "Điều dưỡng",
+      "onetSocCode": "29-1141.00",
+      "onetTitleEn": "Registered Nurses",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.3801"
+      ],
+      "evidence": "Đối chiếu đào tạo Điều dưỡng (7720301) theo tham chiếu CIP 51.3801 (Registered Nursing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3cf901ac-a51c-4a42-93b8-445a0fb187e9",
+      "moetCode": "7720301",
+      "majorName": "Điều dưỡng",
+      "onetSocCode": "29-1141.01",
+      "onetTitleEn": "Acute Care Nurses",
+      "relationType": "extended",
+      "cipRefs": [
+        "51.3801"
+      ],
+      "evidence": "Đối chiếu đào tạo Điều dưỡng (7720301) theo tham chiếu CIP 51.3801 (Registered Nursing).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d9fbf1af-2543-4dc7-9e7c-6f9b336f90c8",
+      "moetCode": "7720302",
+      "majorName": "Hộ sinh",
+      "onetSocCode": "29-1161.00",
+      "onetTitleEn": "Nurse Midwives",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.3807"
+      ],
+      "evidence": "Đối chiếu đào tạo Hộ sinh (7720302) theo tham chiếu CIP 51.3807 (Nurse Midwifery).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1e303934-191c-4f53-8f5b-5b638327414a",
+      "moetCode": "7720401",
+      "majorName": "Dinh dưỡng",
+      "onetSocCode": "29-1031.00",
+      "onetTitleEn": "Dietitians and Nutritionists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.3101"
+      ],
+      "evidence": "Đối chiếu đào tạo Dinh dưỡng (7720401) theo tham chiếu CIP 51.3101 (Dietetics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1e303934-191c-4f53-8f5b-5b638327414a",
+      "moetCode": "7720401",
+      "majorName": "Dinh dưỡng",
+      "onetSocCode": "29-2051.00",
+      "onetTitleEn": "Dietetic Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "51.3101"
+      ],
+      "evidence": "Đối chiếu đào tạo Dinh dưỡng (7720401) theo tham chiếu CIP 51.3101 (Dietetics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a6c81dce-1502-438c-9028-a18c04280159",
+      "moetCode": "7720501",
+      "majorName": "Răng - Hàm - Mặt",
+      "onetSocCode": "29-1021.00",
+      "onetTitleEn": "Dentists, General",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Răng - Hàm - Mặt (7720501) theo tham chiếu CIP 51.0401 (Dentistry).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-86568cc6-22b5-4be8-80fe-7a2b80beb464",
+      "moetCode": "7720502",
+      "majorName": "Kỹ thuật phục hình răng",
+      "onetSocCode": "51-9081.00",
+      "onetTitleEn": "Dental Laboratory Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.0603"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật phục hình răng (7720502) theo tham chiếu CIP 51.0603 (Dental Laboratory Technology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-508e8b24-86fc-4da5-903c-2ded62585f3e",
+      "moetCode": "7720601",
+      "majorName": "Kỹ thuật xét nghiệm y học",
+      "onetSocCode": "29-2011.00",
+      "onetTitleEn": "Medical and Clinical Laboratory Technologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.1005"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật xét nghiệm y học (7720601) theo tham chiếu CIP 51.1005 (Clinical Laboratory Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-590a035f-e9ff-49c2-b388-2be30907129f",
+      "moetCode": "7720602",
+      "majorName": "Kỹ thuật hình ảnh y học",
+      "onetSocCode": "29-2034.00",
+      "onetTitleEn": "Radiologic Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.0911"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật hình ảnh y học (7720602) theo tham chiếu CIP 51.0911 (Radiologic Technology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9eb93879-e0cc-4400-b7b6-f2139c76af28",
+      "moetCode": "7720603",
+      "majorName": "Kỹ thuật phục hồi chức năng",
+      "onetSocCode": "29-1123.00",
+      "onetTitleEn": "Physical Therapists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.2308"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật phục hồi chức năng (7720603) theo tham chiếu CIP 51.2308 (Physical Therapy).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-00dd29e6-1bfd-4159-a0ab-b7d29ca897e0",
+      "moetCode": "7720609",
+      "majorName": "Khúc xạ nhãn khoa",
+      "onetSocCode": "29-1041.00",
+      "onetTitleEn": "Optometrists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.1701"
+      ],
+      "evidence": "Đối chiếu đào tạo Khúc xạ nhãn khoa (7720609) theo tham chiếu CIP 51.1701 (Optometry).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a86c0554-2a8c-4da4-a564-002e2e9ef17a",
+      "moetCode": "7720701",
+      "majorName": "Y tế Công cộng",
+      "onetSocCode": "21-1091.00",
+      "onetTitleEn": "Health Education Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.2201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y tế công cộng (7720701) theo tham chiếu CIP 51.2201 (Public Health).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a86c0554-2a8c-4da4-a564-002e2e9ef17a",
+      "moetCode": "7720701",
+      "majorName": "Y tế Công cộng",
+      "onetSocCode": "21-1094.00",
+      "onetTitleEn": "Community Health Workers",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.2201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y tế công cộng (7720701) theo tham chiếu CIP 51.2201 (Public Health).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a86c0554-2a8c-4da4-a564-002e2e9ef17a",
+      "moetCode": "7720701",
+      "majorName": "Y tế Công cộng",
+      "onetSocCode": "11-9111.00",
+      "onetTitleEn": "Medical and Health Services Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "51.2201"
+      ],
+      "evidence": "Đối chiếu đào tạo Y tế công cộng (7720701) theo tham chiếu CIP 51.2201 (Public Health).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d01f4d0e-622e-40d5-aa50-ba414ba7a69f",
+      "moetCode": "7720802",
+      "majorName": "Quản lý bệnh viện",
+      "onetSocCode": "11-9111.00",
+      "onetTitleEn": "Medical and Health Services Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý bệnh viện (7720802) theo tham chiếu CIP 51.0701 (Health Care Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-17d1c32d-1f43-44fa-a11d-965ab75e2303",
+      "moetCode": "7510102",
+      "majorName": "Công nghệ kỹ thuật công trình xây dựng",
+      "onetSocCode": "17-3022.00",
+      "onetTitleEn": "Civil Engineering Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.0201",
+        "15.1001",
+        "14.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật công trình xây dựng (7510102) theo tham chiếu CIP 15.0201, 15.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-17d1c32d-1f43-44fa-a11d-965ab75e2303",
+      "moetCode": "7510102",
+      "majorName": "Công nghệ kỹ thuật công trình xây dựng",
+      "onetSocCode": "17-2051.00",
+      "onetTitleEn": "Civil Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.0201",
+        "15.1001",
+        "14.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật công trình xây dựng (7510102) theo tham chiếu CIP 15.0201, 15.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-17d1c32d-1f43-44fa-a11d-965ab75e2303",
+      "moetCode": "7510102",
+      "majorName": "Công nghệ kỹ thuật công trình xây dựng",
+      "onetSocCode": "11-9021.00",
+      "onetTitleEn": "Construction Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "15.0201",
+        "15.1001",
+        "14.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật công trình xây dựng (7510102) theo tham chiếu CIP 15.0201, 15.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3fb886db-5de5-44b4-bec6-0ea6fc11b84e",
+      "moetCode": "7510201",
+      "majorName": "Công nghệ kỹ thuật cơ khí",
+      "onetSocCode": "17-2141.00",
+      "onetTitleEn": "Mechanical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901",
+        "15.0803"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật cơ khí (7510201) theo tham chiếu CIP 14.1901, 15.0803.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3fb886db-5de5-44b4-bec6-0ea6fc11b84e",
+      "moetCode": "7510201",
+      "majorName": "Công nghệ kỹ thuật cơ khí",
+      "onetSocCode": "17-3027.00",
+      "onetTitleEn": "Mechanical Engineering Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901",
+        "15.0803"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật cơ khí (7510201) theo tham chiếu CIP 14.1901, 15.0803.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-25cc2414-2e98-4936-9379-aebb493fc578",
+      "moetCode": "7510202",
+      "majorName": "Công nghệ chế tạo máy",
+      "onetSocCode": "17-2141.00",
+      "onetTitleEn": "Mechanical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901",
+        "14.3501"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ chế tạo máy (7510202) theo tham chiếu CIP 14.1901, 14.3501.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-25cc2414-2e98-4936-9379-aebb493fc578",
+      "moetCode": "7510202",
+      "majorName": "Công nghệ chế tạo máy",
+      "onetSocCode": "17-2112.03",
+      "onetTitleEn": "Manufacturing Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901",
+        "14.3501"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ chế tạo máy (7510202) theo tham chiếu CIP 14.1901, 14.3501.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f34675c2-04e7-4b7c-9e1d-4263d2da20cb",
+      "moetCode": "7510203",
+      "majorName": "Công nghệ kỹ thuật cơ điện tử",
+      "onetSocCode": "17-2199.05",
+      "onetTitleEn": "Mechatronics Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật cơ điện tử (7510203) theo tham chiếu CIP 14.4201, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f34675c2-04e7-4b7c-9e1d-4263d2da20cb",
+      "moetCode": "7510203",
+      "majorName": "Công nghệ kỹ thuật cơ điện tử",
+      "onetSocCode": "17-3024.00",
+      "onetTitleEn": "Electro-Mechanical and Mechatronics Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật cơ điện tử (7510203) theo tham chiếu CIP 14.4201, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f34675c2-04e7-4b7c-9e1d-4263d2da20cb",
+      "moetCode": "7510203",
+      "majorName": "Công nghệ kỹ thuật cơ điện tử",
+      "onetSocCode": "17-2199.08",
+      "onetTitleEn": "Robotics Engineers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.4201",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật cơ điện tử (7510203) theo tham chiếu CIP 14.4201, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9764a09a-b847-426a-9995-a4760cc12510",
+      "moetCode": "7510205",
+      "majorName": "Công nghệ kỹ thuật ô tô điện",
+      "onetSocCode": "17-3027.01",
+      "onetTitleEn": "Automotive Engineering Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.0803"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật ô tô (7510205) theo tham chiếu CIP 15.0803 (Automotive Engineering Technology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9764a09a-b847-426a-9995-a4760cc12510",
+      "moetCode": "7510205",
+      "majorName": "Công nghệ kỹ thuật ô tô điện",
+      "onetSocCode": "49-3023.00",
+      "onetTitleEn": "Automotive Service Technicians and Mechanics",
+      "relationType": "extended",
+      "cipRefs": [
+        "15.0803"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật ô tô (7510205) theo tham chiếu CIP 15.0803 (Automotive Engineering Technology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ab8faef4-f50e-4dcf-a62a-ab6fd4dca41e",
+      "moetCode": "7510301",
+      "majorName": "Công nghệ Kỹ thuật Điện, điện tử",
+      "onetSocCode": "17-3023.00",
+      "onetTitleEn": "Electrical and Electronic Engineering Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.0303",
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điện, điện tử (7510301) theo tham chiếu CIP 15.0303, 14.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ab8faef4-f50e-4dcf-a62a-ab6fd4dca41e",
+      "moetCode": "7510301",
+      "majorName": "Công nghệ Kỹ thuật Điện, điện tử",
+      "onetSocCode": "17-2071.00",
+      "onetTitleEn": "Electrical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.0303",
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điện, điện tử (7510301) theo tham chiếu CIP 15.0303, 14.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ab8faef4-f50e-4dcf-a62a-ab6fd4dca41e",
+      "moetCode": "7510301",
+      "majorName": "Công nghệ Kỹ thuật Điện, điện tử",
+      "onetSocCode": "17-2072.00",
+      "onetTitleEn": "Electronics Engineers, Except Computer",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.0303",
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điện, điện tử (7510301) theo tham chiếu CIP 15.0303, 14.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-92824062-00be-4d36-90ce-1c259cd2e254",
+      "moetCode": "7510302",
+      "majorName": "Công nghệ kỹ thuật điện tử - viễn thông",
+      "onetSocCode": "17-2072.00",
+      "onetTitleEn": "Electronics Engineers, Except Computer",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1004",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điện tử - viễn thông (7510302) theo tham chiếu CIP 14.1004, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-92824062-00be-4d36-90ce-1c259cd2e254",
+      "moetCode": "7510302",
+      "majorName": "Công nghệ kỹ thuật điện tử - viễn thông",
+      "onetSocCode": "17-3023.00",
+      "onetTitleEn": "Electrical and Electronic Engineering Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1004",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điện tử - viễn thông (7510302) theo tham chiếu CIP 14.1004, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0012e842-6d3a-4984-af5c-602ecc4ede03",
+      "moetCode": "7510303",
+      "majorName": "Công nghệ kỹ thuật điều khiển và TĐH",
+      "onetSocCode": "17-2199.05",
+      "onetTitleEn": "Mechatronics Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điều khiển và tự động hóa (7510303) theo tham chiếu CIP 14.4201, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0012e842-6d3a-4984-af5c-602ecc4ede03",
+      "moetCode": "7510303",
+      "majorName": "Công nghệ kỹ thuật điều khiển và TĐH",
+      "onetSocCode": "17-3024.00",
+      "onetTitleEn": "Electro-Mechanical and Mechatronics Technologists and Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điều khiển và tự động hóa (7510303) theo tham chiếu CIP 14.4201, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0012e842-6d3a-4984-af5c-602ecc4ede03",
+      "moetCode": "7510303",
+      "majorName": "Công nghệ kỹ thuật điều khiển và TĐH",
+      "onetSocCode": "17-3024.01",
+      "onetTitleEn": "Robotics Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.4201",
+        "15.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật điều khiển và tự động hóa (7510303) theo tham chiếu CIP 14.4201, 15.0303.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f294052b-9d48-4310-b6ae-27a2e0e18c22",
+      "moetCode": "7510401",
+      "majorName": "Công nghệ kỹ thuật hóa học",
+      "onetSocCode": "17-2041.00",
+      "onetTitleEn": "Chemical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật hóa học (7510401) theo tham chiếu CIP 14.0701 (Chemical Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3d2f7bc0-bcae-4cb3-a184-52b3ab6f0b55",
+      "moetCode": "7510402",
+      "majorName": "Công nghệ vật liệu",
+      "onetSocCode": "17-2131.00",
+      "onetTitleEn": "Materials Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1801"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ vật liệu (7510402) theo tham chiếu CIP 14.1801 (Materials Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-82e224e6-5685-41b3-b50e-148fea22fc6a",
+      "moetCode": "7510406",
+      "majorName": "Công nghệ kỹ thuật môi trường",
+      "onetSocCode": "17-2081.00",
+      "onetTitleEn": "Environmental Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1401"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ kỹ thuật môi trường (7510406) theo tham chiếu CIP 14.1401 (Environmental Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3142a9e4-c0fc-45db-9d32-80ddc72c8d72",
+      "moetCode": "7510601",
+      "majorName": "Quản lý Công nghiệp",
+      "onetSocCode": "11-3051.00",
+      "onetTitleEn": "Industrial Production Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.3501",
+        "52.0205"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý công nghiệp (7510601) theo tham chiếu CIP 14.3501, 52.0205.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3142a9e4-c0fc-45db-9d32-80ddc72c8d72",
+      "moetCode": "7510601",
+      "majorName": "Quản lý Công nghiệp",
+      "onetSocCode": "17-2112.00",
+      "onetTitleEn": "Industrial Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.3501",
+        "52.0205"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý công nghiệp (7510601) theo tham chiếu CIP 14.3501, 52.0205.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3142a9e4-c0fc-45db-9d32-80ddc72c8d72",
+      "moetCode": "7510601",
+      "majorName": "Quản lý Công nghiệp",
+      "onetSocCode": "11-3051.01",
+      "onetTitleEn": "Quality Control Systems Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.3501",
+        "52.0205"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý công nghiệp (7510601) theo tham chiếu CIP 14.3501, 52.0205.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-08587400-d784-4b79-b23d-c4e9a72b15ad",
+      "moetCode": "7510605",
+      "majorName": "Logistics Cảng biển - XNK - Giao nhận vận tải quốc tế",
+      "onetSocCode": "13-1081.00",
+      "onetTitleEn": "Logisticians",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0203"
+      ],
+      "evidence": "Đối chiếu đào tạo Logistics và Quản lý chuỗi cung ứng (7510605) theo tham chiếu CIP 52.0203.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-08587400-d784-4b79-b23d-c4e9a72b15ad",
+      "moetCode": "7510605",
+      "majorName": "Logistics Cảng biển - XNK - Giao nhận vận tải quốc tế",
+      "onetSocCode": "11-3071.04",
+      "onetTitleEn": "Supply Chain Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0203"
+      ],
+      "evidence": "Đối chiếu đào tạo Logistics và Quản lý chuỗi cung ứng (7510605) theo tham chiếu CIP 52.0203.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-08587400-d784-4b79-b23d-c4e9a72b15ad",
+      "moetCode": "7510605",
+      "majorName": "Logistics Cảng biển - XNK - Giao nhận vận tải quốc tế",
+      "onetSocCode": "13-1081.02",
+      "onetTitleEn": "Logistics Analysts",
+      "relationType": "direct",
+      "cipRefs": [
+        "52.0203"
+      ],
+      "evidence": "Đối chiếu đào tạo Logistics và Quản lý chuỗi cung ứng (7510605) theo tham chiếu CIP 52.0203.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-08587400-d784-4b79-b23d-c4e9a72b15ad",
+      "moetCode": "7510605",
+      "majorName": "Logistics Cảng biển - XNK - Giao nhận vận tải quốc tế",
+      "onetSocCode": "11-3071.00",
+      "onetTitleEn": "Transportation, Storage, and Distribution Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "52.0203"
+      ],
+      "evidence": "Đối chiếu đào tạo Logistics và Quản lý chuỗi cung ứng (7510605) theo tham chiếu CIP 52.0203.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-35974704-c3df-4d6f-be4b-fd223668b49e",
+      "moetCode": "7520103",
+      "majorName": "Kỹ thuật cơ khí",
+      "onetSocCode": "17-2141.00",
+      "onetTitleEn": "Mechanical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật cơ khí (7520103) theo tham chiếu CIP 14.1901 (Mechanical Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e59609d6-f738-4363-893d-93198fd95037",
+      "moetCode": "7520107",
+      "majorName": "Kỹ thuật Robot",
+      "onetSocCode": "17-2199.08",
+      "onetTitleEn": "Robotics Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật Robot (7520107) theo tham chiếu CIP 14.4201 (Robotics Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e59609d6-f738-4363-893d-93198fd95037",
+      "moetCode": "7520107",
+      "majorName": "Kỹ thuật Robot",
+      "onetSocCode": "17-2199.05",
+      "onetTitleEn": "Mechatronics Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật Robot (7520107) theo tham chiếu CIP 14.4201 (Robotics Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-92933beb-3502-4826-9a67-bb8a96142bac",
+      "moetCode": "7520114",
+      "majorName": "Kỹ thuật cơ điện tử",
+      "onetSocCode": "17-2199.05",
+      "onetTitleEn": "Mechatronics Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật cơ điện tử (7520114) theo tham chiếu CIP 14.4201 (Mechatronics Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-92933beb-3502-4826-9a67-bb8a96142bac",
+      "moetCode": "7520114",
+      "majorName": "Kỹ thuật cơ điện tử",
+      "onetSocCode": "17-2199.08",
+      "onetTitleEn": "Robotics Engineers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.4201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật cơ điện tử (7520114) theo tham chiếu CIP 14.4201 (Mechatronics Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-48288a4f-4d6a-4ed1-9494-3610bed7aee8",
+      "moetCode": "7520117",
+      "majorName": "Kỹ thuật công nghiệp (đào tạo bằng tiếng Việt)",
+      "onetSocCode": "17-2112.00",
+      "onetTitleEn": "Industrial Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.3501"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật công nghiệp (7520117) theo tham chiếu CIP 14.3501 (Industrial Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-48288a4f-4d6a-4ed1-9494-3610bed7aee8",
+      "moetCode": "7520117",
+      "majorName": "Kỹ thuật công nghiệp (đào tạo bằng tiếng Việt)",
+      "onetSocCode": "17-2112.03",
+      "onetTitleEn": "Manufacturing Engineers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.3501"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật công nghiệp (7520117) theo tham chiếu CIP 14.3501 (Industrial Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ffc6d389-d83f-4ca0-963a-43502bfbeba6",
+      "moetCode": "7520118",
+      "majorName": "Kỹ thuật hệ thống công nghiệp",
+      "onetSocCode": "17-2112.00",
+      "onetTitleEn": "Industrial Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.3501"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật hệ thống công nghiệp (7520118) theo tham chiếu CIP 14.3501.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ffc6d389-d83f-4ca0-963a-43502bfbeba6",
+      "moetCode": "7520118",
+      "majorName": "Kỹ thuật hệ thống công nghiệp",
+      "onetSocCode": "11-3051.01",
+      "onetTitleEn": "Quality Control Systems Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.3501"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật hệ thống công nghiệp (7520118) theo tham chiếu CIP 14.3501.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5dc3d7a6-e3f4-45f2-af4f-343f2b5ee4b6",
+      "moetCode": "7520120",
+      "majorName": "Kỹ thuật hàng không",
+      "onetSocCode": "17-2011.00",
+      "onetTitleEn": "Aerospace Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật hàng không (7520120) theo tham chiếu CIP 14.0201 (Aerospace Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-48b1ce14-462d-4ee5-9499-94febfa5eb89",
+      "moetCode": "7520122",
+      "majorName": "Kỹ thuật Tàu thủy",
+      "onetSocCode": "17-2121.00",
+      "onetTitleEn": "Marine Engineers and Naval Architects",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.2201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật tàu thủy (7520122) theo tham chiếu CIP 14.2201 (Naval Architecture and Marine Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-73013d12-d1f3-4f6a-89c2-a5f9f5a96578",
+      "moetCode": "7520130",
+      "majorName": "Kỹ thuật ô tô",
+      "onetSocCode": "17-2141.00",
+      "onetTitleEn": "Mechanical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901",
+        "15.0803"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật ô tô (7520130) theo tham chiếu CIP 14.1901, 15.0803.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-73013d12-d1f3-4f6a-89c2-a5f9f5a96578",
+      "moetCode": "7520130",
+      "majorName": "Kỹ thuật ô tô",
+      "onetSocCode": "17-3027.01",
+      "onetTitleEn": "Automotive Engineering Technicians",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1901",
+        "15.0803"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật ô tô (7520130) theo tham chiếu CIP 14.1901, 15.0803.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b6ed481f-079e-42c6-a2f5-bfb38fbc8ad4",
+      "moetCode": "7520201",
+      "majorName": "Kỹ thuật điện",
+      "onetSocCode": "17-2071.00",
+      "onetTitleEn": "Electrical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật điện (7520201) theo tham chiếu CIP 14.1001 (Electrical Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b70d2a5c-2959-4673-a416-3dae7c754d38",
+      "moetCode": "7520207",
+      "majorName": "Kỹ thuật Điện tử viễn thông",
+      "onetSocCode": "17-2072.00",
+      "onetTitleEn": "Electronics Engineers, Except Computer",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1001",
+        "14.1004"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật điện tử - viễn thông (7520207) theo tham chiếu CIP 14.1001, 14.1004.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b70d2a5c-2959-4673-a416-3dae7c754d38",
+      "moetCode": "7520207",
+      "majorName": "Kỹ thuật Điện tử viễn thông",
+      "onetSocCode": "17-2071.00",
+      "onetTitleEn": "Electrical Engineers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.1001",
+        "14.1004"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật điện tử - viễn thông (7520207) theo tham chiếu CIP 14.1001, 14.1004.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-67151a9e-b2bb-4392-9691-b10659531776",
+      "moetCode": "7520212",
+      "majorName": "Kỹ thuật y sinh",
+      "onetSocCode": "17-2031.00",
+      "onetTitleEn": "Bioengineers and Biomedical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật y sinh (7520212) theo tham chiếu CIP 14.0501 (Biomedical Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e263294a-ab20-4186-8265-01b017daf2ab",
+      "moetCode": "7520216",
+      "majorName": "Kỹ thuật Điều khiển và tự động hóa",
+      "onetSocCode": "17-2199.05",
+      "onetTitleEn": "Mechatronics Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.4201",
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật điều khiển và tự động hóa (7520216) theo tham chiếu CIP 14.4201, 14.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e263294a-ab20-4186-8265-01b017daf2ab",
+      "moetCode": "7520216",
+      "majorName": "Kỹ thuật Điều khiển và tự động hóa",
+      "onetSocCode": "17-2071.00",
+      "onetTitleEn": "Electrical Engineers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.4201",
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật điều khiển và tự động hóa (7520216) theo tham chiếu CIP 14.4201, 14.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e263294a-ab20-4186-8265-01b017daf2ab",
+      "moetCode": "7520216",
+      "majorName": "Kỹ thuật Điều khiển và tự động hóa",
+      "onetSocCode": "17-2199.08",
+      "onetTitleEn": "Robotics Engineers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.4201",
+        "14.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật điều khiển và tự động hóa (7520216) theo tham chiếu CIP 14.4201, 14.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-85caf093-9ed6-45de-96e0-1daa95fd5d29",
+      "moetCode": "7520301",
+      "majorName": "Kỹ thuật hóa học",
+      "onetSocCode": "17-2041.00",
+      "onetTitleEn": "Chemical Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật hóa học (7520301) theo tham chiếu CIP 14.0701.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-42422304-4e22-4304-bbf1-8803e53a3742",
+      "moetCode": "7520309",
+      "majorName": "Kỹ thuật vật liệu",
+      "onetSocCode": "17-2131.00",
+      "onetTitleEn": "Materials Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1801"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật vật liệu (7520309) theo tham chiếu CIP 14.1801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f0eb722d-b626-4429-842f-13f137645b56",
+      "moetCode": "7520320",
+      "majorName": "Kỹ thuật môi trường (Chuyên ngành Môi trường và Phát triển bền vững)",
+      "onetSocCode": "17-2081.00",
+      "onetTitleEn": "Environmental Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.1401"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật môi trường (7520320) theo tham chiếu CIP 14.1401.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-1fc88cb9-65ff-4cba-9b46-3541ffb10937",
+      "moetCode": "7520402",
+      "majorName": "Kỹ thuật hạt nhân",
+      "onetSocCode": "17-2161.00",
+      "onetTitleEn": "Nuclear Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.2301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật hạt nhân (7520402) theo tham chiếu CIP 14.2301 (Nuclear Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5f921fd1-04ea-4227-98d6-9aabba59d64d",
+      "moetCode": "7520503",
+      "majorName": "Kỹ thuật trắc địa - bản đồ",
+      "onetSocCode": "17-1022.00",
+      "onetTitleEn": "Surveyors",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.1102",
+        "45.0702"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật trắc địa - bản đồ (7520503) theo tham chiếu CIP 15.1102, 45.0702.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5f921fd1-04ea-4227-98d6-9aabba59d64d",
+      "moetCode": "7520503",
+      "majorName": "Kỹ thuật trắc địa - bản đồ",
+      "onetSocCode": "17-1021.00",
+      "onetTitleEn": "Cartographers and Photogrammetrists",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.1102",
+        "45.0702"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật trắc địa - bản đồ (7520503) theo tham chiếu CIP 15.1102, 45.0702.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-5f921fd1-04ea-4227-98d6-9aabba59d64d",
+      "moetCode": "7520503",
+      "majorName": "Kỹ thuật trắc địa - bản đồ",
+      "onetSocCode": "17-3031.00",
+      "onetTitleEn": "Surveying and Mapping Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "15.1102",
+        "45.0702"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật trắc địa - bản đồ (7520503) theo tham chiếu CIP 15.1102, 45.0702.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8286fe78-54ae-4618-9544-51a9e718cfa2",
+      "moetCode": "7520604",
+      "majorName": "Kỹ thuật Dầu khí (Hệ liên kết)",
+      "onetSocCode": "17-2171.00",
+      "onetTitleEn": "Petroleum Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.2501"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật dầu khí (7520604) theo tham chiếu CIP 14.2501 (Petroleum Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fa93049c-4e6c-4fb1-becb-f0b77c57920a",
+      "moetCode": "7540101",
+      "majorName": "Công nghệ Thực phẩm",
+      "onetSocCode": "19-1012.00",
+      "onetTitleEn": "Food Scientists and Technologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thực phẩm (7540101) theo tham chiếu CIP 01.1001 (Food Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fa93049c-4e6c-4fb1-becb-f0b77c57920a",
+      "moetCode": "7540101",
+      "majorName": "Công nghệ Thực phẩm",
+      "onetSocCode": "19-4013.00",
+      "onetTitleEn": "Food Science Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Công nghệ thực phẩm (7540101) theo tham chiếu CIP 01.1001 (Food Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ff9224f2-6d89-47a5-8cf3-42539fa2987e",
+      "moetCode": "7540102",
+      "majorName": "Kỹ thuật thực phẩm",
+      "onetSocCode": "19-1012.00",
+      "onetTitleEn": "Food Scientists and Technologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật thực phẩm (7540102) theo tham chiếu CIP 01.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f6eb5945-654a-40d1-a3d1-5c31e1efbe54",
+      "moetCode": "7580101",
+      "majorName": "Kiến trúc",
+      "onetSocCode": "17-1011.00",
+      "onetTitleEn": "Architects, Except Landscape and Naval",
+      "relationType": "direct",
+      "cipRefs": [
+        "04.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Kiến trúc (7580101) theo tham chiếu CIP 04.0201 (Architecture).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8fb84893-8738-46ca-a1bd-79d4054a301d",
+      "moetCode": "7580102",
+      "majorName": "Kiến trúc cảnh quan*",
+      "onetSocCode": "17-1012.00",
+      "onetTitleEn": "Landscape Architects",
+      "relationType": "direct",
+      "cipRefs": [
+        "04.0601"
+      ],
+      "evidence": "Đối chiếu đào tạo Kiến trúc cảnh quan (7580102) theo tham chiếu CIP 04.0601 (Landscape Architecture).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ba685c38-5a0e-4936-8598-195caf8feedd",
+      "moetCode": "7580105",
+      "majorName": "Quy hoạch vùng và đô thị",
+      "onetSocCode": "19-3051.00",
+      "onetTitleEn": "Urban and Regional Planners",
+      "relationType": "direct",
+      "cipRefs": [
+        "04.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Quy hoạch vùng và đô thị (7580105) theo tham chiếu CIP 04.0301 (Urban and Regional Planning).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6c6ba054-3d57-4886-914e-ad94194e0296",
+      "moetCode": "7580108",
+      "majorName": "Thiết kế nội thất",
+      "onetSocCode": "27-1025.00",
+      "onetTitleEn": "Interior Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0408"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế nội thất (7580108) theo tham chiếu CIP 50.0408 (Interior Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-735404d0-99c0-40a0-8a40-7eed1c2cf5fa",
+      "moetCode": "7580201",
+      "majorName": "Kỹ thuật xây dựng",
+      "onetSocCode": "17-2051.00",
+      "onetTitleEn": "Civil Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0801",
+        "14.3301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật xây dựng (7580201) theo tham chiếu CIP 14.0801 (Civil Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-735404d0-99c0-40a0-8a40-7eed1c2cf5fa",
+      "moetCode": "7580201",
+      "majorName": "Kỹ thuật xây dựng",
+      "onetSocCode": "13-1051.00",
+      "onetTitleEn": "Cost Estimators",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.0801",
+        "14.3301"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật xây dựng (7580201) theo tham chiếu CIP 14.0801 (Civil Engineering).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-00476c97-20e2-4031-b670-f56cf45ede7e",
+      "moetCode": "7580205",
+      "majorName": "Kỹ thuật xây dựng công trình giao thông",
+      "onetSocCode": "17-2051.01",
+      "onetTitleEn": "Transportation Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật xây dựng công trình giao thông (7580205) theo tham chiếu CIP 14.0801 (Transportation Engineers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-00476c97-20e2-4031-b670-f56cf45ede7e",
+      "moetCode": "7580205",
+      "majorName": "Kỹ thuật xây dựng công trình giao thông",
+      "onetSocCode": "17-2051.00",
+      "onetTitleEn": "Civil Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật xây dựng công trình giao thông (7580205) theo tham chiếu CIP 14.0801 (Transportation Engineers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-11cbc790-23f2-480f-bf3e-de9d6227837d",
+      "moetCode": "7580213",
+      "majorName": "Kỹ thuật cấp thoát nước",
+      "onetSocCode": "17-2051.02",
+      "onetTitleEn": "Water/Wastewater Engineers",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Kỹ thuật cấp thoát nước (7580213) theo tham chiếu CIP 14.0801 (Water/Wastewater Engineers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2aff0ed6-9149-43f3-9e38-889f16439f8a",
+      "moetCode": "7580301",
+      "majorName": "Kinh tế xây dựng",
+      "onetSocCode": "13-1051.00",
+      "onetTitleEn": "Cost Estimators",
+      "relationType": "direct",
+      "cipRefs": [
+        "14.3301",
+        "15.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế xây dựng (7580301) với chuyên viên dự toán chi phí xây dựng theo tham chiếu CIP 14.3301, 15.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2aff0ed6-9149-43f3-9e38-889f16439f8a",
+      "moetCode": "7580301",
+      "majorName": "Kinh tế xây dựng",
+      "onetSocCode": "11-9021.00",
+      "onetTitleEn": "Construction Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "14.3301",
+        "15.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế xây dựng (7580301) với chuyên viên dự toán chi phí xây dựng theo tham chiếu CIP 14.3301, 15.1001.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8c65994a-59ff-4afe-ae8b-2fbb7224e96a",
+      "moetCode": "7580302",
+      "majorName": "Quản lý xây dựng",
+      "onetSocCode": "11-9021.00",
+      "onetTitleEn": "Construction Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "15.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý xây dựng (7580302) theo tham chiếu CIP 15.1001 (Construction Managers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8c65994a-59ff-4afe-ae8b-2fbb7224e96a",
+      "moetCode": "7580302",
+      "majorName": "Quản lý xây dựng",
+      "onetSocCode": "13-1051.00",
+      "onetTitleEn": "Cost Estimators",
+      "relationType": "extended",
+      "cipRefs": [
+        "15.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý xây dựng (7580302) theo tham chiếu CIP 15.1001 (Construction Managers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ada51b65-c637-47ab-85b1-43f8f3068d08",
+      "moetCode": "7840101",
+      "majorName": "Khai thác vận tải",
+      "onetSocCode": "11-3071.00",
+      "onetTitleEn": "Transportation, Storage, and Distribution Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "49.0104",
+        "52.0203"
+      ],
+      "evidence": "Đối chiếu đào tạo Khai thác vận tải (7840101) theo tham chiếu CIP 49.0104, 52.0203.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ada51b65-c637-47ab-85b1-43f8f3068d08",
+      "moetCode": "7840101",
+      "majorName": "Khai thác vận tải",
+      "onetSocCode": "13-1081.00",
+      "onetTitleEn": "Logisticians",
+      "relationType": "extended",
+      "cipRefs": [
+        "49.0104",
+        "52.0203"
+      ],
+      "evidence": "Đối chiếu đào tạo Khai thác vận tải (7840101) theo tham chiếu CIP 49.0104, 52.0203.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dc50a472-7e5c-466e-b981-6112ed8a44aa",
+      "moetCode": "7840102",
+      "majorName": "Quản lý hoạt động bay (học bằng tiếng Anh)",
+      "onetSocCode": "53-2021.00",
+      "onetTitleEn": "Air Traffic Controllers",
+      "relationType": "direct",
+      "cipRefs": [
+        "49.0105"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý hoạt động bay (7840102) theo tham chiếu CIP 49.0105 (Air Traffic Controller).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dc50a472-7e5c-466e-b981-6112ed8a44aa",
+      "moetCode": "7840102",
+      "majorName": "Quản lý hoạt động bay (học bằng tiếng Anh)",
+      "onetSocCode": "53-2022.00",
+      "onetTitleEn": "Airfield Operations Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "49.0105"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý hoạt động bay (7840102) theo tham chiếu CIP 49.0105 (Air Traffic Controller).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4b3ef011-a87f-4b35-ac32-fe20c9ab31ba",
+      "moetCode": "7210103",
+      "majorName": "Hội hoạ",
+      "onetSocCode": "27-1013.00",
+      "onetTitleEn": "Fine Artists, Including Painters, Sculptors, and Illustrators",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0708"
+      ],
+      "evidence": "Đối chiếu đào tạo Hội họa (7210103) theo tham chiếu CIP 50.0708 (Painting).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-18fcc896-640f-431c-a4d3-b7bdb620a4c3",
+      "moetCode": "7210105",
+      "majorName": "Điêu khắc",
+      "onetSocCode": "27-1013.00",
+      "onetTitleEn": "Fine Artists, Including Painters, Sculptors, and Illustrators",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0709"
+      ],
+      "evidence": "Đối chiếu đào tạo Điêu khắc (7210105) theo tham chiếu CIP 50.0709 (Sculpture).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-18fcc896-640f-431c-a4d3-b7bdb620a4c3",
+      "moetCode": "7210105",
+      "majorName": "Điêu khắc",
+      "onetSocCode": "27-1012.00",
+      "onetTitleEn": "Craft Artists",
+      "relationType": "extended",
+      "cipRefs": [
+        "50.0709"
+      ],
+      "evidence": "Đối chiếu đào tạo Điêu khắc (7210105) theo tham chiếu CIP 50.0709 (Sculpture).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-a37688d3-e43d-49fb-903b-a245a587f0b2",
+      "moetCode": "7210203",
+      "majorName": "Sáng tác âm nhạc",
+      "onetSocCode": "27-2041.00",
+      "onetTitleEn": "Music Directors and Composers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0904"
+      ],
+      "evidence": "Đối chiếu đào tạo Sáng tác âm nhạc (7210203) theo tham chiếu CIP 50.0904 (Music Theory and Composition).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0456932b-436b-49cb-bcf9-5ac114ddf9ab",
+      "moetCode": "7210204",
+      "majorName": "Chỉ huy âm nhạc",
+      "onetSocCode": "27-2041.00",
+      "onetTitleEn": "Music Directors and Composers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0906"
+      ],
+      "evidence": "Đối chiếu đào tạo Chỉ huy âm nhạc (7210204) theo tham chiếu CIP 50.0906 (Conducting).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9dc60d18-1ef4-49ed-b4ba-a2651d7ce19b",
+      "moetCode": "7210205",
+      "majorName": "Thanh nhạc",
+      "onetSocCode": "27-2042.00",
+      "onetTitleEn": "Musicians and Singers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0908"
+      ],
+      "evidence": "Đối chiếu đào tạo Thanh nhạc (7210205) theo tham chiếu CIP 50.0908 (Voice and Opera).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f718a39c-ff08-43a8-bc9a-7835158bb18e",
+      "moetCode": "7210208",
+      "majorName": "Piano",
+      "onetSocCode": "27-2042.00",
+      "onetTitleEn": "Musicians and Singers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0907"
+      ],
+      "evidence": "Đối chiếu đào tạo Piano (7210208) theo tham chiếu CIP 50.0907 (Keyboard Instruments).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-49455231-2f84-48d9-940a-6cdffca58e53",
+      "moetCode": "7210234",
+      "majorName": "Diễn viên kịch, điện ảnh - truyền hình",
+      "onetSocCode": "27-2011.00",
+      "onetTitleEn": "Actors",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0506"
+      ],
+      "evidence": "Đối chiếu đào tạo Diễn viên kịch, điện ảnh - truyền hình (7210234) theo tham chiếu CIP 50.0506 (Acting).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-56028716-95f7-4b39-ba2c-bd82ea24a02d",
+      "moetCode": "7210235",
+      "majorName": "Đạo diễn điện ảnh, truyền hình",
+      "onetSocCode": "27-2012.00",
+      "onetTitleEn": "Producers and Directors",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0602",
+        "50.0507"
+      ],
+      "evidence": "Đối chiếu đào tạo Đạo diễn điện ảnh, truyền hình (7210235) theo tham chiếu CIP 50.0602, 50.0507.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-16be1fdc-054f-4c69-bdfe-73d24e2c689b",
+      "moetCode": "7210236",
+      "majorName": "Quay phim",
+      "onetSocCode": "27-4031.00",
+      "onetTitleEn": "Camera Operators, Television, Video, and Film",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0602"
+      ],
+      "evidence": "Đối chiếu đào tạo Quay phim (7210236) theo tham chiếu CIP 50.0602 (Camera Operators).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-98c31809-220e-4be3-b364-55e72ae91f55",
+      "moetCode": "7210243",
+      "majorName": "Biên đạo múa",
+      "onetSocCode": "27-2032.00",
+      "onetTitleEn": "Choreographers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Biên đạo múa (7210243) theo tham chiếu CIP 50.0301 (Dance).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-98c31809-220e-4be3-b364-55e72ae91f55",
+      "moetCode": "7210243",
+      "majorName": "Biên đạo múa",
+      "onetSocCode": "27-2031.00",
+      "onetTitleEn": "Dancers",
+      "relationType": "extended",
+      "cipRefs": [
+        "50.0301"
+      ],
+      "evidence": "Đối chiếu đào tạo Biên đạo múa (7210243) theo tham chiếu CIP 50.0301 (Dance).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6b50b118-29f4-4254-939b-f20cf2e58dc3",
+      "moetCode": "7210402",
+      "majorName": "Thiết kế công nghiệp",
+      "onetSocCode": "27-1021.00",
+      "onetTitleEn": "Commercial and Industrial Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0404"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế công nghiệp (7210402) theo tham chiếu CIP 50.0404 (Industrial and Product Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c18e8e08-4b6a-423d-b6b1-1b406fe285cc",
+      "moetCode": "7210403",
+      "majorName": "Thiết kế đồ họa",
+      "onetSocCode": "27-1024.00",
+      "onetTitleEn": "Graphic Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0409"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế đồ họa (7210403) theo tham chiếu CIP 50.0409 (Graphic Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c18e8e08-4b6a-423d-b6b1-1b406fe285cc",
+      "moetCode": "7210403",
+      "majorName": "Thiết kế đồ họa",
+      "onetSocCode": "15-1255.00",
+      "onetTitleEn": "Web and Digital Interface Designers",
+      "relationType": "extended",
+      "cipRefs": [
+        "50.0409"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế đồ họa (7210403) theo tham chiếu CIP 50.0409 (Graphic Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c18e8e08-4b6a-423d-b6b1-1b406fe285cc",
+      "moetCode": "7210403",
+      "majorName": "Thiết kế đồ họa",
+      "onetSocCode": "27-1011.00",
+      "onetTitleEn": "Art Directors",
+      "relationType": "extended",
+      "cipRefs": [
+        "50.0409"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế đồ họa (7210403) theo tham chiếu CIP 50.0409 (Graphic Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c18e8e08-4b6a-423d-b6b1-1b406fe285cc",
+      "moetCode": "7210403",
+      "majorName": "Thiết kế đồ họa",
+      "onetSocCode": "27-1014.00",
+      "onetTitleEn": "Special Effects Artists and Animators",
+      "relationType": "extended",
+      "cipRefs": [
+        "50.0409"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế đồ họa (7210403) theo tham chiếu CIP 50.0409 (Graphic Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0a3ddcd5-3c23-49c2-ae8d-8228a5169f24",
+      "moetCode": "7210404",
+      "majorName": "Thiết kế thời trang",
+      "onetSocCode": "27-1022.00",
+      "onetTitleEn": "Fashion Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "50.0407"
+      ],
+      "evidence": "Đối chiếu đào tạo Thiết kế thời trang (7210404) theo tham chiếu CIP 50.0407 (Fashion/Apparel Design).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9b0b1494-d299-4947-a0ad-346e670654a1",
+      "moetCode": "7210408",
+      "majorName": "Nghệ thuật số",
+      "onetSocCode": "27-1014.00",
+      "onetTitleEn": "Special Effects Artists and Animators",
+      "relationType": "direct",
+      "cipRefs": [
+        "10.0304",
+        "11.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Nghệ thuật số (7210408) theo tham chiếu CIP 10.0304, 11.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9b0b1494-d299-4947-a0ad-346e670654a1",
+      "moetCode": "7210408",
+      "majorName": "Nghệ thuật số",
+      "onetSocCode": "15-1255.00",
+      "onetTitleEn": "Web and Digital Interface Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "10.0304",
+        "11.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Nghệ thuật số (7210408) theo tham chiếu CIP 10.0304, 11.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-9b0b1494-d299-4947-a0ad-346e670654a1",
+      "moetCode": "7210408",
+      "majorName": "Nghệ thuật số",
+      "onetSocCode": "27-1024.00",
+      "onetTitleEn": "Graphic Designers",
+      "relationType": "extended",
+      "cipRefs": [
+        "10.0304",
+        "11.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Nghệ thuật số (7210408) theo tham chiếu CIP 10.0304, 11.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2d8da001-a894-4f07-be28-e0008a9bde80",
+      "moetCode": "7140114",
+      "majorName": "Quản lý Giáo dục",
+      "onetSocCode": "11-9032.00",
+      "onetTitleEn": "Education Administrators, Kindergarten through Secondary",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý giáo dục (7140114) theo tham chiếu CIP 13.0401 (Educational Leadership and Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2d8da001-a894-4f07-be28-e0008a9bde80",
+      "moetCode": "7140114",
+      "majorName": "Quản lý Giáo dục",
+      "onetSocCode": "11-9033.00",
+      "onetTitleEn": "Education Administrators, Postsecondary",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý giáo dục (7140114) theo tham chiếu CIP 13.0401 (Educational Leadership and Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-2d8da001-a894-4f07-be28-e0008a9bde80",
+      "moetCode": "7140114",
+      "majorName": "Quản lý Giáo dục",
+      "onetSocCode": "11-9031.00",
+      "onetTitleEn": "Education and Childcare Administrators, Preschool and Daycare",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý giáo dục (7140114) theo tham chiếu CIP 13.0401 (Educational Leadership and Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ea45a650-5fb9-4254-b805-701ac23c18f2",
+      "moetCode": "7140201",
+      "majorName": "Giáo dục Mầm non (Đại học)",
+      "onetSocCode": "25-2011.00",
+      "onetTitleEn": "Preschool Teachers, Except Special Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1210"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Mầm non (7140201) theo tham chiếu CIP 13.1210 (Early Childhood Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-ea45a650-5fb9-4254-b805-701ac23c18f2",
+      "moetCode": "7140201",
+      "majorName": "Giáo dục Mầm non (Đại học)",
+      "onetSocCode": "25-2012.00",
+      "onetTitleEn": "Kindergarten Teachers, Except Special Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1210"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Mầm non (7140201) theo tham chiếu CIP 13.1210 (Early Childhood Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e2dc1bb9-d907-4717-8a9d-2df323fad4a5",
+      "moetCode": "7140202",
+      "majorName": "Giáo dục Tiểu học",
+      "onetSocCode": "25-2021.00",
+      "onetTitleEn": "Elementary School Teachers, Except Special Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1202"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Tiểu học (7140202) theo tham chiếu CIP 13.1202 (Elementary Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d37db5f7-a22f-45bd-a971-3cbc6433c7b2",
+      "moetCode": "7140203",
+      "majorName": "Giáo dục Đặc biệt",
+      "onetSocCode": "25-2056.00",
+      "onetTitleEn": "Special Education Teachers, Elementary School",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Đặc biệt (7140203) theo tham chiếu CIP 13.1001 (Special Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d37db5f7-a22f-45bd-a971-3cbc6433c7b2",
+      "moetCode": "7140203",
+      "majorName": "Giáo dục Đặc biệt",
+      "onetSocCode": "25-2057.00",
+      "onetTitleEn": "Special Education Teachers, Middle School",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Đặc biệt (7140203) theo tham chiếu CIP 13.1001 (Special Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d37db5f7-a22f-45bd-a971-3cbc6433c7b2",
+      "moetCode": "7140203",
+      "majorName": "Giáo dục Đặc biệt",
+      "onetSocCode": "25-2058.00",
+      "onetTitleEn": "Special Education Teachers, Secondary School",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Đặc biệt (7140203) theo tham chiếu CIP 13.1001 (Special Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-72308326-1667-4160-8164-5c3aeeb80b95",
+      "moetCode": "7140206",
+      "majorName": "Giáo dục Thể chất",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1314"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Thể chất (7140206) theo tham chiếu CIP 13.1314 (Physical Education Teaching).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-72308326-1667-4160-8164-5c3aeeb80b95",
+      "moetCode": "7140206",
+      "majorName": "Giáo dục Thể chất",
+      "onetSocCode": "27-2022.00",
+      "onetTitleEn": "Coaches and Scouts",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1314"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Thể chất (7140206) theo tham chiếu CIP 13.1314 (Physical Education Teaching).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-72308326-1667-4160-8164-5c3aeeb80b95",
+      "moetCode": "7140206",
+      "majorName": "Giáo dục Thể chất",
+      "onetSocCode": "39-9031.00",
+      "onetTitleEn": "Exercise Trainers and Group Fitness Instructors",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1314"
+      ],
+      "evidence": "Đối chiếu đào tạo Giáo dục Thể chất (7140206) theo tham chiếu CIP 13.1314 (Physical Education Teaching).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f4d7365d-db51-4fe3-8913-cba69cb001ec",
+      "moetCode": "7140209",
+      "majorName": "Sư phạm Toán học",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1311"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Toán học (7140209) theo tham chiếu CIP 13.1311 (Mathematics Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f4d7365d-db51-4fe3-8913-cba69cb001ec",
+      "moetCode": "7140209",
+      "majorName": "Sư phạm Toán học",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1311"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Toán học (7140209) theo tham chiếu CIP 13.1311 (Mathematics Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f4d7365d-db51-4fe3-8913-cba69cb001ec",
+      "moetCode": "7140209",
+      "majorName": "Sư phạm Toán học",
+      "onetSocCode": "25-1022.00",
+      "onetTitleEn": "Mathematical Science Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1311"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Toán học (7140209) theo tham chiếu CIP 13.1311 (Mathematics Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c1b8b7d9-009a-49d1-bc18-155c252c32e1",
+      "moetCode": "7140210",
+      "majorName": "Sư phạm Tin học",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1321"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tin học (7140210) theo tham chiếu CIP 13.1321 (Computer Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c1b8b7d9-009a-49d1-bc18-155c252c32e1",
+      "moetCode": "7140210",
+      "majorName": "Sư phạm Tin học",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1321"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tin học (7140210) theo tham chiếu CIP 13.1321 (Computer Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-c1b8b7d9-009a-49d1-bc18-155c252c32e1",
+      "moetCode": "7140210",
+      "majorName": "Sư phạm Tin học",
+      "onetSocCode": "25-1021.00",
+      "onetTitleEn": "Computer Science Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1321"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tin học (7140210) theo tham chiếu CIP 13.1321 (Computer Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-79f142cf-060b-49cd-b8d7-94cbdde951a0",
+      "moetCode": "7140211",
+      "majorName": "Sư phạm Vật lý",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1329"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Vật lý (7140211) theo tham chiếu CIP 13.1329 (Physics Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-79f142cf-060b-49cd-b8d7-94cbdde951a0",
+      "moetCode": "7140211",
+      "majorName": "Sư phạm Vật lý",
+      "onetSocCode": "25-1054.00",
+      "onetTitleEn": "Physics Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1329"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Vật lý (7140211) theo tham chiếu CIP 13.1329 (Physics Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-79ac10c7-f83c-4830-934c-da2b483dd83d",
+      "moetCode": "7140212",
+      "majorName": "Sư phạm Hóa học",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1323"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Hóa học (7140212) theo tham chiếu CIP 13.1323 (Chemistry Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-79ac10c7-f83c-4830-934c-da2b483dd83d",
+      "moetCode": "7140212",
+      "majorName": "Sư phạm Hóa học",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1323"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Hóa học (7140212) theo tham chiếu CIP 13.1323 (Chemistry Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-79ac10c7-f83c-4830-934c-da2b483dd83d",
+      "moetCode": "7140212",
+      "majorName": "Sư phạm Hóa học",
+      "onetSocCode": "25-1052.00",
+      "onetTitleEn": "Chemistry Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1323"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Hóa học (7140212) theo tham chiếu CIP 13.1323 (Chemistry Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6b3e22db-2b6d-4be2-8d8c-0959c6ba6940",
+      "moetCode": "7140213",
+      "majorName": "Sư phạm Sinh học",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1322"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Sinh học (7140213) theo tham chiếu CIP 13.1322 (Biology Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6b3e22db-2b6d-4be2-8d8c-0959c6ba6940",
+      "moetCode": "7140213",
+      "majorName": "Sư phạm Sinh học",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1322"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Sinh học (7140213) theo tham chiếu CIP 13.1322 (Biology Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6b3e22db-2b6d-4be2-8d8c-0959c6ba6940",
+      "moetCode": "7140213",
+      "majorName": "Sư phạm Sinh học",
+      "onetSocCode": "25-1042.00",
+      "onetTitleEn": "Biological Science Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1322"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Sinh học (7140213) theo tham chiếu CIP 13.1322 (Biology Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-84ee12b9-cde4-4dee-af73-0292a2591ac1",
+      "moetCode": "7140217",
+      "majorName": "Sư phạm Ngữ văn",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1305"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Ngữ văn (7140217) theo tham chiếu CIP 13.1305 (Language Arts Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-84ee12b9-cde4-4dee-af73-0292a2591ac1",
+      "moetCode": "7140217",
+      "majorName": "Sư phạm Ngữ văn",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1305"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Ngữ văn (7140217) theo tham chiếu CIP 13.1305 (Language Arts Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aff0781d-9a06-4e60-b689-7617ee4e745e",
+      "moetCode": "7140218",
+      "majorName": "Sư phạm Lịch sử",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1328"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Lịch sử (7140218) theo tham chiếu CIP 13.1328 (History Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aff0781d-9a06-4e60-b689-7617ee4e745e",
+      "moetCode": "7140218",
+      "majorName": "Sư phạm Lịch sử",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1328"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Lịch sử (7140218) theo tham chiếu CIP 13.1328 (History Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-aff0781d-9a06-4e60-b689-7617ee4e745e",
+      "moetCode": "7140218",
+      "majorName": "Sư phạm Lịch sử",
+      "onetSocCode": "25-1125.00",
+      "onetTitleEn": "History Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1328"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Lịch sử (7140218) theo tham chiếu CIP 13.1328 (History Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-05948d97-0200-4362-82d8-59cae80da8e2",
+      "moetCode": "7140221",
+      "majorName": "Sư phạm Âm nhạc",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1312"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Âm nhạc (7140221) theo tham chiếu CIP 13.1312 (Music Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-05948d97-0200-4362-82d8-59cae80da8e2",
+      "moetCode": "7140221",
+      "majorName": "Sư phạm Âm nhạc",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1312"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Âm nhạc (7140221) theo tham chiếu CIP 13.1312 (Music Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-05948d97-0200-4362-82d8-59cae80da8e2",
+      "moetCode": "7140221",
+      "majorName": "Sư phạm Âm nhạc",
+      "onetSocCode": "25-1121.00",
+      "onetTitleEn": "Art, Drama, and Music Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1312"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Âm nhạc (7140221) theo tham chiếu CIP 13.1312 (Music Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b9f8672f-9868-4a43-bdff-0fd6a9c2b1f7",
+      "moetCode": "7140222",
+      "majorName": "Sư phạm Mỹ thuật",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1302"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Mỹ thuật (7140222) theo tham chiếu CIP 13.1302 (Art Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b9f8672f-9868-4a43-bdff-0fd6a9c2b1f7",
+      "moetCode": "7140222",
+      "majorName": "Sư phạm Mỹ thuật",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1302"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Mỹ thuật (7140222) theo tham chiếu CIP 13.1302 (Art Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b9f8672f-9868-4a43-bdff-0fd6a9c2b1f7",
+      "moetCode": "7140222",
+      "majorName": "Sư phạm Mỹ thuật",
+      "onetSocCode": "25-1121.00",
+      "onetTitleEn": "Art, Drama, and Music Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1302"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Mỹ thuật (7140222) theo tham chiếu CIP 13.1302 (Art Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fbb02b5d-77fc-4661-b0fa-4ea8531bb277",
+      "moetCode": "7140231",
+      "majorName": "Sư phạm Tiếng Anh",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Anh (7140231) theo tham chiếu CIP 13.1306 (Foreign Language Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fbb02b5d-77fc-4661-b0fa-4ea8531bb277",
+      "moetCode": "7140231",
+      "majorName": "Sư phạm Tiếng Anh",
+      "onetSocCode": "25-2022.00",
+      "onetTitleEn": "Middle School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Anh (7140231) theo tham chiếu CIP 13.1306 (Foreign Language Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-fbb02b5d-77fc-4661-b0fa-4ea8531bb277",
+      "moetCode": "7140231",
+      "majorName": "Sư phạm Tiếng Anh",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Anh (7140231) theo tham chiếu CIP 13.1306 (Foreign Language Teacher Education).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b0677138-350a-49b5-b87f-103ee29f6a29",
+      "moetCode": "7140233",
+      "majorName": "Sư phạm Tiếng Pháp",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Pháp (7140233) theo tham chiếu CIP 13.1306.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b0677138-350a-49b5-b87f-103ee29f6a29",
+      "moetCode": "7140233",
+      "majorName": "Sư phạm Tiếng Pháp",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Pháp (7140233) theo tham chiếu CIP 13.1306.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3c415cee-377b-4204-9b58-41890c7a73ee",
+      "moetCode": "7140234",
+      "majorName": "Sư phạm Tiếng Trung Quốc",
+      "onetSocCode": "25-2031.00",
+      "onetTitleEn": "Secondary School Teachers, Except Special and Career/Technical Education",
+      "relationType": "direct",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Trung Quốc (7140234) theo tham chiếu CIP 13.1306.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3c415cee-377b-4204-9b58-41890c7a73ee",
+      "moetCode": "7140234",
+      "majorName": "Sư phạm Tiếng Trung Quốc",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "13.1306"
+      ],
+      "evidence": "Đối chiếu đào tạo Sư phạm Tiếng Trung Quốc (7140234) theo tham chiếu CIP 13.1306.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b75d5874-74f8-449f-9022-991706aeecd1",
+      "moetCode": "7380101",
+      "majorName": "Luật",
+      "onetSocCode": "23-1011.00",
+      "onetTitleEn": "Lawyers",
+      "relationType": "direct",
+      "cipRefs": [
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật (7380101) theo tham chiếu CIP 22.0101 (Law).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b75d5874-74f8-449f-9022-991706aeecd1",
+      "moetCode": "7380101",
+      "majorName": "Luật",
+      "onetSocCode": "23-1022.00",
+      "onetTitleEn": "Arbitrators, Mediators, and Conciliators",
+      "relationType": "extended",
+      "cipRefs": [
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật (7380101) theo tham chiếu CIP 22.0101 (Law).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-b75d5874-74f8-449f-9022-991706aeecd1",
+      "moetCode": "7380101",
+      "majorName": "Luật",
+      "onetSocCode": "23-1023.00",
+      "onetTitleEn": "Judges, Magistrate Judges, and Magistrates",
+      "relationType": "extended",
+      "cipRefs": [
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật (7380101) theo tham chiếu CIP 22.0101 (Law).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f83ab435-e9a6-43a6-adbf-6bd9b22b724a",
+      "moetCode": "7380107",
+      "majorName": "Luật Kinh tế",
+      "onetSocCode": "23-1011.00",
+      "onetTitleEn": "Lawyers",
+      "relationType": "direct",
+      "cipRefs": [
+        "22.0205",
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật Kinh tế (7380107) theo tham chiếu CIP 22.0205 (Corporate/Business Law).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f83ab435-e9a6-43a6-adbf-6bd9b22b724a",
+      "moetCode": "7380107",
+      "majorName": "Luật Kinh tế",
+      "onetSocCode": "23-1022.00",
+      "onetTitleEn": "Arbitrators, Mediators, and Conciliators",
+      "relationType": "extended",
+      "cipRefs": [
+        "22.0205",
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật Kinh tế (7380107) theo tham chiếu CIP 22.0205 (Corporate/Business Law).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-217b12a0-ae2e-40dd-a7ca-f03c39b54d5a",
+      "moetCode": "7380108",
+      "majorName": "Luật Quốc tế",
+      "onetSocCode": "23-1011.00",
+      "onetTitleEn": "Lawyers",
+      "relationType": "direct",
+      "cipRefs": [
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật Quốc tế (7380108) theo tham chiếu CIP 22.0101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-217b12a0-ae2e-40dd-a7ca-f03c39b54d5a",
+      "moetCode": "7380108",
+      "majorName": "Luật Quốc tế",
+      "onetSocCode": "23-1022.00",
+      "onetTitleEn": "Arbitrators, Mediators, and Conciliators",
+      "relationType": "extended",
+      "cipRefs": [
+        "22.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Luật Quốc tế (7380108) theo tham chiếu CIP 22.0101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4c39524d-d5d1-4bcd-abdb-3e075f6a23db",
+      "moetCode": "7310401",
+      "majorName": "Tâm lý học",
+      "onetSocCode": "19-3033.00",
+      "onetTitleEn": "Clinical and Counseling Psychologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "42.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Tâm lý học (7310401) theo tham chiếu CIP 42.0101 (Psychology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4c39524d-d5d1-4bcd-abdb-3e075f6a23db",
+      "moetCode": "7310401",
+      "majorName": "Tâm lý học",
+      "onetSocCode": "19-3032.00",
+      "onetTitleEn": "Industrial-Organizational Psychologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "42.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Tâm lý học (7310401) theo tham chiếu CIP 42.0101 (Psychology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4c39524d-d5d1-4bcd-abdb-3e075f6a23db",
+      "moetCode": "7310401",
+      "majorName": "Tâm lý học",
+      "onetSocCode": "19-4061.00",
+      "onetTitleEn": "Social Science Research Assistants",
+      "relationType": "extended",
+      "cipRefs": [
+        "42.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Tâm lý học (7310401) theo tham chiếu CIP 42.0101 (Psychology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-cc5f6190-d796-46a7-919c-47af824976c4",
+      "moetCode": "7310403",
+      "majorName": "Tâm lý học giáo dục",
+      "onetSocCode": "19-3034.00",
+      "onetTitleEn": "School Psychologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "42.2806"
+      ],
+      "evidence": "Đối chiếu đào tạo Tâm lý học giáo dục (7310403) theo tham chiếu CIP 42.2806 (Educational Psychology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e43c67ce-e143-48f1-a692-d886ddc6dc32",
+      "moetCode": "7760101",
+      "majorName": "Công tác xã hội",
+      "onetSocCode": "21-1021.00",
+      "onetTitleEn": "Child, Family, and School Social Workers",
+      "relationType": "direct",
+      "cipRefs": [
+        "44.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công tác xã hội (7760101) theo tham chiếu CIP 44.0701 (Social Work).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e43c67ce-e143-48f1-a692-d886ddc6dc32",
+      "moetCode": "7760101",
+      "majorName": "Công tác xã hội",
+      "onetSocCode": "21-1022.00",
+      "onetTitleEn": "Healthcare Social Workers",
+      "relationType": "direct",
+      "cipRefs": [
+        "44.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công tác xã hội (7760101) theo tham chiếu CIP 44.0701 (Social Work).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e43c67ce-e143-48f1-a692-d886ddc6dc32",
+      "moetCode": "7760101",
+      "majorName": "Công tác xã hội",
+      "onetSocCode": "21-1023.00",
+      "onetTitleEn": "Mental Health and Substance Abuse Social Workers",
+      "relationType": "direct",
+      "cipRefs": [
+        "44.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công tác xã hội (7760101) theo tham chiếu CIP 44.0701 (Social Work).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-e43c67ce-e143-48f1-a692-d886ddc6dc32",
+      "moetCode": "7760101",
+      "majorName": "Công tác xã hội",
+      "onetSocCode": "11-9151.00",
+      "onetTitleEn": "Social and Community Service Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "44.0701"
+      ],
+      "evidence": "Đối chiếu đào tạo Công tác xã hội (7760101) theo tham chiếu CIP 44.0701 (Social Work).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dd7f88ca-f961-45e7-8b58-823e32760a80",
+      "moetCode": "7310301",
+      "majorName": "Xã hội học",
+      "onetSocCode": "19-3041.00",
+      "onetTitleEn": "Sociologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.1101"
+      ],
+      "evidence": "Đối chiếu đào tạo Xã hội học (7310301) theo tham chiếu CIP 45.1101 (Sociology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dd7f88ca-f961-45e7-8b58-823e32760a80",
+      "moetCode": "7310301",
+      "majorName": "Xã hội học",
+      "onetSocCode": "19-4061.00",
+      "onetTitleEn": "Social Science Research Assistants",
+      "relationType": "extended",
+      "cipRefs": [
+        "45.1101"
+      ],
+      "evidence": "Đối chiếu đào tạo Xã hội học (7310301) theo tham chiếu CIP 45.1101 (Sociology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6b425506-cfb0-4e28-813d-cd2b7db4642b",
+      "moetCode": "7310302",
+      "majorName": "Nhân học",
+      "onetSocCode": "19-3091.00",
+      "onetTitleEn": "Anthropologists and Archeologists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Nhân học (7310302) theo tham chiếu CIP 45.0201 (Anthropology).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-62b9111d-3437-42e9-a775-8dc2bd625bd9",
+      "moetCode": "7310201",
+      "majorName": "Chính trị học",
+      "onetSocCode": "19-3094.00",
+      "onetTitleEn": "Political Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.1001"
+      ],
+      "evidence": "Đối chiếu đào tạo Chính trị học (7310201) theo tham chiếu CIP 45.1001 (Political Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f63ceb53-63e0-43bb-8226-a6e8a61c6999",
+      "moetCode": "7310206",
+      "majorName": "Quan hệ quốc tế",
+      "onetSocCode": "19-3094.00",
+      "onetTitleEn": "Political Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0901"
+      ],
+      "evidence": "Đối chiếu đào tạo Quan hệ quốc tế (7310206) theo tham chiếu CIP 45.0901 (International Relations).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4b4cc11f-c8fa-4951-81dc-082a83edcda4",
+      "moetCode": "7310501",
+      "majorName": "Địa lý học",
+      "onetSocCode": "19-3092.00",
+      "onetTitleEn": "Geographers",
+      "relationType": "direct",
+      "cipRefs": [
+        "45.0702"
+      ],
+      "evidence": "Đối chiếu đào tạo Địa lý học (7310501) theo tham chiếu CIP 45.0702 (Geographers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-4b4cc11f-c8fa-4951-81dc-082a83edcda4",
+      "moetCode": "7310501",
+      "majorName": "Địa lý học",
+      "onetSocCode": "17-1021.00",
+      "onetTitleEn": "Cartographers and Photogrammetrists",
+      "relationType": "extended",
+      "cipRefs": [
+        "45.0702"
+      ],
+      "evidence": "Đối chiếu đào tạo Địa lý học (7310501) theo tham chiếu CIP 45.0702 (Geographers).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f99fd619-ebe4-450f-999a-5389e37fe3c8",
+      "moetCode": "7229010",
+      "majorName": "Lịch sử",
+      "onetSocCode": "19-3093.00",
+      "onetTitleEn": "Historians",
+      "relationType": "direct",
+      "cipRefs": [
+        "54.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Lịch sử (7229010) theo tham chiếu CIP 54.0101 (History).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-088ccb77-2880-4e03-afa7-610d47052dfa",
+      "moetCode": "7229001",
+      "majorName": "Triết học",
+      "onetSocCode": "25-1126.00",
+      "onetTitleEn": "Philosophy and Religion Teachers, Postsecondary",
+      "relationType": "direct",
+      "cipRefs": [
+        "38.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Triết học (7229001) theo tham chiếu CIP 38.0101 (Philosophy).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8a589541-143a-4885-83a2-c8342c33a700",
+      "moetCode": "7229030",
+      "majorName": "Văn học",
+      "onetSocCode": "27-3043.00",
+      "onetTitleEn": "Writers and Authors",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0102",
+        "23.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Văn học (7229030) với biên tập viên và tác giả nội dung theo tham chiếu CIP 09.0102, 23.0101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8a589541-143a-4885-83a2-c8342c33a700",
+      "moetCode": "7229030",
+      "majorName": "Văn học",
+      "onetSocCode": "27-3041.00",
+      "onetTitleEn": "Editors",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0102",
+        "23.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Văn học (7229030) với biên tập viên và tác giả nội dung theo tham chiếu CIP 09.0102, 23.0101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8a589541-143a-4885-83a2-c8342c33a700",
+      "moetCode": "7229030",
+      "majorName": "Văn học",
+      "onetSocCode": "43-9081.00",
+      "onetTitleEn": "Proofreaders and Copy Markers",
+      "relationType": "extended",
+      "cipRefs": [
+        "09.0102",
+        "23.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Văn học (7229030) với biên tập viên và tác giả nội dung theo tham chiếu CIP 09.0102, 23.0101.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-09552533-88e6-43a0-ab63-4c4152aee874",
+      "moetCode": "7220201",
+      "majorName": "Ngôn ngữ Anh",
+      "onetSocCode": "27-3091.00",
+      "onetTitleEn": "Interpreters and Translators",
+      "relationType": "direct",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Anh (7220201) với biên - phiên dịch & giảng dạy ngoại ngữ theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-09552533-88e6-43a0-ab63-4c4152aee874",
+      "moetCode": "7220201",
+      "majorName": "Ngôn ngữ Anh",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Anh (7220201) với biên - phiên dịch & giảng dạy ngoại ngữ theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d8b88376-0d59-4159-b28a-3b3aa761c05a",
+      "moetCode": "7220203",
+      "majorName": "Ngôn ngữ Pháp",
+      "onetSocCode": "27-3091.00",
+      "onetTitleEn": "Interpreters and Translators",
+      "relationType": "direct",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Pháp (7220203) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d8b88376-0d59-4159-b28a-3b3aa761c05a",
+      "moetCode": "7220203",
+      "majorName": "Ngôn ngữ Pháp",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Pháp (7220203) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3ea98003-6316-45b4-b6f9-13972e1eac48",
+      "moetCode": "7220204",
+      "majorName": "Ngôn ngữ Trung Quốc",
+      "onetSocCode": "27-3091.00",
+      "onetTitleEn": "Interpreters and Translators",
+      "relationType": "direct",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Trung Quốc (7220204) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-3ea98003-6316-45b4-b6f9-13972e1eac48",
+      "moetCode": "7220204",
+      "majorName": "Ngôn ngữ Trung Quốc",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Trung Quốc (7220204) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-294ff4a2-312d-4144-891b-2e7a90be6f53",
+      "moetCode": "7220209",
+      "majorName": "Ngôn ngữ Nhật",
+      "onetSocCode": "27-3091.00",
+      "onetTitleEn": "Interpreters and Translators",
+      "relationType": "direct",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Nhật (7220209) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-294ff4a2-312d-4144-891b-2e7a90be6f53",
+      "moetCode": "7220209",
+      "majorName": "Ngôn ngữ Nhật",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Nhật (7220209) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-67a18ef0-e78e-4eac-993d-8719ffd0e821",
+      "moetCode": "7220210",
+      "majorName": "Ngôn ngữ Hàn Quốc",
+      "onetSocCode": "27-3091.00",
+      "onetTitleEn": "Interpreters and Translators",
+      "relationType": "direct",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Hàn Quốc (7220210) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-67a18ef0-e78e-4eac-993d-8719ffd0e821",
+      "moetCode": "7220210",
+      "majorName": "Ngôn ngữ Hàn Quốc",
+      "onetSocCode": "25-1124.00",
+      "onetTitleEn": "Foreign Language and Literature Teachers, Postsecondary",
+      "relationType": "extended",
+      "cipRefs": [
+        "16.0101",
+        "16.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Ngôn ngữ Hàn Quốc (7220210) theo tham chiếu CIP 16.0101, 16.0103.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-15fdf184-cf43-4b03-a5e2-22b3df172eee",
+      "moetCode": "7320101",
+      "majorName": "Báo chí",
+      "onetSocCode": "27-3023.00",
+      "onetTitleEn": "News Analysts, Reporters, and Journalists",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Báo chí (7320101) theo tham chiếu CIP 09.0401 (Journalism).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-15fdf184-cf43-4b03-a5e2-22b3df172eee",
+      "moetCode": "7320101",
+      "majorName": "Báo chí",
+      "onetSocCode": "27-3041.00",
+      "onetTitleEn": "Editors",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Báo chí (7320101) theo tham chiếu CIP 09.0401 (Journalism).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-15fdf184-cf43-4b03-a5e2-22b3df172eee",
+      "moetCode": "7320101",
+      "majorName": "Báo chí",
+      "onetSocCode": "27-3043.00",
+      "onetTitleEn": "Writers and Authors",
+      "relationType": "extended",
+      "cipRefs": [
+        "09.0401"
+      ],
+      "evidence": "Đối chiếu đào tạo Báo chí (7320101) theo tham chiếu CIP 09.0401 (Journalism).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dbfe3d87-a30e-4233-ae52-59f01b8df796",
+      "moetCode": "7320104",
+      "majorName": "Truyền thông đa phương tiện",
+      "onetSocCode": "15-1255.00",
+      "onetTitleEn": "Web and Digital Interface Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0702",
+        "11.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Truyền thông đa phương tiện (7320104) theo tham chiếu CIP 09.0702, 11.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dbfe3d87-a30e-4233-ae52-59f01b8df796",
+      "moetCode": "7320104",
+      "majorName": "Truyền thông đa phương tiện",
+      "onetSocCode": "27-1024.00",
+      "onetTitleEn": "Graphic Designers",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0702",
+        "11.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Truyền thông đa phương tiện (7320104) theo tham chiếu CIP 09.0702, 11.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-dbfe3d87-a30e-4233-ae52-59f01b8df796",
+      "moetCode": "7320104",
+      "majorName": "Truyền thông đa phương tiện",
+      "onetSocCode": "27-1014.00",
+      "onetTitleEn": "Special Effects Artists and Animators",
+      "relationType": "extended",
+      "cipRefs": [
+        "09.0702",
+        "11.0801"
+      ],
+      "evidence": "Đối chiếu đào tạo Truyền thông đa phương tiện (7320104) theo tham chiếu CIP 09.0702, 11.0801.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6751ec77-ca66-44b3-8d43-a2c055ef58e8",
+      "moetCode": "7320108",
+      "majorName": "Quan hệ công chúng",
+      "onetSocCode": "27-3031.00",
+      "onetTitleEn": "Public Relations Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0902"
+      ],
+      "evidence": "Đối chiếu đào tạo Quan hệ công chúng (7320108) theo tham chiếu CIP 09.0902 (Public Relations).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6751ec77-ca66-44b3-8d43-a2c055ef58e8",
+      "moetCode": "7320108",
+      "majorName": "Quan hệ công chúng",
+      "onetSocCode": "11-2032.00",
+      "onetTitleEn": "Public Relations Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "09.0902"
+      ],
+      "evidence": "Đối chiếu đào tạo Quan hệ công chúng (7320108) theo tham chiếu CIP 09.0902 (Public Relations).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6751ec77-ca66-44b3-8d43-a2c055ef58e8",
+      "moetCode": "7320108",
+      "majorName": "Quan hệ công chúng",
+      "onetSocCode": "11-2011.00",
+      "onetTitleEn": "Advertising and Promotions Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "09.0902"
+      ],
+      "evidence": "Đối chiếu đào tạo Quan hệ công chúng (7320108) theo tham chiếu CIP 09.0902 (Public Relations).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-0f04cf1a-6731-48d9-8763-dd686953105d",
+      "moetCode": "7320201",
+      "majorName": "Thông tin - thư viện",
+      "onetSocCode": "25-4022.00",
+      "onetTitleEn": "Librarians and Media Collections Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "25.0101"
+      ],
+      "evidence": "Đối chiếu đào tạo Thông tin - thư viện (7320201) theo tham chiếu CIP 25.0101 (Library and Information Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-6d0b8729-c1c1-4f1a-a7e7-e9f385fc1064",
+      "moetCode": "7320303",
+      "majorName": "Lưu trữ học",
+      "onetSocCode": "25-4011.00",
+      "onetTitleEn": "Archivists",
+      "relationType": "direct",
+      "cipRefs": [
+        "25.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Lưu trữ học (7320303) theo tham chiếu CIP 25.0103 (Archival Administration).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-8ffd2402-c9c9-4b42-afb4-52bdd42eb33c",
+      "moetCode": "7640101",
+      "majorName": "Thú y",
+      "onetSocCode": "29-1131.00",
+      "onetTitleEn": "Veterinarians",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.8001"
+      ],
+      "evidence": "Đối chiếu đào tạo Thú y (7640101) theo tham chiếu CIP 01.8001 (Veterinary Medicine).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-935605ba-2ae3-4b95-860e-d77850c88153",
+      "moetCode": "7620105",
+      "majorName": "Chăn nuôi",
+      "onetSocCode": "19-1011.00",
+      "onetTitleEn": "Animal Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.0901"
+      ],
+      "evidence": "Đối chiếu đào tạo Chăn nuôi (7620105) theo tham chiếu CIP 01.0901 (Animal Sciences).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-935605ba-2ae3-4b95-860e-d77850c88153",
+      "moetCode": "7620105",
+      "majorName": "Chăn nuôi",
+      "onetSocCode": "11-9013.00",
+      "onetTitleEn": "Farmers, Ranchers, and Other Agricultural Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.0901"
+      ],
+      "evidence": "Đối chiếu đào tạo Chăn nuôi (7620105) theo tham chiếu CIP 01.0901 (Animal Sciences).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f50ccf82-b4b7-4c35-a24e-916d8cbe0665",
+      "moetCode": "7620109",
+      "majorName": "Nông học",
+      "onetSocCode": "19-1013.00",
+      "onetTitleEn": "Soil and Plant Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.1102"
+      ],
+      "evidence": "Đối chiếu đào tạo Nông học (7620109) theo tham chiếu CIP 01.1102 (Agronomy and Crop Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f50ccf82-b4b7-4c35-a24e-916d8cbe0665",
+      "moetCode": "7620109",
+      "majorName": "Nông học",
+      "onetSocCode": "11-9013.00",
+      "onetTitleEn": "Farmers, Ranchers, and Other Agricultural Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.1102"
+      ],
+      "evidence": "Đối chiếu đào tạo Nông học (7620109) theo tham chiếu CIP 01.1102 (Agronomy and Crop Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f4e69ef4-0da1-420c-88e4-9f98e3385933",
+      "moetCode": "7620110",
+      "majorName": "Khoa học cây trồng",
+      "onetSocCode": "19-1013.00",
+      "onetTitleEn": "Soil and Plant Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.1102"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học cây trồng (7620110) theo tham chiếu CIP 01.1102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-f4e69ef4-0da1-420c-88e4-9f98e3385933",
+      "moetCode": "7620110",
+      "majorName": "Khoa học cây trồng",
+      "onetSocCode": "19-4012.00",
+      "onetTitleEn": "Agricultural Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.1102"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học cây trồng (7620110) theo tham chiếu CIP 01.1102.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-91e2f33c-f4ac-4d0a-bbe4-7e911f9977b8",
+      "moetCode": "7620112",
+      "majorName": "Bảo vệ thực vật",
+      "onetSocCode": "19-1013.00",
+      "onetTitleEn": "Soil and Plant Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.1105"
+      ],
+      "evidence": "Đối chiếu đào tạo Bảo vệ thực vật (7620112) theo tham chiếu CIP 01.1105 (Plant Protection).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-91e2f33c-f4ac-4d0a-bbe4-7e911f9977b8",
+      "moetCode": "7620112",
+      "majorName": "Bảo vệ thực vật",
+      "onetSocCode": "11-9013.00",
+      "onetTitleEn": "Farmers, Ranchers, and Other Agricultural Managers",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.1105"
+      ],
+      "evidence": "Đối chiếu đào tạo Bảo vệ thực vật (7620112) theo tham chiếu CIP 01.1105 (Plant Protection).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-92b505d2-ff1d-4d5e-8b83-8e71123b70f2",
+      "moetCode": "7620103",
+      "majorName": "Khoa học đất",
+      "onetSocCode": "19-1013.00",
+      "onetTitleEn": "Soil and Plant Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.1201"
+      ],
+      "evidence": "Đối chiếu đào tạo Khoa học đất (7620103) theo tham chiếu CIP 01.1201 (Soil Science).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-19826f05-f1b8-4214-b15e-47c860bcc5da",
+      "moetCode": "7620114",
+      "majorName": "Kinh doanh nông nghiệp",
+      "onetSocCode": "11-9013.00",
+      "onetTitleEn": "Farmers, Ranchers, and Other Agricultural Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.0102"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh doanh nông nghiệp (7620114) theo tham chiếu CIP 01.0102 (Agribusiness).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-274c5297-9ac3-4569-85ed-56a044a84cd1",
+      "moetCode": "7620115",
+      "majorName": "Kinh tế nông nghiệp",
+      "onetSocCode": "19-3011.00",
+      "onetTitleEn": "Economists",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế nông nghiệp (7620115) theo tham chiếu CIP 01.0103 (Agricultural Economics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-274c5297-9ac3-4569-85ed-56a044a84cd1",
+      "moetCode": "7620115",
+      "majorName": "Kinh tế nông nghiệp",
+      "onetSocCode": "19-3011.01",
+      "onetTitleEn": "Environmental Economists",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.0103"
+      ],
+      "evidence": "Đối chiếu đào tạo Kinh tế nông nghiệp (7620115) theo tham chiếu CIP 01.0103 (Agricultural Economics).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-39b7f6dc-94aa-4ae2-918e-8b40e7e5af88",
+      "moetCode": "7620201",
+      "majorName": "Lâm học",
+      "onetSocCode": "19-1032.00",
+      "onetTitleEn": "Foresters",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Lâm học (7620201) theo tham chiếu CIP 03.0501 (Forestry).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-39b7f6dc-94aa-4ae2-918e-8b40e7e5af88",
+      "moetCode": "7620201",
+      "majorName": "Lâm học",
+      "onetSocCode": "19-1031.00",
+      "onetTitleEn": "Conservation Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0501"
+      ],
+      "evidence": "Đối chiếu đào tạo Lâm học (7620201) theo tham chiếu CIP 03.0501 (Forestry).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d926886a-df79-44d4-95fd-c12ad4424907",
+      "moetCode": "7620211",
+      "majorName": "Quản lý tài nguyên rừng",
+      "onetSocCode": "19-1031.00",
+      "onetTitleEn": "Conservation Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0501",
+        "03.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý tài nguyên rừng (7620211) theo tham chiếu CIP 03.0501, 03.0201.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-d926886a-df79-44d4-95fd-c12ad4424907",
+      "moetCode": "7620211",
+      "majorName": "Quản lý tài nguyên rừng",
+      "onetSocCode": "19-1032.00",
+      "onetTitleEn": "Foresters",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0501",
+        "03.0201"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý tài nguyên rừng (7620211) theo tham chiếu CIP 03.0501, 03.0201.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-37e3e602-e357-42ce-b144-314699fa381b",
+      "moetCode": "7620301",
+      "majorName": "Nuôi trồng thủy sản",
+      "onetSocCode": "11-9013.00",
+      "onetTitleEn": "Farmers, Ranchers, and Other Agricultural Managers",
+      "relationType": "direct",
+      "cipRefs": [
+        "01.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Nuôi trồng thủy sản (7620301) theo tham chiếu CIP 01.0303 (Aquaculture).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-37e3e602-e357-42ce-b144-314699fa381b",
+      "moetCode": "7620301",
+      "majorName": "Nuôi trồng thủy sản",
+      "onetSocCode": "45-1011.00",
+      "onetTitleEn": "First-Line Supervisors of Farming, Fishing, and Forestry Workers",
+      "relationType": "extended",
+      "cipRefs": [
+        "01.0303"
+      ],
+      "evidence": "Đối chiếu đào tạo Nuôi trồng thủy sản (7620301) theo tham chiếu CIP 01.0303 (Aquaculture).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-518f143d-26f0-4713-b959-e1813883981a",
+      "moetCode": "7850101",
+      "majorName": "Quản lý tài nguyên và môi trường",
+      "onetSocCode": "19-1031.00",
+      "onetTitleEn": "Conservation Scientists",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0201",
+        "03.0104"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý tài nguyên và môi trường (7850101) theo tham chiếu CIP 03.0201, 03.0104.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-518f143d-26f0-4713-b959-e1813883981a",
+      "moetCode": "7850101",
+      "majorName": "Quản lý tài nguyên và môi trường",
+      "onetSocCode": "19-2041.00",
+      "onetTitleEn": "Environmental Scientists and Specialists, Including Health",
+      "relationType": "direct",
+      "cipRefs": [
+        "03.0201",
+        "03.0104"
+      ],
+      "evidence": "Đối chiếu đào tạo Quản lý tài nguyên và môi trường (7850101) theo tham chiếu CIP 03.0201, 03.0104.",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-bao-ho-lao-dong",
+      "moetCode": "7850201",
+      "majorName": "Bảo hộ lao động",
+      "onetSocCode": "19-5011.00",
+      "onetTitleEn": "Occupational Health and Safety Specialists",
+      "relationType": "direct",
+      "cipRefs": [
+        "51.2206"
+      ],
+      "evidence": "Đối chiếu đào tạo Bảo hộ lao động (7850201) theo tham chiếu CIP 51.2206 (Occupational Health and Safety).",
+      "verificationStatus": "verified"
+    },
+    {
+      "majorId": "maj-bao-ho-lao-dong",
+      "moetCode": "7850201",
+      "majorName": "Bảo hộ lao động",
+      "onetSocCode": "19-5012.00",
+      "onetTitleEn": "Occupational Health and Safety Technicians",
+      "relationType": "extended",
+      "cipRefs": [
+        "51.2206"
+      ],
+      "evidence": "Đối chiếu đào tạo Bảo hộ lao động (7850201) theo tham chiếu CIP 51.2206 (Occupational Health and Safety).",
+      "verificationStatus": "verified"
+    }
+  ]
+}

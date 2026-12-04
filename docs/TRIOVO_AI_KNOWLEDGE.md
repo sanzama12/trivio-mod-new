@@ -20,7 +20,7 @@
 
 ## Dữ liệu và so sánh
 
-Trovio hỗ trợ tra cứu trường/ngành/chương trình, so sánh, nhập điểm, lưu nguyện vọng, RIASEC. Điểm chuẩn, học phí, chỉ tiêu cần năm, phương thức, đơn vị và tài liệu trường công bố; không suy từ trường này sang trường khác.
+Trovio hỗ trợ tra cứu trường/ngành/chương trình, so sánh, lưu nguyện vọng, RIASEC. Điểm chuẩn, học phí, chỉ tiêu cần năm, phương thức, đơn vị và tài liệu trường công bố; không suy từ trường này sang trường khác.
 
 Nhãn An toàn/Vừa sức/Thử sức và xếp hạng gợi ý là phân nhóm nội bộ theo chênh lệch điểm cũ. Không phải xác suất trúng tuyển, cam kết đỗ hay xếp hạng pháp lý. Không dùng tỷ lệ đỗ hoặc bảo đảm 100%.
 

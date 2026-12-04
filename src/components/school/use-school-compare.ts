@@ -3,11 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Region, School, SchoolType } from "@/domain/types";
-import type {
-  SchoolComparisonAiInsight,
-  UniversityComparisonReport,
-} from "@/domain/school-comparison";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import type { UniversityComparisonReport } from "@/domain/school-comparison";
+import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
 import { trackUsage } from "@/lib/track";
@@ -33,8 +30,9 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     savedSchoolComparisons,
     saveSchoolComparison,
     deleteSavedSchoolComparison,
-    isSaved,
-    toggleSaved,
+    isFavoriteSchool,
+    toggleFavoriteSchool,
+    user,
     hydrated,
   } = useTrovio();
 
@@ -46,11 +44,6 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
 
-  const [aiInsight, setAiInsight] = useState<SchoolComparisonAiInsight | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiTick, setAiTick] = useState(0);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [searchRegion, setSearchRegion] = useState<Region | "all">("all");
@@ -59,7 +52,6 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
 
   const urlSyncedRef = useRef(false);
   const reportReqSeq = useRef(0);
-  const aiReqSeq = useRef(0);
 
   const schoolMap = useMemo(() => new Map(initialSchools.map((s) => [s.id, s])), [initialSchools]);
   const schoolBySlug = useMemo(() => new Map(initialSchools.map((s) => [s.slug, s])), [initialSchools]);
@@ -79,7 +71,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean)
-        .slice(0, MAX_COMPARE);
+        .slice(0, MAX_SCHOOL_COMPARE);
       if (tokens.length > 0) {
         const resolved = tokens.map((t) => {
           const found = schoolMap.get(t) ?? schoolBySlug.get(t) ?? schoolByCode.get(t.toUpperCase());
@@ -92,7 +84,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
 
     // Di trú êm ái nếu trước đó người dùng đã lưu mã trường trong store.compare cũ
     if (schoolCompare.length === 0 && compare.length > 0) {
-      const legacySchoolIds = compare.filter((id) => schoolMap.has(id)).slice(0, MAX_COMPARE);
+      const legacySchoolIds = compare.filter((id) => schoolMap.has(id)).slice(0, MAX_SCHOOL_COMPARE);
       if (legacySchoolIds.length > 0) {
         setSchoolCompare(legacySchoolIds);
       }
@@ -100,7 +92,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
   }, [hydrated, searchParams, schoolMap, schoolBySlug, schoolByCode, schoolCompare.length, compare, setSchoolCompare]);
 
   const selectedIds = useMemo(
-    () => (hydrated ? schoolCompare.slice(0, MAX_COMPARE) : []),
+    () => (hydrated ? schoolCompare.slice(0, MAX_SCHOOL_COMPARE) : []),
     [hydrated, schoolCompare],
   );
 
@@ -136,8 +128,6 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
       setReport(null);
       setLoading(false);
       setError(null);
-      setAiInsight(null);
-      setAiError(null);
       return;
     }
 
@@ -179,65 +169,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     return () => controller.abort();
   }, [hydrated, selectedIds, reloadTick]);
 
-  // 5. Gọi AI Insight độc lập (chỉ chạy khi có >= 2 trường tồn tại; lỗi AI KHÔNG ảnh hưởng bảng so sánh)
-  const validSchoolIdsKey = useMemo(
-    () => (report?.schools.length && report.schools.length >= 2 ? report.schools.map((s) => s.id).join(",") : ""),
-    [report],
-  );
-
-  useEffect(() => {
-    if (!validSchoolIdsKey) {
-      setAiInsight(null);
-      setAiLoading(false);
-      setAiError(null);
-      return;
-    }
-
-    const controller = new AbortController();
-    const seq = ++aiReqSeq.current;
-    setAiLoading(true);
-    setAiError(null);
-
-    fetch("/api/schools/compare/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids: validSchoolIdsKey.split(",") }),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        const json = (await res.json().catch(() => null)) as {
-          ok?: boolean;
-          insight?: SchoolComparisonAiInsight;
-          message?: string;
-        } | null;
-        if (!res.ok || !json?.ok || !json.insight) {
-          throw new Error(json?.message || `HTTP ${res.status}`);
-        }
-        return json.insight;
-      })
-      .then((insight) => {
-        if (seq !== aiReqSeq.current || controller.signal.aborted) return;
-        setAiInsight(insight);
-      })
-      .catch((err) => {
-        if ((err as { name?: string }).name === "AbortError" || seq !== aiReqSeq.current) return;
-        setAiInsight(null);
-        setAiError(
-          err instanceof Error && err.message && !err.message.startsWith("HTTP ")
-            ? err.message
-            : "Trợ lý AI đang tạm bận. Bảng so sánh và biểu đồ phía trên vẫn hoạt động bình thường.",
-        );
-      })
-      .finally(() => {
-        if (seq === aiReqSeq.current && !controller.signal.aborted) {
-          setAiLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [validSchoolIdsKey, aiTick]);
-
-  // 6. Danh sách trường gợi ý trong modal (tìm không dấu theo tên, viết tắt, mã trường, tỉnh thành, cơ sở)
+  // 5. Danh sách trường gợi ý trong modal (tìm không dấu theo tên, viết tắt, mã trường, tỉnh thành, cơ sở)
   const searchResults = useMemo(() => {
     const q = debouncedQuery.trim();
     return initialSchools
@@ -250,8 +182,8 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
   }, [initialSchools, debouncedQuery, searchRegion, searchType]);
 
   const openAddPicker = useCallback(() => {
-    if (selectedIds.length >= MAX_COMPARE) {
-      toast(`Đã đạt giới hạn tối đa ${MAX_COMPARE} trường. Hãy bỏ bớt hoặc dùng nút Đổi trường.`, "warning");
+    if (selectedIds.length >= MAX_SCHOOL_COMPARE) {
+      toast(`Đã đạt giới hạn tối đa ${MAX_SCHOOL_COMPARE} trường. Hãy bỏ bớt hoặc dùng nút Đổi trường.`, "warning");
       return;
     }
     setPickerMode({ kind: "add" });
@@ -280,17 +212,17 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
         toast(`${school.shortName || school.name} đã có trong danh sách so sánh.`, "info");
         return;
       }
-      if (selectedIds.length >= MAX_COMPARE) {
-        toast(`Chỉ có thể so sánh tối đa ${MAX_COMPARE} trường cùng lúc.`, "warning");
+      if (selectedIds.length >= MAX_SCHOOL_COMPARE) {
+        toast(`Chỉ có thể so sánh tối đa ${MAX_SCHOOL_COMPARE} trường cùng lúc.`, "warning");
         return;
       }
       const res = toggleSchoolCompare(school.id);
       if (res === "full") {
-        toast(`Đã đủ ${MAX_COMPARE} trường trên bàn cân. Hãy bỏ bớt hoặc thay thế trường.`, "warning");
+        toast(`Đã đủ ${MAX_SCHOOL_COMPARE} trường trên bàn cân. Hãy bỏ bớt hoặc thay thế trường.`, "warning");
         return;
       }
       setPickerMode(null);
-      toast(`Đã thêm ${school.shortName || school.name} vào bàn cân (${selectedIds.length + 1}/${MAX_COMPARE})`, "success");
+      toast(`Đã thêm ${school.shortName || school.name} vào bàn cân (${selectedIds.length + 1}/${MAX_SCHOOL_COMPARE})`, "success");
     },
     [pickerMode, replaceSchoolCompare, selectedIds, toast, toggleSchoolCompare],
   );
@@ -312,10 +244,10 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
 
   const handleToggleFavorite = useCallback(
     (schoolId: string, schoolName: string) => {
-      const added = toggleSaved(`school:${schoolId}`);
-      toast(added ? `Đã lưu ${schoolName} vào danh sách yêu thích` : `Đã bỏ lưu ${schoolName}`, "success");
+      const added = toggleFavoriteSchool(schoolId);
+      toast(added ? `Đã lưu ${schoolName} vào trường yêu thích` : `Đã bỏ ${schoolName} khỏi trường yêu thích`, "success");
     },
-    [toast, toggleSaved],
+    [toast, toggleFavoriteSchool],
   );
 
   const handleClearAll = useCallback(() => {
@@ -339,8 +271,13 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
       report.schools.map((s) => s.id),
       report.schools.map((s) => s.shortName),
     );
-    if (ok) toast("Đã lưu bộ so sánh trường vào trình duyệt của bạn", "success");
-  }, [report, saveSchoolComparison, toast]);
+    if (ok) {
+      toast(
+        user ? "Đã lưu bộ so sánh trường vào hồ sơ cá nhân" : "Đã lưu bộ so sánh trường vào trình duyệt của bạn",
+        "success",
+      );
+    }
+  }, [report, saveSchoolComparison, toast, user]);
 
   const handleShareComparison = useCallback(async () => {
     if (typeof window === "undefined" || !report || report.schools.length < 2) return;
@@ -362,7 +299,6 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
   );
 
   const retryLoad = useCallback(() => setReloadTick((n) => n + 1), []);
-  const retryAi = useCallback(() => setAiTick((n) => n + 1), []);
 
   return {
     selectedIds,
@@ -370,10 +306,6 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     loading,
     error,
     retryLoad,
-    aiInsight,
-    aiLoading,
-    aiError,
-    retryAi,
     searchQuery,
     setSearchQuery,
     searchRegion,
@@ -396,7 +328,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     savedSchoolComparisons,
     handleRestoreSavedComparison,
     deleteSavedSchoolComparison,
-    isSaved,
+    isFavoriteSchool,
     hydrated,
   };
 }

@@ -1,121 +1,105 @@
 import Link from "next/link";
-import { LuBookOpenCheck, LuCheck, LuChevronDown, LuCompass, LuLayers, LuScale } from "react-icons/lu";
+import { LuChevronDown } from "react-icons/lu";
 import type { SchoolSeoSection, SeoFaqItem } from "@/lib/school-seo";
 
 export function SchoolSeoArticle({
-  kicker,
-  title,
-  sections,
+  title = "Câu hỏi thường gặp",
+  description,
+  sections = [],
   faqs,
   showQuickLinks = false,
 }: {
-  kicker: string;
-  title: string;
-  sections: SchoolSeoSection[];
+  kicker?: string;
+  title?: string;
+  description?: string;
+  sections?: SchoolSeoSection[];
   faqs: SeoFaqItem[];
   showQuickLinks?: boolean;
 }) {
+  // Defensive fallback in case any caller still supplies prose sections.
+  const sectionFaqs: SeoFaqItem[] = sections.map((section) => ({
+    question: section.heading.replace(/^\d+\.\s*/, ""),
+    answer: [
+      ...section.paragraphs,
+      ...(section.highlights && section.highlights.length > 0 ? [section.highlights.join(" • ")] : []),
+    ].join(" "),
+  }));
+  const faqItems = [...sectionFaqs, ...faqs];
+
+  if (faqItems.length === 0) {
+    return null;
+  }
+
   return (
-    <article
-      aria-labelledby="school-seo-article-title"
-      className="mt-10 rounded-[24px] border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8"
+    <section
+      aria-labelledby="school-seo-faq-title"
+      className="mt-10 rounded-[24px] border border-[#D4E4E6] bg-white p-6 shadow-[0_10px_28px_-18px_rgba(7,58,59,0.08)] sm:p-8 lg:p-10"
     >
-      <header className="border-b border-[#E8F1F2] pb-5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#287E29] uppercase">
-          <LuBookOpenCheck className="size-3.5" aria-hidden />
-          {kicker}
-        </span>
-        <h2
-          id="school-seo-article-title"
-          className="mt-3 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl"
-        >
-          {title}
-        </h2>
-      </header>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div>
+          <span className="text-[11px] font-extrabold tracking-[0.14em] text-[#287E29] uppercase">
+            Giải đáp nhanh
+          </span>
+          <h2
+            id="school-seo-faq-title"
+            className="mt-2 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl"
+          >
+            {title}
+          </h2>
+          {description ? (
+            <p className="mt-2.5 text-sm leading-6 text-[#456365]">{description}</p>
+          ) : null}
 
-      <div className="mt-6 space-y-6">
-        {sections.map((section) => (
-          <section key={section.id} aria-labelledby={section.id} className="space-y-3">
-            <h3 id={section.id} className="text-base font-extrabold text-[#073A3B] sm:text-lg">
-              {section.heading}
-            </h3>
-            {section.paragraphs.map((text, idx) => (
-              <p key={idx} className="text-sm leading-7 text-slate-700 sm:text-[15px]">
-                {text}
-              </p>
-            ))}
-            {section.highlights && section.highlights.length > 0 ? (
-              <ul className="grid grid-cols-1 gap-2.5 pt-1">
-                {section.highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 rounded-xl border border-[#E8F1F2] bg-[#F3F9FA] px-3.5 py-2.5 text-xs leading-relaxed font-medium text-[#073A3B] sm:text-[13px]"
-                  >
-                    <LuCheck className="mt-0.5 size-4 shrink-0 text-[#287E29]" aria-hidden />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        ))}
-      </div>
-
-      {faqs.length > 0 ? (
-        <section aria-labelledby="school-seo-faq-title" className="mt-8 border-t border-[#E8F1F2] pt-6">
-          <h3 id="school-seo-faq-title" className="text-base font-extrabold text-[#073A3B] sm:text-lg">
-            Câu hỏi thường gặp
-          </h3>
-          <div className="mt-3.5 space-y-2.5">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="group rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA]/60 px-4 py-3 transition-colors open:border-[#57D061] open:bg-[#F7FFF0]"
+          {showQuickLinks ? (
+            <nav
+              aria-label="Công cụ liên quan khi chọn trường"
+              className="mt-5 flex flex-col gap-2 border-t border-[#E8F1F2] pt-4"
+            >
+              <Link
+                href="/nganh"
+                className="inline-flex items-center justify-between rounded-xl border border-[#D4E4E6] bg-[#FBFEFE] px-3.5 py-2.5 text-xs font-bold text-[#073A3B] transition hover:border-[#68BF70] hover:bg-[#F7FCF8]"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#073A3B]">
-                  <span>{faq.question}</span>
-                  <LuChevronDown
-                    className="size-4 shrink-0 text-[#0F4F50] transition-transform duration-200 group-open:rotate-180"
-                    aria-hidden
-                  />
-                </summary>
-                <p className="mt-2.5 border-t border-[#E8F1F2] pt-2.5 text-xs leading-6 text-slate-700 sm:text-sm">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-      ) : null}
+                <span>Tra cứu theo ngành học</span>
+                <span aria-hidden className="text-[#287E29]">→</span>
+              </Link>
+              <Link
+                href="/trac-nghiem"
+                className="inline-flex items-center justify-between rounded-xl border border-[#D4E4E6] bg-[#FBFEFE] px-3.5 py-2.5 text-xs font-bold text-[#073A3B] transition hover:border-[#68BF70] hover:bg-[#F7FCF8]"
+              >
+                <span>Trắc nghiệm hướng nghiệp RIASEC</span>
+                <span aria-hidden className="text-[#287E29]">→</span>
+              </Link>
+              <Link
+                href="/so-sanh?tab=truong"
+                className="inline-flex items-center justify-between rounded-xl border border-[#D4E4E6] bg-[#FBFEFE] px-3.5 py-2.5 text-xs font-bold text-[#073A3B] transition hover:border-[#68BF70] hover:bg-[#F7FCF8]"
+              >
+                <span>So sánh trường đại học</span>
+                <span aria-hidden className="text-[#287E29]">→</span>
+              </Link>
+            </nav>
+          ) : null}
+        </div>
 
-      {showQuickLinks ? (
-        <nav
-          aria-label="Công cụ liên quan khi chọn trường"
-          className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-[#E8F1F2] pt-5"
-        >
-          <Link
-            href="/nganh"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 py-2 text-xs font-bold text-[#073A3B] transition hover:border-[#57D061] hover:bg-[#E8FAE8]"
-          >
-            <LuLayers className="size-3.5 text-[#287E29]" aria-hidden />
-            Tra cứu theo ngành học
-          </Link>
-          <Link
-            href="/diem-cua-toi"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 py-2 text-xs font-bold text-[#073A3B] transition hover:border-[#57D061] hover:bg-[#E8FAE8]"
-          >
-            <LuCompass className="size-3.5 text-[#287E29]" aria-hidden />
-            Tính điểm &amp; đối chiếu mức phù hợp
-          </Link>
-          <Link
-            href="/so-sanh?tab=truong"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 py-2 text-xs font-bold text-[#073A3B] transition hover:border-[#57D061] hover:bg-[#E8FAE8]"
-          >
-            <LuScale className="size-3.5 text-[#287E29]" aria-hidden />
-            So sánh trường đại học
-          </Link>
-        </nav>
-      ) : null}
-    </article>
+        <div className="min-w-0 space-y-3">
+          {faqItems.map((faq) => (
+            <details
+              key={faq.question}
+              className="group rounded-2xl border border-[#D4E4E6] bg-[#FBFEFE] px-5 py-4 transition-colors open:border-[#68BF70] open:bg-[#F7FCF8] sm:px-6"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#073A3B] sm:text-[15px]">
+                <h3>{faq.question}</h3>
+                <LuChevronDown
+                  className="size-4 shrink-0 text-[#0F4F50] transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <p className="mt-3 max-w-[68ch] border-t border-[#E6F0F1] pt-3 text-sm leading-7 text-[#456365]">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

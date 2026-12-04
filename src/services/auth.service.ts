@@ -374,7 +374,10 @@ export const authService = {
     if (user.passwordHash && !(await verifyPassword(input.current ?? "", user.passwordHash))) {
       return { ok: false, field: "current", message: "Mật khẩu hiện tại không đúng." };
     }
-    if (!strong(input.password)) return { ok: false, field: "password", message: "Mật khẩu chưa đáp ứng yêu cầu." };
+    if (user.passwordHash && input.current && input.current === input.password) {
+      return { ok: false, field: "password", message: "Mật khẩu mới phải khác mật khẩu hiện tại." };
+    }
+    if (!strong(input.password)) return { ok: false, field: "password", message: "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa và chữ số." };
     if (input.password !== input.confirm) return { ok: false, field: "confirm", message: "Mật khẩu xác nhận không khớp." };
     const updated = await repositories.users.update(id, {
       passwordHash: await hashPassword(input.password),
@@ -386,16 +389,160 @@ export const authService = {
     return { ok: true, user: toPublicUser(updated!) };
   },
 
-  /** Gỡ liên kết Google — chỉ cho phép khi còn ít nhất 1 cách đăng nhập khác (mật khẩu). */
-  async unlinkGoogle(id: string): Promise<{ ok: true; user: PublicUser } | Fail> {
+  /** Xác thực lại bằng mật khẩu hiện tại trước thao tác bảo mật quan trọng. */
+  async verifyCurrentPassword(id: string, password: string): Promise<boolean> {
+    const user = await repositories.users.findById(id);
+    if (!user?.passwordHash || !password) return false;
+    return verifyPassword(password, user.passwordHash);
+  },
+
+  /** Cập nhật hoặc xoá ảnh đại diện an toàn (WebP data URL đã kiểm định hoặc null). */
+  async updateAvatar(id: string, avatarUrl: string | null): Promise<{ ok: true; user: PublicUser } | Fail> {
+    const user = await repositories.users.findById(id);
+    if (!user) return { ok: false, message: "Không tìm thấy tài khoản." };
+    if (avatarUrl !== null && !/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(avatarUrl) && !/^https:\/\//.test(avatarUrl)) {
+      return { ok: false, message: "Định dạng ảnh đại diện không hợp lệ." };
+    }
+    const updated = await repositories.users.update(id, { avatarUrl });
+    return { ok: true, user: toPublicUser(updated!) };
+  },
+
+  /** Yêu cầu đổi email — gửi mã OTP 6 số tới địa chỉ email mới trước khi áp dụng. */
+  async requestEmailChange(
+    id: string,
+    rawNewEmail: string,
+    currentPassword?: string,
+  ): Promise<{ ok: true; pendingEmail: string; mailed: boolean; devCode?: string } | Fail<"email" | "current">> {
+    const user = await repositories.users.findById(id);
+    if (!user) return { ok: false, message: "Không tìm thấy tài khoản." };
+    if (user.passwordHash) {
+      if (!currentPassword || !(await verifyPassword(currentPassword, user.passwordHash))) {
+        return { ok: false, field: "current", message: "Vui lòng nhập đúng mật khẩu hiện tại để xác thực đổi email." };
+      }
+    }
+    const newEmail = rawNewEmail.trim().toLowerCase();
+    const invalid = emailError(newEmail);
+    if (invalid) return { ok: false, field: "email", message: invalid };
+    if (newEmail === user.email.toLowerCase()) {
+      return { ok: false, field: "email", message: "Email mới trùng với email hiện tại của bạn." };
+    }
+    const existing = await repositories.users.findByEmail(newEmail);
+    if (existing && existing.id !== user.id) {
+      return { ok: false, field: "email", message: "Email này đã thuộc về một tài khoản khác." };
+    }
+
+    const now = Date.now();
+    const prev = await repositories.emailChanges.get(user.id);
+    if (prev && now - Date.parse(prev.issuedAt) < 60_000) {
+      return { ok: false, field: "email", message: "Vui lòng đợi 60 giây trước khi gửi lại mã xác minh." };
+    }
+    const inWindow = prev && now - Date.parse(prev.windowStartedAt) < 15 * 60_000;
+    if (inWindow && prev.issuedCount >= 3) {
+      return { ok: false, field: "email", message: "Bạn đã yêu cầu gửi mã quá nhiều lần. Vui lòng thử lại sau 15 phút." };
+    }
+
+    const code = String(randomInt(100_000, 1_000_000));
+    const otpHash = createHmac("sha256", sessionSecret()).update(`email-change:${user.id}:${newEmail}:${code}`).digest("base64url");
+    const issuedAt = new Date(now).toISOString();
+    await repositories.emailChanges.save(user.id, {
+      userId: user.id,
+      newEmail,
+      otpHash,
+      expiresAt: new Date(now + OTP_TTL_MS).toISOString(),
+      attempts: 0,
+      issuedAt,
+      windowStartedAt: inWindow && prev ? prev.windowStartedAt : issuedAt,
+      issuedCount: inWindow && prev ? prev.issuedCount + 1 : 1,
+    });
+
+    let mailed = false;
+    if (isMailerConfigured()) {
+      await sendMail({
+        to: newEmail,
+        subject: "Mã xác minh đổi email tài khoản Trovio",
+        text: `Mã xác minh đổi email của bạn là: ${code} (có hiệu lực 15 phút).\nNếu bạn không yêu cầu thay đổi email, hãy bỏ qua thư này.`,
+      }).then(() => { mailed = true; }).catch(() => { mailed = false; });
+    }
+    return {
+      ok: true,
+      pendingEmail: newEmail,
+      mailed,
+      ...(process.env.NODE_ENV !== "production" && !mailed ? { devCode: code } : {}),
+    };
+  },
+
+  /** Xác minh mã OTP 6 số và chính thức đổi sang địa chỉ email mới. */
+  async confirmEmailChange(
+    id: string,
+    rawCode: string,
+  ): Promise<{ ok: true; user: PublicUser } | Fail<"code">> {
+    const code = rawCode.trim();
+    if (!/^\d{6}$/.test(code)) return { ok: false, field: "code", message: "Mã xác minh gồm đúng 6 chữ số." };
+    const record = await repositories.emailChanges.get(id);
+    if (!record) return { ok: false, field: "code", message: "Chưa có yêu cầu đổi email hoặc yêu cầu đã hết hạn." };
+    if (Date.parse(record.expiresAt) <= Date.now()) {
+      await repositories.emailChanges.delete(id);
+      return { ok: false, field: "code", message: "Mã xác minh đã hết hạn. Hãy yêu cầu gửi mã mới." };
+    }
+    if (record.attempts >= 5) {
+      await repositories.emailChanges.delete(id);
+      return { ok: false, field: "code", message: "Nhập sai quá 5 lần. Hãy yêu cầu gửi lại mã mới." };
+    }
+    const candidateHash = createHmac("sha256", sessionSecret()).update(`email-change:${id}:${record.newEmail}:${code}`).digest("base64url");
+    const a = Buffer.from(candidateHash);
+    const b = Buffer.from(record.otpHash);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      await repositories.emailChanges.save(id, { ...record, attempts: record.attempts + 1 });
+      return { ok: false, field: "code", message: "Mã xác minh không chính xác." };
+    }
+    const taken = await repositories.users.findByEmail(record.newEmail);
+    if (taken && taken.id !== id) {
+      await repositories.emailChanges.delete(id);
+      return { ok: false, field: "code", message: "Email này đã thuộc về một tài khoản khác." };
+    }
+    const user = await repositories.users.findById(id);
+    if (!user) return { ok: false, message: "Không tìm thấy tài khoản." };
+    const updated = await repositories.users.update(id, {
+      email: record.newEmail,
+      verified: true,
+      sessionVersion: (user.sessionVersion ?? 0) + 1,
+    });
+    await repositories.emailChanges.delete(id);
+    return { ok: true, user: toPublicUser(updated!) };
+  },
+
+  /** Gỡ liên kết Google — chỉ cho phép khi còn mật khẩu thay thế và đã xác thực lại (nếu yêu cầu). */
+  async unlinkGoogle(id: string, currentPassword?: string): Promise<{ ok: true; user: PublicUser } | Fail<"current">> {
     const user = await repositories.users.findById(id);
     if (!user) return { ok: false, message: "Không tìm thấy tài khoản." };
     if (!user.passwordHash) return { ok: false, message: "Hãy tạo mật khẩu trước khi gỡ Google để không bị mất quyền truy cập tài khoản." };
+    if (currentPassword !== undefined) {
+      if (!currentPassword || !(await verifyPassword(currentPassword, user.passwordHash))) {
+        return { ok: false, field: "current", message: "Mật khẩu xác thực không chính xác." };
+      }
+    }
     const updated = await repositories.users.update(id, { googleId: null });
     return { ok: true, user: toPublicUser(updated!) };
   },
 
-  async deleteAccount(id: string): Promise<boolean> {
-    return repositories.users.delete(id);
+  async deleteAccount(
+    id: string,
+    verification?: { currentPassword?: string; confirmEmail?: string },
+  ): Promise<{ ok: true } | Fail<"current" | "confirmEmail">> {
+    const user = await repositories.users.findById(id);
+    if (!user) return { ok: false, message: "Không tìm thấy tài khoản để xoá." };
+    if (verification) {
+      if (user.passwordHash) {
+        if (!verification.currentPassword || !(await verifyPassword(verification.currentPassword, user.passwordHash))) {
+          return { ok: false, field: "current", message: "Mật khẩu xác nhận không đúng." };
+        }
+      } else {
+        if ((verification.confirmEmail ?? "").trim().toLowerCase() !== user.email.toLowerCase()) {
+          return { ok: false, field: "confirmEmail", message: "Vui lòng nhập chính xác địa chỉ email để xác nhận xoá tài khoản." };
+        }
+      }
+    }
+    const deleted = await repositories.users.delete(id);
+    return deleted ? { ok: true } : { ok: false, message: "Không tìm thấy tài khoản để xoá." };
   },
 };

@@ -15,10 +15,13 @@ import type {
   ChatHistoryRepository,
   ChatHistoryUserRow,
   CommentRepository,
+  EmailChangeRepository,
   ImportBatchRepository,
   NotificationRepository,
   PasswordResetCodeRepository,
   QaRepository,
+  BigFiveDraftDocument,
+  BigFiveDraftRepository,
   RiasecDraftDocument,
   RiasecDraftRepository,
   ShareRepository,
@@ -41,6 +44,7 @@ import type {
   SupplementaryRound,
   UserData,
 } from "@/domain/types";
+import type { EmailChangeRecord } from "@/domain/profile-hub";
 import type { ChatConversation } from "@/domain/chat";
 import type { ChatQuotaRecord } from "@/domain/chat-quota";
 
@@ -162,6 +166,16 @@ async function updateDocument<T extends object>(
     return putDocument(collection, id, next, indexOf(next));
   });
 }
+
+export const postgresEmailChangeRepository: EmailChangeRepository = {
+  get: (userId) => getDocument<EmailChangeRecord>("email-change", userId),
+  async save(userId, record) {
+    await putDocument("email-change", userId, record, { ownerId: userId, status: "pending" });
+  },
+  async delete(userId) {
+    await deleteDocument("email-change", userId);
+  },
+};
 
 export const postgresUserDataRepository: UserDataRepository = {
   async compareAndSwap(userId, data, expectedUpdatedAt) {
@@ -377,9 +391,28 @@ export const postgresChatHistoryRepository: ChatHistoryRepository = {
     };
   },
   put: (conversation) => putDocument("chat-history", conversation.id, conversation, { ownerId: conversation.userId }),
+  async rename(id, userId, title) {
+    const cleanTitle = title.trim().slice(0, 80);
+    if (cleanTitle.length < 2) return null;
+    const conversation = await getDocument<ChatConversation>("chat-history", id);
+    if (!conversation || conversation.userId !== userId) return null;
+    const updated: ChatConversation = {
+      ...conversation,
+      title: cleanTitle,
+      updatedAt: new Date().toISOString(),
+    };
+    return putDocument("chat-history", id, updated, { ownerId: userId });
+  },
   async delete(id, userId) {
     const conversation = await getDocument<ChatConversation>("chat-history", id);
     return conversation?.userId === userId ? deleteDocument("chat-history", id) : false;
+  },
+  async deleteAllByUser(userId) {
+    const rows = await query<{ ma: string }>(
+      `DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'chat-history' AND ma_chu_so_huu = $1 RETURNING ma`,
+      [userId],
+    );
+    return rows.length;
   },
 };
 
@@ -509,6 +542,15 @@ export const postgresRiasecDraftRepository: RiasecDraftRepository = {
       ownerId: subject.startsWith("user:") ? subject.slice(5) : null,
     }),
   delete: (subject) => deleteDocument("riasec-draft", subject),
+};
+
+export const postgresBigFiveDraftRepository: BigFiveDraftRepository = {
+  get: (subject) => getDocument<BigFiveDraftDocument>("bigfive-draft", subject),
+  put: (subject, doc) =>
+    putDocument("bigfive-draft", subject, doc, {
+      ownerId: subject.startsWith("user:") ? subject.slice(5) : null,
+    }),
+  delete: (subject) => deleteDocument("bigfive-draft", subject),
 };
 
 export function newDocumentId(prefix: string): string {

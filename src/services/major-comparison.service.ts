@@ -4,7 +4,7 @@ import type { Major, MajorGroup } from "@/domain/types";
 import type { MajorComparisonReport } from "@/domain/major-comparison";
 import { buildMajorComparisonReport, type MajorComparisonRawInput } from "./major-comparison.engine";
 
-const MAX_COMPARE_MAJORS = 4;
+const MAX_COMPARE_MAJORS = 3;
 const REPORT_CACHE_TTL_MS = 120_000;
 
 interface CachedMajorReport {

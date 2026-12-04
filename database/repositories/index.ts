@@ -13,9 +13,11 @@ import {
   postgresChatQuotaRepository,
   postgresChatHistoryRepository,
   postgresCommentRepository,
+  postgresEmailChangeRepository,
   postgresImportBatchRepository,
   postgresNotificationRepository,
   postgresPasswordResetCodeRepository,
+  postgresBigFiveDraftRepository,
   postgresQaRepository,
   postgresRiasecDraftRepository,
   postgresShareRepository,
@@ -39,6 +41,12 @@ import {
   postgresProgramYearRepository,
   postgresUsageRepository,
 } from "./postgres-extras";
+import {
+  postgresAssessmentResultRepository,
+  postgresMajorOccupationRepository,
+  postgresOnetOccupationRepository,
+} from "./postgres-onet-riasec";
+import { postgresBigFiveResultRepository } from "./postgres-bigfive";
 
 export const repositories = {
   donations: postgresDonationsRepository,
@@ -61,6 +69,7 @@ export const repositories = {
   importBatches: postgresImportBatchRepository,
   users: postgresUserRepository,
   passwordResetCodes: postgresPasswordResetCodeRepository,
+  emailChanges: postgresEmailChangeRepository,
   userData: postgresUserDataRepository,
   shares: postgresShareRepository,
   comments: postgresCommentRepository,
@@ -75,18 +84,28 @@ export const repositories = {
   supplementary: postgresSupplementaryRepository,
   qa: postgresQaRepository,
   riasecDrafts: postgresRiasecDraftRepository,
+  bigFiveDrafts: postgresBigFiveDraftRepository,
+  onetOccupations: postgresOnetOccupationRepository,
+  majorOccupations: postgresMajorOccupationRepository,
+  assessmentResults: postgresAssessmentResultRepository,
+  bigFiveResults: postgresBigFiveResultRepository,
 };
 
 export type Repositories = typeof repositories;
 export type { DonationRecord, DonationStats, ExpiredDonationRecord } from "./postgres-donations";
 export type { ChatbotDbStats, ChatbotKbRecord, ChatbotLexiconEntry } from "./postgres-chatbot-kb";
 export type {
+  AssessmentResultRepository,
   AuditRepository,
+  BigFiveDraftRepository,
+  BigFiveResultRepository,
   CatalogRepository,
   ChatLogRepository,
   ChatHistoryRepository,
   CommentRepository,
+  MajorOccupationRepository,
   MajorRepository,
+  OnetOccupationRepository,
   ProgramAdminRepository,
   ProgramRepository,
   SchoolRepository,

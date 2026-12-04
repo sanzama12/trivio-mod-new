@@ -7,7 +7,7 @@ import type {
   MajorComparisonAiInsight,
   MajorComparisonReport,
 } from "@/domain/major-comparison";
-import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { scoreMajorSearchMatch } from "@/lib/major-compare-utils";
 import { trackUsage } from "@/lib/track";
@@ -34,6 +34,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
     deleteSavedMajorComparison,
     isInterestedMajor,
     toggleInterestedMajor,
+    user,
     hydrated,
   } = useTrovio();
 
@@ -78,7 +79,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean)
-      .slice(0, MAX_COMPARE);
+      .slice(0, MAX_MAJOR_COMPARE);
     if (tokens.length === 0) return;
 
     const resolved = tokens.map((token) => {
@@ -89,7 +90,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
   }, [hydrated, searchParams, majorMap, majorBySlug, majorByCode, setMajorCompare]);
 
   const selectedIds = useMemo(
-    () => (hydrated ? majorCompare.slice(0, MAX_COMPARE) : []),
+    () => (hydrated ? majorCompare.slice(0, MAX_MAJOR_COMPARE) : []),
     [hydrated, majorCompare],
   );
 
@@ -239,8 +240,8 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
   }, [initialMajors, debouncedQuery, searchGroupId]);
 
   const openAddPicker = useCallback(() => {
-    if (selectedIds.length >= MAX_COMPARE) {
-      toast(`Đã đạt giới hạn tối đa ${MAX_COMPARE} ngành. Hãy bỏ bớt hoặc dùng nút Đổi ngành.`, "warning");
+    if (selectedIds.length >= MAX_MAJOR_COMPARE) {
+      toast(`Đã đạt giới hạn tối đa ${MAX_MAJOR_COMPARE} ngành. Hãy bỏ bớt hoặc dùng nút Đổi ngành.`, "warning");
       return;
     }
     setPickerMode({ kind: "add" });
@@ -269,17 +270,17 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
         toast(`Ngành ${major.name} đã có trong danh sách so sánh.`, "info");
         return;
       }
-      if (selectedIds.length >= MAX_COMPARE) {
-        toast(`Chỉ có thể so sánh tối đa ${MAX_COMPARE} ngành cùng lúc.`, "warning");
+      if (selectedIds.length >= MAX_MAJOR_COMPARE) {
+        toast(`Chỉ có thể so sánh tối đa ${MAX_MAJOR_COMPARE} ngành cùng lúc.`, "warning");
         return;
       }
       const res = toggleMajorCompare(major.id);
       if (res === "full") {
-        toast(`Đã đủ ${MAX_COMPARE} ngành trên bàn cân. Hãy bỏ bớt hoặc thay thế ngành.`, "warning");
+        toast(`Đã đủ ${MAX_MAJOR_COMPARE} ngành trên bàn cân. Hãy bỏ bớt hoặc thay thế ngành.`, "warning");
         return;
       }
       setPickerMode(null);
-      toast(`Đã thêm ngành ${major.name} vào bàn cân (${selectedIds.length + 1}/${MAX_COMPARE})`, "success");
+      toast(`Đã thêm ngành ${major.name} vào bàn cân (${selectedIds.length + 1}/${MAX_MAJOR_COMPARE})`, "success");
     },
     [pickerMode, replaceMajorCompare, selectedIds, toast, toggleMajorCompare],
   );
@@ -331,8 +332,13 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
       report.majors.map((m) => m.id),
       report.majors.map((m) => m.name),
     );
-    if (ok) toast("Đã lưu bộ so sánh ngành vào trình duyệt của bạn", "success");
-  }, [report, saveMajorComparison, toast]);
+    if (ok) {
+      toast(
+        user ? "Đã lưu bộ so sánh ngành vào hồ sơ cá nhân" : "Đã lưu bộ so sánh ngành vào trình duyệt của bạn",
+        "success",
+      );
+    }
+  }, [report, saveMajorComparison, toast, user]);
 
   const handleShareComparison = useCallback(async () => {
     if (typeof window === "undefined" || !report || report.majors.length < 2) return;

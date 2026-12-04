@@ -4,7 +4,7 @@ import type { School } from "@/domain/types";
 import type { UniversityComparisonReport } from "@/domain/school-comparison";
 import { buildUniversityComparisonReport, type SchoolComparisonRawInput } from "./school-comparison.engine";
 
-const MAX_COMPARE_SCHOOLS = 4;
+const MAX_COMPARE_SCHOOLS = 3;
 const REPORT_CACHE_TTL_MS = 120_000;
 
 interface CachedReportEntry {
@@ -20,7 +20,7 @@ export function invalidateSchoolComparisonCache(): void {
 
 /**
  * Chuẩn hóa danh sách ID đầu vào: loại bỏ chuỗi rỗng, chống trùng lặp, giữ nguyên thứ tự người dùng chọn,
- * tối đa 4 trường đại học theo BR-01.
+ * tối đa 3 trường đại học theo BR-01.
  */
 export function sanitizeSchoolCompareIds(rawIds: string[]): string[] {
   const seen = new Set<string>();

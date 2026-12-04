@@ -18,6 +18,7 @@ import {
   type ComparisonCell,
   type ComparisonCriterionConfig,
   type ComparisonCriterionRow,
+  type ComparisonFeaturedProgram,
   type ComparisonSummaryFact,
   type ComparisonUniversityColumn,
   type CutoffTrendSeries,
@@ -174,6 +175,12 @@ interface NormalizedSchoolMetrics {
   totalQuota: number | null;
   quotaStatus: DataVerificationStatus;
   methods: string[];
+  methodTags: string[];
+  tuitionMinMillion: number | null;
+  tuitionMaxMillion: number | null;
+  programCount: number;
+  majorCount: number;
+  featuredPrograms: ComparisonFeaturedProgram[];
   thptByYear: Map<number, { min: number; max: number; count: number }>;
   hocbaByYear: Map<number, { min: number; max: number; count: number }>;
   latestThptYear: number | null;
@@ -195,12 +202,14 @@ function normalizeSchoolInput(input: SchoolComparisonRawInput): NormalizedSchool
   const validTuitions = visiblePrograms.filter(
     (p) => typeof p.tuitionMin === "number" && typeof p.tuitionMax === "number" && p.tuitionMin > 0 && p.tuitionMax >= p.tuitionMin,
   );
-  const tuitionMinVnd = validTuitions.length
-    ? millionToVnd(Math.min(...validTuitions.map((p) => p.tuitionMin)))
+  const tuitionMinMillion = validTuitions.length
+    ? Math.min(...validTuitions.map((p) => p.tuitionMin))
     : null;
-  const tuitionMaxVnd = validTuitions.length
-    ? millionToVnd(Math.max(...validTuitions.map((p) => p.tuitionMax)))
+  const tuitionMaxMillion = validTuitions.length
+    ? Math.max(...validTuitions.map((p) => p.tuitionMax))
     : null;
+  const tuitionMinVnd = tuitionMinMillion !== null ? millionToVnd(tuitionMinMillion) : null;
+  const tuitionMaxVnd = tuitionMaxMillion !== null ? millionToVnd(tuitionMaxMillion) : null;
 
   const verifiedTuitionCount = validTuitions.filter(
     (p) => Boolean(p.verifiedFields?.tuition || p.schoolVerifiedAt || (isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt)),
@@ -221,14 +230,57 @@ function normalizeSchoolInput(input: SchoolComparisonRawInput): NormalizedSchool
   const quotaStatus: DataVerificationStatus =
     totalQuota == null ? "unpublished" : verifiedQuotaCount > 0 ? "verified" : "unverified";
 
-  // 3. Phương thức xét tuyển cấp trường
+  // 3. Phương thức xét tuyển cấp trường + nhãn gọn
+  const toShortMethodTag = (rawName: string, rawTag?: string): string => {
+    const norm = normalizeVi(rawName).toLowerCase();
+    if (norm.includes("thpt") || norm.includes("tot nghiep")) return "THPT";
+    if (norm.includes("hoc ba")) return "Học bạ";
+    if (norm.includes("v-sat") || norm.includes("vsat")) return "V-SAT";
+    if ((norm.includes("danh gia nang luc") || norm.includes("dgnl")) && (norm.includes("ha noi") || norm.includes("hsa"))) return "ĐGNL HN";
+    if ((norm.includes("danh gia nang luc") || norm.includes("dgnl")) && (norm.includes("tp") || norm.includes("hcm") || norm.includes("quoc gia"))) return "ĐGNL HCM";
+    if (norm.includes("danh gia nang luc") || norm.includes("dgnl")) return "ĐGNL";
+    if (norm.includes("tu duy") || norm.includes("tsa")) return "Tư duy";
+    if (norm.includes("su pham") && norm.includes("ha noi")) return "SP HN";
+    if (norm.includes("tuyen thang") || norm.includes("uu tien")) return "Tuyển thẳng";
+    if (norm.includes("ielts") || norm.includes("sat") || norm.includes("chung chi")) return "Chứng chỉ QT";
+    if (norm.includes("nang khieu")) return "Năng khiếu";
+    return rawTag?.trim() || rawName.trim();
+  };
+
   const methodSet = new Set<string>();
+  const methodTagSet = new Set<string>();
   for (const p of visiblePrograms) {
     for (const m of p.methods ?? []) {
-      if (m.name?.trim()) methodSet.add(m.name.trim());
+      if (m.name?.trim()) {
+        methodSet.add(m.name.trim());
+        methodTagSet.add(toShortMethodTag(m.name, m.tag));
+      }
     }
   }
   const methods = [...methodSet];
+  const methodTags = [...methodTagSet];
+
+  // Top 5 ngành đào tạo tiêu biểu (ưu tiên ngành có điểm chuẩn cao nhất gần đây)
+  const featuredPrograms: ComparisonFeaturedProgram[] = visiblePrograms
+    .map((p) => {
+      const latest = [...(p.cutoffs ?? [])]
+        .filter((c) => !c.estimated && typeof c.score === "number" && c.score > 0)
+        .sort((a, b) => b.year - a.year)[0];
+      return {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        admissionCode: p.admissionCode || "",
+        latestScore: latest?.score ?? null,
+        latestYear: latest?.year ?? null,
+        combos: (p.combos ?? []).slice(0, 4),
+      };
+    })
+    .sort((a, b) => (b.latestScore ?? -1) - (a.latestScore ?? -1) || a.name.localeCompare(b.name, "vi"))
+    .slice(0, 5);
+
+  const programCount = visiblePrograms.length;
+  const majorCount = new Set(visiblePrograms.map((p) => p.majorId)).size;
 
   // 4. Khoảng điểm chuẩn THPT & Học bạ toàn trường tách theo từng năm (chỉ nhận số liệu chính thức !estimated)
   const thptByYear = new Map<number, { min: number; max: number; count: number }>();
@@ -300,6 +352,12 @@ function normalizeSchoolInput(input: SchoolComparisonRawInput): NormalizedSchool
     totalQuota,
     quotaStatus,
     methods,
+    methodTags,
+    tuitionMinMillion,
+    tuitionMaxMillion,
+    programCount,
+    majorCount,
+    featuredPrograms,
     thptByYear,
     hocbaByYear,
     latestThptYear,
@@ -1425,6 +1483,15 @@ export function buildUniversityComparisonReport(params: {
       dataCompletenessPercent: totalCriteria > 0 ? Math.round((presentCount / totalCriteria) * 100) : 0,
       verifiedCriteriaCount: verifiedCount,
       totalCriteriaCount: totalCriteria,
+      tuitionMinMillion: m.tuitionMinMillion,
+      tuitionMaxMillion: m.tuitionMaxMillion,
+      thptCutoffYear: m.latestThptYear,
+      thptCutoffMin: m.latestThptYear != null ? (m.thptByYear.get(m.latestThptYear)?.min ?? null) : null,
+      thptCutoffMax: m.latestThptYear != null ? (m.thptByYear.get(m.latestThptYear)?.max ?? null) : null,
+      admissionMethodTags: m.methodTags,
+      programCount: m.programCount,
+      majorCount: m.majorCount,
+      featuredPrograms: m.featuredPrograms,
     };
   });
 

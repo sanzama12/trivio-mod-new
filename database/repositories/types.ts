@@ -3,6 +3,7 @@
  * Lớp service chỉ phụ thuộc vào các interface này. Muốn chuyển sang database (Prisma, Postgres…)
  * chỉ cần viết implementation mới và đổi trong `repositories/index.ts`.
  */
+import type { EmailChangeRecord } from "@/domain/profile-hub";
 import type {
   ImportBatch,
   AppNotification,
@@ -31,6 +32,12 @@ import type {
 } from "@/domain/types";
 import type { ChatConversation } from "@/domain/chat";
 import type { ChatQuotaKind, ChatQuotaRecord } from "@/domain/chat-quota";
+import type {
+  AssessmentResultRecord,
+  MajorOccupationMappingRecord,
+  OnetOccupationRecord,
+} from "@/domain/onet-riasec";
+import type { BigFiveResultRecord } from "@/domain/bigfive";
 
 export interface SchoolRepository {
   findAll(): Promise<School[]>;
@@ -113,6 +120,12 @@ export interface PasswordResetCodeRepository {
   revoke(userId: string, expectedHash?: string): Promise<void>;
 }
 
+export interface EmailChangeRepository {
+  get(userId: string): Promise<EmailChangeRecord | null>;
+  save(userId: string, record: EmailChangeRecord): Promise<void>;
+  delete(userId: string): Promise<void>;
+}
+
 /** Dữ liệu cá nhân đồng bộ theo tài khoản: đã lưu, nguyện vọng và hồ sơ điểm. */
 export interface UserDataRepository {
   compareAndSwap(userId: string, data: UserData, expectedUpdatedAt: string): Promise<UserData | null>;
@@ -173,7 +186,9 @@ export interface ChatHistoryRepository {
   listByUser(userId: string, limit?: number, offset?: number): Promise<ChatConversation[]>;
   listUsers(query?: string, limit?: number, offset?: number): Promise<{ rows: ChatHistoryUserRow[]; total: number }>;
   put(conversation: ChatConversation): Promise<ChatConversation>;
+  rename(id: string, userId: string, title: string): Promise<ChatConversation | null>;
   delete(id: string, userId: string): Promise<boolean>;
+  deleteAllByUser(userId: string): Promise<number>;
 }
 
 export interface ChatHistorySummary {
@@ -285,4 +300,49 @@ export interface RiasecDraftRepository {
 export interface ImportBatchRepository {
   add(b: ImportBatch): Promise<void>;
   list(limit?: number): Promise<ImportBatch[]>;
+}
+
+/** Dữ liệu nghề nghiệp O*NET chính thức lưu nội bộ (chỉ sử dụng Scale ID = OI cho Pearson). */
+export interface OnetOccupationRepository {
+  findAll(): Promise<OnetOccupationRecord[]>;
+}
+
+/** Bảng liên kết nhiều-nhiều Ngành đào tạo Việt Nam <-> Nghề O*NET-SOC. */
+export interface MajorOccupationRepository {
+  findAll(): Promise<MajorOccupationMappingRecord[]>;
+  findVerified(): Promise<MajorOccupationMappingRecord[]>;
+}
+
+/** Lịch sử bất biến các lần hoàn thành trắc nghiệm Holland RIASEC, có kiểm soát quyền sở hữu. */
+export interface AssessmentResultRepository {
+  create(record: AssessmentResultRecord): Promise<AssessmentResultRecord>;
+  listByOwner(owner: { userId?: string | null; subject: string }, limit?: number): Promise<AssessmentResultRecord[]>;
+  findByIdForOwner(id: string, owner: { userId?: string | null; subject: string }): Promise<AssessmentResultRecord | null>;
+  deleteForOwner(id: string, owner: { userId?: string | null; subject: string }): Promise<boolean>;
+  claimGuestResults(guestSubject: string, userId: string): Promise<number>;
+}
+
+export interface BigFiveDraftDocument {
+  version: string;
+  draft: {
+    answers: Record<string, number>;
+    page: number;
+    updatedAt: number;
+  } | null;
+  updatedAt: string;
+}
+
+export interface BigFiveDraftRepository {
+  get(subject: string): Promise<BigFiveDraftDocument | null>;
+  put(subject: string, doc: BigFiveDraftDocument): Promise<BigFiveDraftDocument>;
+  delete(subject: string): Promise<boolean>;
+}
+
+/** Lịch sử bất biến các lần hoàn thành Big Five OCEAN (IPIP-BFM-50) dùng chung bảng `ket_qua_trac_nghiem`. */
+export interface BigFiveResultRepository {
+  create(record: BigFiveResultRecord): Promise<BigFiveResultRecord>;
+  listByOwner(owner: { userId?: string | null; subject: string }, limit?: number): Promise<BigFiveResultRecord[]>;
+  findByIdForOwner(id: string, owner: { userId?: string | null; subject: string }): Promise<BigFiveResultRecord | null>;
+  deleteForOwner(id: string, owner: { userId?: string | null; subject: string }): Promise<boolean>;
+  claimGuestResults(guestSubject: string, userId: string): Promise<number>;
 }

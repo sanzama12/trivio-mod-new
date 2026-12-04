@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { RIASEC_ORDER } from "../../src/domain/riasec";
 import { rankRiasecStudyGroups, suggestRiasecMajors } from "../../src/domain/riasec-guidance";
-import { RIASEC_QUESTIONS } from "../../src/domain/riasec-questions";
+import { RIASEC_MINI_IP_ITEMS_PER_GROUP, RIASEC_MINI_IP_QUESTION_COUNT, RIASEC_QUESTIONS } from "../../src/domain/riasec-questions";
 import { matchMajor, sanitizeRiasec, sanitizeRiasecResult, scoreAnswers } from "../../src/services/riasec.service";
 import { contentViewWeight, recordContentView, sanitizeContentViews, VIEW_RETENTION_MS } from "../../src/domain/browsing";
 import { buildBrowsingAffinities, browsingBoost } from "../../src/services/behavior-recommendation";
@@ -15,14 +15,18 @@ const answersFor = (preferred: RiasecType) => Object.fromEntries(
   RIASEC_QUESTIONS.map((question) => [question.id, question.type === preferred ? 4 : 0]),
 );
 
-test("RIASEC has 60 unique items balanced across six dimensions and scores complete responses", () => {
-  assert.equal(new Set(RIASEC_QUESTIONS.map((question) => question.id)).size, 60);
+test("O*NET Mini-IP has 30 unique items (5 per RIASEC group) and scores complete responses on 0-20 scale", () => {
+  assert.equal(RIASEC_QUESTIONS.length, RIASEC_MINI_IP_QUESTION_COUNT);
+  assert.equal(new Set(RIASEC_QUESTIONS.map((question) => question.id)).size, 30);
   for (const type of RIASEC_ORDER) {
-    assert.equal(RIASEC_QUESTIONS.filter((question) => question.type === type).length, 10);
+    assert.equal(RIASEC_QUESTIONS.filter((question) => question.type === type).length, RIASEC_MINI_IP_ITEMS_PER_GROUP);
     const result = scoreAnswers(answersFor(type))!;
     assert.equal(result.code[0], type);
+    assert.equal(result.scores?.[type], 20);
+    assert.equal(result.maxScore, 20);
     assert.equal(result.percents[type], 100);
-    assert.equal(result.answered, 60);
+    assert.equal(result.answered, 30);
+    assert.equal(result.status, "VALID");
     assert.equal(result.isFlatProfile, false);
     assert.equal(matchMajor(result, { riasec: [type] }), 100);
   }
@@ -31,22 +35,24 @@ test("RIASEC has 60 unique items balanced across six dimensions and scores compl
 test("incomplete, fractional, and out-of-range answers cannot produce a result", () => {
   assert.equal(scoreAnswers({}), null);
   const answers = answersFor("R");
-  delete answers.R1;
+  delete answers["MIP-01"];
   assert.equal(scoreAnswers(answers), null);
   for (const value of [-1, 5, 1.5, NaN, Infinity]) {
-    assert.equal(scoreAnswers({ ...answersFor("R"), R1: value }), null);
+    assert.equal(scoreAnswers({ ...answersFor("R"), "MIP-01": value }), null);
   }
 });
 
-test("uniform answers expose flat profiles and all tied dimensions without fabricated confidence", () => {
+test("uniform answers mark INVALID_PROFILE and expose all tied dimensions without fabricated confidence", () => {
   const result = scoreAnswers(Object.fromEntries(RIASEC_QUESTIONS.map((question) => [question.id, 2])))!;
-  assert.deepEqual(Object.values(result.percents), [50, 50, 50, 50, 50, 50]);
+  assert.deepEqual(Object.values(result.scores!), [10, 10, 10, 10, 10, 10]);
+  assert.equal(result.status, "INVALID_PROFILE");
+  assert.equal(result.invalidReason, "ALL_SAME_ANSWERS");
   assert.equal(result.isFlatProfile, true);
   assert.deepEqual(result.tiedDimensions, RIASEC_ORDER);
   assert.equal(result.confidenceScore, undefined);
 });
 
-test("study group guidance follows the six reported scores and does not rank a flat profile", () => {
+test("legacy study group guidance utility does not rank a flat profile", () => {
   const groups = [
     { id: "kinh-te", name: "Kinh tế", riasec: ["E", "C", "S"] as [RiasecType, RiasecType, RiasecType] },
     { id: "giao-duc", name: "Giáo dục", riasec: ["S", "A", "I"] as [RiasecType, RiasecType, RiasecType] },
@@ -59,14 +65,25 @@ test("study group guidance follows the six reported scores and does not rank a f
   assert.deepEqual(rankRiasecStudyGroups({ ...profile, isFlatProfile: true }, groups), []);
 });
 
-test("untrusted result codes are recomputed, malformed scores rejected, and legacy results accepted", () => {
+test("untrusted result codes are recomputed, malformed scores rejected, and legacy 60-item results preserved", () => {
   const result = scoreAnswers(answersFor("S"))!;
   assert.equal(sanitizeRiasec({ ...result, code: ["R", "R", "<script>"] })?.code[0], "S");
   assert.equal(sanitizeRiasec({ ...result, percents: { ...result.percents, S: 101 } }), null);
   assert.equal(sanitizeRiasecResult({ ...result, answered: 59 }), null);
   assert.equal(sanitizeRiasecResult({ ...result, completedAt: "invalid" }), null);
-  const { questionCount, scoringModelVersion, assessmentVersion, ...legacy } = result;
-  assert.equal(sanitizeRiasecResult(legacy)?.assessmentVersion, "legacy");
+
+  // Legacy 60-item history without new Mini-IP fields remains readable
+  const legacy60 = {
+    percents: { R: 40, I: 85, A: 20, S: 55, E: 30, C: 70 },
+    ranking: ["I", "C", "S", "R", "E", "A"],
+    code: ["I", "C", "S"],
+    completedAt: "2025-12-01T00:00:00.000Z",
+    answered: 60,
+  };
+  const sanitizedLegacy = sanitizeRiasecResult(legacy60);
+  assert.ok(sanitizedLegacy);
+  assert.equal(sanitizedLegacy.assessmentVersion, "legacy");
+  assert.equal(sanitizedLegacy.maxScore, 40);
 });
 
 test("account merges retain the newest completed RIASEC result and old accounts remain usable", () => {
@@ -108,7 +125,7 @@ const program = (id: string, majorId: string): Program => ({
   quota: 0, competition: "Trung bình", methods: [], overview: "", updatedAt: "", source: "",
 });
 
-test("quiz suggests real majors from supported interest groups without inventing exact fit", () => {
+test("legacy helper suggestRiasecMajors remains flat-profile safe", () => {
   const result = scoreAnswers(answersFor("I"))!;
   const groups = [
     { id: "technology", name: "Công nghệ", riasec: ["I", "R", "C"] as [RiasecType, RiasecType, RiasecType] },
@@ -120,8 +137,6 @@ test("quiz suggests real majors from supported interest groups without inventing
     programCountByMajor: { curated: 2, "group-only": 3, unavailable: 0, engineering: 5, social: 4 },
   });
   assert.deepEqual(items.map((item) => item.major.id), ["curated", "group-only"]);
-  assert.deepEqual(items.map((item) => item.basis), ["major", "group"]);
-  assert.equal(items[0].interestIndex, 100);
   assert.deepEqual(suggestRiasecMajors({ ...result, isFlatProfile: true }, groups, majors, { programCountByMajor: { curated: 2 } }), []);
 });
 

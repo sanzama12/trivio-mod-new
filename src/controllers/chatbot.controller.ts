@@ -175,10 +175,31 @@ export class ChatbotController {
     return NextResponse.json({ ok: true, items: await chatbotService.history(user.id) }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
+  static async renameHistory(req: Request): Promise<Response> {
+    const { user, error } = await requireUser();
+    if (error) return error;
+    const { body, error: bodyError } = await jsonBody<{ id?: unknown; title?: unknown }>(req, 2 * 1024);
+    if (bodyError) return bodyError;
+    const id = typeof body?.id === "string" ? body.id : "";
+    const title = typeof body?.title === "string" ? body.title.trim() : "";
+    if (!/^[a-f0-9-]{36}$/i.test(id)) return NextResponse.json({ ok: false, message: "Mã hội thoại không hợp lệ." }, { status: 400 });
+    if (title.length < 2 || title.length > 80) {
+      return NextResponse.json({ ok: false, message: "Tên hội thoại cần từ 2 đến 80 ký tự." }, { status: 400 });
+    }
+    const updated = await chatbotService.renameHistory(user.id, id, title);
+    if (!updated) return NextResponse.json({ ok: false, message: "Không tìm thấy hội thoại." }, { status: 404 });
+    return NextResponse.json({ ok: true, id: updated.id, title: updated.title });
+  }
+
   static async deleteHistory(req: Request): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
-    const id = new URL(req.url).searchParams.get("id") ?? "";
+    const params = new URL(req.url).searchParams;
+    if (params.get("all") === "1") {
+      const removed = await chatbotService.deleteAllHistory(user.id);
+      return NextResponse.json({ ok: true, removed });
+    }
+    const id = params.get("id") ?? "";
     if (!/^[a-f0-9-]{36}$/i.test(id)) return NextResponse.json({ ok: false }, { status: 400 });
     const deleted = await chatbotService.deleteHistory(user.id, id);
     return NextResponse.json({ ok: deleted }, { status: deleted ? 200 : 404 });

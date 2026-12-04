@@ -458,12 +458,12 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     const a = base(
       "predict",
       "refusal",
-      "Mình không dự đoán điểm chuẩn hay khả năng đỗ, vì điểm chuẩn mỗi năm phụ thuộc chỉ tiêu và phổ điểm thực tế. Mình có thể cho bạn xem điểm chuẩn các năm đã công bố và mức An toàn / Vừa sức / Thử sức dựa trên điểm bạn nhập.",
+      "Mình không dự đoán điểm chuẩn hay khả năng đỗ, vì điểm chuẩn mỗi năm phụ thuộc chỉ tiêu và phổ điểm thực tế. Mình có thể cho bạn xem điểm chuẩn các năm đã công bố và lọc chương trình theo khoảng điểm trên Trovio.",
       {
         context: ctx,
         suggestions: [major ? `Điểm chuẩn ngành ${major.name}` : "Điểm chuẩn ngành Công nghệ thông tin", "Thứ tự nguyện vọng quan trọng thế nào?"],
         sources: [
-          { label: "Nhập điểm để xem mức phù hợp", href: "/diem-cua-toi" },
+          { label: "Tra cứu chương trình & điểm chuẩn", href: "/chuong-trinh" },
           { label: "Cách Trovio đánh giá mức phù hợp", href: "/cach-goi-y" },
         ],
       },
@@ -494,7 +494,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
         {
           context: ctx,
           note: "Quy chế có thể điều chỉnh theo từng năm — kiểm tra quy chế tuyển sinh năm bạn dự thi.",
-          sources: [{ label: "Nhập điểm để tính điểm xét tuyển", href: "/diem-cua-toi" }, { label: "Cách Trovio tính điểm", href: "/cach-goi-y" }, OFFICIAL_PORTAL],
+          sources: [{ label: "Cách Trovio tính điểm", href: "/cach-goi-y" }, OFFICIAL_PORTAL],
           suggestions: ["Thứ tự nguyện vọng quan trọng thế nào?", "Điểm chuẩn ngành Marketing"],
         },
       );
@@ -515,22 +515,27 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   if (has(n, I.recommend) && !explicitMajor) {
     if (userId) {
       const data = await userDataService.get(userId);
-      const preferences = data.preferences;
-      const strongSubjectIds = preferences?.strongSubjectIds.length
-        ? preferences.strongSubjectIds
-        : Object.entries(data.profile?.scores ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
-      const recommendations = await majorRecommendationService.recommend({
-        groupIds: preferences?.groupIds.length ? preferences.groupIds : (data.profile?.groupIds ?? []),
-        interestMajorIds: preferences?.interestMajorIds.length ? preferences.interestMajorIds : (data.profile?.interestMajorIds ?? []),
-        strongSubjectIds,
-        interestIds: preferences?.interestIds ?? [],
-        behaviorProgramIds: preferences?.useSavedBehavior ? Array.from(new Set([...data.saved, ...data.wishlist.map((item) => item.id)])) : [],
-      }, 5);
+      const aiAllowed = data.privacySettings?.aiPersonalizationEnabled !== false;
+      const preferences = aiAllowed ? data.preferences : null;
+      const strongSubjectIds = !aiAllowed
+        ? []
+        : preferences?.strongSubjectIds.length
+          ? preferences.strongSubjectIds
+          : Object.entries(data.profile?.scores ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
+      const recommendations = aiAllowed
+        ? await majorRecommendationService.recommend({
+            groupIds: preferences?.groupIds.length ? preferences.groupIds : (data.profile?.groupIds ?? []),
+            interestMajorIds: preferences?.interestMajorIds.length ? preferences.interestMajorIds : (data.profile?.interestMajorIds ?? []),
+            strongSubjectIds,
+            interestIds: preferences?.interestIds ?? [],
+            behaviorProgramIds: preferences?.useSavedBehavior ? Array.from(new Set([...data.saved, ...data.wishlist.map((item) => item.id)])) : [],
+          }, 5)
+        : [];
       if (recommendations.length) {
         return base("recommend", "answer", "Dựa trên lĩnh vực, ngành quan tâm và các môn có điểm cao trong hồ sơ của bạn, Trovio gợi ý các ngành sau:", {
           context: ctx,
           items: recommendations.map((item) => ({ title: item.major.name, meta: `${item.score}% phù hợp · ${item.reasons.join(" · ")}`, href: `/nganh/${item.major.slug}` })),
-          sources: [{ label: "Cập nhật hồ sơ điểm", href: "/diem-cua-toi" }, { label: "Tìm trường theo ngành", href: "/chuong-trinh" }],
+          sources: [{ label: "Cập nhật hồ sơ cá nhân", href: "/ho-so" }, { label: "Tìm trường theo ngành", href: "/chuong-trinh" }],
           note: "Kết quả dùng để định hướng và không thay thế tư vấn chuyên môn hoặc quyết định của bạn.",
           suggestions: recommendations.slice(0, 2).map((item) => `Trường nào đào tạo ngành ${item.major.name}?`),
         });
@@ -539,10 +544,10 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     return base(
       "recommend",
       "answer",
-      "Chọn ngành nên dựa trên điểm thi hoặc học bạ, tổ hợp môn và điều kiện tài chính. Nhập điểm để Trovio gợi ý chương trình phù hợp kèm lý do.",
+      "Chọn ngành nên dựa trên điểm chuẩn các năm, tổ hợp môn, sở thích nghề nghiệp và điều kiện tài chính. Bạn có thể làm trắc nghiệm RIASEC hoặc lọc chương trình đào tạo phù hợp trên Trovio.",
       {
         context: ctx,
-        sources: [{ label: "Nhập điểm", href: "/diem-cua-toi" }, { label: "Xem gợi ý", href: "/chuong-trinh" }],
+        sources: [{ label: "Làm trắc nghiệm RIASEC", href: "/trac-nghiem" }, { label: "Tìm chương trình", href: "/chuong-trinh" }],
         suggestions: ["Trường nào đào tạo Công nghệ thông tin?", "Điểm chuẩn ngành Marketing"],
       },
     );
@@ -579,7 +584,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       "Trovio hỗ trợ so sánh theo 2 phương thức: điểm thi tốt nghiệp THPT (thang 30) và học bạ (thang 30). Mỗi trường chọn phương thức riêng; ngưỡng An toàn / Vừa sức được tính theo điểm chuẩn và đề án chính thức.",
       {
         context: ctx,
-        sources: [{ label: "Bảng quy đổi theo phương thức", href: "/cach-goi-y#phuong-thuc" }, { label: "Nhập điểm theo phương thức", href: "/diem-cua-toi" }],
+        sources: [{ label: "Bảng quy đổi theo phương thức", href: "/cach-goi-y#phuong-thuc" }, { label: "Tìm chương trình đào tạo", href: "/chuong-trinh" }],
         suggestions: ["Điểm chuẩn học bạ ngành Marketing", "Trường nào xét học bạ?"],
       },
     );
@@ -592,7 +597,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     const combo = combos.find((c) => c.code === comboCode);
     const withCombo = k.programs.filter((p) => p.combos.includes(comboCode));
     if (!combo && withCombo.length === 0) {
-      return base("combos", "unknown", `Trovio chưa có thông tin về tổ hợp ${comboCode}.`, { sources: [{ label: "Nhập điểm theo tổ hợp", href: "/diem-cua-toi" }, OFFICIAL_PORTAL] });
+      return base("combos", "unknown", `Trovio chưa có thông tin về tổ hợp ${comboCode}.`, { sources: [{ label: "Tìm chương trình theo tổ hợp", href: "/chuong-trinh" }, OFFICIAL_PORTAL] });
     }
     const subjectNames = combo ? combo.subjects.map((id) => subjects.find((x) => x.id === id)?.name ?? id).join(", ") : null;
     const majorsWith = Array.from(new Set(withCombo.map((p) => p.majorId)))
@@ -602,16 +607,16 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     return base("combos", "answer", `${subjectNames ? `Tổ hợp ${comboCode} gồm: ${subjectNames}.` : `Tổ hợp ${comboCode}.`} Trên Trovio có ${withCombo.length} chương trình xét tổ hợp này${wantMajors || !subjectNames ? ", thuộc các ngành:" : "."}`, {
       items: wantMajors || !subjectNames ? majorsWith.slice(0, 8).map((m) => ({ title: m.name, meta: `${withCombo.filter((p) => p.majorId === m.id).length} chương trình`, href: `/chuong-trinh?combos=${comboCode}&majors=${m.id}` })) : [],
       note: "Tổ hợp và môn xét tuyển do từng trường quy định trong đề án tuyển sinh hằng năm.",
-      sources: [{ label: `Chương trình xét ${comboCode}`, href: `/chuong-trinh?combos=${comboCode}` }, { label: "Nhập điểm theo tổ hợp", href: "/diem-cua-toi" }],
+      sources: [{ label: `Chương trình xét ${comboCode}`, href: `/chuong-trinh?combos=${comboCode}` }],
       suggestions: [`Khối ${comboCode} học ngành nào?`, "Điểm ưu tiên khu vực tính thế nào?"],
     });
   }
 
   // "Mình 25 điểm thì vào trường/ngành nào?" → không đoán, chỉ tới công cụ so khớp có giải thích.
   if (/\b\d{1,4}([.,]\d+)?\s*(d|diem)\b/.test(n) && has(n, ["truong nao", "nganh nao", "hoc o dau", "hoc gi", "chon truong", "chon nganh"])) {
-    return base("score-advice", "answer", "Bạn nhập điểm (kèm tổ hợp hoặc phương thức) ở mục “Điểm của tôi” — Trovio sẽ đối chiếu với điểm chuẩn các năm đã công bố và xếp các chương trình theo mức An toàn / Vừa sức / Thử sức, kèm giải thích. Kết quả chỉ để tham khảo, không phải dự đoán.", {
+    return base("score-advice", "answer", "Bạn có thể lọc trực tiếp theo khoảng điểm chuẩn, tổ hợp môn và phương thức xét tuyển ở trang Tìm chương trình để đối chiếu với điểm chuẩn các năm đã công bố. Kết quả chỉ để tham khảo, không phải dự đoán.", {
       context: ctx,
-      sources: [{ label: "Nhập điểm của tôi", href: "/diem-cua-toi" }, { label: "Cách Trovio xếp mức phù hợp", href: "/cach-goi-y" }],
+      sources: [{ label: "Lọc chương trình theo điểm chuẩn", href: "/chuong-trinh" }, { label: "Xem xu hướng điểm chuẩn", href: "/xu-huong-diem-chuan" }],
       suggestions: ["Thứ tự nguyện vọng quan trọng thế nào?", "Điểm ưu tiên khu vực tính thế nào?"],
     });
   }
@@ -708,7 +713,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       })),
       note: `${DATA_NOTE} Trovio không dự đoán điểm chuẩn năm tới.`,
       sources: [
-        { label: "Nhập điểm để xem An toàn / Vừa sức / Thử sức", href: "/diem-cua-toi" },
+        { label: "Lọc chương trình theo điểm chuẩn", href: "/chuong-trinh" },
         ...(list.length > 6 ? [{ label: `Xem tất cả ${list.length} chương trình`, href: `/chuong-trinh?${major ? `majors=${major.id}` : `q=${encodeURIComponent(school!.shortName)}`}${method !== "thpt" ? `&method=${method}` : ""}` }] : []),
       ],
       suggestions: [major ? `Học phí ngành ${major.name}` : `Học phí ${school!.shortName}`, major ? `Trường nào đào tạo ngành ${major.name}?` : `Học bổng ${school!.shortName}`],
@@ -846,7 +851,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       context: ctx,
       note: "Nhãn sở thích chỉ để tham khảo; điểm xét tuyển lấy từ điểm thi THPT hoặc học bạ.",
       items: major.riasec.map((t) => ({ title: `${t} – ${RIASEC_INFO[t].label}`, meta: RIASEC_INFO[t].desc })),
-      sources: [{ label: `Ngành ${major.name}`, href: `/nganh/${major.slug}` }, { label: "Nhập điểm", href: "/diem-cua-toi" }],
+      sources: [{ label: `Ngành ${major.name}`, href: `/nganh/${major.slug}` }, { label: "Tìm chương trình đào tạo", href: `/chuong-trinh?majors=${major.id}` }],
       suggestions: [`Giới thiệu ngành ${major.name}`, `Trường nào đào tạo ngành ${major.name}?`],
     });
   }
@@ -998,7 +1003,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   if (has(n, I.compare)) {
-    return base("compare", "answer", "Bạn có thể so sánh tối đa 4 trường đại học ở trang So sánh (10 nhóm tiêu chí: học phí VNĐ, chi phí sinh hoạt, vị trí, tuyển sinh, kiểm định, việc làm, cơ sở vật chất, học bổng và ký túc xá).", {
+    return base("compare", "answer", "Bạn có thể so sánh tối đa 3 trường đại học ở trang So sánh về khu vực, loại hình, học phí, khoảng điểm chuẩn THPT, ngành đào tạo tiêu biểu, phương thức xét tuyển và số ngành đào tạo.", {
       sources: [{ label: "Mở trang So sánh trường", href: "/so-sanh?tab=truong" }],
     });
   }
@@ -1389,8 +1394,16 @@ export const chatbotService = {
     return repositories.chatHistory.summarizeUser(userId);
   },
 
+  renameHistory(userId: string, conversationId: string, title: string) {
+    return repositories.chatHistory.rename(conversationId, userId, title);
+  },
+
   deleteHistory(userId: string, conversationId: string) {
     return repositories.chatHistory.delete(conversationId, userId);
+  },
+
+  deleteAllHistory(userId: string) {
+    return repositories.chatHistory.deleteAllByUser(userId);
   },
 
   feedback(logId: string, helpful: boolean) {

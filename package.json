@@ -31,6 +31,8 @@
     "ship": "tsx scripts/ship.ts",
     "db:dump": "tsx database/scripts/export-full-sql.ts",
     "db:setup": "tsx database/scripts/setup-db.ts",
+    "onet:seed": "tsx database/scripts/seed-onet-riasec.ts",
+    "bigfive:migrate": "tsx database/scripts/migrate-bigfive.ts",
     "test": "npm run db:test",
     "check": "npm run typecheck && npm run db:typecheck && npm test && npm run secrets:check",
     "verify:runtime": "node scripts/verify-runtime.mjs",
