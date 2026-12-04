@@ -501,6 +501,40 @@
   font-size: 14px;
 }
 
+.quizNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid #96d962;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f7fff0 0%, #effdf3 100%);
+  color: #073a3b;
+  font-size: 12.75px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.quizNoticeIcon {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #c9f7ce;
+  background: #ffffff;
+  color: #0f4f50;
+}
+
+.quizNotice strong {
+  color: #0f4f50;
+  font-weight: 800;
+}
+
 .page button:disabled {
   opacity: 0.62;
   cursor: wait;

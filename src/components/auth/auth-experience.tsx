@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   LuArrowLeft,
   LuCheck,
+  LuCompass,
   LuCopy,
   LuEye,
   LuEyeOff,
@@ -36,7 +36,6 @@ export function AuthExperience({
   initialMode?: "login" | "register";
   registered?: boolean;
 }) {
-  const router = useRouter();
   const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({
     name: "",
@@ -62,6 +61,13 @@ export function AuthExperience({
   const animRef = useRef<number>(0);
   const switchingRef = useRef(false);
   const register = mode === "register";
+  const isQuizNext =
+    next === "/trac-nghiem" ||
+    next.startsWith("/trac-nghiem/") ||
+    next.startsWith("/trac-nghiem?");
+  const quizTargetName = next.startsWith("/trac-nghiem/big-five")
+    ? "Big Five OCEAN (50 câu)"
+    : "Holland RIASEC (30 câu)";
 
   useEffect(() => () => {
     if (animRef.current) window.cancelAnimationFrame(animRef.current);
@@ -239,11 +245,22 @@ export function AuthExperience({
       const data = await response.json();
       if (response.ok && data.ok) {
         if (register) {
-          router.replace(`/dang-nhap?registered=1&next=${encodeURIComponent(next)}`);
+          setMode("login");
+          setErrors({});
+          setMessage("");
+          setLocked(null);
+          setShowRegistered(true);
+          setShowPassword(false);
+          setShowConfirm(false);
+          setForm((old) => ({ ...old, password: "", confirm: "", terms: false }));
+          const url = new URL(window.location.href);
+          url.searchParams.delete("mode");
+          url.searchParams.delete("error");
+          url.searchParams.delete("registered");
+          window.history.replaceState(window.history.state, "", url.pathname + url.search);
           return;
         }
-        router.push(next);
-        router.refresh();
+        window.location.assign(next);
         return;
       }
       if (response.status === 429 || response.status >= 500) {
@@ -383,6 +400,19 @@ export function AuthExperience({
                   : "Đăng nhập vào tài khoản Trovio của bạn"}
               </p>
             </div>
+
+            {isQuizNext && (
+              <div className={styles.quizNotice} role="note">
+                <span className={styles.quizNoticeIcon} aria-hidden>
+                  <LuCompass className="size-3.5" />
+                </span>
+                <div>
+                  <strong>Lưu ý:</strong> Khi đăng nhập hoặc đăng ký tài khoản mới có thể dùng chức
+                  năng bài trắc nghiệm ({quizTargetName}) để kết quả và tiến độ được tự động lưu vào
+                  hồ sơ.
+                </div>
+              </div>
+            )}
 
             {showRegistered && !register && (
               <div className={styles.success} role="status">

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { Breadcrumb } from "@/components/ui/misc";
-import { QuizLoginRequired } from "@/components/quiz/quiz-login-required";
 import { RiasecQuiz } from "@/components/quiz/riasec-quiz";
 import { buildRiasecQuizSeo, serializeJsonLd } from "@/lib/site-seo";
 
@@ -44,6 +44,9 @@ export default async function RiasecPage({
   const nextPath = initialResultId
     ? `/trac-nghiem?resultId=${encodeURIComponent(initialResultId)}`
     : "/trac-nghiem";
+  if (!user) {
+    redirect(`/dang-nhap?next=${encodeURIComponent(nextPath)}`);
+  }
   const seo = buildRiasecQuizSeo();
 
   return (
@@ -55,11 +58,7 @@ export default async function RiasecPage({
         <h1 className="sr-only">
           Trắc nghiệm hướng nghiệp Holland RIASEC Mini-IP 30 câu (chuẩn O*NET) — Định hướng nghề nghiệp và chọn ngành đại học
         </h1>
-        {user ? (
-          <RiasecQuiz initialResultId={initialResultId} />
-        ) : (
-          <QuizLoginRequired quizKind="riasec" nextPath={nextPath} />
-        )}
+        <RiasecQuiz initialResultId={initialResultId} />
       </div>
 
       <script

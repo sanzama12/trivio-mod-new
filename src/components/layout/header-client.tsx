@@ -194,6 +194,8 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   }, [remeasure]);
 
   const isActive = (m: string[]) => m.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const resolveQuizHref = (target: string) =>
+    user ? target : `/dang-nhap?next=${encodeURIComponent(target)}`;
   const mobile = mode === "mobile";
   // Chưa đo (HTML từ server, trước khi JS chạy): dùng mức gọn (2) để không tràn ngang trên điện thoại lẫn màn 1280px.
   const level = typeof mode === "number" ? mode : mode === null ? 2 : 1;
@@ -236,7 +238,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     onMouseLeave={closeQuizHover}
                   >
                     <Link
-                      href={n.href}
+                      href={resolveQuizHref(n.href)}
                       prefetch
                       onClick={() => {
                         setQuizOpen(false);
@@ -283,7 +285,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                             <Link
                               key={item.href}
                               role="menuitem"
-                              href={item.href}
+                              href={resolveQuizHref(item.href)}
                               prefetch
                               onClick={() => setQuizOpen(false)}
                               className={cn(
@@ -485,7 +487,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                           return (
                             <Link
                               key={item.href}
-                              href={item.href}
+                              href={resolveQuizHref(item.href)}
                               onClick={() => {
                                 setMobileQuizOpen(false);
                                 setOpen(false);

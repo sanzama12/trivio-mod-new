@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { Breadcrumb } from "@/components/ui/misc";
 import { BigFiveQuiz } from "@/components/quiz/bigfive-quiz";
-import { QuizLoginRequired } from "@/components/quiz/quiz-login-required";
 
 export const metadata: Metadata = {
   title: "Trắc nghiệm tính cách Big Five OCEAN (IPIP-BFM-50 · 50 câu) — TriOVO",
@@ -44,6 +44,9 @@ export default async function BigFivePage({
   const nextPath = initialResultId
     ? `/trac-nghiem/big-five?resultId=${encodeURIComponent(initialResultId)}`
     : "/trac-nghiem/big-five";
+  if (!user) {
+    redirect(`/dang-nhap?next=${encodeURIComponent(nextPath)}`);
+  }
 
   return (
     <div className="relative min-h-screen pb-20 text-slate-900">
@@ -60,11 +63,7 @@ export default async function BigFivePage({
         <h1 className="sr-only">
           Trắc nghiệm tính cách Big Five OCEAN (IPIP-BFM-50 · 50 câu) — Khám phá bản thân và phong cách học tập
         </h1>
-        {user ? (
-          <BigFiveQuiz initialResultId={initialResultId} />
-        ) : (
-          <QuizLoginRequired quizKind="bigfive" nextPath={nextPath} />
-        )}
+        <BigFiveQuiz initialResultId={initialResultId} />
       </div>
     </div>
   );
