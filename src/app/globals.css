@@ -374,3 +374,33 @@
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+
+/* Thanh cuộn rõ nét cho khung chat & lịch sử hội thoại, chặn cuộn tràn ra trang web nền */
+.chat-scrollbar {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(87 208 97 / 0.6) rgb(15 23 42 / 0.6);
+}
+
+.chat-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.chat-scrollbar::-webkit-scrollbar-track {
+  background: rgb(15 23 42 / 0.65);
+  border-radius: 9999px;
+  margin-block: 6px;
+}
+
+.chat-scrollbar::-webkit-scrollbar-thumb {
+  background: rgb(87 208 97 / 0.58);
+  border-radius: 9999px;
+  border: 2px solid rgb(15 23 42 / 0.65);
+}
+
+.chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgb(150 217 98 / 0.9);
+}

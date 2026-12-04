@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import {
+  LuArrowDown,
   LuArrowUp,
   LuHistory,
   LuImagePlus,
@@ -40,6 +41,7 @@ export function ChatWorkspace({
   const session = useChatSession(active);
   const [sidebarOpen, setSidebarOpen] = useState(variant === "page");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showScrollDown, setShowScrollDown] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const openedInitialRef = useRef<string | null>(null);
   const panelId = useId();
@@ -79,8 +81,24 @@ export function ChatWorkspace({
 
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    setShowScrollDown(false);
   }, [session.messages, session.busy, active]);
+
+  const handleListScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollDown(distanceFromBottom > 120);
+  };
+
+  const scrollToBottom = () => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    setShowScrollDown(false);
+  };
 
   const toggleHistory = () => {
     if (isPage) {
@@ -124,8 +142,8 @@ export function ChatWorkspace({
   return (
     <div
       className={cn(
-        "relative flex overflow-hidden bg-slate-950 text-slate-100",
-        isPage ? "h-[calc(100dvh-4.25rem)] min-h-[540px] w-full" : "h-full w-full flex-col",
+        "relative flex min-h-0 overflow-hidden overscroll-contain bg-slate-950 text-slate-100",
+        isPage ? "h-[calc(100dvh-4.25rem)] min-h-[540px] w-full" : "h-full flex-1 w-full flex-col",
       )}
     >
       {/* Crisp pixel-art night campus background */}
@@ -164,7 +182,7 @@ export function ChatWorkspace({
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+          <div className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-2 py-3">
             <p className="px-2 pb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
               Lịch sử gần đây
             </p>
@@ -206,8 +224,8 @@ export function ChatWorkspace({
         </aside>
       )}
 
-      {/* Main ChatGPT workspace */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+      {/* Main ChatGPT workspace — min-h-0 bắt buộc để flex-col kích hoạt vùng cuộn nội bộ thay vì tràn khung */}
+      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top sleek ChatGPT bar */}
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-slate-950/60 px-3.5 py-2.5 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-2">
@@ -295,7 +313,10 @@ export function ChatWorkspace({
         {/* Scrollable message canvas */}
         <div
           ref={listRef}
-          className="min-h-0 flex-1 overflow-y-auto px-3.5 py-4 sm:px-5"
+          onScroll={handleListScroll}
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          className="chat-scrollbar min-h-0 flex-1 overflow-y-scroll overscroll-contain px-3.5 py-4 sm:px-5"
           role="log"
           aria-live="polite"
           aria-relevant="additions"
@@ -436,6 +457,21 @@ export function ChatWorkspace({
             )}
           </div>
         </div>
+
+        {/* Nút cuộn nhanh xuống cuối hội thoại */}
+        {showScrollDown && !drawerOpen && (
+          <div className="pointer-events-none relative z-20 -mt-10 mb-1 flex justify-center">
+            <button
+              type="button"
+              onClick={scrollToBottom}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#57D061]/50 bg-slate-900/95 px-3 py-1 text-xs font-semibold text-[#96D962] shadow-lg backdrop-blur-md transition-all hover:border-[#96D962] hover:bg-[#073A3B]"
+              aria-label="Cuộn xuống tin nhắn mới nhất"
+            >
+              <LuArrowDown className="size-3.5" aria-hidden />
+              <span>Xuống cuối</span>
+            </button>
+          </div>
+        )}
 
         {/* ChatGPT-style floating rounded composer */}
         {!drawerOpen && (
