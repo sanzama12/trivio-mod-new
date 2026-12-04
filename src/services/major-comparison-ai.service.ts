@@ -126,18 +126,28 @@ function buildCompactMajorFactsForAi(report: MajorComparisonReport): string {
       `- ${m.id} | ${m.name}${m.englishName ? ` (${m.englishName})` : ""} | Mã ngành: ${m.code} | Nhóm: ${m.groupName} | RIASEC: ${m.riasec.join(",") || "—"} | Số trường đào tạo trên hệ thống: ${m.trainingSchoolCount}`,
   );
 
-  const rows = report.rows.map((r) => {
+  const missingLabels: string[] = [];
+  const rows: string[] = [];
+  for (const r of report.rows) {
+    if (r.cells.every((c) => c.evaluation === "missing")) {
+      missingLabels.push(r.config.label);
+      continue;
+    }
     const vals = report.majors
       .map((m, idx) => {
         const c = r.cells[idx];
         const tag = c.evaluation === "missing" ? "[THIẾU DỮ LIỆU]" : "";
         const itemsPreview = c.listItems?.length ? ` (${c.listItems.slice(0, 4).join("; ")})` : "";
-        return `${m.name}: ${c.displayValue}${itemsPreview} [${c.status}] ${tag}`.trim();
+        const safeVal = String(c.displayValue ?? "").replace(/https?:\/\/(www\.)?/gi, "").trim();
+        return `${m.name}: ${safeVal}${itemsPreview} [${c.status}] ${tag}`.trim();
       })
       .join(" || ");
     const compat = r.comparable ? "" : ` [KHÔNG SO SÁNH TRỰC TIẾP: ${r.incompatibilityReason}]`;
-    return `• [${r.config.code}] ${r.config.label}${compat}: ${vals}`;
-  });
+    rows.push(`• [${r.config.code}] ${r.config.label}${compat}: ${vals}`);
+  }
+  if (missingLabels.length > 0) {
+    rows.push(`• [THIẾU DỮ LIỆU CHUNG]: ${missingLabels.join(", ")}`);
+  }
 
   return [
     "=== DANH SÁCH NGÀNH HỌC ĐANG SO SÁNH (CHỈ CẤP NGÀNH) ===",
@@ -162,7 +172,14 @@ function parseAiMajorJson(
   try {
     parsed = JSON.parse(cleaned) as Record<string, unknown>;
   } catch {
-    return null;
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace < 0 || lastBrace <= firstBrace) return null;
+    try {
+      parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
   }
 
   const str = (v: unknown) => (typeof v === "string" && v.trim().length >= 10 ? v.trim() : null);
@@ -272,7 +289,7 @@ Chỉ trả DUY NHẤT JSON hợp lệ theo lược đồ:
               { role: "system", content: systemPrompt },
               { role: "user", content: factsText },
             ],
-            { temperature: 0.2, maxTokens: 2200, timeoutMs: 32_000 },
+            { temperature: 0.2, maxTokens: 3200, timeoutMs: 32_000 },
           ),
         38_000,
       );

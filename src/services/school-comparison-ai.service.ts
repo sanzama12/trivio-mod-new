@@ -285,7 +285,7 @@ Chỉ trả DUY NHẤT JSON hợp lệ theo lược đồ:
               { role: "system", content: systemPrompt },
               { role: "user", content: factsText },
             ],
-            { temperature: 0.2, maxTokens: 2200, timeoutMs: 32_000 },
+            { temperature: 0.2, maxTokens: 3200, timeoutMs: 32_000 },
           ),
         38_000,
       );
