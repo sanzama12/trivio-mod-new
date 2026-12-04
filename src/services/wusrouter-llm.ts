@@ -38,6 +38,7 @@ function stripReasoningBlocks(raw: string): string {
 
 function sanitizeDeepDomainOutput(raw: string): string {
   return stripReasoningBlocks(raw)
+    .replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+/g, "")
     .replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]+\)/gi, "$1")
     .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "cổng thông tin chính thức")
     .replace(/[ \t]{2,}/g, " ")
@@ -54,7 +55,7 @@ export function getWusRouterBaseUrl(): string {
 }
 
 export function getWusRouterModel(): string {
-  return cleanEnv(process.env.WUSROUTER_MODEL) || "claude-opus-5-5";
+  return cleanEnv(process.env.WUSROUTER_MODEL) || "claude-opus-4-8";
 }
 
 export function getWusRouterVisionModel(): string {
@@ -65,7 +66,7 @@ export function isWusRouterConfigured(): boolean {
   return !!getWusRouterApiKey();
 }
 
-const FALLBACK_CHAT_MODELS = ["claude-opus-4-8", "kimi-k3.1-pro", "claude-sonnet-5"] as const;
+const FALLBACK_CHAT_MODELS = ["kimi-k3.1-pro", "deepseek-v4.1-flash", "claude-opus-5-5"] as const;
 
 function usesReasoningEffort(model: string): boolean {
   return /deepseek|mercury|glm|qwen|kimi/i.test(model);
