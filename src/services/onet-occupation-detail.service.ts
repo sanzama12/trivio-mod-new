@@ -153,10 +153,9 @@ export async function getVietnameseOccupationDetail(
           },
         ],
         {
-          model: "deepseek-v4.1-flash",
           temperature: 0.15,
-          maxTokens: 650,
-          timeoutMs: 9500,
+          maxTokens: 1400,
+          timeoutMs: 14000,
         },
       );
 
