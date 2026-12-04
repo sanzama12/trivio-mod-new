@@ -10,7 +10,7 @@
  * để HTML ban đầu không bao giờ tràn ngang).
  */
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   LuBrain,
@@ -80,7 +80,6 @@ type HeaderUser = { name: string; email: string; avatarUrl: string | null; admin
 
 export function HeaderClient({ user }: { user: HeaderUser }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
@@ -96,7 +95,31 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
   const lastWidth = useRef(0);
+  const lastWindowWidth = useRef(0);
+  const quizHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const compareHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [tick, setTick] = useState(0);
+
+  const openQuizHover = () => {
+    if (quizHoverTimer.current) clearTimeout(quizHoverTimer.current);
+    if (compareHoverTimer.current) clearTimeout(compareHoverTimer.current);
+    setCompareOpen(false);
+    setQuizOpen(true);
+  };
+  const closeQuizHover = () => {
+    if (quizHoverTimer.current) clearTimeout(quizHoverTimer.current);
+    quizHoverTimer.current = setTimeout(() => setQuizOpen(false), 140);
+  };
+  const openCompareHover = () => {
+    if (compareHoverTimer.current) clearTimeout(compareHoverTimer.current);
+    if (quizHoverTimer.current) clearTimeout(quizHoverTimer.current);
+    setQuizOpen(false);
+    setCompareOpen(true);
+  };
+  const closeCompareHover = () => {
+    if (compareHoverTimer.current) clearTimeout(compareHoverTimer.current);
+    compareHoverTimer.current = setTimeout(() => setCompareOpen(false), 140);
+  };
 
   useEffect(() => {
     setOpen(false);
@@ -108,7 +131,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   }, [pathname]);
 
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false);
       if (quizRef.current && !quizRef.current.contains(e.target as Node)) setQuizOpen(false);
       if (compareRef.current && !compareRef.current.contains(e.target as Node)) setCompareOpen(false);
@@ -120,19 +143,22 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
         setCompareOpen(false);
       }
     };
-    document.addEventListener("click", onClick);
+    document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey);
+      if (quizHoverTimer.current) clearTimeout(quizHoverTimer.current);
+      if (compareHoverTimer.current) clearTimeout(compareHoverTimer.current);
     };
   }, []);
 
-  /** Đo lại: bắt đầu từ mức rộng nhất, mỗi lần tràn thì thu gọn một bậc (chạy trước khi vẽ nên không nháy). */
+  /** Đo lại: bắt đầu từ mức rộng nhất, mỗi lần tràn thì thu gọn một bậc (bỏ qua dao động thanh cuộn 1-4px để không dịch nút khi đang click). */
   const remeasure = useCallback(() => {
     const row = rowRef.current;
     if (!row) return;
     lastWidth.current = row.clientWidth;
+    lastWindowWidth.current = window.innerWidth;
     setMode(window.innerWidth < DESKTOP_MIN ? "mobile" : 0);
     setTick((t) => t + 1);
   }, []);
@@ -154,7 +180,12 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
     if (!row) return;
     remeasure();
     const ro = new ResizeObserver(() => {
-      if (Math.abs(row.clientWidth - lastWidth.current) > 1) remeasure();
+      if (
+        Math.abs(window.innerWidth - lastWindowWidth.current) >= 6 ||
+        Math.abs(row.clientWidth - lastWidth.current) >= 16
+      ) {
+        remeasure();
+      }
     });
     ro.observe(row);
     // Font web tải xong có thể làm chữ rộng hơn → đo lại.
@@ -168,9 +199,9 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   const level = typeof mode === "number" ? mode : mode === null ? 2 : 1;
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    setMenu(false);
+    await fetch("/api/auth/logout", { method: "POST", cache: "no-store" }).catch(() => null);
+    window.location.assign("/");
   };
 
   // Lớp CSS theo trạng thái: chưa đo → breakpoint; đã đo → theo mức.
@@ -190,39 +221,60 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
       >
         Bỏ qua, đến nội dung chính
       </a>
-      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-40 border-b border-[#EAEAEF] bg-white/95 backdrop-blur">
+      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-[70] border-b border-[#EAEAEF] bg-white/95 backdrop-blur">
         <div ref={rowRef} className="container-page flex h-16 items-center justify-between gap-3 sm:gap-6 md:h-20">
           <div ref={leftRef} className={cn("flex shrink-0 items-center", level <= 1 ? "gap-10" : "gap-6")}>
             <Logo compact={!showTagline} taglineFromSm />
             <nav aria-label="Điều hướng chính" className={cn("items-center whitespace-nowrap", navVisible, navText, navGap)}>
               {NAV.map((n) =>
                 n.href === "/trac-nghiem" ? (
-                  <div key={n.href} ref={quizRef} className="relative">
+                  <div
+                    key={n.href}
+                    ref={quizRef}
+                    className="relative flex items-center"
+                    onMouseEnter={openQuizHover}
+                    onMouseLeave={closeQuizHover}
+                  >
+                    <Link
+                      href={n.href}
+                      prefetch
+                      onClick={() => {
+                        setQuizOpen(false);
+                        setCompareOpen(false);
+                      }}
+                      aria-current={isActive(n.match) ? "page" : undefined}
+                      data-tour="nav-quiz"
+                      className={cn(
+                        "relative inline-flex cursor-pointer items-center py-2 transition-colors",
+                        isActive(n.match) || quizOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                      )}
+                    >
+                      <span>{n.label}</span>
+                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                    </Link>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setQuizOpen((v) => !v);
                         setCompareOpen(false);
                       }}
                       aria-expanded={quizOpen}
                       aria-haspopup="menu"
-                      aria-current={isActive(n.match) ? "page" : undefined}
-                      data-tour="nav-quiz"
+                      aria-label="Mở danh sách bài trắc nghiệm"
                       className={cn(
-                        "relative inline-flex cursor-pointer items-center gap-1 py-2 transition-colors",
-                        isActive(n.match) || quizOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                        "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#F4FFF4]",
+                        isActive(n.match) || quizOpen ? "text-[#0F4F50]" : "text-[#073A3B]/80 hover:text-[#41A336]",
                       )}
                     >
-                      <span>{n.label}</span>
                       <LuChevronDown className={cn("size-3.5 transition-transform duration-200", quizOpen && "rotate-180")} aria-hidden />
-                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
                     </button>
 
                     {quizOpen && (
                       <div
                         role="menu"
                         aria-label="Chọn bài trắc nghiệm"
-                        className="absolute left-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
+                        className="absolute left-0 top-full z-[80] mt-2 w-80 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
                       >
                         {QUIZ_ITEMS.map((item) => {
                           const Icon = item.icon;
@@ -232,6 +284,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                               key={item.href}
                               role="menuitem"
                               href={item.href}
+                              prefetch
                               onClick={() => setQuizOpen(false)}
                               className={cn(
                                 "flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]",
@@ -252,31 +305,52 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     )}
                   </div>
                 ) : n.href === "/so-sanh" ? (
-                  <div key={n.href} ref={compareRef} className="relative">
+                  <div
+                    key={n.href}
+                    ref={compareRef}
+                    className="relative flex items-center"
+                    onMouseEnter={openCompareHover}
+                    onMouseLeave={closeCompareHover}
+                  >
+                    <Link
+                      href={n.href}
+                      prefetch
+                      onClick={() => {
+                        setCompareOpen(false);
+                        setQuizOpen(false);
+                      }}
+                      aria-current={isActive(n.match) ? "page" : undefined}
+                      className={cn(
+                        "relative inline-flex cursor-pointer items-center py-2 transition-colors",
+                        isActive(n.match) || compareOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                      )}
+                    >
+                      <span>{n.label}</span>
+                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                    </Link>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setCompareOpen((v) => !v);
                         setQuizOpen(false);
                       }}
                       aria-expanded={compareOpen}
                       aria-haspopup="menu"
-                      aria-current={isActive(n.match) ? "page" : undefined}
+                      aria-label="Mở tùy chọn so sánh"
                       className={cn(
-                        "relative inline-flex cursor-pointer items-center gap-1 py-2 transition-colors",
-                        isActive(n.match) || compareOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                        "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#F4FFF4]",
+                        isActive(n.match) || compareOpen ? "text-[#0F4F50]" : "text-[#073A3B]/80 hover:text-[#41A336]",
                       )}
                     >
-                      <span>{n.label}</span>
                       <LuChevronDown className={cn("size-3.5 transition-transform duration-200", compareOpen && "rotate-180")} aria-hidden />
-                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
                     </button>
 
                     {compareOpen && (
                       <div
                         role="menu"
                         aria-label="Chọn loại so sánh"
-                        className="absolute left-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
+                        className="absolute left-0 top-full z-[80] mt-2 w-72 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
                       >
                         {COMPARE_ITEMS.map((item) => {
                           const Icon = item.icon;
@@ -285,6 +359,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                               key={item.href}
                               role="menuitem"
                               href={item.href}
+                              prefetch
                               onClick={() => setCompareOpen(false)}
                               className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]"
                             >
@@ -305,8 +380,13 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   <Link
                     key={n.href}
                     href={n.href}
+                    prefetch
+                    onClick={() => {
+                      setQuizOpen(false);
+                      setCompareOpen(false);
+                      setMenu(false);
+                    }}
                     aria-current={isActive(n.match) ? "page" : undefined}
-                    data-tour={n.href === "/trac-nghiem" ? "nav-quiz" : undefined}
                     className={cn(
                       "relative py-2 transition-colors",
                       isActive(n.match) ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
@@ -338,14 +418,14 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   <LuChevronDown className="size-4 text-[#0F4F50]" aria-hidden />
                 </button>
                 {menu && (
-                  <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-elevated">
+                  <div role="menu" className="absolute right-0 z-[80] mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-elevated">
                     <p className="truncate px-4 pb-1 text-sm font-semibold text-slate-900">{user.name}</p>
                     <p className="truncate px-4 pb-2 text-xs text-slate-600">{user.email}</p>
-                    <Link role="menuitem" href="/ho-so" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                    <Link role="menuitem" href="/ho-so" prefetch onClick={() => setMenu(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
                       <LuUser className="size-4" aria-hidden /> Hồ sơ cá nhân
                     </Link>
                     {user.admin ? (
-                      <Link role="menuitem" href="/quan-tri" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                      <Link role="menuitem" href="/quan-tri" prefetch onClick={() => setMenu(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
                         <LuDatabase className="size-4" aria-hidden /> Quản trị dữ liệu
                       </Link>
                     ) : null}

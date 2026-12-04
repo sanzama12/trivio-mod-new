@@ -5,7 +5,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "trovio_session";
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 ngày
+export const SESSION_MAX_AGE = 60 * 60; // 1 giờ (3600 giây)
+const LEGACY_SEVEN_DAYS_SEC = 60 * 60 * 24 * 7;
 
 /** One signing policy for sessions, OAuth, guest cookies and reset codes. */
 export function sessionSecret(): string {
@@ -54,11 +55,15 @@ export interface SessionPayload {
 }
 
 export function createSessionToken(uid: string, now = Date.now(), sessionVersion = 0): string {
-  return signToken({ uid, sv: sessionVersion, typ: "session" }, SESSION_MAX_AGE, now);
+  const iat = Math.floor(now / 1000);
+  return signToken({ uid, sv: sessionVersion, iat, typ: "session" }, SESSION_MAX_AGE, now);
 }
 
 export function readSessionToken(token: string | undefined | null, now = Date.now()): SessionPayload | null {
-  const data = verifyToken<{ uid: string; sv?: number; typ?: string }>(token, now);
+  const data = verifyToken<{ uid: string; sv?: number; iat?: number; typ?: string }>(token, now);
   if (!data || typeof data.uid !== "string" || data.typ !== "session") return null;
-  return { uid: data.uid, sv: typeof data.sv === "number" ? data.sv : 0, exp: data.exp };
+  const issuedAt = typeof data.iat === "number" ? data.iat : data.exp - LEGACY_SEVEN_DAYS_SEC;
+  const effectiveExp = Math.min(data.exp, issuedAt + SESSION_MAX_AGE);
+  if (effectiveExp * 1000 < now) return null;
+  return { uid: data.uid, sv: typeof data.sv === "number" ? data.sv : 0, exp: effectiveExp };
 }

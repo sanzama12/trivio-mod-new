@@ -261,6 +261,10 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         body: pending.body,
       });
       if (syncOwner.current !== pending.uid) return;
+      if (response.status === 401) {
+        window.dispatchEvent(new Event("trovio:session-expired"));
+        return;
+      }
       if (response.status === 409 || response.status === 428) {
         conflict.current = true;
         toast("Dữ liệu đã thay đổi trên thiết bị khác. Thay đổi trên máy vẫn được giữ; tải lại trang để đồng bộ.", "error");
@@ -349,7 +353,12 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(mine ? syncedPart(local) : {}),
     })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((r) => {
+        if (r.status === 401) {
+          window.dispatchEvent(new Event("trovio:session-expired"));
+        }
+        return r.ok ? r.json() : Promise.reject(new Error(String(r.status)));
+      })
       .then(({ data, added }: { data: UserData; added: number }) => {
         if (inflight.current !== uid) return; // đã đăng xuất/đổi tài khoản trong lúc chờ
         inflight.current = null;

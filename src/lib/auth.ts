@@ -47,7 +47,7 @@ export async function attachSession(res: NextResponse, userId: string) {
 }
 
 export function clearSession(res: NextResponse) {
-  res.cookies.set(SESSION_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
+  res.cookies.set(SESSION_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0, secure });
   return res;
 }
 

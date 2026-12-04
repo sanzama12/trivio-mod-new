@@ -36,6 +36,10 @@ export function NotificationBell() {
     loading.current = true;
     try {
       const res = await fetch("/api/notifications", { cache: "no-store" });
+      if (res.status === 401) {
+        window.dispatchEvent(new Event("trovio:session-expired"));
+        return;
+      }
       if (!res.ok) return;
       const d = (await res.json()) as { items: AppNotification[]; unread: number };
       setItems(d.items);
@@ -62,12 +66,12 @@ export function NotificationBell() {
 
   useEffect(() => {
     if (!open) return;
-    const onClick = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onPointerDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("click", onClick);
+    document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -103,7 +107,7 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div id={panelId} role="region" aria-label="Thông báo" className="absolute right-0 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-elevated">
+        <div id={panelId} role="region" aria-label="Thông báo" className="absolute right-0 z-[80] mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-elevated">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="text-sm font-semibold text-slate-900">Thông báo</p>
             {unread > 0 && (

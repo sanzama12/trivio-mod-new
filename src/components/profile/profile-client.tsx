@@ -162,11 +162,9 @@ export function ProfileClient({
   }, []);
 
   const handleLogout = useCallback(async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    toast("Đã đăng xuất tài khoản", "info");
-    router.push("/");
-    router.refresh();
-  }, [router, toast]);
+    await fetch("/api/auth/logout", { method: "POST", cache: "no-store" }).catch(() => null);
+    window.location.assign("/");
+  }, []);
 
   const handleUpdatePrivacy = useCallback(
     async (

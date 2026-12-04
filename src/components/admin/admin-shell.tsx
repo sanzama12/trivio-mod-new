@@ -87,9 +87,8 @@ export function AdminShell({
   }, [open]);
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    await fetch("/api/auth/logout", { method: "POST", cache: "no-store" }).catch(() => null);
+    window.location.assign("/");
   };
 
   const link = (it: Item) => (

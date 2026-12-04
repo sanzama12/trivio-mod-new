@@ -14,8 +14,9 @@ export function NavProgress() {
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Bắt đầu khi bấm một link nội bộ dẫn tới URL khác.
+  // Bắt đầu khi bấm một link nội bộ dẫn tới URL khác; kèm watchdog 4s tự chuyển trang nếu RSC bị nghẽn.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -31,19 +32,36 @@ export function NavProgress() {
       }
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+      const startHref = window.location.pathname + window.location.search;
+      const targetHref = url.pathname + url.search + url.hash;
+
       setVisible(true);
-      setWidth(12);
+      setWidth(15);
       if (timer.current) clearInterval(timer.current);
+      if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
+
       timer.current = setInterval(() => setWidth((w) => (w < 85 ? w + (90 - w) * 0.12 : w)), 180);
+      fallbackTimer.current = setTimeout(() => {
+        if (window.location.pathname + window.location.search === startHref) {
+          window.location.assign(targetHref);
+        }
+      }, 4200);
     };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      if (timer.current) clearInterval(timer.current);
+      if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
+    };
   }, []);
 
-  // URL đã đổi → hoàn tất rồi ẩn.
+  // URL đã đổi → hoàn tất rồi ẩn & huỷ watchdog.
   useEffect(() => {
     if (timer.current) clearInterval(timer.current);
+    if (fallbackTimer.current) clearTimeout(fallbackTimer.current);
     timer.current = null;
+    fallbackTimer.current = null;
     setWidth((w) => (w > 0 ? 100 : 0));
     const t = setTimeout(() => {
       setVisible(false);

@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authService, buildGoogleAuthUrl, fetchGoogleProfile, isGoogleConfigured } from "@/services";
 import { isFirebaseServerConfigured, verifyFirebaseGoogleToken } from "@/services/firebase-auth.service";
 import { isMailerConfigured } from "@/services/mailer";
-import { readSessionToken, SESSION_COOKIE } from "@/services/session.service";
+import { readSessionToken, SESSION_COOKIE, SESSION_MAX_AGE } from "@/services/session.service";
 import {
   appOrigin,
   attachOAuthState,
@@ -63,19 +63,31 @@ export class AuthController {
 
   /** GET /api/auth/me */
   static async getCurrentUser(): Promise<Response> {
+    const rawCookie = (await cookies()).get(SESSION_COOKIE)?.value;
     const user = await getSessionUser();
-    const session = user ? readSessionToken((await cookies()).get(SESSION_COOKIE)?.value) : null;
-    return NextResponse.json({
-      user,
-      sessionExpiresAt: session ? new Date(session.exp * 1000).toISOString() : null,
-    });
+    const session = user ? readSessionToken(rawCookie) : null;
+    const res = NextResponse.json(
+      {
+        user,
+        sessionExpiresAt: session ? new Date(session.exp * 1000).toISOString() : null,
+      },
+      { headers: NO_STORE_HEADERS },
+    );
+    if (!user && rawCookie) {
+      return clearSession(res);
+    }
+    return res;
   }
 
   /** POST /api/auth/refresh */
   static async refreshSession(): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
-    return await attachSession(NextResponse.json({ ok: true }), user.id);
+    const sessionExpiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000).toISOString();
+    return await attachSession(
+      NextResponse.json({ ok: true, sessionExpiresAt }, { headers: NO_STORE_HEADERS }),
+      user.id,
+    );
   }
 
   /** POST /api/auth/register */
