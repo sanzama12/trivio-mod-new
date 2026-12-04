@@ -6,6 +6,7 @@
  * - `postgresAssessmentResultRepository`: lưu bất biến lịch sử làm bài (không ghi đè cũ), kiểm soát quyền sở hữu nghiêm ngặt.
  */
 import { query } from "@database/client";
+import viTitlesData from "@database/data/onet-31.0-vi-titles.json";
 import type { RiasecType } from "@/domain/types";
 import type {
   AssessmentInvalidReason,
@@ -86,14 +87,33 @@ interface AssessmentRow {
 
 const VALID_RIASEC = new Set<RiasecType>(["R", "I", "A", "S", "E", "C"]);
 
+const STATIC_VI_TITLES: Record<string, string> = viTitlesData.titles;
+
+function extractPlainDescriptionVi(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed) as { descriptionVi?: unknown };
+      if (typeof parsed.descriptionVi === "string" && parsed.descriptionVi.trim()) {
+        return parsed.descriptionVi.trim();
+      }
+    } catch {
+      return null;
+    }
+  }
+  return trimmed;
+}
+
 function mapOccupationRow(row: OccupationRow): OnetOccupationRecord {
   const highPoints = (row.high_point_codes ?? []).filter((c): c is RiasecType => VALID_RIASEC.has(c as RiasecType));
   return {
     code: row.ma_onet_soc,
     titleEn: row.ten_tieng_anh,
-    titleVi: row.ten_tieng_viet,
+    titleVi: row.ten_tieng_viet || STATIC_VI_TITLES[row.ma_onet_soc] || null,
     descriptionEn: row.mo_ta_tieng_anh ?? "",
-    descriptionVi: row.mo_ta_tieng_viet,
+    descriptionVi: extractPlainDescriptionVi(row.mo_ta_tieng_viet),
     scores: {
       R: Number(row.diem_r),
       I: Number(row.diem_i),

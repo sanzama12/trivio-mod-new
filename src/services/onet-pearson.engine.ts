@@ -185,6 +185,8 @@ export function matchOccupations(
       descriptionEn: occ.descriptionEn,
       descriptionVi: occ.descriptionVi,
       jobZone: occ.jobZone,
+      scores: { ...occ.scores },
+      highPointCodes: [...occ.highPointCodes],
       correlation: r!,
       tier,
       tierLabelVi: MINI_IP_FIT_LABELS_VI[tier],

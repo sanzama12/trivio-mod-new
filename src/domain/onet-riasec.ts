@@ -62,6 +62,38 @@ export const JOB_ZONE_LABELS_VI: Record<number, { short: string; label: string; 
   },
 };
 
+/** Phân nhóm lĩnh vực nghề nghiệp chuẩn O*NET-SOC 2 chữ số đầu bằng tiếng Việt. */
+export const ONET_SOC_SECTOR_VI: Record<string, string> = {
+  "11": "Quản lý và điều hành",
+  "13": "Kinh doanh và hoạt động tài chính",
+  "15": "Máy tính và toán học",
+  "17": "Kiến trúc và kỹ thuật",
+  "19": "Khoa học đời sống, tự nhiên và xã hội",
+  "21": "Dịch vụ cộng đồng và xã hội",
+  "23": "Pháp lý và tư pháp",
+  "25": "Giáo dục, đào tạo và thư viện",
+  "27": "Nghệ thuật, thiết kế, giải trí và truyền thông",
+  "29": "Chăm sóc sức khỏe và y tế chuyên môn",
+  "31": "Hỗ trợ chăm sóc sức khỏe",
+  "33": "Dịch vụ bảo vệ và an toàn",
+  "35": "Chế biến và phục vụ ẩm thực",
+  "37": "Vệ sinh, bảo dưỡng tòa nhà và cảnh quan",
+  "39": "Chăm sóc và dịch vụ cá nhân",
+  "41": "Bán hàng và thương mại",
+  "43": "Văn phòng và hỗ trợ hành chính",
+  "45": "Nông nghiệp, lâm nghiệp và thủy sản",
+  "47": "Xây dựng và khai thác",
+  "49": "Lắp đặt, bảo trì và sửa chữa kỹ thuật",
+  "51": "Sản xuất và gia công chế tạo",
+  "53": "Vận tải và di chuyển vật liệu",
+  "55": "An ninh – Quốc phòng",
+};
+
+export function getOnetSectorVi(code: string): string {
+  const prefix = code.trim().slice(0, 2);
+  return ONET_SOC_SECTOR_VI[prefix] ?? "Đa lĩnh vực nghề nghiệp";
+}
+
 /** Bản ghi nghề nghiệp O*NET chính thức lưu trong database nội bộ (chỉ lấy điểm Scale ID = OI). */
 export interface OnetOccupationRecord {
   code: string;
@@ -97,6 +129,10 @@ export interface MatchedOccupation {
   descriptionEn: string;
   descriptionVi: string | null;
   jobZone: number | null;
+  /** Điểm 6 chiều RIASEC chính thức của nghề từ O*NET (thang 1..7) để vẽ biểu đồ so sánh. */
+  scores?: Record<RiasecType, number>;
+  /** Các nhóm sở thích nổi trội nhất của nghề theo O*NET (High-Point Codes). */
+  highPointCodes?: RiasecType[];
   /** Hệ số tương quan Pearson r gốc chưa làm tròn trước khi phân loại. */
   correlation: number;
   tier: MatchedFitTier;
