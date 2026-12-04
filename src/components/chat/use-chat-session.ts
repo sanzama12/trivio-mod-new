@@ -192,8 +192,17 @@ export function useChatSession(active: boolean) {
     async (raw: string) => {
       const selectedImage = pendingImage;
       const question = raw.replace(/\s+/g, " ").trim() || (selectedImage ? "Giải thích nội dung trong ảnh này" : "");
-      if (question.length < 2 || busy || preparingImage) return;
-      if (quota && quota[selectedImage ? "image" : "text"].remaining === 0) return;
+      if (question.length < 1 || busy || preparingImage) return;
+      if (quota && quota[selectedImage ? "image" : "text"].remaining === 0) {
+        push({
+          id: nextMsgId(),
+          role: "error",
+          text: selectedImage
+            ? "Bạn đã dùng hết lượt hỏi bằng ảnh trong tuần này."
+            : "Bạn đã dùng hết lượt hỏi hôm nay. Hạn mức sẽ tự động cấp lại vào 00:00.",
+        });
+        return;
+      }
       if (question.length > MAX_QUESTION) {
         push({ id: nextMsgId(), role: "error", text: `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` });
         return;

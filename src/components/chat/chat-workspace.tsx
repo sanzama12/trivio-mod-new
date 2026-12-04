@@ -62,12 +62,14 @@ export function ChatWorkspace({
     session.selectHistory(match);
   }, [initialConversationId, session.history, session.selectHistory]);
 
+  const setSessionInput = session.setInput;
+  const sessionInputRef = session.inputRef;
   useEffect(() => {
     if (!initialPrompt) return;
-    session.setInput(initialPrompt.slice(0, MAX_QUESTION));
+    setSessionInput(initialPrompt.slice(0, MAX_QUESTION));
     onConsumeInitialPrompt?.();
-    window.setTimeout(() => session.inputRef.current?.focus(), 40);
-  }, [initialPrompt, onConsumeInitialPrompt, session]);
+    window.setTimeout(() => sessionInputRef.current?.focus(), 40);
+  }, [initialPrompt, onConsumeInitialPrompt, setSessionInput, sessionInputRef]);
 
   useEffect(() => {
     if (active) {
@@ -116,7 +118,7 @@ export function ChatWorkspace({
   const canSend =
     !session.busy &&
     !session.preparingImage &&
-    (session.input.trim().length >= 2 || Boolean(session.pendingImage)) &&
+    (session.input.trim().length >= 1 || Boolean(session.pendingImage)) &&
     !isLimitReached;
 
   return (
@@ -520,9 +522,13 @@ export function ChatWorkspace({
                 <span className="truncate">
                   {session.quotaLoading
                     ? "Đang đồng bộ lượt hỏi…"
-                    : session.quota
-                      ? `Còn ${session.quota.text.remaining}/5 câu hôm nay · ${session.quota.image.remaining}/3 ảnh`
-                      : "Trợ lý TriOVO & Tri thức mở rộng"}
+                    : isLimitReached
+                      ? "Đã hết lượt hỏi hôm nay (cấp lại lúc 00:00)"
+                      : session.quota
+                        ? session.quota.text.limit >= 999
+                          ? "Chế độ Quản trị · Không giới hạn lượt hỏi"
+                          : `Còn ${session.quota.text.remaining}/${session.quota.text.limit} câu hôm nay · ${session.quota.image.remaining}/${session.quota.image.limit} ảnh`
+                        : "Trợ lý AI thông minh TriOVO"}
                 </span>
                 <span className="font-mono">
                   {session.preparingImage

@@ -6,6 +6,7 @@ import { cleanChatAnswer, cleanChatText, safeChatHref } from '../../src/domain/c
 import { findExternalEvidence } from '../../src/services/external-evidence.service';
 import { findMarkdownAnswer, parseMarkdownFaq } from '../../src/services/chatbot-markdown';
 import { answerDeepDomainWithWusRouter, answerWithWusRouter, getWusRouterApiKey, getWusRouterBaseUrl, getWusRouterModel, sendWusRouterChat } from '../../src/services/wusrouter-llm';
+import { classifyAdmissionTier, computePriorityBonus2026, extractStudentQuerySignals } from '../../src/services/chat-smart-engine';
 import { repositories } from '../repositories';
 
 test('chatbot analytics log masks contact details', () => {
@@ -681,6 +682,155 @@ test('WusRouter env sanitization, URL/think cleanup, and FPT Polytechnic Tier-2 
     if (prevModel === undefined) delete process.env.WUSROUTER_MODEL;
     else process.env.WUSROUTER_MODEL = prevModel;
 
+    repositories.majors.findAll = original.majors;
+    repositories.schools.findAll = original.schools;
+    repositories.programs.findAll = original.programs;
+    repositories.programYears.listByPrograms = original.programYears;
+    repositories.chatAliases.list = original.aliases;
+    repositories.chatLogs.add = original.logAdd;
+    repositories.chatbotKb.getCachedAiAnswer = original.getCached;
+    repositories.chatbotKb.saveCachedAiAnswer = original.saveCached;
+    repositories.chatbotKb.buildGroundedContextForAi = original.buildGrounded;
+    repositories.chatbotKb.listDomainRules = original.listRules;
+  }
+});
+
+test('Smart Algorithmic RAG computes MOET >=22.5 priority decay, stratifies tiers, and injects MCDA facts into AI', async () => {
+  const calc = computePriorityBonus2026(25.5, 'KV1', null);
+  assert.equal(calc.appliedBonus, 0.45);
+  assert.equal(calc.effectiveScore, 25.95);
+
+  assert.equal(classifyAdmissionTier(25.95, 24.8).tier, 'an-toan');
+  assert.equal(classifyAdmissionTier(25.95, 26.2).tier, 'vua-suc');
+  assert.equal(classifyAdmissionTier(25.95, 27.5).tier, 'thu-suc');
+
+  const sig = extractStudentQuerySignals(
+    'Em được 25,5 điểm khối A00 ở KV1 muốn học CNTT tại TPHCM dưới 35 triệu thì trường nào vừa sức?',
+    'em duoc 25 5 diem khoi a00 o kv1 muon hoc cntt tai tp hcm duoi 35 trieu thi truong nao vua suc',
+  );
+  assert.equal(sig.rawScore, 25.5);
+  assert.equal(sig.areaCode, 'KV1');
+  assert.equal(sig.effectiveScore, 25.95);
+  assert.equal(sig.budgetMaxMillion, 35);
+  assert.deepEqual(sig.combos, ['A00']);
+  assert.equal(sig.region, 'nam');
+
+  const prevKey = process.env.WUSROUTER_API_KEY;
+  const prevFetch = globalThis.fetch;
+  const original = {
+    majors: repositories.majors.findAll,
+    schools: repositories.schools.findAll,
+    programs: repositories.programs.findAll,
+    programYears: repositories.programYears.listByPrograms,
+    aliases: repositories.chatAliases.list,
+    logAdd: repositories.chatLogs.add,
+    getCached: repositories.chatbotKb.getCachedAiAnswer,
+    saveCached: repositories.chatbotKb.saveCachedAiAnswer,
+    buildGrounded: repositories.chatbotKb.buildGroundedContextForAi,
+    listRules: repositories.chatbotKb.listDomainRules,
+  };
+
+  try {
+    process.env.WUSROUTER_API_KEY = 'test-smart-key';
+    repositories.majors.findAll = async () => [
+      {
+        id: 'cong-nghe-thong-tin',
+        slug: 'cong-nghe-thong-tin',
+        code: '7480201',
+        name: 'Công nghệ thông tin',
+        groupId: 'may-tinh',
+        riasec: ['I', 'R', 'C'],
+        summary: 'Đào tạo phần mềm và hệ thống số.',
+        description: '',
+      },
+    ];
+    repositories.schools.findAll = async () => [
+      {
+        id: 'sch-uit',
+        slug: 'dai-hoc-cntt-dhqg-hcm',
+        code: 'QSC',
+        name: 'Trường Đại học Công nghệ Thông tin – ĐHQG-HCM',
+        shortName: 'ĐH CNTT (UIT)',
+        type: 'cong-lap',
+        region: 'nam',
+        city: 'TP.HCM',
+        campuses: ['TP.HCM'],
+        founded: 2006,
+        students: 9000,
+        website: 'https://uit.edu.vn',
+        logoUrl: null,
+        description: '',
+        highlight: 'Đào tạo CNTT trọng điểm phía Nam',
+        scholarships: '',
+      },
+    ];
+    repositories.programs.findAll = async () => [
+      {
+        id: 'prg-cntt-uit',
+        slug: 'cntt-uit',
+        name: 'Công nghệ thông tin',
+        schoolId: 'sch-uit',
+        majorId: 'cong-nghe-thong-tin',
+        admissionCode: '7480201',
+        trainingType: 'Chính quy',
+        campus: 'TP.HCM',
+        tuitionMin: 30,
+        tuitionMax: 32,
+        durationYears: 4,
+        quota: 250,
+        competition: 'Cao',
+        combos: ['A00', 'A01'],
+        methods: [],
+        overview: '',
+        updatedAt: '2026-03',
+        cutoffs: [{ year: 2025, score: 26.1 }],
+        altCutoffs: [],
+        source: 'Đề án tuyển sinh',
+      },
+    ];
+    repositories.programYears.listByPrograms = async () => [];
+    repositories.chatAliases.list = async () => [];
+    repositories.chatLogs.add = async () => {};
+    repositories.chatbotKb.getCachedAiAnswer = async () => null;
+    repositories.chatbotKb.saveCachedAiAnswer = async () => {};
+    repositories.chatbotKb.buildGroundedContextForAi = async () => ({ factsText: '', sources: [] });
+    repositories.chatbotKb.listDomainRules = async () => [];
+
+    let capturedSystem = '';
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes('chat/completions')) {
+        const body = JSON.parse(String(init?.body)) as { messages: Array<{ role: string; content: string }> };
+        capturedSystem = body.messages[0]?.content ?? '';
+        return Response.json({
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: {
+                content:
+                  'Với tổng điểm xét tuyển **25,95 điểm** (gồm 25,5 điểm gốc + 0,45 điểm ưu tiên KV1), ngành Công nghệ thông tin tại **ĐH CNTT (UIT)** (điểm chuẩn 2025: 26,1 điểm, học phí 30–32 triệu/năm) nằm trong nhóm **Vừa sức** để bạn đặt nguyện vọng mục tiêu.',
+              },
+            },
+          ],
+        });
+      }
+      return Response.json({});
+    }) as typeof fetch;
+
+    const res = await chatbotService.ask(
+      'Em được 25,5 điểm khối A00 ở KV1 muốn học CNTT tại TPHCM dưới 35 triệu thì trường nào vừa sức?',
+    );
+    assert.equal(res.ok, true);
+    if (res.ok) {
+      assert.equal(res.answer.intent, 'ai-deep-advisor');
+      assert.match(capturedSystem, /25,95/);
+      assert.match(capturedSystem, /VỪA SỨC/);
+      assert.equal(res.answer.items.length, 1);
+      assert.match(res.answer.items[0].meta ?? '', /Vừa sức/);
+    }
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevKey === undefined) delete process.env.WUSROUTER_API_KEY;
+    else process.env.WUSROUTER_API_KEY = prevKey;
     repositories.majors.findAll = original.majors;
     repositories.schools.findAll = original.schools;
     repositories.programs.findAll = original.programs;

@@ -1,6 +1,6 @@
 export type ChatQuotaKind = "text" | "image";
 
-export const CHAT_QUOTA_LIMITS: Record<ChatQuotaKind, number> = { text: 5, image: 3 };
+export const CHAT_QUOTA_LIMITS: Record<ChatQuotaKind, number> = { text: 100, image: 20 };
 export const CHAT_IMAGE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface ChatQuotaRecord {

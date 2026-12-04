@@ -77,7 +77,7 @@ export function ChatWidget() {
           aria-label="Trợ lý TriOVO GPT"
           onKeyDown={(e) => e.key === "Escape" && close()}
           className={cn(
-            "fixed inset-x-0 z-40 overflow-hidden rounded-t-2xl border border-white/15 bg-slate-950 shadow-[0_24px_70px_rgba(2,6,23,0.65)] sm:inset-x-auto sm:right-4 sm:w-[min(440px,calc(100vw-2rem))] sm:rounded-2xl md:right-6",
+            "fixed inset-x-0 z-[95] overflow-hidden rounded-t-2xl border border-white/15 bg-slate-950 shadow-[0_24px_70px_rgba(2,6,23,0.65)] sm:inset-x-auto sm:right-4 sm:w-[min(440px,calc(100vw-2rem))] sm:rounded-2xl md:right-6",
             compareVisible
               ? "bottom-24 h-[min(640px,calc(100dvh-7rem))]"
               : "bottom-0 h-[min(640px,calc(100dvh-1rem))] sm:bottom-4 sm:h-[min(640px,calc(100dvh-2rem))] md:bottom-6",

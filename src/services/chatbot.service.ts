@@ -1,3 +1,4 @@
+
 /**
  * SERVICE LAYER — Trợ lý hỏi đáp ngành học (chatbot) có kiểm soát.
  *
@@ -29,6 +30,7 @@ import type { ChatImageInput } from "../domain/chat-image";
 import { requiresPrimaryEvidence, isPrimaryDocumentUrl } from "./chatbot-evidence";
 import { OFFICIAL_POLICY_2026 } from "./admission-policy.service";
 import { detectPromptInjectionOrLeak, normalizeNaturalViChat, sanitizeConversationTurns } from "./chat-master-rules";
+import { extractStudentQuerySignals, runSmartCatalogRetrieval } from "./chat-smart-engine";
 
 export { MAX_QUESTION } from "../domain/chat";
 export type { ChatAnswer, ChatItem, ChatKind, ChatSource } from "../domain/chat";
@@ -523,12 +525,12 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
           : Object.entries(data.profile?.scores ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
       const recommendations = aiAllowed
         ? await majorRecommendationService.recommend({
-            groupIds: preferences?.groupIds.length ? preferences.groupIds : (data.profile?.groupIds ?? []),
-            interestMajorIds: preferences?.interestMajorIds.length ? preferences.interestMajorIds : (data.profile?.interestMajorIds ?? []),
-            strongSubjectIds,
-            interestIds: preferences?.interestIds ?? [],
-            behaviorProgramIds: preferences?.useSavedBehavior ? Array.from(new Set([...data.saved, ...data.wishlist.map((item) => item.id)])) : [],
-          }, 5)
+          groupIds: preferences?.groupIds.length ? preferences.groupIds : (data.profile?.groupIds ?? []),
+          interestMajorIds: preferences?.interestMajorIds.length ? preferences.interestMajorIds : (data.profile?.interestMajorIds ?? []),
+          strongSubjectIds,
+          interestIds: preferences?.interestIds ?? [],
+          behaviorProgramIds: preferences?.useSavedBehavior ? Array.from(new Set([...data.saved, ...data.wishlist.map((item) => item.id)])) : [],
+        }, 5)
         : [];
       if (recommendations.length) {
         return base("recommend", "answer", "Dựa trên lĩnh vực, ngành quan tâm và các môn có điểm cao trong hồ sơ của bạn, Trovio gợi ý các ngành sau:", {
@@ -901,9 +903,9 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     const relatedPrograms =
       exactPrograms.length === 0
         ? schoolPrograms.filter((p) => {
-            const pm = k.majors.find((m) => m.id === p.majorId);
-            return pm && pm.groupId === major.groupId;
-          })
+          const pm = k.majors.find((m) => m.id === p.majorId);
+          return pm && pm.groupId === major.groupId;
+        })
         : [];
     const career = await repositories.majorCareers.get(major.id).catch(() => null);
     const typeLabel = SCHOOL_TYPE_LABELS[school.type] ?? "Trường đại học";
@@ -1114,7 +1116,7 @@ export const chatbotService = {
     image?: ChatImageInput,
   ): Promise<{ ok: true; answer: ChatAnswer; logId: string; conversationId: string | null } | { ok: false; message: string; status?: number }> {
     const q = typeof question === "string" ? cleanChatText(question).replace(/\s+/g, " ") : "";
-    if (q.length < 2) return { ok: false, message: "Bạn hãy nhập câu hỏi nhé." };
+    if (q.length < 1) return { ok: false, message: "Bạn hãy nhập câu hỏi nhé." };
     if (q.length > MAX_QUESTION) return { ok: false, message: `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` };
     const expandedQ = normalizeNaturalViChat(q);
     const normExpanded = norm(expandedQ);
@@ -1164,118 +1166,221 @@ export const chatbotService = {
       }
     }
 
-    // Định tuyến Hybrid 3 tầng:
-    // - Tầng 1 (Hệ thống & Kho `trovio_chatbot`): các câu trực tiếp về trường, ngành, điểm chuẩn, học phí, tổ hợp đã được xử lý ở trên.
-    // - Tầng 2 (Cố vấn AI Chuyên Sâu ngoài): giải đáp các câu nâng cao, phân tích sâu nhưng neo chặt vào dữ liệu thật của hệ thống và giữ đúng chuyên môn giáo dục – hướng nghiệp của web.
-    if (!image && answer.kind === "unknown") {
-      const blockAiForUnverifiedFact = isStrictUnverifiedFactQuery(expandedQ) || answer.intent !== "unknown";
-      const normalizedQ = normExpanded.trim();
-      const reliesOnUnboundHistory =
-        clientTurns.length > 0 &&
-        !answer.context.majorId &&
-        !answer.context.schoolId &&
-        /\b(nay|do|kia|tren|vua roi|con|the con|tiep theo)\b/.test(normalizedQ);
+    // Định tuyến Hybrid Thông Minh 3 tầng (Smart Algorithmic RAG + WusRouter AI):
+    // - Tầng 1: Tra cứu cực nhanh (<50ms) cho câu hỏi đơn mục tiêu rõ ràng (điểm chuẩn 1 ngành/trường, chào hỏi, quy chế cố định).
+    // - Tầng 2 (Smart Algorithmic RAG + AI): Khi câu hỏi có điểm thi (tính giảm dần ưu tiên >=22.5 & phân tầng An toàn/Vừa sức/Thử sức),
+    //   lọc vùng miền/tổ hợp/trần học phí, so sánh đa chiều, tư vấn sâu hoặc câu mở ngoài danh mục.
+    if (!image && answer.kind !== "refusal") {
+      const smartSignals = extractStudentQuerySignals(expandedQ, normExpanded);
+      const wordCount = normExpanded.trim().split(/\s+/).filter(Boolean).length;
+      const shouldUpgradeAnsweredIntent =
+        isWusRouterConfigured() &&
+        !isStrictUnverifiedFactQuery(expandedQ) &&
+        (smartSignals.rawScore !== null ||
+          smartSignals.budgetMaxMillion !== null ||
+          smartSignals.isMultiIntent ||
+          ((smartSignals.region !== null || smartSignals.combos.length > 0) &&
+            ["schools-for-major", "recommend", "cutoff", "tuition", "clarify"].includes(answer.intent)) ||
+          ((smartSignals.isComparison || smartSignals.isCounseling) &&
+            ["compare", "evaluate", "recommend", "fit", "chatbot-kb"].includes(answer.intent) &&
+            wordCount >= 6));
 
-      if (!blockAiForUnverifiedFact && !reliesOnUnboundHistory) {
-        const cached = await repositories.chatbotKb
-          .getCachedAiAnswer(normalizedQ, answer.context.majorId, answer.context.schoolId)
-          .catch(() => null);
-        if (cached) {
-          answer = {
-            ...answer,
-            kind: "answer",
-            intent: "ai-deep-advisor",
-            text: cached.answerText,
-            note: "Phân tích chuyên sâu từ Trợ lý AI Trovio (đối chiếu trên nền dữ liệu tuyển sinh của hệ thống).",
-            sources: cached.sources,
-            suggestions: defaultSuggestions(),
-            polished: true,
-          };
+      const shouldRunTier2 =
+        (answer.kind === "unknown" && !isStrictUnverifiedFactQuery(expandedQ) && answer.intent === "unknown") ||
+        shouldUpgradeAnsweredIntent;
+
+      if (shouldRunTier2) {
+        const tierOneBackup = answer.kind === "answer" ? answer : null;
+        const normalizedQ = normExpanded.trim();
+        const reliesOnUnboundHistory =
+          clientTurns.length > 0 &&
+          !answer.context.majorId &&
+          !answer.context.schoolId &&
+          /\b(nay|do|kia|tren|vua roi|con|the con|tiep theo)\b/.test(normalizedQ);
+
+        let usedCache = false;
+        if (!reliesOnUnboundHistory && smartSignals.rawScore === null) {
+          const cached = await repositories.chatbotKb
+            .getCachedAiAnswer(normalizedQ, answer.context.majorId, answer.context.schoolId)
+            .catch(() => null);
+          if (cached) {
+            usedCache = true;
+            answer = {
+              ...answer,
+              kind: "answer",
+              intent: "ai-deep-advisor",
+              text: cached.answerText,
+              note: "Phân tích chuyên sâu từ Trợ lý AI Trovio (đối chiếu trên nền dữ liệu tuyển sinh của hệ thống).",
+              sources: cached.sources.length > 0 ? cached.sources : answer.sources,
+              suggestions: answer.suggestions.length > 0 ? answer.suggestions : defaultSuggestions(),
+              polished: true,
+            };
+          }
         }
-      }
 
-      if (!blockAiForUnverifiedFact && answer.kind === "unknown") {
-        const k = await knowledge().catch(() => null);
-        const mentionedMajors = new Set<string>(answer.context.majorId ? [answer.context.majorId] : []);
-        const mentionedSchools = new Set<string>(answer.context.schoolId ? [answer.context.schoolId] : []);
-        if (k) {
-          for (const id of findAllEntities(normExpanded, k.majorIndex, q).slice(0, 3)) mentionedMajors.add(id);
-          for (const id of findAllEntities(normExpanded, k.schoolIndex, q).slice(0, 3)) mentionedSchools.add(id);
-        }
-
-        const [grounded, rules, externalEvidence] = await Promise.all([
-          repositories.chatbotKb
-            .buildGroundedContextForAi({
-              question: expandedQ,
-              majorIds: [...mentionedMajors],
-              schoolIds: [...mentionedSchools],
-            })
-            .catch(() => ({ factsText: "", sources: [] as ChatSource[] })),
-          repositories.chatbotKb.listDomainRules().catch(() => []),
-          !isWebsiteQuestion(expandedQ, ctx) ||
-          (mentionedMajors.size === 0 && mentionedSchools.size === 0) ||
-          needsCurrentSource(expandedQ)
-            ? Promise.race([
-                findExternalEvidence(expandedQ).catch(() => null),
-                new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_500).unref?.()),
-              ])
-            : Promise.resolve(null),
-        ]);
-
-        if (isWusRouterConfigured()) {
-          let recentHistory = clientTurns;
-          if (history?.userId && history?.conversationId) {
-            try {
-              const conv = await repositories.chatHistory.findById(history.conversationId, history.userId);
-              if (conv?.messages?.length) {
-                recentHistory = sanitizeConversationTurns(
-                  conv.messages.slice(-6).map((m) => ({
-                    role: m.role,
-                    text: m.role === "user" ? (m.text ?? "") : (m.answer?.text ?? ""),
-                  })),
-                );
-              }
-            } catch {
-              // bỏ qua lỗi đọc lịch sử, dùng clientTurns đã làm sạch nếu có
-            }
+        if (!usedCache) {
+          const k = await knowledge().catch(() => null);
+          const mentionedMajors = new Set<string>(answer.context.majorId ? [answer.context.majorId] : []);
+          const mentionedSchools = new Set<string>(answer.context.schoolId ? [answer.context.schoolId] : []);
+          if (k) {
+            for (const id of findAllEntities(normExpanded, k.majorIndex, q).slice(0, 3)) mentionedMajors.add(id);
+            for (const id of findAllEntities(normExpanded, k.schoolIndex, q).slice(0, 3)) mentionedSchools.add(id);
           }
 
-          const customDomainRules = rules
-            .filter((r) => !/^R(0[1-9]|10)_/.test(r.ruleCode))
-            .map((r) => r.systemInstruction);
+          const smartRetrieval = k
+            ? runSmartCatalogRetrieval({
+                rawQuestion: expandedQ,
+                normQuestion: normExpanded,
+                catalog: k,
+                majorIds: [...mentionedMajors],
+                schoolIds: [...mentionedSchools],
+              })
+            : { signals: smartSignals, factsText: "", items: [] as ChatItem[], sources: [] as ChatSource[] };
 
-          const aiText = await withAiBudget(() =>
-            answerDeepDomainWithWusRouter({
-              question: expandedQ,
-              systemFacts: grounded.factsText || undefined,
-              externalEvidence: externalEvidence?.text,
-              domainRules: customDomainRules.length > 0 ? customDomainRules : undefined,
-              history: recentHistory,
-            }),
-            48_000,
-          );
+          const [grounded, rules, externalEvidence] = await Promise.all([
+            repositories.chatbotKb
+              .buildGroundedContextForAi({
+                question: expandedQ,
+                majorIds: [...mentionedMajors],
+                schoolIds: [...mentionedSchools],
+              })
+              .catch(() => ({ factsText: "", sources: [] as ChatSource[] })),
+            repositories.chatbotKb.listDomainRules().catch(() => []),
+            (!isWebsiteQuestion(expandedQ, ctx) ||
+              (mentionedMajors.size === 0 && mentionedSchools.size === 0 && !smartRetrieval.factsText) ||
+              needsCurrentSource(expandedQ)) &&
+            smartSignals.rawScore === null
+              ? Promise.race([
+                  findExternalEvidence(expandedQ).catch(() => null),
+                  new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_500).unref?.()),
+                ])
+              : Promise.resolve(null),
+          ]);
 
-          const buildGroundedFallbackText = (facts: string) =>
-            facts
-              .split("\n")
-              .map((line) => line.replace(/\s*\|\s*Dữ liệu hệ thống:\s*\{[\s\S]*$/, "").trim())
-              .filter(Boolean)
-              .slice(0, 4)
-              .join("\n");
+          const mergedFactsText = [smartRetrieval.factsText, grounded.factsText].filter(Boolean).join("\n\n");
 
-          if (!aiText && !externalEvidence) {
-            const cleanFacts = grounded.factsText ? buildGroundedFallbackText(grounded.factsText) : "";
-            if (cleanFacts) {
+          if (isWusRouterConfigured()) {
+            let recentHistory = clientTurns;
+            if (history?.userId && history?.conversationId) {
+              try {
+                const conv = await repositories.chatHistory.findById(history.conversationId, history.userId);
+                if (conv?.messages?.length) {
+                  recentHistory = sanitizeConversationTurns(
+                    conv.messages.slice(-6).map((m) => ({
+                      role: m.role,
+                      text: m.role === "user" ? (m.text ?? "") : (m.answer?.text ?? ""),
+                    })),
+                  );
+                }
+              } catch {
+                // bỏ qua lỗi đọc lịch sử, dùng clientTurns đã làm sạch nếu có
+              }
+            }
+
+            const customDomainRules = rules
+              .filter((r) => !/^R(0[1-9]|10)_/.test(r.ruleCode))
+              .map((r) => r.systemInstruction);
+
+            const aiText = await withAiBudget(() =>
+              answerDeepDomainWithWusRouter({
+                question: expandedQ,
+                systemFacts: mergedFactsText || undefined,
+                externalEvidence: externalEvidence?.text,
+                domainRules: customDomainRules.length > 0 ? customDomainRules : undefined,
+                history: recentHistory,
+              }),
+              48_000,
+            );
+
+            const buildGroundedFallbackText = (facts: string) =>
+              facts
+                .split("\n")
+                .map((line) => line.replace(/\s*\|\s*Dữ liệu hệ thống:\s*\{[\s\S]*$/, "").trim())
+                .filter(Boolean)
+                .slice(0, 5)
+                .join("\n");
+
+            if (aiText && isUsableGeneralAnswer(aiText)) {
+              const seenHrefs = new Set<string>();
+              const combinedSources = [
+                ...smartRetrieval.sources,
+                ...grounded.sources,
+                ...(tierOneBackup?.sources ?? []),
+                ...(externalEvidence?.sources ?? []),
+              ]
+                .filter((s) => {
+                  if (!s.href || seenHrefs.has(s.href)) return false;
+                  seenHrefs.add(s.href);
+                  return true;
+                })
+                .slice(0, 4);
+
+              const combinedItems =
+                smartRetrieval.items.length > 0
+                  ? smartRetrieval.items
+                  : (tierOneBackup?.items ?? []);
+
+              const isUncertainRefusal = /chưa có dữ liệu xác thực|chưa có thông tin xác thực/i.test(aiText);
+              if (!reliesOnUnboundHistory && !isUncertainRefusal && smartSignals.rawScore === null) {
+                void repositories.chatbotKb.saveCachedAiAnswer({
+                  normalizedQuestion: normalizedQ,
+                  majorId: answer.context.majorId,
+                  schoolId: answer.context.schoolId,
+                  answerText: aiText.trim(),
+                  sources: combinedSources,
+                });
+              }
+
               answer = {
                 ...answer,
                 kind: "answer",
-                intent: "system-grounded-fallback",
-                text: `Tổng hợp nhanh từ dữ liệu đã xác thực trên Trovio:\n${cleanFacts}`,
-                note: "Tầng phân tích AI mở rộng đang tạm bận nên hệ thống trả lời trực tiếp từ dữ liệu trường/ngành Trovio; hãy đối chiếu đề án tuyển sinh chính thức của trường.",
-                sources: grounded.sources.length > 0 ? grounded.sources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
-                suggestions: defaultSuggestions(),
+                intent: "ai-deep-advisor",
+                text: aiText.trim(),
+                items: combinedItems,
+                note:
+                  mergedFactsText
+                    ? "Phân tích thông minh từ Trợ lý AI Trovio dựa trên thuật toán đối chiếu dữ liệu tuyển sinh hệ thống; hãy kiểm tra đề án chính thức của trường khi chốt nguyện vọng."
+                    : needsCurrentSource(expandedQ)
+                      ? "Thông tin tham khảo từ Trợ lý AI Trovio; với nhân sự hoặc thông báo theo nhiệm kỳ hiện hành, bạn nên đối chiếu cổng thông tin chính thức của trường."
+                      : "Tư vấn mở rộng từ Trợ lý AI Trovio theo chuẩn chuyên môn định hướng đại học, cao đẳng & nghề nghiệp.",
+                sources: combinedSources.length > 0 ? combinedSources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
+                suggestions: answer.suggestions.length > 0 ? answer.suggestions : defaultSuggestions(),
+                polished: true,
+              };
+            } else if (tierOneBackup) {
+              answer = tierOneBackup;
+            } else if (externalEvidence) {
+              const lead = externalEvidence.text.split(/\n\[2\]/)[0].replace(/^\[1\] [^:]+: /, "").split("\n")[0].trim();
+              const excerpt = lead.length > 600 ? `${lead.slice(0, 600).replace(/\s+\S*$/, "")}…` : lead;
+              answer = {
+                ...answer,
+                kind: "answer",
+                intent: "external-evidence",
+                text: `Theo ${externalEvidence.sources[0].label}: ${excerpt}`,
+                note: "Thông tin tham khảo bổ sung; kiểm tra tài liệu gốc trước khi sử dụng.",
+                sources: externalEvidence.sources,
                 polished: false,
               };
+            } else if (mergedFactsText) {
+              const cleanFacts = buildGroundedFallbackText(mergedFactsText);
+              if (cleanFacts) {
+                answer = {
+                  ...answer,
+                  kind: "answer",
+                  intent: "system-grounded-fallback",
+                  text: `Tổng hợp nhanh từ dữ liệu đã xác thực trên Trovio:\n${cleanFacts}`,
+                  items: smartRetrieval.items,
+                  note: "Hệ thống trả lời trực tiếp từ dữ liệu trường/ngành Trovio; hãy đối chiếu đề án tuyển sinh chính thức của trường.",
+                  sources:
+                    smartRetrieval.sources.length > 0
+                      ? smartRetrieval.sources
+                      : grounded.sources.length > 0
+                        ? grounded.sources
+                        : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
+                  suggestions: defaultSuggestions(),
+                  polished: false,
+                };
+              }
             } else {
               return {
                 ok: false,
@@ -1283,36 +1388,7 @@ export const chatbotService = {
                 message: "AI chưa trả được câu trả lời đạt kiểm tra. Bạn thử lại hoặc bổ sung câu hỏi; hệ thống không dùng câu trả lời đoán để thay thế.",
               };
             }
-          }
-
-          if (aiText && isUsableGeneralAnswer(aiText)) {
-            const combinedSources = [...grounded.sources, ...(externalEvidence?.sources ?? [])].slice(0, 4);
-            const isUncertainRefusal = /chưa có dữ liệu xác thực|chưa có thông tin xác thực/i.test(aiText);
-            if (!reliesOnUnboundHistory && !isUncertainRefusal) {
-              void repositories.chatbotKb.saveCachedAiAnswer({
-                normalizedQuestion: normalizedQ,
-                majorId: answer.context.majorId,
-                schoolId: answer.context.schoolId,
-                answerText: aiText.trim(),
-                sources: combinedSources,
-              });
-            }
-            answer = {
-              ...answer,
-              kind: "answer",
-              intent: "ai-deep-advisor",
-              text: aiText.trim(),
-              note:
-                grounded.factsText
-                  ? "Phân tích chuyên sâu từ Trợ lý AI Trovio dựa trên dữ liệu trường/ngành hệ thống; hãy đối chiếu đề án chính thức của trường khi chốt nguyện vọng."
-                  : needsCurrentSource(expandedQ)
-                    ? "Thông tin tham khảo từ Trợ lý AI Trovio; với nhân sự hoặc thông báo theo nhiệm kỳ hiện hành, bạn nên đối chiếu cổng thông tin chính thức của trường."
-                    : "Tư vấn mở rộng từ Trợ lý AI Trovio theo chuẩn chuyên môn định hướng đại học, cao đẳng & nghề nghiệp.",
-              sources: combinedSources.length > 0 ? combinedSources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
-              suggestions: defaultSuggestions(),
-              polished: true,
-            };
-          } else if (externalEvidence) {
+          } else if (externalEvidence && answer.kind === "unknown") {
             const lead = externalEvidence.text.split(/\n\[2\]/)[0].replace(/^\[1\] [^:]+: /, "").split("\n")[0].trim();
             const excerpt = lead.length > 600 ? `${lead.slice(0, 600).replace(/\s+\S*$/, "")}…` : lead;
             answer = {
@@ -1324,33 +1400,7 @@ export const chatbotService = {
               sources: externalEvidence.sources,
               polished: false,
             };
-          } else if (answer.kind === "unknown" && grounded.factsText) {
-            const cleanFacts = buildGroundedFallbackText(grounded.factsText);
-            if (cleanFacts) {
-              answer = {
-                ...answer,
-                kind: "answer",
-                intent: "system-grounded-fallback",
-                text: `Tổng hợp nhanh từ dữ liệu đã xác thực trên Trovio:\n${cleanFacts}`,
-                note: "Hệ thống trả lời trực tiếp từ dữ liệu trường/ngành Trovio; hãy đối chiếu đề án tuyển sinh chính thức của trường.",
-                sources: grounded.sources.length > 0 ? grounded.sources : [{ label: "Tra cứu ngành & trường trên Trovio", href: "/chuong-trinh" }],
-                suggestions: defaultSuggestions(),
-                polished: false,
-              };
-            }
           }
-        } else if (externalEvidence) {
-          const lead = externalEvidence.text.split(/\n\[2\]/)[0].replace(/^\[1\] [^:]+: /, "").split("\n")[0].trim();
-          const excerpt = lead.length > 600 ? `${lead.slice(0, 600).replace(/\s+\S*$/, "")}…` : lead;
-          answer = {
-            ...answer,
-            kind: "answer",
-            intent: "external-evidence",
-            text: `Theo ${externalEvidence.sources[0].label}: ${excerpt}`,
-            note: "Thông tin tham khảo bổ sung; kiểm tra tài liệu gốc trước khi sử dụng.",
-            sources: externalEvidence.sources,
-            polished: false,
-          };
         }
       }
     }

@@ -9,6 +9,7 @@ import { clientIp, jsonBody, tooMany } from "../lib/http";
 import { rateLimit } from "../lib/rate-limit";
 import { getCurrentUser, requireUser } from "../lib/auth";
 import { attachChatGuestCookie, chatQuotaIdentity } from "../lib/chat-guest";
+import { CHAT_QUOTA_LIMITS } from "../domain/chat-quota";
 import { chatQuotaService } from "../services/chat-quota.service";
 import { MAX_QUESTION } from "../domain/chat";
 import { isChatImageMime, matchesChatImageSignature, MAX_CHAT_IMAGE_BYTES, type ChatImageInput } from "../domain/chat-image";
@@ -108,7 +109,7 @@ export class ChatbotController {
         ? String((body as { question?: unknown }).question)
         : "";
     const question = rawQuestion.trim();
-    if (question.length < 2 || question.length > MAX_QUESTION) {
+    if (question.length < 1 || question.length > MAX_QUESTION) {
       return NextResponse.json({ ok: false, message: question.length > MAX_QUESTION ? `Câu hỏi tối đa ${MAX_QUESTION} ký tự.` : "Bạn hãy nhập câu hỏi nhé." }, { status: 400 });
     }
     const kind = withImage ? "image" : "text";
@@ -117,13 +118,18 @@ export class ChatbotController {
     try {
       const user = await getCurrentUser();
       identity = await chatQuotaIdentity(user?.id);
-      reservation = await chatQuotaService.take(identity.subject, kind);
-      if (!reservation) {
-        const quota = await chatQuotaService.status(identity.subject);
-        const resetsAt = quota[kind].resetsAt;
-        const retryAfter = resetsAt ? Math.max(1, Math.ceil((Date.parse(resetsAt) - Date.now()) / 1000)) : 60;
-        const message = kind === "image" ? "Bạn đã dùng hết 3 lượt hỏi bằng ảnh. Lượt ảnh sẽ được cấp lại sau 7 ngày." : "Bạn đã dùng hết 5 câu hỏi hôm nay. Lượt chat sẽ được cấp lại lúc 00:00.";
-        return attachChatGuestCookie(NextResponse.json({ ok: false, message, quota }, { status: 429, headers: { "Retry-After": String(retryAfter) } }), identity.guestToken);
+      if (!user?.admin) {
+        reservation = await chatQuotaService.take(identity.subject, kind);
+        if (!reservation) {
+          const quota = await chatQuotaService.status(identity.subject);
+          const resetsAt = quota[kind].resetsAt;
+          const retryAfter = resetsAt ? Math.max(1, Math.ceil((Date.parse(resetsAt) - Date.now()) / 1000)) : 60;
+          const message =
+            kind === "image"
+              ? `Bạn đã dùng hết ${CHAT_QUOTA_LIMITS.image} lượt hỏi bằng ảnh. Lượt ảnh sẽ được cấp lại sau 7 ngày.`
+              : `Bạn đã dùng hết ${CHAT_QUOTA_LIMITS.text} câu hỏi hôm nay. Lượt chat sẽ được cấp lại lúc 00:00.`;
+          return attachChatGuestCookie(NextResponse.json({ ok: false, message, quota }, { status: 429, headers: { "Retry-After": String(retryAfter) } }), identity.guestToken);
+        }
       }
       const result = await chatbotService.ask(
         question,
@@ -139,11 +145,16 @@ export class ChatbotController {
         },
         imageInput,
       );
-      if (!result.ok) {
+      if (reservation && (!result.ok || result.answer.kind === "unknown")) {
         await chatQuotaService.refund(identity.subject, kind, reservation);
         reservation = null;
       }
-      const quota = await chatQuotaService.status(identity.subject);
+      const quota = user?.admin
+        ? {
+            text: { limit: 999, remaining: 999, resetsAt: null },
+            image: { limit: 99, remaining: 99, resetsAt: null },
+          }
+        : await chatQuotaService.status(identity.subject);
       return attachChatGuestCookie(NextResponse.json({ ...result, quota }, { status: result.ok ? 200 : result.status ?? 400 }), identity.guestToken);
     } catch (e) {
       if (identity && reservation) await chatQuotaService.refund(identity.subject, kind, reservation).catch(() => undefined);
@@ -162,7 +173,12 @@ export class ChatbotController {
     try {
       const user = await getCurrentUser();
       const identity = await chatQuotaIdentity(user?.id);
-      const quota = await chatQuotaService.status(identity.subject);
+      const quota = user?.admin
+        ? {
+            text: { limit: 999, remaining: 999, resetsAt: null },
+            image: { limit: 99, remaining: 99, resetsAt: null },
+          }
+        : await chatQuotaService.status(identity.subject);
       return attachChatGuestCookie(NextResponse.json({ ok: true, quota }, { headers: { "Cache-Control": "private, no-store" } }), identity.guestToken);
     } catch {
       return NextResponse.json({ ok: false, message: "Chưa tải được hạn mức chat." }, { status: 503 });
