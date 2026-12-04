@@ -95,9 +95,19 @@ export async function fetchBankHistory(fetchImpl: typeof fetch = fetch): Promise
         console.warn("[bank-history] dichvucheap trả về dữ liệu không phải JSON.");
         return null;
       }
-      // dichvucheap rate-limit (10s cooldown): {"status": 99, "msg": "Vui lòng chờ 10 giây để tiếp tục!"}
-      if (raw && typeof raw === "object" && (raw as Record<string, unknown>).status === 99) {
-        return null;
+      if (raw && typeof raw === "object") {
+        const rec = raw as Record<string, unknown>;
+        // dichvucheap rate-limit (10s cooldown): {"status": 99, "msg": "Vui lòng chờ 10 giây để tiếp tục!"}
+        if (rec.status === 99) {
+          return null;
+        }
+        if (rec.status !== "success") {
+          const safeMsg =
+            typeof rec.msg === "string"
+              ? rec.msg.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 160)
+              : String(rec.status ?? "unknown");
+          console.warn("[bank-history] dichvucheap trả về lỗi:", safeMsg);
+        }
       }
       return parseBankHistory(raw);
     } catch (error) {

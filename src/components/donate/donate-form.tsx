@@ -474,7 +474,7 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
                 <div className={styles.pollingBar} aria-hidden="true"><span /></div>
                 <p className={styles.hint} role="status">
                   {pollingError
-                    ? "Đang chờ đối soát từ ngân hàng (có thể trễ 30s – 1 phút). Hệ thống vẫn đang tự động kiểm tra mỗi 10 giây..."
+                    ? "Cổng đối soát ngân hàng đang tạm gián đoạn hoặc phản hồi chậm. Hệ thống vẫn tự động kiểm tra mỗi 10 giây; nếu đã chuyển khoản, vui lòng lưu lại mã tham chiếu để đối chiếu khi cần."
                     : payment.method === "qr"
                       ? "Đang tự động kiểm tra tài khoản mỗi 10 giây..."
                       : "Trạng thái sẽ tự động cập nhật sau khi thanh toán."}

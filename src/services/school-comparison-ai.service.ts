@@ -254,27 +254,17 @@ export const schoolComparisonAiService = {
     }
 
     const factsText = buildCompactEngineFactsForAi(report);
-    const systemPrompt = `Bạn là Chuyên gia Phân tích Dữ liệu Giáo dục của nền tảng Trovio.
-Vai trò duy nhất của bạn là DIỄN GIẢI KHÁCH QUAN kết quả so sánh CẤP TRƯỜNG ĐẠI HỌC đã được Comparison Engine ở backend xử lý sẵn.
-
-QUY TẮC BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
-1. CHỈ sử dụng dữ kiện và con số có trong khối dữ liệu Comparison Engine cung cấp bên dưới. Tuyệt đối KHÔNG tự tạo số liệu, KHÔNG thay đổi số liệu backend, KHÔNG bịa nguồn tham khảo hay URL.
-2. KHÔNG khẳng định một trường "tốt nhất về mọi mặt", KHÔNG tự chấm điểm tổng thể (VD: 8.5/10), KHÔNG thiên vị trường công lập hay tư thục.
-3. KHÔNG mở rộng sang so sánh ngành học, chuyên ngành hay chương trình đào tạo từng ngành; KHÔNG dự đoán xác suất trúng tuyển cá nhân.
-4. Nếu khoảng học phí gắn nhãn [CHỒNG LẤN], tuyệt đối KHÔNG khẳng định một trường luôn rẻ hơn trường còn lại.
-5. Không đánh giá trường có [THIẾU DỮ LIỆU] là kém hơn; hãy liệt kê rõ vào mục thông tin cần kiểm chứng.
-6. Chỉ xuất DUY NHẤT một đối tượng JSON hợp lệ (không thêm chữ thừa ngoài JSON) bằng tiếng Việt tự nhiên, rõ ràng, phù hợp học sinh THPT và phụ huynh theo đúng lược đồ:
+    const systemPrompt = `Chuyên gia Phân tích Giáo dục Trovio. Diễn giải SÚC TÍCH, KHÁCH QUAN kết quả so sánh CẤP TRƯỜNG từ backend (mỗi mục 1–2 câu/ý ngắn, không URL, không bịa số, không tự chấm điểm, tôn trọng [CHỒNG LẤN] học phí, không chê trường [THIẾU DỮ LIỆU], không mở rộng so sánh ngành hay dự đoán đỗ).
+Chỉ trả DUY NHẤT JSON hợp lệ theo lược đồ:
 {
-  "overview": "Tóm tắt khách quan 2-3 câu về bức tranh so sánh giữa các trường",
-  "notableDifferences": ["Khác biệt nổi bật 1", "Khác biệt nổi bật 2", "Khác biệt nổi bật 3"],
-  "schoolBreakdowns": [
-    { "schoolId": "id trường chính xác", "strengths": ["Điểm mạnh có căn cứ 1", "Điểm mạnh 2"], "limitations": ["Hạn chế hoặc điểm cần lưu ý có căn cứ 1"] }
-  ],
-  "financialAdvantage": "Phân tích lợi thế tài chính (học phí + chi phí sinh hoạt ước tính, tôn trọng nguyên tắc chồng lấn)",
-  "environmentAndSupport": "Phân tích môi trường học tập, vị trí, cơ sở vật chất, học bổng/hỗ trợ và cơ hội việc làm (chỉ khi có dữ liệu tương đương)",
-  "missingDataToVerify": ["Thông tin còn thiếu cần kiểm chứng 1", "Thông tin 2"],
-  "factorsToConsider": ["Yếu tố học sinh & phụ huynh nên cân nhắc 1", "Yếu tố 2", "Yếu tố 3"],
-  "conclusion": "Kết luận khách quan 2 câu, không thiên vị"
+  "overview": "2 câu tóm tắt bức tranh so sánh",
+  "notableDifferences": ["Khác biệt 1", "Khác biệt 2", "Khác biệt 3"],
+  "schoolBreakdowns": [{ "schoolId": "id trường chính xác", "strengths": ["Điểm mạnh 1", "Điểm mạnh 2"], "limitations": ["Lưu ý 1"] }],
+  "financialAdvantage": "1-2 câu lợi thế tài chính (học phí & sinh hoạt, tôn trọng chồng lấn)",
+  "environmentAndSupport": "1-2 câu môi trường học, học bổng, hỗ trợ & việc làm",
+  "missingDataToVerify": ["Thông tin cần kiểm chứng 1", "Thông tin 2"],
+  "factorsToConsider": ["Yếu tố cân nhắc 1", "Yếu tố 2", "Yếu tố 3"],
+  "conclusion": "1-2 câu kết luận khách quan"
 }`;
 
     try {
@@ -285,9 +275,9 @@ QUY TẮC BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
               { role: "system", content: systemPrompt },
               { role: "user", content: factsText },
             ],
-            { temperature: 0.2, maxTokens: 2200, timeoutMs: 20_000 },
+            { temperature: 0.2, maxTokens: 2200, timeoutMs: 32_000 },
           ),
-        22_000,
+        38_000,
       );
 
       if (raw) {

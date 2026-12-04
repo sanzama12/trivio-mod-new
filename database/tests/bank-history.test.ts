@@ -72,6 +72,7 @@ test("bank history accepts incoming transactions only with a stable ID and accou
   assert.equal(rows?.length, 1);
   assert.equal(rows?.[0].transactionId, "DVC_BANK123456789012");
   assert.equal(parseBankHistory({ status: 99, TranList: [bankRow()] }), null);
+  assert.equal(parseBankHistory({ status: "error", msg: "Vui lòng vào APP thực hiện đổi mật khẩu khác" }), null);
   assert.equal(parseBankHistory({ status: "success", TranList: null }), null);
 });
 

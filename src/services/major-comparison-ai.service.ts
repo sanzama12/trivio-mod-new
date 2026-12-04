@@ -251,31 +251,17 @@ export const majorComparisonAiService = {
     }
 
     const factsText = buildCompactMajorFactsForAi(report);
-    const systemPrompt = `Bạn là Cố vấn Hướng nghiệp Đại học khách quan của nền tảng Trovio.
-Vai trò duy nhất của bạn là DIỄN GIẢI NGẮN GỌN, DỄ HIỂU kết quả so sánh CẤP NGÀNH HỌC đã được Major Comparison Engine ở backend xử lý sẵn.
-
-QUY TẮC BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
-1. CHỈ sử dụng dữ liệu trong khối dữ liệu Comparison Engine cung cấp. Tuyệt đối KHÔNG bịa số liệu học phí, KHÔNG bịa mức lương, KHÔNG tạo % tăng trưởng việc làm, KHÔNG bịa nguồn tham khảo hay URL.
-2. KHÔNG khẳng định một ngành "tốt nhất cho tất cả mọi người", KHÔNG tự chấm điểm độ khó hay xếp hạng ngành, KHÔNG sử dụng định kiến giới tính/ngoại hình/hoàn cảnh.
-3. KHÔNG mở rộng sang so sánh trường đại học, KHÔNG xếp hạng trường đào tạo, KHÔNG dự đoán xác suất trúng tuyển cá nhân.
-4. Không đưa ra cam kết thu nhập hay dự báo chắc chắn về tương lai nghề nghiệp; không đánh giá tiêu cực ngành chỉ vì có [THIẾU DỮ LIỆU].
-5. Chỉ xuất DUY NHẤT một đối tượng JSON hợp lệ (không thêm chữ thừa ngoài JSON) bằng tiếng Việt tự nhiên, súc tích, dễ hiểu với học sinh THPT theo đúng lược đồ:
+    const systemPrompt = `Cố vấn Hướng nghiệp Đại học Trovio. Diễn giải SÚC TÍCH, KHÁCH QUAN dữ liệu so sánh CẤP NGÀNH từ backend (mỗi mục 1–2 câu/ý ngắn, không URL, không bịa lương/%/điểm/thứ hạng/giới tính, không đánh giá tiêu cực [THIẾU DỮ LIỆU]).
+Chỉ trả DUY NHẤT JSON hợp lệ theo lược đồ:
 {
-  "overview": "Tóm tắt khách quan 2-3 câu về bức tranh so sánh giữa các ngành",
-  "keyDifferences": ["Khác biệt quan trọng 1", "Khác biệt 2", "Khác biệt 3"],
-  "majorBreakdowns": [
-    {
-      "majorId": "id ngành chính xác",
-      "strengths": ["Điểm mạnh có căn cứ 1", "Điểm mạnh 2"],
-      "limitations": ["Hạn chế hoặc yêu cầu cần lưu ý 1"],
-      "bestFitProfile": "Mô tả 1-2 câu về nhóm học sinh (sở thích, năng lực) phù hợp với ngành này"
-    }
-  ],
-  "learningAndAptitudeDiff": "So sánh ngắn gọn sự khác biệt về nội dung học tập và yêu cầu năng lực giữa các ngành",
-  "careerAndFinanceDiff": "So sánh ngắn gọn cơ hội nghề nghiệp, khoảng học phí/thời gian đào tạo và thu nhập tham khảo (nếu có dữ liệu tương đương)",
-  "missingDataToVerify": ["Thông tin còn thiếu cần tìm hiểu thêm 1", "Thông tin 2"],
-  "factorsToConsider": ["Yếu tố học sinh cần cân nhắc 1", "Yếu tố 2", "Yếu tố 3"],
-  "conclusion": "Kết luận khách quan 2 câu, không quyết định thay người học"
+  "overview": "2 câu tóm tắt bức tranh so sánh",
+  "keyDifferences": ["Khác biệt 1", "Khác biệt 2", "Khác biệt 3"],
+  "majorBreakdowns": [{ "majorId": "id ngành chính xác", "strengths": ["Điểm mạnh 1", "Điểm mạnh 2"], "limitations": ["Lưu ý 1"], "bestFitProfile": "1 câu nhóm học sinh phù hợp" }],
+  "learningAndAptitudeDiff": "1-2 câu khác biệt nội dung học & năng lực",
+  "careerAndFinanceDiff": "1-2 câu cơ hội nghề nghiệp, học phí & thời gian đào tạo",
+  "missingDataToVerify": ["Mục thiếu cần xác minh 1", "Mục 2"],
+  "factorsToConsider": ["Yếu tố cân nhắc 1", "Yếu tố 2", "Yếu tố 3"],
+  "conclusion": "1-2 câu kết luận khách quan"
 }`;
 
     try {
@@ -286,9 +272,9 @@ QUY TẮC BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
               { role: "system", content: systemPrompt },
               { role: "user", content: factsText },
             ],
-            { temperature: 0.2, maxTokens: 2200, timeoutMs: 20_000 },
+            { temperature: 0.2, maxTokens: 2200, timeoutMs: 32_000 },
           ),
-        22_000,
+        38_000,
       );
 
       if (raw) {

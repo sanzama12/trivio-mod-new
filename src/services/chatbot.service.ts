@@ -1213,7 +1213,12 @@ export const chatbotService = {
             })
             .catch(() => ({ factsText: "", sources: [] as ChatSource[] })),
           repositories.chatbotKb.listDomainRules().catch(() => []),
-          !isWebsiteQuestion(expandedQ, ctx) ? findExternalEvidence(expandedQ).catch(() => null) : Promise.resolve(null),
+          !isWebsiteQuestion(expandedQ, ctx)
+            ? Promise.race([
+                findExternalEvidence(expandedQ).catch(() => null),
+                new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_500).unref?.()),
+              ])
+            : Promise.resolve(null),
         ]);
 
         if (isWusRouterConfigured()) {
@@ -1242,7 +1247,7 @@ export const chatbotService = {
               domainRules: rules.map((r) => r.systemInstruction),
               history: recentHistory,
             }),
-            35_000,
+            45_000,
           );
 
           const buildGroundedFallbackText = (facts: string) =>
