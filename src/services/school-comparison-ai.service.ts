@@ -176,7 +176,14 @@ function parseAiJsonInsight(
   try {
     parsed = JSON.parse(cleaned) as Record<string, unknown>;
   } catch {
-    return null;
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace < 0 || lastBrace <= firstBrace) return null;
+    try {
+      parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
   }
 
   const str = (v: unknown) => (typeof v === "string" && v.trim().length >= 10 ? v.trim() : null);
@@ -285,9 +292,9 @@ Chỉ trả DUY NHẤT JSON hợp lệ theo lược đồ:
               { role: "system", content: systemPrompt },
               { role: "user", content: factsText },
             ],
-            { temperature: 0.2, maxTokens: 3200, timeoutMs: 22_000 },
+            { temperature: 0.2, maxTokens: 3200, timeoutMs: 32_000 },
           ),
-        48_000,
+        54_000,
       );
 
       if (raw) {

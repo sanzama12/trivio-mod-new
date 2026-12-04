@@ -9,6 +9,32 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+function isTrustedVercelOrAppOrigin(source: URL, req: NextRequest): boolean {
+  const configured = [
+    process.env.APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined,
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ];
+  for (const raw of configured) {
+    if (!raw) continue;
+    try {
+      if (source.origin === new URL(raw.trim()).origin) return true;
+    } catch {
+      // ignore malformed env URL
+    }
+  }
+  if (
+    process.env.VERCEL === "1" &&
+    source.protocol === "https:" &&
+    source.origin === req.nextUrl.origin &&
+    /^triovo-main(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(source.hostname)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function sameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get("origin");
   if (origin) {
@@ -19,12 +45,8 @@ function sameOrigin(req: NextRequest): boolean {
       return false;
     }
     if (!['http:', 'https:'].includes(source.protocol) || source.origin !== origin) return false;
+    if (isTrustedVercelOrAppOrigin(source, req)) return true;
     if (process.env.APP_URL) {
-      try {
-        if (source.origin === new URL(process.env.APP_URL).origin) return true;
-      } catch {
-        return false;
-      }
       // In local development, allow same-host dev origins (localhost, 127.0.0.1, LAN IP) in addition to APP_URL.
       if (process.env.NODE_ENV !== "production") {
         const requestHost = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host;

@@ -843,7 +843,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     );
   }
 
-  if (has(n, I.fit) && major) {
+  if (has(n, I.fit) && major && major.riasec.length > 0 && !needsCurrentSource(q) && !has(n, ["can ky nang", "ky nang gi"])) {
     const riasec = sanitizeRiasec(ctxIn.riasec);
     const mine = riasec ? matchMajor(riasec, major) : null;
     return base("fit", "answer", `Ngành ${major.name} hợp với người có xu hướng ${major.riasec.map((t) => `${RIASEC_INFO[t].label.toLowerCase()} (${t})`).join(", ")}. Nên đối chiếu thêm điểm thi THPT hoặc học bạ và điều kiện tài chính.`, {
@@ -1287,7 +1287,8 @@ export const chatbotService = {
 
           if (aiText && isUsableGeneralAnswer(aiText)) {
             const combinedSources = [...grounded.sources, ...(externalEvidence?.sources ?? [])].slice(0, 4);
-            if (!reliesOnUnboundHistory) {
+            const isUncertainRefusal = /chưa có dữ liệu xác thực|chưa có thông tin xác thực/i.test(aiText);
+            if (!reliesOnUnboundHistory && !isUncertainRefusal) {
               void repositories.chatbotKb.saveCachedAiAnswer({
                 normalizedQuestion: normalizedQ,
                 majorId: answer.context.majorId,
