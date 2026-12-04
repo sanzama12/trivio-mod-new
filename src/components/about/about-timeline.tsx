@@ -32,7 +32,7 @@ const milestones = [
     alt: "Hệ sinh thái tra cứu, tính điểm và gợi ý nguyện vọng",
     title: "Hệ sinh thái định hướng & tâm lý chọn ngành minh bạch",
     description:
-      "Trang bị bài trắc nghiệm Holland RIASEC (O*NET Mini-IP 30 câu) chống hồ sơ phẳng, tra cứu điểm chuẩn nhiều năm, so sánh trường và ngành trực quan, cùng chia sẻ an toàn tới phụ huynh.",
+      "Trang bị bài trắc nghiệm Holland RIASEC (O*NET 60 câu) chống hồ sơ phẳng, tra cứu điểm chuẩn nhiều năm, so sánh trường và ngành trực quan, cùng chia sẻ an toàn tới phụ huynh.",
   },
   {
     year: "Tiếp theo",

@@ -140,7 +140,7 @@ export function validateMiniIpAnswers(raw: unknown): AnswerValidationResult {
     return {
       ok: false,
       code: "UNKNOWN_QUESTION",
-      message: `Phát hiện mã câu hỏi không thuộc bộ Mini-IP 30 câu (${unknownIds.slice(0, 5).join(", ")}).`,
+      message: `Phát hiện mã câu hỏi không thuộc bộ Holland 60 câu (${unknownIds.slice(0, 5).join(", ")}).`,
       invalidQuestionIds: unknownIds,
     };
   }
@@ -229,9 +229,11 @@ export function extractSixScoreVector(
   const inferredMax =
     result.maxScore === 20 || result.maxScore === 40
       ? result.maxScore
-      : result.questionCount === 60
-        ? 40
-        : RIASEC_MINI_IP_MAX_GROUP_SCORE;
+      : result.questionCount === 30
+        ? 20
+        : result.questionCount === 60
+          ? 40
+          : RIASEC_MINI_IP_MAX_GROUP_SCORE;
 
   if (result.scores) {
     const valid = RIASEC_ORDER.every(
@@ -276,7 +278,7 @@ export function sanitizeRiasec(value: unknown): InterestProfile | null {
   }
 
   if (isRecord(value.scores)) {
-    const rawMax = value.maxScore === 40 ? 40 : RIASEC_MINI_IP_MAX_GROUP_SCORE;
+    const rawMax = value.maxScore === 20 ? 20 : value.maxScore === 40 ? 40 : RIASEC_MINI_IP_MAX_GROUP_SCORE;
     const percents = {} as Record<RiasecType, number>;
     for (const type of RIASEC_ORDER) {
       const score = value.scores[type];
@@ -393,9 +395,12 @@ export function scoreAnswers(rawAnswers: unknown, completedAt = new Date().toISO
   const allSameAnswer = answerValues.every((v) => v === answerValues[0]);
   const desc = describeScoreProfile(scores, RIASEC_MINI_IP_MAX_GROUP_SCORE, allSameAnswer);
 
-  // Quy đổi tuyến tính sang 0–100 chỉ để tương thích ngược với các luồng ngoài trang trắc nghiệm
+  // Quy đổi tuyến tính chính xác sang thang phần trăm 0–100% (mỗi nhóm tối đa 40 điểm -> * 2.5)
   const percents = Object.fromEntries(
-    RIASEC_ORDER.map((type) => [type, scores[type] * 5]),
+    RIASEC_ORDER.map((type) => [
+      type,
+      Math.round(((scores[type] / RIASEC_MINI_IP_MAX_GROUP_SCORE) * 100) * 100) / 100,
+    ]),
   ) as Record<RiasecType, number>;
 
   return {

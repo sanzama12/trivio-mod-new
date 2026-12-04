@@ -12,7 +12,7 @@ const BRANCH_BENEFITS = [
     side: "left" as const,
     tag: "NHÁNH 01",
     title: "Hiểu sở thích nghề nghiệp",
-    description: "Làm trắc nghiệm Holland Mini-IP 30 câu để khám phá nghề nghiệp và ngành học tương đồng với sở thích của bạn.",
+    description: "Làm trắc nghiệm Holland RIASEC 60 câu để xem Bản đồ Holland, chân dung nghề nghiệp và ngành học phù hợp với bạn.",
     href: "/trac-nghiem",
     action: "Làm trắc nghiệm",
   },

@@ -101,7 +101,7 @@ const psychologyInsights: Array<{
     title: "Hiệu ứng đám đông & bẫy hồ sơ phẳng",
     pain: "Nhiều bạn chọn ngành theo xu hướng hoặc làm trắc nghiệm cho điểm các nhóm ngang nhau nhưng vẫn bị ép ra kết luận cứng nhắc.",
     solution:
-      "Bài trắc nghiệm hướng nghiệp Holland RIASEC (O*NET Mini-IP 30 câu) phát hiện hồ sơ phẳng, đối chiếu Pearson với 923 nghề nghiệp O*NET 31.0 và liên kết sang ngành đào tạo Việt Nam đã xác minh.",
+      "Bài trắc nghiệm hướng nghiệp Holland RIASEC (O*NET 60 câu) phát hiện hồ sơ phẳng, đối chiếu Pearson với 923 nghề nghiệp O*NET 31.0 và liên kết sang ngành đào tạo Việt Nam đã xác minh.",
   },
   {
     step: "03",
@@ -150,7 +150,7 @@ const products: Array<{
     tagClass: "bg-[#EBF6F2] text-[#16594B]",
     title: "Trắc nghiệm sở thích & chọn trường",
     description:
-      "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET Mini-IP 30 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
+      "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET 60 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
     href: "/trac-nghiem",
     label: "Làm bài trắc nghiệm",
   },

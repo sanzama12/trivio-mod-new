@@ -15,17 +15,17 @@ const answersFor = (preferred: RiasecType) => Object.fromEntries(
   RIASEC_QUESTIONS.map((question) => [question.id, question.type === preferred ? 4 : 0]),
 );
 
-test("O*NET Mini-IP has 30 unique items (5 per RIASEC group) and scores complete responses on 0-20 scale", () => {
+test("O*NET Interest Profiler Short Form has 60 unique items (10 per RIASEC group) and scores complete responses on 0-40 scale", () => {
   assert.equal(RIASEC_QUESTIONS.length, RIASEC_MINI_IP_QUESTION_COUNT);
-  assert.equal(new Set(RIASEC_QUESTIONS.map((question) => question.id)).size, 30);
+  assert.equal(new Set(RIASEC_QUESTIONS.map((question) => question.id)).size, 60);
   for (const type of RIASEC_ORDER) {
     assert.equal(RIASEC_QUESTIONS.filter((question) => question.type === type).length, RIASEC_MINI_IP_ITEMS_PER_GROUP);
     const result = scoreAnswers(answersFor(type))!;
     assert.equal(result.code[0], type);
-    assert.equal(result.scores?.[type], 20);
-    assert.equal(result.maxScore, 20);
+    assert.equal(result.scores?.[type], 40);
+    assert.equal(result.maxScore, 40);
     assert.equal(result.percents[type], 100);
-    assert.equal(result.answered, 30);
+    assert.equal(result.answered, 60);
     assert.equal(result.status, "VALID");
     assert.equal(result.isFlatProfile, false);
     assert.equal(matchMajor(result, { riasec: [type] }), 100);
@@ -35,16 +35,16 @@ test("O*NET Mini-IP has 30 unique items (5 per RIASEC group) and scores complete
 test("incomplete, fractional, and out-of-range answers cannot produce a result", () => {
   assert.equal(scoreAnswers({}), null);
   const answers = answersFor("R");
-  delete answers["MIP-01"];
+  delete answers["IP60-01"];
   assert.equal(scoreAnswers(answers), null);
   for (const value of [-1, 5, 1.5, NaN, Infinity]) {
-    assert.equal(scoreAnswers({ ...answersFor("R"), "MIP-01": value }), null);
+    assert.equal(scoreAnswers({ ...answersFor("R"), "IP60-01": value }), null);
   }
 });
 
 test("uniform answers mark INVALID_PROFILE and expose all tied dimensions without fabricated confidence", () => {
   const result = scoreAnswers(Object.fromEntries(RIASEC_QUESTIONS.map((question) => [question.id, 2])))!;
-  assert.deepEqual(Object.values(result.scores!), [10, 10, 10, 10, 10, 10]);
+  assert.deepEqual(Object.values(result.scores!), [20, 20, 20, 20, 20, 20]);
   assert.equal(result.status, "INVALID_PROFILE");
   assert.equal(result.invalidReason, "ALL_SAME_ANSWERS");
   assert.equal(result.isFlatProfile, true);

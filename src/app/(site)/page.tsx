@@ -118,7 +118,7 @@ export default async function HomePage() {
         <div className={`container-page ${styles.finalInner}`}>
           <span className={styles.eyebrow}>ĐỊNH HƯỚNG NGHỀ NGHIỆP</span>
           <h2 id="start-title">Chưa biết chọn ngành đại học nào?<br /><span>Khám phá sở thích cùng Holland RIASEC.</span></h2>
-          <p>Bài trắc nghiệm Holland Mini-IP 30 câu đối chiếu hồ sơ 6 nhóm sở thích của bạn với dữ liệu nghề nghiệp O*NET và danh mục ngành đại học thực tế.</p>
+          <p>Bài trắc nghiệm Holland RIASEC 60 câu phác họa Bản đồ Holland 6 nhóm sở thích của bạn, giải mã chân dung nghề nghiệp và gợi ý nghề O*NET kèm ngành đại học thực tế.</p>
           <Link href="/trac-nghiem" className={styles.primaryButton}>Làm trắc nghiệm hướng nghiệp <LuArrowUpRight aria-hidden /></Link>
           <Link href="/chuong-trinh" className={styles.finalLink}>Tra cứu chương trình đào tạo <LuArrowRight aria-hidden /></Link>
         </div>

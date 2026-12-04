@@ -71,16 +71,16 @@ function makeAllUniformAnswers(value: number): Record<string, number> {
 
 /* ───────────────────────── 1. KIỂM THỬ CHẤM ĐIỂM ───────────────────────── */
 
-test("[Scoring] Mini-IP has exact 30 questions, 5 per RIASEC group, and 0-4 answer scale", () => {
-  assert.equal(RIASEC_QUESTIONS.length, 30);
-  assert.equal(RIASEC_MINI_IP_QUESTION_COUNT, 30);
-  assert.equal(RIASEC_MINI_IP_ITEMS_PER_GROUP, 5);
-  assert.equal(RIASEC_MINI_IP_MAX_GROUP_SCORE, 20);
-  assert.equal(new Set(RIASEC_QUESTIONS.map((q) => q.id)).size, 30);
+test("[Scoring] O*NET Interest Profiler Short Form has exact 60 questions, 10 per RIASEC group, and 0-4 answer scale", () => {
+  assert.equal(RIASEC_QUESTIONS.length, 60);
+  assert.equal(RIASEC_MINI_IP_QUESTION_COUNT, 60);
+  assert.equal(RIASEC_MINI_IP_ITEMS_PER_GROUP, 10);
+  assert.equal(RIASEC_MINI_IP_MAX_GROUP_SCORE, 40);
+  assert.equal(new Set(RIASEC_QUESTIONS.map((q) => q.id)).size, 60);
 
   for (const type of RIASEC_ORDER) {
     const groupItems = RIASEC_QUESTIONS.filter((q) => q.type === type);
-    assert.equal(groupItems.length, 5, `Nhóm ${type} phải có đúng 5 câu`);
+    assert.equal(groupItems.length, 10, `Nhóm ${type} phải có đúng 10 câu`);
   }
 
   assert.deepEqual(
@@ -95,18 +95,18 @@ test("[Scoring] Mini-IP has exact 30 questions, 5 per RIASEC group, and 0-4 answ
   );
 });
 
-test("[Scoring] all 0 -> 0 each, all 4 -> 20 each, all 2 -> 10 each, and all flagged INVALID_PROFILE", () => {
+test("[Scoring] all 0 -> 0 each, all 4 -> 40 each, all 2 -> 20 each, and all flagged INVALID_PROFILE", () => {
   for (const [choice, expected] of [
     [0, 0],
-    [2, 10],
-    [4, 20],
+    [2, 20],
+    [4, 40],
   ] as const) {
     const res = scoreAnswers(makeAllUniformAnswers(choice));
     assert.ok(res);
     for (const type of RIASEC_ORDER) {
       assert.equal(res.scores?.[type], expected);
     }
-    assert.equal(res.maxScore, 20);
+    assert.equal(res.maxScore, 40);
     assert.equal(res.status, "INVALID_PROFILE");
     assert.equal(res.invalidReason, "ALL_SAME_ANSWERS");
     assert.equal(res.isFlatProfile, true);
@@ -114,16 +114,16 @@ test("[Scoring] all 0 -> 0 each, all 4 -> 20 each, all 2 -> 10 each, and all fla
 });
 
 test("[Scoring] mixed answers resulting in 6 equal group sums are flagged FLAT_PROFILE", () => {
-  // Mỗi nhóm có 5 câu: [0, 1, 2, 3, 4] -> tổng mỗi nhóm đều bằng 10 nhưng câu trả lời không giống nhau hết
+  // Mỗi nhóm có 10 câu: [0,1,2,3,4,0,1,2,3,4] -> tổng mỗi nhóm đều bằng 20 nhưng câu trả lời không giống nhau hết
   const answers: Record<string, number> = {};
   const counts: Record<RiasecType, number> = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
   for (const q of RIASEC_QUESTIONS) {
-    answers[q.id] = counts[q.type];
+    answers[q.id] = counts[q.type] % 5;
     counts[q.type] += 1;
   }
   const res = scoreAnswers(answers);
   assert.ok(res);
-  assert.deepEqual(res.scores, { R: 10, I: 10, A: 10, S: 10, E: 10, C: 10 });
+  assert.deepEqual(res.scores, { R: 20, I: 20, A: 20, S: 20, E: 20, C: 20 });
   assert.equal(res.status, "INVALID_PROFILE");
   assert.equal(res.invalidReason, "FLAT_PROFILE");
   assert.equal(res.isFlatProfile, true);
@@ -151,18 +151,18 @@ test("[Scoring] rejects missing answers, out-of-range values, duplicate IDs, and
 
   // Thiếu câu trả lời
   const missingOne = { ...full };
-  delete missingOne["MIP-15"];
+  delete missingOne["IP60-15"];
   const missingCheck = validateMiniIpAnswers(missingOne);
   assert.equal(missingCheck.ok, false);
   if (!missingCheck.ok) {
     assert.equal(missingCheck.code, "INCOMPLETE_ANSWERS");
-    assert.deepEqual(missingCheck.missingQuestionIds, ["MIP-15"]);
+    assert.deepEqual(missingCheck.missingQuestionIds, ["IP60-15"]);
   }
   assert.equal(scoreAnswers(missingOne), null);
 
   // Ngoài khoảng 0–4
   for (const badVal of [-1, 5, 2.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-    const bad = { ...full, "MIP-03": badVal };
+    const bad = { ...full, "IP60-03": badVal };
     const check = validateMiniIpAnswers(bad);
     assert.equal(check.ok, false);
     if (!check.ok) assert.equal(check.code, "OUT_OF_RANGE");
@@ -172,7 +172,7 @@ test("[Scoring] rejects missing answers, out-of-range values, duplicate IDs, and
   // Câu hỏi trùng lặp (dạng mảng)
   const arrayWithDup = [
     ...RIASEC_QUESTIONS.map((q) => ({ questionId: q.id, value: 2 })),
-    { questionId: "MIP-01", value: 4 },
+    { questionId: "IP60-01", value: 4 },
   ];
   const dupCheck = validateMiniIpAnswers(arrayWithDup);
   assert.equal(dupCheck.ok, false);
@@ -188,8 +188,8 @@ test("[Scoring] rejects missing answers, out-of-range values, duplicate IDs, and
   const scale15 = Object.fromEntries(RIASEC_QUESTIONS.map((q) => [q.id, 5]));
   const converted = convertScale1To5To0To4(scale15);
   assert.ok(converted);
-  assert.equal(converted["MIP-01"], 4);
-  assert.equal(convertScale1To5To0To4({ "MIP-01": 0 }), null);
+  assert.equal(converted["IP60-01"], 4);
+  assert.equal(convertScale1To5To0To4({ "IP60-01": 0 }), null);
 });
 
 /* ───────────────────────── 2. KIỂM THỬ PEARSON CORRELATION ───────────────────────── */
@@ -540,7 +540,7 @@ test("[End-to-End Service] submit 30 items offline, retake preserves history, an
   });
   assert.equal(firstRun.ok, true);
   if (!firstRun.ok) return;
-  assert.deepEqual(firstRun.result.scores, { R: 15, I: 20, A: 0, S: 0, E: 5, C: 15 });
+  assert.deepEqual(firstRun.result.scores, { R: 30, I: 40, A: 0, S: 0, E: 10, C: 30 });
   assert.equal(firstRun.report.status, "VALID");
   assert.ok(firstRun.report.occupations.length > 0);
 

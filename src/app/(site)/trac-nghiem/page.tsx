@@ -7,21 +7,21 @@ import { RiasecQuiz } from "@/components/quiz/riasec-quiz";
 import { buildRiasecQuizSeo, serializeJsonLd } from "@/lib/site-seo";
 
 export const metadata: Metadata = {
-  title: "Trắc nghiệm Holland RIASEC Mini-IP 30 câu (chuẩn O*NET) — Chọn ngành đại học",
+  title: "Trắc nghiệm Holland RIASEC 60 câu (chuẩn O*NET) — Chọn ngành đại học",
   description:
-    "Làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC 30 câu theo O*NET Mini Interest Profiler miễn phí trên TriOVO. Đối chiếu Pearson với dữ liệu O*NET 31.0 và ngành đại học Việt Nam.",
+    "Làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC 60 câu chuẩn O*NET Interest Profiler miễn phí trên TriOVO. Xem Bản đồ Holland, chân dung tính cách và nghề phù hợp theo O*NET.",
   keywords: [
     "trắc nghiệm Holland RIASEC",
-    "O*NET Mini Interest Profiler",
-    "trắc nghiệm hướng nghiệp 30 câu",
+    "trắc nghiệm Holland 60 câu",
+    "trắc nghiệm hướng nghiệp 60 câu",
     "trắc nghiệm chọn ngành đại học",
     "định hướng nghề nghiệp học sinh THPT",
   ],
   alternates: { canonical: "/trac-nghiem" },
   openGraph: {
-    title: "Trắc nghiệm Holland RIASEC Mini-IP 30 câu — TriOVO",
+    title: "Trắc nghiệm Holland RIASEC 60 câu — TriOVO",
     description:
-      "Khám phá hồ sơ 6 nhóm sở thích nghề nghiệp theo thang điểm O*NET Mini-IP (0–20/nhóm) và đối chiếu nghề nghiệp, ngành đại học Việt Nam.",
+      "Khám phá Bản đồ Holland 6 nhóm sở thích nghề nghiệp (0–100%), chân dung nghề nghiệp cá nhân và danh sách nghề phù hợp theo O*NET.",
     url: "/trac-nghiem",
     type: "website",
   },
@@ -56,7 +56,7 @@ export default async function RiasecPage({
       <div id="lam-bai" className="container-page pt-5 md:pt-7">
         <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Trắc nghiệm hướng nghiệp RIASEC" }]} />
         <h1 className="sr-only">
-          Trắc nghiệm hướng nghiệp Holland RIASEC Mini-IP 30 câu (chuẩn O*NET) — Định hướng nghề nghiệp và chọn ngành đại học
+          Trắc nghiệm hướng nghiệp Holland RIASEC 60 câu (chuẩn O*NET) — Định hướng nghề nghiệp và chọn ngành đại học
         </h1>
         <RiasecQuiz initialResultId={initialResultId} />
       </div>

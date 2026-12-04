@@ -62,7 +62,7 @@ export function buildAssessmentRecordFromRiasec(riasec: RiasecResult, recommende
   return {
     id: riasec.resultId || `riasec-${Date.parse(riasec.completedAt) || Date.now()}`,
     kind: "riasec",
-    title: isMiniIp ? "Trắc nghiệm Holland Mini-IP (30 câu)" : "Trắc nghiệm hướng nghiệp Holland RIASEC",
+    title: isMiniIp ? "Trắc nghiệm Holland Mini-IP (30 câu)" : "Trắc nghiệm hướng nghiệp Holland RIASEC (60 câu)",
     completedAt: riasec.completedAt,
     assessmentVersion: riasec.assessmentVersion,
     scoringModelVersion: riasec.scoringModelVersion,

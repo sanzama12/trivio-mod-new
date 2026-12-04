@@ -187,14 +187,14 @@ export function ProfileAssessmentsSection({
             <LuClipboardCheck className="mx-auto size-9 text-slate-300" aria-hidden />
             <p className="mt-3 text-sm font-semibold text-slate-800">Chưa có kết quả trắc nghiệm nào</p>
             <p className="mt-1 text-xs text-slate-500">
-              Hoàn thành Holland Mini-IP (30 câu) hoặc Big Five OCEAN (50 câu) để hệ thống lưu báo cáo chi tiết vào hồ sơ của bạn.
+              Hoàn thành Holland RIASEC (60 câu) hoặc Big Five OCEAN (50 câu) để hệ thống lưu báo cáo chi tiết vào hồ sơ của bạn.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <Link
                 href="/trac-nghiem"
                 className="inline-flex h-10 items-center rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
               >
-                Làm Holland RIASEC (30 câu)
+                Làm Holland RIASEC (60 câu)
               </Link>
               <Link
                 href="/trac-nghiem/big-five"

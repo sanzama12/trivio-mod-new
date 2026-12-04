@@ -202,9 +202,9 @@ export function buildRiasecQuizSeo() {
 
   const faqs: SeoFaqItem[] = [
     {
-      question: "Làm bài trắc nghiệm Holland RIASEC (Mini-IP 30 câu) trên TriOVO mất bao lâu?",
+      question: "Làm bài trắc nghiệm Holland RIASEC (60 câu) trên TriOVO mất bao lâu?",
       answer:
-        "Bài đánh giá gồm 30 câu hoạt động ngắn gọn, thời gian hoàn thành trung bình từ 4 đến 6 phút. Bạn nên chọn dựa trên mức độ yêu thích hoạt động đó thay vì mức độ giỏi hiện tại hoặc thu nhập kỳ vọng.",
+        "Bài đánh giá gồm 60 câu hoạt động ngắn gọn theo chuẩn O*NET Interest Profiler Short Form, thời gian hoàn thành trung bình từ 7 đến 10 phút. Bạn nên chọn dựa trên mức độ yêu thích hoạt động đó thay vì mức độ giỏi hiện tại hoặc thu nhập kỳ vọng.",
     },
     {
       question: "Kết quả trắc nghiệm Holland RIASEC có quyết định cứng nhắc ngành phải học không?",
@@ -215,9 +215,9 @@ export function buildRiasecQuizSeo() {
 
   const jsonLd = buildPageJsonLd({
     path: "/trac-nghiem",
-    name: "Trắc nghiệm Holland RIASEC Mini-IP 30 câu (chuẩn O*NET) — Chọn ngành đại học",
+    name: "Trắc nghiệm Holland RIASEC 60 câu (chuẩn O*NET) — Chọn ngành đại học",
     description:
-      "Làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC 30 câu theo O*NET Mini Interest Profiler miễn phí trên TriOVO. Đối chiếu Pearson với dữ liệu O*NET 31.0 và ngành đại học Việt Nam.",
+      "Làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC 60 câu chuẩn O*NET Interest Profiler miễn phí trên TriOVO. Xem Bản đồ Holland, chân dung nghề nghiệp và nghề phù hợp theo O*NET.",
     breadcrumbs: [
       { name: "Trang chủ", path: "/" },
       { name: "Trắc nghiệm hướng nghiệp RIASEC", path: "/trac-nghiem" },

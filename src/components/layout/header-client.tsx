@@ -33,8 +33,8 @@ import { Logo } from "./logo";
 const QUIZ_ITEMS = [
   {
     href: "/trac-nghiem",
-    label: "Holland RIASEC (30 câu)",
-    desc: "Sở thích nghề nghiệp · Đăng nhập để lưu kết quả",
+    label: "Holland RIASEC (60 câu)",
+    desc: "Sở thích nghề nghiệp · Bản đồ Holland & nghề O*NET",
     icon: LuCompass,
   },
   {

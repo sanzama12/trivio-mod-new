@@ -126,7 +126,7 @@ export default async function MajorsPage({ searchParams }: Props) {
     {
       question: "Nếu chưa biết mình hợp ngành nào thì làm sao?",
       answer:
-        "Bạn có thể làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC (O*NET Mini-IP 30 câu miễn phí) trên TriOVO để khám phá các nghề nghiệp O*NET và nhóm ngành có liên kết tương đồng với sở thích của mình.",
+        "Bạn có thể làm bài trắc nghiệm sở thích nghề nghiệp Holland RIASEC (60 câu miễn phí) trên TriOVO để xem Bản đồ Holland, nghề nghiệp O*NET và nhóm ngành đại học phù hợp với sở thích của mình.",
     },
   ];
 

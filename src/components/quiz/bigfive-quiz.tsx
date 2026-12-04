@@ -1090,7 +1090,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F4F50]"
                 >
                   <LuCompass className="size-4 text-[#96D962]" aria-hidden />
-                  <span>{hollandContext?.hasHollandResult ? "Mở báo cáo Holland" : "Làm bài Holland (30 câu)"}</span>
+                  <span>{hollandContext?.hasHollandResult ? "Mở báo cáo Holland" : "Làm bài Holland (60 câu)"}</span>
                 </Link>
               </div>
 
@@ -1149,7 +1149,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                     Bạn mới hoàn thành bài Big Five (tính cách) — chưa làm bài Holland RIASEC (sở thích nghề nghiệp).
                   </p>
                   <p className="mt-1.5 text-xs text-slate-600 sm:text-sm">
-                    Big Five giúp bạn hiểu phong cách học tập, tương tác và quản lý công việc, nhưng <strong>không tự tạo danh sách hay phần trăm phù hợp ngành học</strong>. Nếu bạn muốn khám phá nghề nghiệp O*NET và danh mục ngành đại học có căn cứ đối chiếu sở thích, hãy làm thêm bài Holland Mini-IP 30 câu.
+                    Big Five giúp bạn hiểu phong cách học tập, tương tác và quản lý công việc, nhưng <strong>không tự tạo danh sách hay phần trăm phù hợp ngành học</strong>. Nếu bạn muốn khám phá nghề nghiệp O*NET và danh mục ngành đại học có căn cứ đối chiếu sở thích, hãy làm thêm bài Holland RIASEC 60 câu.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-2.5">
                     <Link
@@ -1157,7 +1157,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#0F4F50] sm:text-sm"
                     >
                       <LuCompass className="size-4 text-[#96D962]" aria-hidden />
-                      <span>Khám phá sở thích nghề nghiệp (Holland 30 câu)</span>
+                      <span>Khám phá sở thích nghề nghiệp (Holland 60 câu)</span>
                     </Link>
                     <Link
                       href="/nganh"
