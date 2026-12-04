@@ -54,10 +54,15 @@ export class QuizAssessmentController {
       if (error) return error;
 
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để làm bài và lưu kết quả trắc nghiệm.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
 
       const outcome = await riasecAssessmentService.submitAssessment(body?.answers, {
-        userId: user?.id ?? null,
+        userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });
@@ -88,9 +93,14 @@ export class QuizAssessmentController {
   static async listResults(): Promise<Response> {
     return withApiErrors(async () => {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để xem lịch sử kết quả trắc nghiệm.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
       const rows = await riasecAssessmentService.listHistory({
-        userId: user?.id ?? null,
+        userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });
@@ -121,7 +131,12 @@ export class QuizAssessmentController {
   static async getResult(request: Request, resultId: string): Promise<Response> {
     return withApiErrors(async () => {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để xem báo cáo trắc nghiệm đã lưu.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
       const url = new URL(request.url);
       const jobZones = parseJobZonesParam(url.searchParams.get("jobZones"));
       const fitTiers = parseFitTiersParam(url.searchParams.get("fitTiers"));
@@ -130,7 +145,7 @@ export class QuizAssessmentController {
       const loaded = await riasecAssessmentService.getResultReport(
         resultId,
         {
-          userId: user?.id ?? null,
+          userId: user.id,
           subject: identity.subject,
           guestSubject: identity.guestSubject,
         },
@@ -160,9 +175,14 @@ export class QuizAssessmentController {
   static async deleteResult(resultId: string): Promise<Response> {
     return withApiErrors(async () => {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để quản lý kết quả trắc nghiệm.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
       const deleted = await riasecAssessmentService.deleteResult(resultId, {
-        userId: user?.id ?? null,
+        userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });

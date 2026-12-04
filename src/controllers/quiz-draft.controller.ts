@@ -14,8 +14,14 @@ export class QuizDraftController {
   static async get(): Promise<Response> {
     try {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
-      const data = await quizDraftService.load(identity.subject, identity.guestSubject, Boolean(user?.id));
+      if (!user) {
+        return NextResponse.json(
+          { ok: false, message: "Vui lòng đăng nhập tài khoản để sử dụng và lưu tiến độ bài trắc nghiệm." },
+          { status: 401, headers: NO_STORE_HEADERS },
+        );
+      }
+      const identity = await quizDraftIdentity(user.id);
+      const data = await quizDraftService.load(identity.subject, identity.guestSubject, true);
       return attachQuizGuestCookie(
         NextResponse.json({ ok: true, ...data }, { headers: NO_STORE_HEADERS }),
         identity.guestToken,
@@ -43,7 +49,13 @@ export class QuizDraftController {
 
     try {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        return NextResponse.json(
+          { ok: false, message: "Vui lòng đăng nhập tài khoản để lưu tiến độ bài trắc nghiệm." },
+          { status: 401, headers: NO_STORE_HEADERS },
+        );
+      }
+      const identity = await quizDraftIdentity(user.id);
       const saved = await quizDraftService.save(identity.subject, body);
       return attachQuizGuestCookie(
         NextResponse.json({ ok: true, ...saved }, { headers: NO_STORE_HEADERS }),
@@ -61,7 +73,13 @@ export class QuizDraftController {
   static async remove(req: Request): Promise<Response> {
     try {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        return NextResponse.json(
+          { ok: false, message: "Vui lòng đăng nhập tài khoản để xóa nháp bài trắc nghiệm." },
+          { status: 401, headers: NO_STORE_HEADERS },
+        );
+      }
+      const identity = await quizDraftIdentity(user.id);
       const scope = new URL(req.url).searchParams.get("scope");
       await quizDraftService.remove(identity.subject, scope);
       return attachQuizGuestCookie(

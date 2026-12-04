@@ -35,8 +35,8 @@ const NUDGE_KEY = "trovio:nudged";
 const currentPath = () => `${window.location.pathname}${window.location.search}`;
 
 const BENEFITS = [
-  { icon: LuCloud, text: "Đồng bộ danh sách đã lưu trên mọi thiết bị" },
-  { icon: LuListOrdered, text: "Lập, sắp xếp nguyện vọng dự kiến và ghi chú" },
+  { icon: LuCloud, text: "Làm trắc nghiệm RIASEC & Big Five và lưu kết quả vào hồ sơ" },
+  { icon: LuListOrdered, text: "Lập, sắp xếp nguyện vọng dự kiến và đồng bộ mọi thiết bị" },
   { icon: LuFileDown, text: "Xuất PDF, chia sẻ danh sách với gia đình" },
 ];
 

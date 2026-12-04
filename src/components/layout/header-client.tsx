@@ -34,13 +34,13 @@ const QUIZ_ITEMS = [
   {
     href: "/trac-nghiem",
     label: "Holland RIASEC (30 câu)",
-    desc: "Sở thích nghề nghiệp · O*NET® Mini-IP & gợi ý ngành",
+    desc: "Sở thích nghề nghiệp · Đăng nhập để lưu kết quả",
     icon: LuCompass,
   },
   {
     href: "/trac-nghiem/big-five",
     label: "Big Five OCEAN (50 câu)",
-    desc: "Khám phá 5 chiều tính cách · IPIP-BFM-50",
+    desc: "5 chiều tính cách · Đăng nhập để lưu kết quả",
     icon: LuBrain,
   },
 ] as const;

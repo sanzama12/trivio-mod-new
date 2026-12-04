@@ -20,11 +20,17 @@ export class BigFiveAssessmentController {
   static async getDraft(): Promise<Response> {
     try {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        return NextResponse.json(
+          { ok: false, message: "Vui lòng đăng nhập tài khoản để làm bài và lưu tiến độ Big Five." },
+          { status: 401, headers: NO_STORE_HEADERS },
+        );
+      }
+      const identity = await quizDraftIdentity(user.id);
       const data = await bigFiveAssessmentService.loadDraft(
         identity.subject,
         identity.guestSubject,
-        Boolean(user?.id),
+        true,
       );
       return attachQuizGuestCookie(
         NextResponse.json({ ok: true, ...data }, { headers: NO_STORE_HEADERS }),
@@ -52,7 +58,13 @@ export class BigFiveAssessmentController {
     }
     try {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        return NextResponse.json(
+          { ok: false, message: "Vui lòng đăng nhập tài khoản để lưu tiến độ Big Five." },
+          { status: 401, headers: NO_STORE_HEADERS },
+        );
+      }
+      const identity = await quizDraftIdentity(user.id);
       const saved = await bigFiveAssessmentService.saveDraft(identity.subject, body.draft ?? null);
       return attachQuizGuestCookie(
         NextResponse.json({ ok: true, ...saved }, { headers: NO_STORE_HEADERS }),
@@ -70,7 +82,13 @@ export class BigFiveAssessmentController {
   static async removeDraft(): Promise<Response> {
     try {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        return NextResponse.json(
+          { ok: false, message: "Vui lòng đăng nhập tài khoản để xóa nháp Big Five." },
+          { status: 401, headers: NO_STORE_HEADERS },
+        );
+      }
+      const identity = await quizDraftIdentity(user.id);
       await bigFiveAssessmentService.removeDraft(identity.subject);
       return attachQuizGuestCookie(
         NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS }),
@@ -92,12 +110,17 @@ export class BigFiveAssessmentController {
       if (error) return error;
 
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để làm bài và lưu kết quả Big Five.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
 
       const outcome = await bigFiveAssessmentService.submitAssessment(
         { rawAnswers: body?.answers, assessmentVersion: body?.assessmentVersion },
         {
-          userId: user?.id ?? null,
+          userId: user.id,
           subject: identity.subject,
           guestSubject: identity.guestSubject,
         },
@@ -128,9 +151,14 @@ export class BigFiveAssessmentController {
   static async listResults(): Promise<Response> {
     return withApiErrors(async () => {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để xem lịch sử Big Five.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
       const items = await bigFiveAssessmentService.listHistory({
-        userId: user?.id ?? null,
+        userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });
@@ -154,9 +182,14 @@ export class BigFiveAssessmentController {
   static async getResult(resultId: string): Promise<Response> {
     return withApiErrors(async () => {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để xem báo cáo Big Five.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
       const loaded = await bigFiveAssessmentService.getResultDetail(resultId, {
-        userId: user?.id ?? null,
+        userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });
@@ -182,9 +215,14 @@ export class BigFiveAssessmentController {
   static async deleteResult(resultId: string): Promise<Response> {
     return withApiErrors(async () => {
       const user = await getCurrentUser();
-      const identity = await quizDraftIdentity(user?.id);
+      if (!user) {
+        const res = apiError(401, "UNAUTHORIZED", "Vui lòng đăng nhập tài khoản để quản lý kết quả Big Five.");
+        res.headers.set("Cache-Control", "private, no-store");
+        return res;
+      }
+      const identity = await quizDraftIdentity(user.id);
       const deleted = await bigFiveAssessmentService.deleteResult(resultId, {
-        userId: user?.id ?? null,
+        userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });

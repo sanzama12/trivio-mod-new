@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 import { useState, type MouseEvent } from "react";
 import { isFirebaseConfigured, signInWithGoogleFirebase } from "@/lib/firebase";
 
@@ -22,7 +21,6 @@ export function GoogleIcon({ className }: { className?: string }) {
  * `next`: trang quay lại sau khi đăng nhập.
  */
 export function GoogleButton({ next, label = "Tiếp tục với Google", mode, onClick, onError, disabled = false }: { next: string; label?: string; mode?: "link"; onClick?: () => void; onError?: (message: string) => void; disabled?: boolean }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const qs = new URLSearchParams({ next });
   if (mode) qs.set("mode", mode);
@@ -43,8 +41,7 @@ export function GoogleButton({ next, label = "Tiếp tục với Google", mode, 
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.ok) throw new Error(data?.message ?? "Đăng nhập Google thất bại.");
-      router.push(data.redirect ?? next);
-      router.refresh();
+      window.location.assign(data.redirect ?? next);
     } catch (error) {
       const code = (error as { code?: string })?.code;
       if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
