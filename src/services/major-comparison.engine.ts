@@ -9,7 +9,7 @@
  * - Danh sách trường đào tạo sắp xếp trung lập theo tên — không xếp hạng chất lượng trường.
  */
 
-import type { Combo, Major, MajorCareerInfo, MajorGroup, Program, Region, RiasecType, School, Subject } from "@/domain/types";
+import type { Combo, Major, MajorCareerInfo, MajorGroup, Program, Region, School, Subject } from "@/domain/types";
 import {
   MAJOR_COMPARISON_GROUPS,
   MAJOR_CRITERIA_REGISTRY,
@@ -26,7 +26,6 @@ import {
   type MajorTrainingSchoolRef,
   type MajorTuitionChartItem,
 } from "@/domain/major-comparison";
-import { RIASEC_INFO } from "@/domain/riasec";
 import { REGION_LABELS } from "./program.filters";
 import { isPrimaryDocumentUrl } from "./chatbot-evidence";
 import { formatVndRange, millionToVnd } from "./school-comparison.engine";
@@ -45,15 +44,6 @@ export interface MajorComparisonRawInput {
   subjectsMap: Map<string, Subject>;
   profile?: MajorComparisonProfileRecord | null;
 }
-
-const RIASEC_NEUTRAL_APTITUDES: Record<RiasecType, string[]> = {
-  R: ["Khả năng thực hành kỹ thuật & thao tác hệ thống", "Tính kiên nhẫn và cẩn thận khi triển khai thực tế"],
-  I: ["Tư duy logic & khả năng phân tích vấn đề", "Khả năng tự học và nghiên cứu độc lập"],
-  A: ["Khả năng sáng tạo & tư duy thẩm mỹ", "Biểu đạt ý tưởng trực quan và linh hoạt"],
-  S: ["Kỹ năng giao tiếp, lắng nghe và hợp tác nhóm", "Sự kiên nhẫn và thấu hiểu con người"],
-  E: ["Kỹ năng giao tiếp, thuyết phục và tổ chức công việc", "Khả năng làm việc nhóm và thích nghi môi trường năng động"],
-  C: ["Tính cẩn thận, chuẩn xác và tư duy quy trình", "Khả năng làm việc với số liệu, dữ liệu và tiêu chuẩn"],
-};
 
 function safeHttpsUrl(url?: string | null): string | null {
   if (!url) return null;
@@ -101,7 +91,6 @@ interface NormalizedMajorMetrics {
   durationMaxYears: number | null;
   combosFormatted: string[];
   comboCodes: string[];
-  trainingTypes: string[];
   trainingSchools: MajorTrainingSchoolRef[];
   regionCounts: Record<Region, number>;
   updatedAt: string | null;
@@ -143,16 +132,14 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
 
   // 3. Tổ hợp xét tuyển phổ biến (sắp theo mức phổ biến)
   const comboCounts = new Map<string, number>();
-  const trainingTypeSet = new Set<string>();
   for (const p of visiblePrograms) {
-    if (p.trainingType) trainingTypeSet.add(p.trainingType);
     for (const c of p.combos ?? []) {
       comboCounts.set(c, (comboCounts.get(c) ?? 0) + 1);
     }
   }
   const comboCodes = [...comboCounts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 6)
+    .slice(0, 5)
     .map(([code]) => code);
 
   const combosFormatted = comboCodes.map((code) => {
@@ -208,13 +195,12 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
     durationMaxYears,
     combosFormatted,
     comboCodes,
-    trainingTypes: [...trainingTypeSet],
     trainingSchools,
     regionCounts,
     updatedAt: latestUpdatedAt,
     sourceLabel:
       profile?.sourceLabel ??
-      (bestSourceProgram?.source ? `Tổng hợp từ danh mục ngành Bộ GD&ĐT & ${validTuitions.length} CTĐT trên Trovio` : "Danh mục giáo dục đào tạo cấp IV & dữ liệu Trovio"),
+      (bestSourceProgram?.source ? `Từ ${validTuitions.length} CTĐT trên Trovio` : "Danh mục Bộ GD&ĐT & Trovio"),
     sourceUrl: safeHttpsUrl(profile?.sourceUrl) ?? safeHttpsUrl(bestSourceProgram?.sourceUrl),
   };
 }
@@ -244,341 +230,16 @@ function buildMajorCriterionRow(
   let cells: ComparisonCell[] = [];
 
   switch (config.code) {
-    // --- 01. TỔNG QUAN ---
-    case "major_identity": {
-      cells = list.map((m) => ({
-        schoolId: m.major.id,
-        displayValue: m.major.name,
-        subText: [
-          m.englishName ? `Tiếng Anh: ${m.englishName}` : null,
-          m.major.code ? `Mã ngành chính thức: ${m.major.code}` : "Chưa có mã ngành",
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        status: "verified",
-        evaluation: "neutral",
-        updatedAt: m.updatedAt,
-        sourceLabel: "Danh mục ngành đào tạo đại học",
-      }));
-      break;
-    }
-
-    case "major_group": {
-      cells = list.map((m) => ({
-        schoolId: m.major.id,
-        displayValue: m.group.name,
-        subText: m.group.description || undefined,
-        status: "verified",
-        evaluation: "neutral",
-      }));
-      break;
-    }
-
-    case "major_intro_objective": {
-      cells = list.map((m) => {
-        const intro = m.major.summary?.trim() || m.major.description?.trim();
-        const obj = m.profile?.trainingObjective?.trim();
-        if (!intro && !obj) return missingMajorCell(m.major.id, "no_data");
-        return {
-          schoolId: m.major.id,
-          displayValue: intro || obj!,
-          subText: intro && obj ? `Mục tiêu đào tạo: ${obj}` : undefined,
-          status: m.profile?.trainingObjective ? (m.profile.verificationStatus ?? "verified") : "verified",
-          evaluation: "neutral",
-          updatedAt: m.updatedAt,
-          sourceLabel: m.sourceLabel,
-        };
-      });
-      break;
-    }
-
-    // --- 02. NỘI DUNG HỌC TẬP ---
-    case "learning_foundation_core": {
-      cells = list.map((m) => {
-        const knowledge = m.career?.knowledge?.trim() || m.major.description?.trim();
-        if (!knowledge) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu tóm tắt kiến thức nền tảng & chuyên môn");
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: knowledge,
-          subText: "Tóm tắt nội dung tiêu biểu giúp học sinh THPT dễ hình dung (chương trình chi tiết tuỳ từng trường).",
-          status: m.career?.knowledge ? "verified" : "unverified",
-          evaluation: "neutral",
-          updatedAt: m.updatedAt,
-          sourceLabel: m.sourceLabel,
-        };
-      });
-      break;
-    }
-
-    case "learning_subjects_skills": {
-      cells = list.map((m) => {
-        const combined = [
-          ...(m.profile?.typicalSubjects ?? []).map((s) => `Môn tiêu biểu: ${s}`),
-          ...(m.profile?.trainedSkills ?? []).map((s) => `Kỹ năng: ${s}`),
-        ];
-        if (combined.length === 0) {
-          return missingMajorCell(
-            m.major.id,
-            "no_data",
-            "Chưa có danh sách môn học tiêu biểu & kỹ năng chuẩn hoá",
-          );
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: `${combined.length} nội dung tiêu biểu`,
-          listItems: combined,
-          status: m.profile?.verificationStatus ?? "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt ?? m.updatedAt,
-          sourceLabel: m.profile?.sourceLabel ?? m.sourceLabel,
-          sourceUrl: m.profile?.sourceUrl ?? m.sourceUrl,
-        };
-      });
-      break;
-    }
-
-    case "learning_theory_practice": {
-      cells = list.map((m) => {
-        const text = m.profile?.theoryPracticeBalance?.trim();
-        if (!text) return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu tỷ trọng lý thuyết – thực hành");
-        return {
-          schoolId: m.major.id,
-          displayValue: text,
-          status: m.profile?.verificationStatus ?? "unverified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-        };
-      });
-      break;
-    }
-
-    // --- 03. CƠ HỘI VIỆC LÀM ---
-    case "career_positions": {
-      cells = list.map((m) => {
-        const careers = (m.career?.careers ?? []).filter(Boolean);
-        if (careers.length === 0) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa có danh sách vị trí công việc phổ biến");
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: `${careers.length} nhóm vị trí phổ biến`,
-          listItems: careers,
-          subText: "Một ngành đào tạo mở ra nhiều vị trí công việc khác nhau, không giới hạn ở một chức danh duy nhất.",
-          status: "verified",
-          evaluation: "neutral",
-          updatedAt: m.updatedAt,
-          sourceLabel: "Hồ sơ hướng nghiệp ngành trên Trovio",
-        };
-      });
-      break;
-    }
-
-    case "career_environment_employers": {
-      cells = list.map((m) => {
-        const parts = [
-          m.career?.careerOrientation?.trim(),
-          m.profile?.workDomains ? `Lĩnh vực: ${m.profile.workDomains}` : null,
-          m.profile?.workEnvironment ? `Môi trường: ${m.profile.workEnvironment}` : null,
-          m.profile?.employerTypes ? `Đơn vị tuyển dụng: ${m.profile.employerTypes}` : null,
-        ].filter(Boolean);
-        if (parts.length === 0) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu môi trường làm việc & đơn vị tuyển dụng");
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: parts.join(" • "),
-          status: m.profile?.workEnvironment ? (m.profile.verificationStatus ?? "verified") : "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt ?? m.updatedAt,
-          sourceLabel: m.profile?.sourceLabel ?? m.sourceLabel,
-        };
-      });
-      break;
-    }
-
-    // --- 04. MỨC LƯƠNG & THU NHẬP THAM KHẢO ---
-    case "salary_entry_level": {
-      const withEntry = list.filter(
-        (m) => m.profile?.entrySalaryMinVnd != null && m.profile?.entrySalaryMaxVnd != null,
-      );
-      if (withEntry.length >= 2) {
-        const keys = new Set(
-          withEntry.map(
-            (m) =>
-              `${m.profile?.salarySurveyYear ?? "unknown"}|${normalizeVi(m.profile?.salarySurveyRegion ?? "unknown").toLowerCase()}`,
-          ),
-        );
-        if (keys.size > 1 || withEntry.some((m) => !m.profile?.salarySurveyYear || !m.profile?.salarySurveyRegion)) {
-          comparable = false;
-          incompatibilityReason =
-            "Khảo sát mức lương thuộc các năm hoặc khu vực khác nhau — Không thể so sánh trực tiếp.";
-        }
-      }
-
-      cells = list.map((m) => {
-        const min = m.profile?.entrySalaryMinVnd;
-        const max = m.profile?.entrySalaryMaxVnd;
-        if (min == null || max == null) {
-          return missingMajorCell(
-            m.major.id,
-            "no_data",
-            "Chưa có dữ liệu khảo sát lương khởi điểm xác minh (không tự bịa số liệu)",
-          );
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: formatVndRange(min, max, "/ tháng"),
-          subText: [
-            m.profile?.salarySurveyRegion ? `Khu vực: ${m.profile.salarySurveyRegion}` : null,
-            m.profile?.salarySurveyYear ? `Khảo sát năm ${m.profile.salarySurveyYear}` : null,
-            "Mức tham khảo theo thị trường — không cam kết thu nhập sau tốt nghiệp.",
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          numericMin: min,
-          numericMax: max,
-          status: m.profile?.verificationStatus ?? "estimated",
-          evaluation: "neutral",
-          dataYear: m.profile?.salarySurveyYear,
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-          sourceUrl: m.profile?.sourceUrl,
-        };
-      });
-      break;
-    }
-
-    case "salary_experienced": {
-      const withExp = list.filter(
-        (m) => m.profile?.expSalaryMinVnd != null && m.profile?.expSalaryMaxVnd != null,
-      );
-      if (withExp.length >= 2) {
-        const keys = new Set(
-          withExp.map(
-            (m) =>
-              `${m.profile?.salarySurveyYear ?? "unknown"}|${normalizeVi(m.profile?.salarySurveyRegion ?? "unknown").toLowerCase()}`,
-          ),
-        );
-        if (keys.size > 1 || withExp.some((m) => !m.profile?.salarySurveyYear || !m.profile?.salarySurveyRegion)) {
-          comparable = false;
-          incompatibilityReason =
-            "Khảo sát lương có kinh nghiệm khác năm hoặc khu vực — Không thể so sánh trực tiếp.";
-        }
-      }
-
-      cells = list.map((m) => {
-        const min = m.profile?.expSalaryMinVnd;
-        const max = m.profile?.expSalaryMaxVnd;
-        if (min == null || max == null) {
-          return missingMajorCell(
-            m.major.id,
-            "no_data",
-            "Chưa có dữ liệu khảo sát lương có kinh nghiệm xác minh",
-          );
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: formatVndRange(min, max, "/ tháng"),
-          subText: "Lương tham khảo khi đã có kinh nghiệm; lương cao hơn không mặc định là ngành phù hợp nhất.",
-          numericMin: min,
-          numericMax: max,
-          status: m.profile?.verificationStatus ?? "estimated",
-          evaluation: "neutral",
-          dataYear: m.profile?.salarySurveyYear,
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-          sourceUrl: m.profile?.sourceUrl,
-        };
-      });
-      break;
-    }
-
-    case "salary_factors_survey": {
-      cells = list.map((m) => {
-        const factors = m.profile?.salaryFactors?.trim();
-        if (!factors) {
-          return {
-            schoolId: m.major.id,
-            displayValue:
-              "Phụ thuộc năng lực chuyên môn thực tế, trình độ ngoại ngữ, vị trí công việc, quy mô doanh nghiệp và khu vực làm việc.",
-            status: "estimated",
-            evaluation: "neutral",
-            sourceLabel: "Nguyên tắc thị trường lao động chung",
-          };
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: factors,
-          subText: [
-            m.profile?.salarySurveyRegion ? `Khu vực khảo sát: ${m.profile.salarySurveyRegion}` : null,
-            m.profile?.salarySurveyYear ? `Năm ${m.profile.salarySurveyYear}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          status: m.profile?.verificationStatus ?? "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-          sourceUrl: m.profile?.sourceUrl,
-        };
-      });
-      break;
-    }
-
-    // --- 05. TỐ CHẤT & NĂNG LỰC PHÙ HỢP ---
-    case "aptitude_traits": {
-      cells = list.map((m) => {
-        const traits =
-          m.profile?.aptitudeTraits && m.profile.aptitudeTraits.length > 0
-            ? m.profile.aptitudeTraits
-            : [...new Set(m.major.riasec.flatMap((code) => RIASEC_NEUTRAL_APTITUDES[code] ?? []))].slice(0, 5);
-        if (traits.length === 0) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu tố chất phù hợp");
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: `${traits.length} tố chất & năng lực liên quan`,
-          listItems: traits,
-          subText: "Mang tính tham khảo để tự đối chiếu năng lực; không áp đặt định kiến giới tính hay hoàn cảnh cá nhân.",
-          status: m.profile?.aptitudeTraits?.length ? (m.profile.verificationStatus ?? "verified") : "estimated",
-          evaluation: "neutral",
-          sourceLabel: m.profile?.aptitudeTraits?.length ? m.profile.sourceLabel : "Ánh xạ tham khảo từ nhóm năng lực ngành",
-        };
-      });
-      break;
-    }
-
-    case "aptitude_riasec_interests": {
-      cells = list.map((m) => {
-        if (m.major.riasec.length === 0) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa phân nhóm sở thích RIASEC");
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: m.major.riasec.map((r) => `${r} (${RIASEC_INFO[r].label})`).join(" · "),
-          listItems: m.major.riasec.map((r) => `${r} – ${RIASEC_INFO[r].label}: ${RIASEC_INFO[r].desc}`),
-          subText: "Không bắt buộc làm bài trắc nghiệm để sử dụng bảng so sánh ngành này.",
-          status: "verified",
-          evaluation: "neutral",
-          sourceLabel: "Khung hướng nghiệp Holland RIASEC trên Trovio",
-        };
-      });
-      break;
-    }
-
-    // --- 06. HỌC PHÍ & THỜI GIAN ĐÀO TẠO ---
+    // --- 01. HỌC PHÍ & THỜI GIAN ĐÀO TẠO ---
     case "tuition_annual_reference": {
       cells = list.map((m) => {
         if (m.tuitionMinVnd == null || m.tuitionMaxVnd == null) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu học phí thực tế từ các trường");
+          return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu học phí thực tế");
         }
         return {
           schoolId: m.major.id,
           displayValue: formatVndRange(m.tuitionMinVnd, m.tuitionMaxVnd, "/ năm"),
-          subText: `Tổng hợp từ ${m.tuitionProgramCount} chương trình đào tạo thực tế — không phải mức học phí cố định chung cho mọi trường. Học phí thấp hơn không đồng nghĩa ngành tốt hơn.`,
+          subText: `Tổng hợp từ ${m.tuitionProgramCount} chương trình đào tạo`,
           numericMin: m.tuitionMinVnd,
           numericMax: m.tuitionMaxVnd,
           status: m.tuitionStatus,
@@ -599,13 +260,11 @@ function buildMajorCriterionRow(
         return {
           schoolId: m.major.id,
           displayValue: formatDurationYears(m.durationMinYears, m.durationMaxYears),
-          subText: "Thời gian đào tạo chuẩn bậc đại học (ngắn hơn không đồng nghĩa ngành tốt hơn).",
           numericMin: m.durationMinYears,
           numericMax: m.durationMaxYears,
           status: "verified",
           evaluation: "neutral",
           updatedAt: m.updatedAt,
-          sourceLabel: m.sourceLabel,
         };
       });
       break;
@@ -622,7 +281,7 @@ function buildMajorCriterionRow(
           return missingMajorCell(
             m.major.id,
             "no_data",
-            "Không tính khi thiếu học phí hoặc thời gian đào tạo",
+            "Không tính khi thiếu học phí hoặc thời gian học",
           );
         }
         const totalMin = Math.round(m.tuitionMinVnd * m.durationMinYears);
@@ -635,88 +294,25 @@ function buildMajorCriterionRow(
           numericMax: totalMax,
           status: "estimated",
           evaluation: "neutral",
-          assumption:
-            "Ước tính bằng Khoảng học phí/năm × Thời gian đào tạo phổ biến (chưa tính lộ trình điều chỉnh học phí hằng năm hay chi phí sinh hoạt).",
-          sourceLabel: "Tính toán từ dữ liệu chương trình trên Trovio",
+          assumption: "Học phí/năm × Thời gian đào tạo (chưa gồm sinh hoạt phí).",
         };
       });
       break;
     }
 
-    case "tuition_cost_factors": {
-      cells = list.map((m) => {
-        const text =
-          m.profile?.tuitionCostFactors?.trim() ||
-          (m.trainingTypes.length > 0
-            ? `Phụ thuộc loại hình trường (công lập/tư thục/quốc tế) và hệ đào tạo hiện có: ${m.trainingTypes.join(", ")}.`
-            : "Phụ thuộc loại hình trường (công lập, tư thục, quốc tế), chương trình chuẩn/chất lượng cao và chi phí học cụ/thực hành.");
-        return {
-          schoolId: m.major.id,
-          displayValue: text,
-          status: m.profile?.tuitionCostFactors ? (m.profile.verificationStatus ?? "verified") : "estimated",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt ?? m.updatedAt,
-        };
-      });
-      break;
-    }
-
-    // --- 07. NHU CẦU NHÂN LỰC & TRIỂN VỌNG ---
-    case "market_demand_trends": {
-      cells = list.map((m) => {
-        const text = m.profile?.marketDemandSummary?.trim();
-        if (!text) {
-          return missingMajorCell(
-            m.major.id,
-            "no_data",
-            "Chưa có dữ liệu báo cáo nhu cầu nhân lực xác minh (không tự tạo tỷ lệ tăng trưởng)",
-          );
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: text,
-          status: m.profile?.verificationStatus ?? "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-          sourceUrl: m.profile?.sourceUrl,
-        };
-      });
-      break;
-    }
-
-    case "career_advancement_outlook": {
-      cells = list.map((m) => {
-        const text = m.profile?.careerTrendsSummary?.trim();
-        if (!text) return missingMajorCell(m.major.id, "no_data", "Chưa có báo cáo xu hướng phát triển dài hạn");
-        return {
-          schoolId: m.major.id,
-          displayValue: text,
-          status: m.profile?.verificationStatus ?? "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-          sourceUrl: m.profile?.sourceUrl,
-        };
-      });
-      break;
-    }
-
-    // --- 08. THÔNG TIN XÉT TUYỂN ---
+    // --- 02. THÔNG TIN XÉT TUYỂN ---
     case "admission_common_combos": {
       cells = list.map((m) => {
         if (m.combosFormatted.length === 0) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu tổ hợp xét tuyển phổ biến");
+          return missingMajorCell(m.major.id, "no_data", "Chưa có tổ hợp xét tuyển phổ biến");
         }
         return {
           schoolId: m.major.id,
           displayValue: `${m.combosFormatted.length} tổ hợp phổ biến`,
           listItems: m.combosFormatted,
-          subText: "Lưu ý: Tổ hợp và điều kiện xét tuyển có thể thay đổi tuỳ trường và từng năm; không áp dụng một mức điểm chuẩn cố định cho toàn ngành.",
           status: "verified",
           evaluation: "neutral",
           updatedAt: m.updatedAt,
-          sourceLabel: m.sourceLabel,
         };
       });
       break;
@@ -737,19 +333,17 @@ function buildMajorCriterionRow(
         }
         const notes: string[] = [];
         if (m.comboCodes.some((c) => /^V|^H|^N|^M|^T/.test(c))) {
-          notes.push("Một số trường yêu cầu thi môn năng khiếu (VD: Vẽ mỹ thuật, Năng khiếu) theo tổ hợp riêng.");
+          notes.push("Một số trường yêu cầu thi môn năng khiếu theo tổ hợp riêng.");
         }
         if (m.major.groupId === "y-duoc" || m.major.groupId === "giao-duc") {
-          notes.push("Thuộc nhóm ngành có ngưỡng đảm bảo chất lượng đầu vào theo quy định của Bộ GD&ĐT hằng năm.");
+          notes.push("Áp dụng ngưỡng đảm bảo chất lượng đầu vào theo quy định của Bộ GD&ĐT.");
         }
         if (notes.length === 0) {
           return {
             schoolId: m.major.id,
-            displayValue:
-              "Điều kiện sơ tuyển, môn chính nhân hệ số hoặc yêu cầu ngoại ngữ phụ thuộc vào đề án tuyển sinh riêng của từng trường theo từng năm.",
+            displayValue: "Phụ thuộc đề án tuyển sinh riêng của từng trường theo từng năm.",
             status: "unverified",
             evaluation: "neutral",
-            sourceLabel: "Quy chế tuyển sinh hiện hành",
           };
         }
         return {
@@ -757,59 +351,15 @@ function buildMajorCriterionRow(
           displayValue: notes.join(" "),
           status: "verified",
           evaluation: "neutral",
-          sourceLabel: "Quy chế tuyển sinh Bộ GD&ĐT & đề án trường",
         };
       });
       break;
     }
 
-    // --- 09. YÊU CẦU & KHÓ KHĂN KHI HỌC ---
-    case "study_prerequisites_challenges": {
-      cells = list.map((m) => {
-        const parts = [
-          m.profile?.studyPrerequisites ? `Kiến thức cần có: ${m.profile.studyPrerequisites}` : null,
-          m.profile?.challengingSubjects ? `Môn dễ gây thử thách: ${m.profile.challengingSubjects}` : null,
-        ].filter(Boolean);
-        if (parts.length === 0) {
-          return missingMajorCell(
-            m.major.id,
-            "no_data",
-            "Chưa có dữ liệu tổng hợp môn học thử thách (độ khó phụ thuộc năng lực và sở thích từng người)",
-          );
-        }
-        return {
-          schoolId: m.major.id,
-          displayValue: parts.join(" • "),
-          subText: "Độ khó mang tính cá nhân — không chấm điểm hay khẳng định ngành nào khó nhất/dễ nhất.",
-          status: m.profile?.verificationStatus ?? "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-        };
-      });
-      break;
-    }
-
-    case "study_self_learning_practice": {
-      cells = list.map((m) => {
-        const text = m.profile?.selfStudyPracticeDemand?.trim();
-        if (!text) return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu yêu cầu tự học & thực hành");
-        return {
-          schoolId: m.major.id,
-          displayValue: text,
-          status: m.profile?.verificationStatus ?? "verified",
-          evaluation: "neutral",
-          updatedAt: m.profile?.updatedAt,
-          sourceLabel: m.profile?.sourceLabel,
-        };
-      });
-      break;
-    }
-
-    // --- 10. ƯU ĐIỂM & HẠN CHẾ ---
+    // --- 03. ƯU ĐIỂM & HẠN CHẾ ---
     case "major_advantages": {
       cells = list.map((m) => {
-        const pros = m.profile?.prosSummary ?? [];
+        const pros = (m.profile?.prosSummary ?? []).slice(0, 5);
         if (pros.length === 0) {
           return missingMajorCell(m.major.id, "no_data", "Chưa có tổng hợp ưu điểm xác minh");
         }
@@ -828,7 +378,7 @@ function buildMajorCriterionRow(
 
     case "major_limitations_considerations": {
       cells = list.map((m) => {
-        const cons = m.profile?.consSummary ?? [];
+        const cons = (m.profile?.consSummary ?? []).slice(0, 5);
         if (cons.length === 0) {
           return missingMajorCell(m.major.id, "no_data", "Chưa có tổng hợp hạn chế & lưu ý xác minh");
         }
@@ -845,11 +395,11 @@ function buildMajorCriterionRow(
       break;
     }
 
-    // --- 11. CÁC TRƯỜNG ĐÀO TẠO ---
+    // --- 04. CÁC TRƯỜNG ĐÀO TẠO ---
     case "training_schools_count_regions": {
       cells = list.map((m) => {
         if (m.trainingSchools.length === 0) {
-          return missingMajorCell(m.major.id, "no_data", "Chưa ghi nhận trường đào tạo trên hệ thống");
+          return missingMajorCell(m.major.id, "no_data", "Chưa ghi nhận trường đào tạo");
         }
         const regionParts = (["bac", "trung", "nam"] as const)
           .filter((r) => m.regionCounts[r] > 0)
@@ -857,12 +407,11 @@ function buildMajorCriterionRow(
         return {
           schoolId: m.major.id,
           displayValue: `${m.trainingSchools.length} trường có đào tạo`,
-          subText: `${regionParts.join(" · ")} (Chỉ giới thiệu danh sách trường, không xếp hạng trường).`,
+          subText: regionParts.join(" · ") || undefined,
           numericMin: m.trainingSchools.length,
           numericMax: m.trainingSchools.length,
           status: "verified",
           evaluation: "neutral",
-          sourceLabel: "Danh mục trường trên Trovio",
         };
       });
       break;
@@ -940,8 +489,21 @@ export function buildMajorComparisonReport(params: {
     })
     .filter((x): x is MajorDurationChartItem => x !== null);
 
-  const entryRow = rows.find((r) => r.config.code === "salary_entry_level");
-  const expRow = rows.find((r) => r.config.code === "salary_experienced");
+  const withSalary = normalizedList.filter(
+    (m) =>
+      (m.profile?.entrySalaryMinVnd != null && m.profile?.entrySalaryMaxVnd != null) ||
+      (m.profile?.expSalaryMinVnd != null && m.profile?.expSalaryMaxVnd != null),
+  );
+  const salaryKeys = new Set(
+    withSalary.map(
+      (m) =>
+        `${m.profile?.salarySurveyYear ?? "unknown"}|${normalizeVi(m.profile?.salarySurveyRegion ?? "unknown").toLowerCase()}`,
+    ),
+  );
+  const salariesCompatible =
+    withSalary.length < 2 ||
+    (salaryKeys.size <= 1 && withSalary.every((m) => Boolean(m.profile?.salarySurveyYear && m.profile?.salarySurveyRegion)));
+
   const salaries: MajorSalaryChartItem[] = normalizedList
     .map((m) => {
       const hasEntry = m.profile?.entrySalaryMinVnd != null && m.profile?.entrySalaryMaxVnd != null;
@@ -960,8 +522,7 @@ export function buildMajorComparisonReport(params: {
     })
     .filter((x): x is MajorSalaryChartItem => x !== null);
 
-  const salaryComparable =
-    salaries.length >= 2 && Boolean(entryRow?.comparable ?? true) && Boolean(expRow?.comparable ?? true);
+  const salaryComparable = salaries.length >= 2 && salariesCompatible;
   const salaryNote =
     salaries.length < 2
       ? "Chưa đủ từ 2 ngành có dữ liệu khảo sát lương xác minh cùng phạm vi để vẽ biểu đồ đối chiếu (hệ thống không tự tạo mức lương ước đoán)."
@@ -982,8 +543,8 @@ export function buildMajorComparisonReport(params: {
           : `${distinctGroups.length} nhóm lĩnh vực khác nhau`,
       detail:
         distinctGroups.length === 1
-          ? "Các ngành cùng lĩnh vực nên dễ bị nhầm tên — hãy tập trung đối chiếu Nội dung học tập và Cơ hội việc làm."
-          : `Đang so sánh liên lĩnh vực giữa ${distinctGroups.join(", ")} — sự khác biệt thể hiện rõ ở tổ hợp xét tuyển và tố chất phù hợp.`,
+          ? "Các ngành cùng lĩnh vực — hãy tập trung đối chiếu Học phí, Tổ hợp xét tuyển và các trường đào tạo."
+          : `Đang so sánh liên lĩnh vực giữa ${distinctGroups.join(", ")} — sự khác biệt thể hiện rõ ở tổ hợp xét tuyển và học phí.`,
       tone: "sky",
       status: "verified",
     });

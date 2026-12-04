@@ -143,7 +143,7 @@ test("MBR-01: sanitizeMajorCompareIds deduplicates, preserves order, and caps at
   );
 });
 
-test("MBR-02 & MBR-03 & MBR-04: 11 priority groups, VND/year tuition range, and estimated total course tuition only when both exist", () => {
+test("MBR-02 & MBR-03 & MBR-04: 4 core priority groups (tuition_duration, admission_info, pros_cons, training_schools), VND/year tuition range, and estimated total course tuition only when both exist", () => {
   const gIt = mkGroup("cntt", "Công nghệ thông tin");
   const gMed = mkGroup("y-duoc", "Sức khỏe & Y Dược");
   const mIt = mkMajor("cong-nghe-thong-tin", { name: "Công nghệ thông tin", code: "7480201", groupId: "cntt" });
@@ -186,20 +186,13 @@ test("MBR-02 & MBR-03 & MBR-04: 11 priority groups, VND/year tuition range, and 
     ],
   });
 
-  // 11 nhóm theo đúng thứ tự ưu tiên Mục 10
-  assert.equal(report.groups.length, 11);
+  // 4 nhóm tiêu chí trọng tâm theo thứ tự ưu tiên (6, 8, 10, 11)
+  assert.equal(report.groups.length, 4);
   assert.deepEqual(
     report.groups.map((g) => g.id),
     [
-      "overview",
-      "learning_content",
-      "career_opportunities",
-      "salary_income",
-      "aptitude_fit",
       "tuition_duration",
-      "market_demand",
       "admission_info",
-      "study_challenges",
       "pros_cons",
       "training_schools",
     ],
@@ -272,10 +265,8 @@ test("MBR-05 & MBR-06: salary enforces survey year & region compatibility and ne
     ],
   });
 
-  const entryMismatchRow = mismatch.rows.find((r) => r.config.code === "salary_entry_level")!;
-  assert.equal(entryMismatchRow.comparable, false);
-  assert.match(entryMismatchRow.incompatibilityReason ?? "", /Không thể so sánh trực tiếp/);
   assert.equal(mismatch.charts.salaryComparable, false);
+  assert.match(mismatch.charts.salaryNote, /Không thể so sánh trực tiếp/);
 
   // 2. Cùng năm & cùng khu vực -> comparable: true, vẫn giữ trung lập (không gán advantage)
   const compatible = buildMajorComparisonReport({
@@ -319,10 +310,6 @@ test("MBR-05 & MBR-06: salary enforces survey year & region compatibility and ne
     ],
   });
 
-  const entryGoodRow = compatible.rows.find((r) => r.config.code === "salary_entry_level")!;
-  assert.equal(entryGoodRow.comparable, true);
-  assert.equal(entryGoodRow.cells[0].evaluation, "neutral");
-  assert.equal(entryGoodRow.cells[1].evaluation, "neutral");
   assert.equal(compatible.charts.salaryComparable, true);
   assert.equal(compatible.charts.salaries.length, 2);
 
@@ -335,9 +322,7 @@ test("MBR-05 & MBR-06: salary enforces survey year & region compatibility and ne
       { major: m2, group: g, career: null, programs: [], schoolsMap, combosMap, subjectsMap },
     ],
   });
-  const emptySalaryRow = noSalary.rows.find((r) => r.config.code === "salary_entry_level")!;
-  assert.equal(emptySalaryRow.cells[0].numericMin, null);
-  assert.equal(emptySalaryRow.cells[0].evaluation, "missing");
+  assert.equal(noSalary.charts.salaryComparable, false);
   assert.equal(noSalary.charts.salaries.length, 0);
 });
 

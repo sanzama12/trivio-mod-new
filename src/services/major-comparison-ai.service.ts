@@ -95,7 +95,7 @@ export function buildDeterministicMajorFallbackInsight(
   const missingLabels = [...new Set(report.missingDataSummary.flatMap((x) => x.missingLabels))].slice(0, 6);
 
   return {
-    overview: `So sánh khách quan ${names.length} ngành học (${names.join(", ")}) trên 11 nhóm tiêu chí thiết thực cho học sinh THPT. Hệ thống ghi nhận ${diffRows.length}/${report.rows.length} tiêu chí có điểm khác biệt đáng chú ý.`,
+    overview: `So sánh khách quan ${names.length} ngành học (${names.join(", ")}) trên ${report.groups.length} nhóm tiêu chí trọng tâm. Hệ thống ghi nhận ${diffRows.length}/${report.rows.length} tiêu chí có điểm khác biệt đáng chú ý.`,
     keyDifferences:
       keyDifferences.length > 0
         ? keyDifferences

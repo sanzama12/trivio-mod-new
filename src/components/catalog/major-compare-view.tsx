@@ -234,10 +234,10 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               )}
             </div>
             <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
-              So sánh ngành học trên 11 nhóm tiêu chí chuẩn hướng nghiệp
+              So sánh ngành học theo 4 nhóm tiêu chí trọng tâm
             </h2>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Đặt song song 2–3 ngành để hiểu rõ nội dung học tập, cơ hội việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành (không cần đăng nhập, không cần làm bài trắc nghiệm trước).
+              Đặt song song 2–3 ngành theo Học phí &amp; Thời gian, Xét tuyển, Ưu &amp; Hạn chế và Trường đào tạo.
             </p>
           </div>
 
@@ -480,7 +480,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               : `Đã chọn ngành ${activeMajors[0].name} — hãy chọn thêm ít nhất 1 ngành nữa`}
           </h3>
           <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500">
-            Chọn từ 2 đến 3 ngành đào tạo để đặt song song nội dung học, việc làm, mức lương tham khảo, tố chất phù hợp, học phí, thời gian đào tạo và danh sách trường mở ngành.
+            Chọn từ 2 đến 3 ngành đào tạo để đối chiếu nhanh học phí, thời gian đào tạo, thông tin xét tuyển, ưu &amp; hạn chế và danh sách trường mở ngành.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
@@ -538,7 +538,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             </section>
           )}
 
-          {/* 2.2. THANH ĐIỀU KHIỂN: CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, THU GỌN, LƯU, CHIA SẺ & 11 NHÓM */}
+          {/* 2.2. THANH ĐIỀU KHIỂN: CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, THU GỌN, LƯU, CHIA SẺ & 5 NHÓM TRỌNG TÂM */}
           <section
             aria-label="Thanh điều khiển bộ lọc so sánh ngành"
             className="rounded-3xl border border-[#CFDFE2] bg-white p-4 shadow-xs sm:p-5"
@@ -632,7 +632,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   {allCollapsed ? <LuChevronDown className="size-3.5" aria-hidden /> : <LuChevronUp className="size-3.5" aria-hidden />}
-                  <span>{allCollapsed ? "Mở rộng 11 nhóm" : "Thu gọn tất cả"}</span>
+                  <span>{allCollapsed ? `Mở rộng ${MAJOR_COMPARISON_GROUPS.length} nhóm` : "Thu gọn tất cả"}</span>
                 </button>
               </div>
 
@@ -656,7 +656,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               </div>
             </div>
 
-            {/* LỌC NHANH THEO 11 NHÓM TIÊU CHÍ (THỨ TỰ ƯU TIÊN MỤC 10) */}
+            {/* LỌC NHANH THEO 5 NHÓM TIÊU CHÍ TRỌNG TÂM */}
             <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
               <button
                 type="button"
@@ -668,7 +668,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                     : "border border-[#CFDFE2] bg-[#F8FBFC] text-slate-700 hover:bg-slate-100",
                 )}
               >
-                Tất cả 11 nhóm
+                Tất cả {MAJOR_COMPARISON_GROUPS.length} nhóm
               </button>
               {MAJOR_COMPARISON_GROUPS.map((g) => (
                 <button
@@ -688,9 +688,9 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             </div>
           </section>
 
-          {/* 2.3. BẢNG SO SÁNH CHI TIẾT 11 NHÓM TIÊU CHÍ (STICKY HEADER & CỘT TIÊU CHÍ) */}
+          {/* 2.3. BẢNG SO SÁNH TINH GỌN CÁC Ý CHÍNH (STICKY HEADER & CỘT TIÊU CHÍ) */}
           <section
-            aria-label="Bảng so sánh chi tiết 11 nhóm tiêu chí ngành học"
+            aria-label="Bảng so sánh các tiêu chí trọng tâm ngành học"
             className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
@@ -736,7 +736,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                       }}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F4F50]"
                     >
-                      Hiển thị lại tất cả 11 nhóm tiêu chí
+                      Hiển thị lại tất cả {MAJOR_COMPARISON_GROUPS.length} nhóm tiêu chí
                     </button>
                   )}
                 </div>
@@ -801,7 +801,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
                               <span>{major.groupName}</span>
                               <span>·</span>
-                              <span title="Tỷ lệ tiêu chí hiện có thông tin trên tổng 26 tiêu chí ngành">
+                              <span title={`Tỷ lệ tiêu chí hiện có thông tin trên tổng ${MAJOR_CRITERIA_REGISTRY.length} tiêu chí trọng tâm`}>
                                 Đủ {major.dataCompletenessPercent}% tiêu chí
                               </span>
                             </div>
@@ -928,7 +928,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
 
                                           {cell.listItems && cell.listItems.length > 0 && (
                                             <ul className="space-y-1 pt-0.5 text-[11.5px] text-slate-700">
-                                              {cell.listItems.slice(0, 8).map((it, i) => (
+                                              {cell.listItems.slice(0, 5).map((it, i) => (
                                                 <li key={i} className="flex items-start gap-1.5">
                                                   <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#287E29]" aria-hidden />
                                                   <span>{it}</span>
@@ -992,7 +992,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             )}
           </section>
 
-          {/* 2.4. NHÓM 11: DANH SÁCH TRƯỜNG ĐÀO TẠO TRUNG LẬP (KHÔNG XẾP HẠNG CHẤT LƯỢNG TRƯỜNG) */}
+          {/* 2.4. NHÓM 05: DANH SÁCH TRƯỜNG ĐÀO TẠO TRUNG LẬP (KHÔNG XẾP HẠNG CHẤT LƯỢNG TRƯỜNG) */}
           {showTrainingSchoolsDirectory && (
             <section
               aria-label="Danh sách trường đại học đào tạo các ngành đang so sánh"
@@ -1002,7 +1002,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#96D962]">
-                      11
+                      04
                     </span>
                     <h3 className="text-base font-extrabold text-[#073A3B]">
                       Các trường đại học đang đào tạo nhóm ngành này

@@ -215,7 +215,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
         setAiError(
           err instanceof Error && err.message && !err.message.startsWith("HTTP ")
             ? err.message
-            : "Trợ lý AI đang tạm bận. Bảng so sánh 11 nhóm tiêu chí và biểu đồ phía trên vẫn hoạt động bình thường.",
+            : "Trợ lý AI đang tạm bận. Bảng so sánh và biểu đồ phía trên vẫn hoạt động bình thường.",
         );
       })
       .finally(() => {
