@@ -1,6 +1,6 @@
 import "server-only";
 import { query } from "@database/client";
-import { repositories } from "@database/repositories";
+import { invalidateOnetRiasecCache, repositories } from "@database/repositories";
 import { getOnetSectorVi, type OnetOccupationRecord } from "@/domain/onet-riasec";
 import type { RiasecType } from "@/domain/types";
 import { isWusRouterConfigured, sendWusRouterChat } from "./wusrouter-llm";
@@ -62,40 +62,30 @@ export function buildDeterministicVietnameseFallback(occ: OnetOccupationRecord):
   };
 }
 
-function parseStoredVietnamesePayload(raw: string | null | undefined): {
-  descriptionVi: string;
-  tasksVi: string[];
-} | null {
-  if (!raw || typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-
-  if (trimmed.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(trimmed) as { descriptionVi?: unknown; tasksVi?: unknown };
-      const desc = typeof parsed.descriptionVi === "string" ? parsed.descriptionVi.trim() : "";
-      const tasks = Array.isArray(parsed.tasksVi)
-        ? parsed.tasksVi
-            .filter((item): item is string => typeof item === "string" && item.trim().length >= 8)
-            .map((item) => item.trim().replace(/^[•\-*]\s*/, ""))
-            .slice(0, 6)
-        : [];
-      if (desc.length >= 20 && tasks.length >= 3) {
-        return { descriptionVi: desc, tasksVi: tasks };
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-function extractJsonObject(raw: string): string | null {
+function parseLlmReply(raw: string): { descriptionVi: string; tasksVi: string[] } | null {
   const cleaned = raw.replace(/```json|```/gi, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
   if (start === -1 || end === -1 || end <= start) return null;
-  return cleaned.slice(start, end + 1);
+  try {
+    const parsed = JSON.parse(cleaned.slice(start, end + 1)) as {
+      descriptionVi?: unknown;
+      tasksVi?: unknown;
+    };
+    const desc = typeof parsed.descriptionVi === "string" ? parsed.descriptionVi.trim() : "";
+    const tasks = Array.isArray(parsed.tasksVi)
+      ? parsed.tasksVi
+          .filter((item): item is string => typeof item === "string" && item.trim().length >= 8)
+          .map((item) => item.trim().replace(/^[•\-*]\s*/, ""))
+          .slice(0, 6)
+      : [];
+    if (desc.length >= 20 && tasks.length >= 3) {
+      return { descriptionVi: desc, tasksVi: tasks };
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export async function getVietnameseOccupationDetail(
@@ -114,30 +104,46 @@ export async function getVietnameseOccupationDetail(
   const titleVi = occ.titleVi?.trim() || occ.titleEn;
   const sectorVi = getOnetSectorVi(occ.code);
 
-  // 1. Kiểm tra dữ liệu đã lưu sẵn trong PostgreSQL
+  // 1. Kiểm tra dữ liệu đã lưu sẵn trên cột PostgreSQL tường minh (`mo_ta_tieng_viet` + `cong_viec_thuong_lam`)
+  if (occ.descriptionVi && occ.descriptionVi.length >= 20 && occ.tasksVi && occ.tasksVi.length >= 3) {
+    const detail: VietnameseOccupationDetail = {
+      code,
+      titleVi,
+      titleEn: occ.titleEn,
+      sectorVi,
+      descriptionVi: occ.descriptionVi,
+      tasksVi: occ.tasksVi,
+    };
+    memoryDetailCache.set(code, detail);
+    return detail;
+  }
+
   try {
-    const rows = await query<{ mo_ta_tieng_viet: string | null }>(
-      "SELECT mo_ta_tieng_viet FROM trovio.nghe_nghiep_onet WHERE ma_onet_soc = $1 LIMIT 1",
+    const rows = await query<{ mo_ta_tieng_viet: string | null; cong_viec_thuong_lam: string[] | null }>(
+      "SELECT mo_ta_tieng_viet, cong_viec_thuong_lam FROM trovio.nghe_nghiep_onet WHERE ma_onet_soc = $1 LIMIT 1",
       [code],
     );
-    const stored = parseStoredVietnamesePayload(rows[0]?.mo_ta_tieng_viet);
-    if (stored) {
+    const dbDesc = rows[0]?.mo_ta_tieng_viet?.trim() ?? "";
+    const dbTasks = Array.isArray(rows[0]?.cong_viec_thuong_lam)
+      ? rows[0]!.cong_viec_thuong_lam!.filter((t): t is string => typeof t === "string" && t.trim().length >= 8)
+      : [];
+    if (dbDesc.length >= 20 && dbTasks.length >= 3) {
       const detail: VietnameseOccupationDetail = {
         code,
         titleVi,
         titleEn: occ.titleEn,
         sectorVi,
-        descriptionVi: stored.descriptionVi,
-        tasksVi: stored.tasksVi,
+        descriptionVi: dbDesc,
+        tasksVi: dbTasks,
       };
       memoryDetailCache.set(code, detail);
       return detail;
     }
   } catch {
-    // Tiếp tục tạo mới nếu chưa đọc được cột cache
+    // Tiếp tục tạo mới nếu chưa có dữ liệu trong cột
   }
 
-  // 2. Biên dịch chuẩn xác từ dữ liệu gốc O*NET 31.0 và lưu bền vững vào PostgreSQL
+  // 2. Biên dịch chuẩn xác từ dữ liệu gốc O*NET 31.0 và lưu thẳng vào các cột PostgreSQL
   if (isWusRouterConfigured()) {
     try {
       const llmReply = await sendWusRouterChat(
@@ -145,7 +151,7 @@ export async function getVietnameseOccupationDetail(
           {
             role: "system",
             content:
-              "Bạn là chuyên gia biên dịch dữ liệu nghề nghiệp chuẩn O*NET sang tiếng Việt dễ hiểu cho học sinh Việt Nam. Trả về DUY NHẤT một JSON hợp lệ gồm 2 trường: \"descriptionVi\" (đoạn văn 2-3 câu dịch sát nghĩa, tự nhiên đoạn mô tả nghề O*NET sang tiếng Việt, tuyệt đối không chèn tiếng Anh thừa) và \"tasksVi\" (mảng 5 câu mô tả các công việc thường làm cụ thể hàng ngày của nghề đó theo chuẩn O*NET bằng tiếng Việt, mỗi câu bắt đầu bằng động từ hành động rõ ràng, không đánh số hay dấu gạch đầu dòng). Không viết thêm bất kỳ giải thích nào ngoài JSON.",
+              "Bạn là chuyên gia biên dịch dữ liệu nghề nghiệp chuẩn O*NET sang tiếng Việt dễ hiểu cho học sinh Việt Nam. Trả về DUY NHẤT một đối tượng có 2 trường: \"descriptionVi\" (đoạn văn 2-3 câu dịch sát nghĩa, tự nhiên đoạn mô tả nghề O*NET sang tiếng Việt, tuyệt đối không chèn tiếng Anh thừa) và \"tasksVi\" (mảng 5 câu mô tả các công việc thường làm cụ thể hàng ngày của nghề đó theo chuẩn O*NET bằng tiếng Việt, mỗi câu bắt đầu bằng động từ hành động rõ ràng, không đánh số hay dấu gạch đầu dòng).",
           },
           {
             role: "user",
@@ -160,8 +166,7 @@ export async function getVietnameseOccupationDetail(
       );
 
       if (llmReply) {
-        const jsonSlice = extractJsonObject(llmReply);
-        const parsed = jsonSlice ? parseStoredVietnamesePayload(jsonSlice) : null;
+        const parsed = parseLlmReply(llmReply);
         if (parsed) {
           const detail: VietnameseOccupationDetail = {
             code,
@@ -173,9 +178,11 @@ export async function getVietnameseOccupationDetail(
           };
           memoryDetailCache.set(code, detail);
           void query(
-            "UPDATE trovio.nghe_nghiep_onet SET mo_ta_tieng_viet = $2 WHERE ma_onet_soc = $1",
-            [code, JSON.stringify(parsed)],
-          ).catch(() => undefined);
+            "UPDATE trovio.nghe_nghiep_onet SET mo_ta_tieng_viet = $2, cong_viec_thuong_lam = $3::text[], ngay_cap_nhat = now() WHERE ma_onet_soc = $1",
+            [code, parsed.descriptionVi, parsed.tasksVi],
+          )
+            .then(() => invalidateOnetRiasecCache())
+            .catch(() => undefined);
           return detail;
         }
       }
@@ -184,6 +191,5 @@ export async function getVietnameseOccupationDetail(
     }
   }
 
-  const fallback = buildDeterministicVietnameseFallback(occ);
-  return fallback;
+  return buildDeterministicVietnameseFallback(occ);
 }

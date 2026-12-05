@@ -31,6 +31,7 @@ import { SchoolLogo } from "@/components/school/school-logo";
 import { SchoolProgramsExplorer } from "@/components/school/school-programs-explorer";
 import { buttonClass } from "@/components/ui/button";
 import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
@@ -60,6 +61,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
     schoolCompare,
     hydrated,
   } = useTrovio();
+  const { requireLogin } = useLoginGate();
   const toast = useToast();
   const schoolSaved = hydrated && isFavoriteSchool(school.id);
   const schoolComparing = hydrated && inSchoolCompare(school.id);
@@ -80,10 +82,19 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
   };
 
   const handleToggleSaveSchool = () => {
-    const added = toggleFavoriteSchool(school.id);
-    toast(
-      added ? `Đã lưu ${school.name} vào trường yêu thích` : `Đã bỏ ${school.name} khỏi trường yêu thích`,
-      "success",
+    requireLogin(
+      {
+        title: "Đăng nhập để lưu trường yêu thích",
+        reason: "Danh sách trường yêu thích được lưu trực tiếp vào cơ sở dữ liệu tài khoản của bạn.",
+        intent: { kind: "favorite-school", id: school.id },
+      },
+      () => {
+        const added = toggleFavoriteSchool(school.id);
+        toast(
+          added ? `Đã lưu ${school.name} vào trường yêu thích` : `Đã bỏ ${school.name} khỏi trường yêu thích`,
+          "success",
+        );
+      },
     );
   };
 

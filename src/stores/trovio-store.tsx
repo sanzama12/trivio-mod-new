@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * Trạng thái phía client (đã lưu, nguyện vọng, so sánh, hồ sơ điểm, kết quả trắc nghiệm).
+ * Trạng thái phía client đồng bộ trực tiếp với PostgreSQL (/api/account/data & /api/account/profile-hub).
  *
- * - Khách: lưu trong localStorage của trình duyệt.
- * - Đã đăng nhập: sau khi đăng nhập, dữ liệu trên máy được GỘP vào tài khoản (/api/account/data/merge),
- *   mọi thay đổi sau đó tự đồng bộ lên server (debounce) → dùng được trên nhiều thiết bị.
- * - Đăng xuất / hết phiên: xoá bản sao dữ liệu tài khoản khỏi trình duyệt (giữ danh sách so sánh).
+ * - Tuyệt đối KHÔNG lưu dữ liệu JSON vào localStorage hay sessionStorage của trình duyệt.
+ * - Các mục đang chọn tạm để so sánh nhanh (compare, schoolCompare, majorCompare) chỉ giữ trong RAM của phiên mở trang.
+ * - Mọi dữ liệu cá nhân (đã lưu, nguyện vọng, trường/ngành yêu thích, so sánh đã lưu, hồ sơ điểm, kết quả trắc nghiệm)
+ *   đều đọc/ghi trực tiếp trên PostgreSQL.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Goal, RecommendationPreferences, RiasecResult, StoredProfile, UserData, WishlistItem } from "@/domain/types";
-import type { FavoriteEntityRecord } from "@/domain/profile-hub";
+import type { FavoriteEntityRecord, SavedComparisonRecord } from "@/domain/profile-hub";
 import { sanitizeRiasecResult } from "@/services/riasec.service";
 import { track, trackUsage } from "@/lib/track";
 import { useToast } from "@/components/ui/toast";
@@ -20,8 +20,20 @@ export type { Goal, StoredProfile, WishlistItem } from "@/domain/types";
 export const MAX_COMPARE = 4;
 export const MAX_SCHOOL_COMPARE = 3;
 export const MAX_MAJOR_COMPARE = 3;
-const STORAGE_KEY = "trovio:v1";
-const INTENT_KEY = "trovio:intent";
+const INTENT_COOKIE = "trovio_intent";
+
+const LEGACY_LOCAL_KEYS = [
+  "trovio:v1",
+  "trovio:chat-history:v1",
+  "trovio:content-views:v1",
+  "trovio:no-personalization",
+  "trovio:consent",
+  "trovio_anon",
+  "trovio_ev",
+  "trovio_usage",
+  "trovio_no_stats",
+  "trovio:tour-done",
+];
 
 /** Người dùng đang đăng nhập (tối thiểu cho client). */
 export interface SessionUser {
@@ -32,20 +44,26 @@ export interface SessionUser {
 }
 
 /** Thao tác khách định làm trước khi được mời đăng nhập — tự thực hiện lại sau khi đăng nhập xong. */
-export type PendingIntent = { kind: "wishlist"; id: string } | { kind: "save"; id: string };
+export type PendingIntent =
+  | { kind: "wishlist"; id: string }
+  | { kind: "save"; id: string }
+  | { kind: "favorite-school"; id: string }
+  | { kind: "favorite-major"; id: string };
 
 export type SyncStatus = "guest" | "syncing" | "synced" | "error";
 
-/** Bản lưu nhanh một bộ so sánh trường đại học (lưu cục bộ không cần đăng nhập). */
+/** Bản lưu một bộ so sánh trường đại học (lưu trên PostgreSQL theo tài khoản). */
 export interface SavedSchoolComparison {
+  recordId?: string;
   key: string;
   ids: string[];
   labels: string[];
   savedAt: string;
 }
 
-/** Bản lưu nhanh một bộ so sánh ngành học (độc lập với so sánh trường, không cần đăng nhập). */
+/** Bản lưu một bộ so sánh ngành học (lưu trên PostgreSQL theo tài khoản). */
 export interface SavedMajorComparison {
+  recordId?: string;
   key: string;
   ids: string[];
   labels: string[];
@@ -64,10 +82,8 @@ interface State {
   savedMajorComparisons: SavedMajorComparison[];
   profile: StoredProfile | null;
   riasec: RiasecResult | null;
-  /** Mục tiêu đặt qua hội thoại. */
   goal: Goal | null;
   preferences: RecommendationPreferences | null;
-  /** id tài khoản sở hữu dữ liệu đang lưu trên máy (null = dữ liệu của khách). */
   owner: string | null;
 }
 
@@ -98,7 +114,6 @@ interface Store extends Omit<State, "owner"> {
   addWishlist: (id: string) => void;
   removeWishlist: (id: string) => void;
   moveWishlist: (id: string, dir: -1 | 1) => void;
-  /** Đặt lại thứ tự nguyện vọng theo danh sách id (id thiếu giữ nguyên ở cuối). */
   reorderWishlist: (ids: string[]) => void;
   setWishlistNote: (id: string, note: string) => void;
   inCompare: (id: string) => boolean;
@@ -134,73 +149,70 @@ interface Store extends Omit<State, "owner"> {
 
 const StoreContext = createContext<Store | null>(null);
 
-function save(state: State) {
+function purgeLegacyBrowserStorage() {
+  if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    for (const key of LEGACY_LOCAL_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+    window.sessionStorage.removeItem("trovio:intent");
+    window.sessionStorage.removeItem("trovio:nudged");
+    window.sessionStorage.removeItem("trovio:auto-logged-out");
   } catch {
-    /* storage không khả dụng: giữ trong bộ nhớ */
+    /* ignore restricted storage environments */
   }
 }
 
-function load(): State {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return initialState;
-    const parsed = JSON.parse(raw) as Partial<State>;
-    const s = { ...initialState, ...parsed };
-    // Bảo vệ khi dữ liệu cũ/hỏng trong localStorage.
-    return {
-      ...initialState,
-      profile: s.profile ?? null,
-      riasec: sanitizeRiasecResult(s.riasec),
-      owner: s.owner ?? null,
-      saved: Array.isArray(s.saved) ? s.saved : [],
-      wishlist: Array.isArray(s.wishlist) ? s.wishlist : [],
-      favoriteSchools: Array.isArray(s.favoriteSchools)
-        ? s.favoriteSchools.filter(
-            (x): x is FavoriteEntityRecord => !!x && typeof x === "object" && typeof x.id === "string" && typeof x.savedAt === "string",
-          )
-        : [],
-      favoriteMajors: Array.isArray(s.favoriteMajors)
-        ? s.favoriteMajors.filter(
-            (x): x is FavoriteEntityRecord => !!x && typeof x === "object" && typeof x.id === "string" && typeof x.savedAt === "string",
-          )
-        : [],
-      compare: Array.isArray(s.compare) ? s.compare : [],
-      schoolCompare: Array.isArray(s.schoolCompare)
-        ? [...new Set(s.schoolCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_SCHOOL_COMPARE)
-        : [],
-      savedSchoolComparisons: Array.isArray(s.savedSchoolComparisons)
-        ? s.savedSchoolComparisons.filter(
-            (item): item is SavedSchoolComparison =>
-              !!item &&
-              typeof item === "object" &&
-              typeof item.key === "string" &&
-              Array.isArray(item.ids) &&
-              item.ids.length >= 2,
-          ).slice(0, 12)
-        : [],
-      majorCompare: Array.isArray(s.majorCompare)
-        ? [...new Set(s.majorCompare.filter((x): x is string => typeof x === "string" && x.length > 0))].slice(0, MAX_MAJOR_COMPARE)
-        : [],
-      savedMajorComparisons: Array.isArray(s.savedMajorComparisons)
-        ? s.savedMajorComparisons
-            .filter(
-              (item): item is SavedMajorComparison =>
-                !!item &&
-                typeof item === "object" &&
-                typeof item.key === "string" &&
-                Array.isArray(item.ids) &&
-                item.ids.length >= 2,
-            )
-            .slice(0, 12)
-        : [],
-      goal: s.goal && typeof s.goal === "object" ? s.goal : null,
-      preferences: s.preferences && typeof s.preferences === "object" ? s.preferences : null,
-    };
-  } catch {
-    return initialState;
+function writeIntentCookie(intent: PendingIntent | null) {
+  if (typeof document === "undefined") return;
+  if (!intent) {
+    document.cookie = `${INTENT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+    return;
   }
+  const encoded = encodeURIComponent(`${intent.kind}:${intent.id}`);
+  document.cookie = `${INTENT_COOKIE}=${encoded}; Path=/; Max-Age=600; SameSite=Lax`;
+}
+
+function takeIntentCookie(): PendingIntent | null {
+  if (typeof document === "undefined") return null;
+  const prefix = `${INTENT_COOKIE}=`;
+  let rawValue: string | null = null;
+  for (const part of document.cookie.split(";")) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      rawValue = decodeURIComponent(trimmed.slice(prefix.length));
+      break;
+    }
+  }
+  if (!rawValue) return null;
+  document.cookie = `${INTENT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  const sep = rawValue.indexOf(":");
+  if (sep <= 0) return null;
+  const kind = rawValue.slice(0, sep);
+  const id = rawValue.slice(sep + 1);
+  if (!id) return null;
+  if (kind === "wishlist" || kind === "save" || kind === "favorite-school" || kind === "favorite-major") {
+    return { kind, id };
+  }
+  return null;
+}
+
+function mapSavedComparisons(records: SavedComparisonRecord[] | undefined) {
+  const schools: SavedSchoolComparison[] = [];
+  const majors: SavedMajorComparison[] = [];
+  for (const rec of records ?? []) {
+    const labels = rec.name ? rec.name.split(/\s+vs\s+/i) : rec.itemIds;
+    const entry = {
+      recordId: rec.id,
+      key: rec.itemIds.join("|"),
+      ids: rec.itemIds,
+      labels,
+      savedAt: rec.savedAt,
+    };
+    if (rec.kind === "school") schools.push(entry);
+    else if (rec.kind === "major") majors.push(entry);
+  }
+  return { schools, majors };
 }
 
 const syncedPart = (s: State) => ({
@@ -213,32 +225,12 @@ const syncedPart = (s: State) => ({
   goal: s.goal,
   preferences: s.preferences,
 });
-const hasGuestData = (s: State) =>
-  s.saved.length > 0 ||
-  s.wishlist.length > 0 ||
-  s.favoriteSchools.length > 0 ||
-  s.favoriteMajors.length > 0 ||
-  !!s.profile ||
-  !!s.riasec ||
-  !!s.goal ||
-  !!s.preferences;
-
-function takeIntent(): PendingIntent | null {
-  try {
-    const raw = window.sessionStorage.getItem(INTENT_KEY);
-    window.sessionStorage.removeItem(INTENT_KEY);
-    return raw ? (JSON.parse(raw) as PendingIntent) : null;
-  } catch {
-    return null;
-  }
-}
 
 export function TrovioStoreProvider({ children, user }: { children: ReactNode; user: SessionUser | null }) {
   const toast = useToast();
   const [state, setState] = useState<State>(initialState);
   const [hydrated, setHydrated] = useState(false);
   const [sync, setSync] = useState<SyncStatus>(user ? "syncing" : "guest");
-  const hydratedRef = useRef(false);
   const syncedFor = useRef<string | null>(null);
   const inflight = useRef<string | null>(null);
   const pendingPush = useRef<{ uid: string; body: string } | null>(null);
@@ -249,6 +241,21 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
   const syncOwner = useRef<string | null>(null);
   syncOwner.current = user?.id ?? null;
 
+  const refreshServerVersion = useCallback(async (uid: string) => {
+    const r = await fetch("/api/account/data", { cache: "no-store" }).catch(() => null);
+    if (!r?.ok) return;
+    const json = (await r.json().catch(() => null)) as { data?: UserData } | null;
+    if (json?.data && syncOwner.current === uid) {
+      serverVersion.current = json.data.updatedAt;
+      const mapped = mapSavedComparisons(json.data.savedComparisons);
+      setState((prev) => ({
+        ...prev,
+        savedSchoolComparisons: mapped.schools,
+        savedMajorComparisons: mapped.majors,
+      }));
+    }
+  }, []);
+
   const pushPending = useCallback(async (keepalive = false) => {
     const pending = pendingPush.current;
     if (!pending || pushing.current || conflict.current || !serverVersion.current || syncOwner.current !== pending.uid) return;
@@ -256,7 +263,8 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     setSync("syncing");
     try {
       const response = await fetch("/api/account/data", {
-        method: "PUT", keepalive,
+        method: "PUT",
+        keepalive,
         headers: { "Content-Type": "application/json", "If-Unmodified-Since": serverVersion.current },
         body: pending.body,
       });
@@ -266,13 +274,12 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         return;
       }
       if (response.status === 409 || response.status === 428) {
-        conflict.current = true;
-        toast("Dữ liệu đã thay đổi trên thiết bị khác. Thay đổi trên máy vẫn được giữ; tải lại trang để đồng bộ.", "error");
-        setSync("error");
+        await refreshServerVersion(pending.uid);
+        conflict.current = false;
         return;
       }
       if (!response.ok) throw new Error("Synchronization failed");
-      const result = await response.json() as { data: UserData };
+      const result = (await response.json()) as { data: UserData };
       if (syncOwner.current !== pending.uid) return;
       serverVersion.current = result.data.updatedAt;
       acknowledged.current = pending.body;
@@ -283,30 +290,20 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     } finally {
       pushing.current = false;
     }
-  }, [toast]);
+  }, [refreshServerVersion]);
 
   useEffect(() => {
-    setState(load());
-    hydratedRef.current = true;
+    purgeLegacyBrowserStorage();
     setHydrated(true);
     track("visit");
   }, []);
 
-  // Ghi đồng bộ ngay khi cập nhật để không mất dữ liệu nếu trang điều hướng/tải lại ngay sau đó.
-  const update = useCallback(
-    (fn: (s: State) => State) =>
-      setState((s) => {
-        // Nếu người dùng thao tác trước khi kịp đọc storage, gộp với dữ liệu đã lưu để không ghi đè.
-        const next = fn(hydratedRef.current ? s : load());
-        save(next);
-        return next;
-      }),
-    [],
-  );
+  const update = useCallback((fn: (s: State) => State) => setState((s) => fn(s)), []);
 
   const applyIntent = useCallback(
     (intent: PendingIntent | null) => {
       if (!intent) return;
+      const now = new Date().toISOString();
       if (intent.kind === "wishlist") {
         update((s) =>
           s.wishlist.some((w) => w.id === intent.id)
@@ -321,16 +318,31 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         toast("Đã lưu chương trình vào tài khoản", "success");
         track("program_saved");
         trackUsage("program_save", intent.id);
+      } else if (intent.kind === "favorite-school") {
+        update((s) =>
+          s.favoriteSchools.some((f) => f.id === intent.id)
+            ? s
+            : { ...s, favoriteSchools: [{ id: intent.id, savedAt: now }, ...s.favoriteSchools].slice(0, 100) },
+        );
+        toast("Đã lưu trường vào danh sách yêu thích", "success");
+        trackUsage("school_save", intent.id);
+      } else if (intent.kind === "favorite-major") {
+        update((s) =>
+          s.favoriteMajors.some((f) => f.id === intent.id)
+            ? s
+            : { ...s, favoriteMajors: [{ id: intent.id, savedAt: now }, ...s.favoriteMajors].slice(0, 100) },
+        );
+        toast("Đã lưu ngành vào danh sách quan tâm", "success");
+        trackUsage("major_save", intent.id);
       }
     },
     [toast, update],
   );
 
-  // Đăng nhập → gộp dữ liệu khách vào tài khoản. Đăng xuất/hết phiên → xoá bản sao dữ liệu tài khoản.
+  // Đăng nhập → tải thẳng từ PostgreSQL (/api/account/data). Đăng xuất → xoá dữ liệu phiên khỏi RAM.
   const uid = user?.id ?? null;
   useEffect(() => {
     if (!hydrated) return;
-    const local = load();
     if (!uid) {
       syncedFor.current = null;
       pendingPush.current = null;
@@ -339,28 +351,27 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       conflict.current = false;
       inflight.current = null;
       setSync("guest");
-      if (local.owner) update((s) => ({ ...s, saved: [], wishlist: [], profile: null, riasec: null, goal: null, preferences: null, owner: null }));
+      setState((s) => ({
+        ...initialState,
+        compare: s.compare,
+        schoolCompare: s.schoolCompare,
+        majorCompare: s.majorCompare,
+      }));
       return;
     }
     if (syncedFor.current === uid || inflight.current === uid) return;
     inflight.current = uid;
     setSync("syncing");
-    // Dữ liệu của tài khoản khác còn sót trên máy thì không gộp.
-    const mine = local.owner === null || local.owner === uid;
-    const wasGuest = local.owner === null && hasGuestData(local);
-    fetch("/api/account/data/merge", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(mine ? syncedPart(local) : {}),
-    })
+
+    fetch("/api/account/data", { cache: "no-store" })
       .then((r) => {
         if (r.status === 401) {
           window.dispatchEvent(new Event("trovio:session-expired"));
         }
         return r.ok ? r.json() : Promise.reject(new Error(String(r.status)));
       })
-      .then(({ data, added }: { data: UserData; added: number }) => {
-        if (inflight.current !== uid) return; // đã đăng xuất/đổi tài khoản trong lúc chờ
+      .then(({ data }: { data: UserData }) => {
+        if (inflight.current !== uid) return;
         inflight.current = null;
         syncedFor.current = uid;
         serverVersion.current = data.updatedAt;
@@ -375,13 +386,14 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           preferences: data.preferences ?? null,
         });
         conflict.current = false;
-        update((s) => ({
+        const mappedComparisons = mapSavedComparisons(data.savedComparisons);
+        setState((s) => ({
           ...initialState,
           compare: s.compare,
           schoolCompare: s.schoolCompare,
-          savedSchoolComparisons: s.savedSchoolComparisons,
+          savedSchoolComparisons: mappedComparisons.schools,
           majorCompare: s.majorCompare,
-          savedMajorComparisons: s.savedMajorComparisons,
+          savedMajorComparisons: mappedComparisons.majors,
           saved: data.saved,
           wishlist: data.wishlist,
           favoriteSchools: data.favoriteSchools ?? [],
@@ -393,27 +405,37 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           owner: uid,
         }));
         setSync("synced");
-        if (wasGuest && added > 0) toast(`Đã đồng bộ ${added} mục từ máy này vào tài khoản`, "success");
-        applyIntent(takeIntent());
+        applyIntent(takeIntentCookie());
       })
       .catch(() => {
         if (inflight.current !== uid) return;
         inflight.current = null;
         setSync("error");
       });
-  }, [hydrated, uid, update, toast, applyIntent]);
+  }, [hydrated, uid, applyIntent]);
 
-  // Đẩy thay đổi lên server (debounce 600ms); flush khi rời trang.
-  // Serialize writes; keep the latest snapshot until the server acknowledges it.
+  // Đẩy thay đổi trực tiếp lên PostgreSQL (debounce 250ms); flush ngay khi rời trang.
   useEffect(() => {
     if (!uid || syncedFor.current !== uid || state.owner !== uid) return;
     const body = JSON.stringify(syncedPart(state));
     if (body === acknowledged.current) return;
     pendingPush.current = { uid, body };
     setSync(conflict.current ? "error" : "syncing");
-    const timer = setTimeout(() => void pushPending(), 600);
+    const timer = setTimeout(() => void pushPending(), 250);
     return () => clearTimeout(timer);
-  }, [uid, state.saved, state.wishlist, state.favoriteSchools, state.favoriteMajors, state.profile, state.riasec, state.goal, state.preferences, state.owner, pushPending]);
+  }, [
+    uid,
+    state.saved,
+    state.wishlist,
+    state.favoriteSchools,
+    state.favoriteMajors,
+    state.profile,
+    state.riasec,
+    state.goal,
+    state.preferences,
+    state.owner,
+    pushPending,
+  ]);
 
   useEffect(() => {
     const retry = () => void pushPending();
@@ -451,7 +473,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         const willSave = !state.saved.includes(id);
         update((s) => ({ ...s, saved: willSave ? [id, ...s.saved] : s.saved.filter((x) => x !== id) }));
         if (willSave) {
-          // Trường được lưu với tiền tố "school:"; chương trình lưu bằng mã chương trình.
           if (id.startsWith("school:")) trackUsage("school_save", id.slice(7));
           else {
             track("program_saved");
@@ -546,6 +567,7 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       },
       clearSchoolCompare: () => update((s) => ({ ...s, schoolCompare: [] })),
       saveSchoolComparison: (ids, labels) => {
+        if (!user) return false;
         const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_SCHOOL_COMPARE);
         if (clean.length < 2) return false;
         const key = clean.join("|");
@@ -559,25 +581,36 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           ...s,
           savedSchoolComparisons: [entry, ...s.savedSchoolComparisons.filter((x) => x.key !== key)].slice(0, 12),
         }));
-        if (user) {
-          void fetch("/api/account/profile-hub", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "save-comparison",
-              kind: "school",
-              name: entry.labels.join(" vs ").slice(0, 120) || "So sánh trường",
-              itemIds: clean,
-            }),
-          }).catch(() => undefined);
-        }
+        void fetch("/api/account/profile-hub", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "save-comparison",
+            kind: "school",
+            name: entry.labels.join(" vs ").slice(0, 120) || "So sánh trường",
+            itemIds: clean,
+          }),
+        })
+          .then(() => refreshServerVersion(user.id))
+          .catch(() => undefined);
         return true;
       },
-      deleteSavedSchoolComparison: (key) =>
+      deleteSavedSchoolComparison: (key) => {
+        const target = state.savedSchoolComparisons.find((x) => x.key === key);
         update((s) => ({
           ...s,
           savedSchoolComparisons: s.savedSchoolComparisons.filter((x) => x.key !== key),
-        })),
+        }));
+        if (user && target?.recordId) {
+          void fetch("/api/account/profile-hub", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "delete-comparison", id: target.recordId }),
+          })
+            .then(() => refreshServerVersion(user.id))
+            .catch(() => undefined);
+        }
+      },
       inMajorCompare: (id) => state.majorCompare.includes(id),
       toggleMajorCompare: (id) => {
         if (state.majorCompare.includes(id)) {
@@ -623,6 +656,7 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       },
       clearMajorCompare: () => update((s) => ({ ...s, majorCompare: [] })),
       saveMajorComparison: (ids, labels) => {
+        if (!user) return false;
         const clean = [...new Set(ids.filter(Boolean))].slice(0, MAX_MAJOR_COMPARE);
         if (clean.length < 2) return false;
         const key = clean.join("|");
@@ -636,25 +670,36 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           ...s,
           savedMajorComparisons: [entry, ...s.savedMajorComparisons.filter((x) => x.key !== key)].slice(0, 12),
         }));
-        if (user) {
-          void fetch("/api/account/profile-hub", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "save-comparison",
-              kind: "major",
-              name: entry.labels.join(" vs ").slice(0, 120) || "So sánh ngành",
-              itemIds: clean,
-            }),
-          }).catch(() => undefined);
-        }
+        void fetch("/api/account/profile-hub", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "save-comparison",
+            kind: "major",
+            name: entry.labels.join(" vs ").slice(0, 120) || "So sánh ngành",
+            itemIds: clean,
+          }),
+        })
+          .then(() => refreshServerVersion(user.id))
+          .catch(() => undefined);
         return true;
       },
-      deleteSavedMajorComparison: (key) =>
+      deleteSavedMajorComparison: (key) => {
+        const target = state.savedMajorComparisons.find((x) => x.key === key);
         update((s) => ({
           ...s,
           savedMajorComparisons: s.savedMajorComparisons.filter((x) => x.key !== key),
-        })),
+        }));
+        if (user && target?.recordId) {
+          void fetch("/api/account/profile-hub", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "delete-comparison", id: target.recordId }),
+          })
+            .then(() => refreshServerVersion(user.id))
+            .catch(() => undefined);
+        }
+      },
       setProfile: (profile) => update((s) => ({ ...s, profile })),
       setRiasec: (result) => update((s) => ({ ...s, riasec: sanitizeRiasecResult(result) })),
       setGoal: (goal) => update((s) => ({ ...s, goal })),
@@ -706,16 +751,9 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         return added;
       },
       resetAll: () => update(() => initialState),
-      setPendingIntent: (intent) => {
-        try {
-          if (intent) window.sessionStorage.setItem(INTENT_KEY, JSON.stringify(intent));
-          else window.sessionStorage.removeItem(INTENT_KEY);
-        } catch {
-          /* bỏ qua */
-        }
-      },
+      setPendingIntent: (intent) => writeIntentCookie(intent),
     }),
-    [state, hydrated, user, sync, update],
+    [state, hydrated, user, sync, update, refreshServerVersion],
   );
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

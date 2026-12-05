@@ -101,6 +101,7 @@ export interface OnetOccupationRecord {
   titleVi: string | null;
   descriptionEn: string;
   descriptionVi: string | null;
+  tasksVi?: string[];
   scores: Record<RiasecType, number>;
   jobZone: number | null;
   /** Lưu tách biệt từ Scale ID = IH để hỗ trợ khám phá theo nhóm nổi trội; KHÔNG dùng tính Pearson. */

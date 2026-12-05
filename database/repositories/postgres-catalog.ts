@@ -2,6 +2,7 @@ import { query, withTransaction, afterCommit } from "@database/client";
 import { normalizeVi } from "@/lib/text";
 import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresProgramRepository, postgresSchoolRepository } from "./postgres";
 import { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
+import { invalidateChatbotKbCache } from "./postgres-chatbot-kb";
 import type { CatalogAdminRepository, CatalogRepository, ClearCatalogScope } from "./types";
 import type { Combo, FaqGroup, FinancialAidConfig, GuidanceProgram, Major, MajorGroup, PlanningProgram, Program, School, Subject } from "@/domain/types";
 
@@ -727,11 +728,20 @@ async function deleteMajorsCascade(ids: string[]): Promise<{ deletedMajors: numb
     await client.query(`DELETE FROM trovio.so_thich_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.ra_soat_ma_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     const majRes = await client.query(`DELETE FROM trovio.nganh_dao_tao WHERE ma = ANY($1::text[])`, [cleanIds]);
+    await client.query(`SAVEPOINT sp_chatbot_maj`);
+    try {
+      await client.query(`DELETE FROM trovio_chatbot.kho_tri_thuc WHERE loai_thuc_the = 'major' AND ma_thuc_the = ANY($1::text[])`, [cleanIds]);
+      await client.query(`DELETE FROM trovio_chatbot.tu_dien_thuc_the WHERE loai_thuc_the = 'major' AND ma_thuc_the = ANY($1::text[])`, [cleanIds]);
+      await client.query(`DELETE FROM trovio_chatbot.bo_nho_dem_ai WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
+    } catch {
+      await client.query(`ROLLBACK TO SAVEPOINT sp_chatbot_maj`);
+    }
     return { deletedMajors: majRes.rowCount ?? 0, deletedPrograms };
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
   afterCommit(invalidateOnetRiasecCache);
+  afterCommit(invalidateChatbotKbCache);
   return out;
 }
 
@@ -748,10 +758,19 @@ async function deleteSchoolsCascade(ids: string[]): Promise<{ deletedSchools: nu
     await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.ho_so_so_sanh_truong WHERE ma_truong = ANY($1::text[])`, [cleanIds]);
     const schRes = await client.query(`DELETE FROM trovio.truong_dai_hoc WHERE ma = ANY($1::text[])`, [cleanIds]);
+    await client.query(`SAVEPOINT sp_chatbot_sch`);
+    try {
+      await client.query(`DELETE FROM trovio_chatbot.kho_tri_thuc WHERE loai_thuc_the = 'school' AND ma_thuc_the = ANY($1::text[])`, [cleanIds]);
+      await client.query(`DELETE FROM trovio_chatbot.tu_dien_thuc_the WHERE loai_thuc_the = 'school' AND ma_thuc_the = ANY($1::text[])`, [cleanIds]);
+      await client.query(`DELETE FROM trovio_chatbot.bo_nho_dem_ai WHERE ma_truong_id = ANY($1::text[])`, [cleanIds]);
+    } catch {
+      await client.query(`ROLLBACK TO SAVEPOINT sp_chatbot_sch`);
+    }
     return { deletedSchools: schRes.rowCount ?? 0, deletedPrograms };
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
+  afterCommit(invalidateChatbotKbCache);
   return out;
 }
 
@@ -790,11 +809,27 @@ async function clearCatalog(scope: ClearCatalogScope): Promise<{
       deletedSchools = schRes.rowCount ?? 0;
     }
 
+    await client.query(`SAVEPOINT sp_chatbot_clear`);
+    try {
+      if (scope === "majors" || scope === "all") {
+        await client.query(`DELETE FROM trovio_chatbot.kho_tri_thuc WHERE danh_muc = 'major_profile' OR loai_thuc_the = 'major'`);
+        await client.query(`DELETE FROM trovio_chatbot.tu_dien_thuc_the WHERE loai_thuc_the = 'major'`);
+      }
+      if (scope === "schools" || scope === "all") {
+        await client.query(`DELETE FROM trovio_chatbot.kho_tri_thuc WHERE danh_muc = 'school_profile' OR loai_thuc_the = 'school'`);
+        await client.query(`DELETE FROM trovio_chatbot.tu_dien_thuc_the WHERE loai_thuc_the = 'school'`);
+      }
+      await client.query(`DELETE FROM trovio_chatbot.bo_nho_dem_ai`);
+    } catch {
+      await client.query(`ROLLBACK TO SAVEPOINT sp_chatbot_clear`);
+    }
+
     return { deletedSchools, deletedMajors, deletedPrograms };
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
   afterCommit(invalidateOnetRiasecCache);
+  afterCommit(invalidateChatbotKbCache);
   return out;
 }
 

@@ -10,20 +10,22 @@ import { buttonClass } from "@/components/ui/button";
 import { useLoginGate } from "@/components/auth/login-gate";
 
 export function SaveButton({ id, variant = "icon" }: { id: string; variant?: "icon" | "full" | "text" }) {
-  const { isSaved, toggleSaved, hydrated, user, saved: savedIds } = useTrovio();
-  const { nudge } = useLoginGate();
+  const { isSaved, toggleSaved, hydrated } = useTrovio();
+  const { requireLogin } = useLoginGate();
   const toast = useToast();
   const saved = hydrated && isSaved(id);
   const onClick = () => {
-    const added = toggleSaved(id);
-    toast(added ? "Đã lưu chương trình" : "Đã bỏ lưu chương trình", "success");
-    // Khách lưu từ mục thứ 2 trở đi: nhắc (mềm) đăng nhập để không mất danh sách.
-    if (added && !user && savedIds.length + 1 >= 2) {
-      nudge({
-        title: "Lưu danh sách vào tài khoản?",
-        reason: "Danh sách hiện chỉ nằm trên trình duyệt này và có thể mất khi đổi máy hoặc xoá dữ liệu duyệt web.",
-      });
-    }
+    requireLogin(
+      {
+        title: "Đăng nhập để lưu chương trình",
+        reason: "Chương trình đã lưu được ghi trực tiếp vào cơ sở dữ liệu tài khoản để bạn tra cứu trên mọi thiết bị.",
+        intent: { kind: "save", id },
+      },
+      () => {
+        const added = toggleSaved(id);
+        toast(added ? "Đã lưu chương trình" : "Đã bỏ lưu chương trình", "success");
+      },
+    );
   };
 
   if (variant === "text") {

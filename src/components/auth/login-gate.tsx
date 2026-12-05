@@ -31,7 +31,7 @@ interface Gate {
 }
 
 const GateContext = createContext<Gate | null>(null);
-const NUDGE_KEY = "trovio:nudged";
+let nudgedInSession = false;
 const currentPath = () => `${window.location.pathname}${window.location.search}`;
 
 const BENEFITS = [
@@ -66,13 +66,8 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
 
   const nudge = useCallback<Gate["nudge"]>(
     (opts) => {
-      if (user) return;
-      try {
-        if (window.sessionStorage.getItem(NUDGE_KEY)) return;
-        window.sessionStorage.setItem(NUDGE_KEY, "1");
-      } catch {
-        return;
-      }
+      if (user || nudgedInSession) return;
+      nudgedInSession = true;
       setOpen({ ...opts, soft: true, next: currentPath() });
     },
     [user],
@@ -126,7 +121,7 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
                 Đăng ký miễn phí
               </Link>
             </p>
-            <p className="mt-3 text-center text-xs text-slate-600">Những gì bạn đã lưu trên máy này sẽ được giữ nguyên và gộp vào tài khoản.</p>
+            <p className="mt-3 text-center text-xs text-slate-600">Toàn bộ dữ liệu được lưu trực tiếp trên cơ sở dữ liệu tài khoản của bạn.</p>
             {open.soft && (
               <button type="button" onClick={close} className="mt-3 w-full text-center text-sm text-slate-600 underline-offset-4 hover:underline">
                 Để sau

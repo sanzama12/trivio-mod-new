@@ -7,7 +7,7 @@
 import { buttonClass } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CONSENT_KEY, readConsent, writeConsent } from "@/lib/consent";
+import { readConsent, writeConsent } from "@/lib/consent";
 
 export function CookieBanner() {
   const [show, setShow] = useState(false);
@@ -16,9 +16,9 @@ export function CookieBanner() {
 
   useEffect(() => {
     if (readConsent() === null) setShow(true);
-    const onStorage = (e: StorageEvent) => e.key === CONSENT_KEY && setShow(readConsent() === null);
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    const onConsentChange = () => setShow(readConsent() === null);
+    window.addEventListener("trovio:consent-changed", onConsentChange);
+    return () => window.removeEventListener("trovio:consent-changed", onConsentChange);
   }, []);
   if (!show) return null;
 

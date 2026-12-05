@@ -58,6 +58,11 @@ const AI_CACHE_TTL_DAYS = 7;
 let ramSnapshot: ChatbotRamSnapshot | null = null;
 let loadingPromise: Promise<ChatbotRamSnapshot> | null = null;
 
+export function invalidateChatbotKbCache(): void {
+  ramSnapshot = null;
+  loadingPromise = null;
+}
+
 const norm = (s: string) =>
   ` ${normalizeVi(s)
     .toLowerCase()
@@ -89,7 +94,7 @@ async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
   const countRows = await chatbotQuery<{ total: number }>(
     `SELECT COUNT(*)::int AS total FROM trovio_chatbot.kho_tri_thuc WHERE kich_hoat = TRUE`,
   );
-  if ((countRows[0]?.total ?? 0) < 50) {
+  if ((countRows[0]?.total ?? 0) === 0) {
     await syncMassiveChatbotDatabase();
   }
 

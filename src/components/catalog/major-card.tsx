@@ -4,12 +4,14 @@ import Link from "next/link";
 import { LuArrowUpRight, LuHeart, LuScale } from "react-icons/lu";
 import type { MajorListItem } from "@/services/catalog.service";
 import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
 export function MajorCard({ item }: { item: MajorListItem }) {
   const { major, group, schoolCount, programCount } = item;
   const { isInterestedMajor, toggleInterestedMajor, inMajorCompare, toggleMajorCompare, hydrated } = useTrovio();
+  const { requireLogin } = useLoginGate();
   const toast = useToast();
   const saved = hydrated && isInterestedMajor(major.id);
   const comparing = hydrated && inMajorCompare(major.id);
@@ -17,8 +19,17 @@ export function MajorCard({ item }: { item: MajorListItem }) {
   const handleToggleHeart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const added = toggleInterestedMajor(major.id);
-    toast(added ? `Đã thêm ${major.name} vào ngành quan tâm` : `Đã bỏ ${major.name} khỏi ngành quan tâm`, "success");
+    requireLogin(
+      {
+        title: "Đăng nhập để lưu ngành quan tâm",
+        reason: "Danh sách ngành quan tâm được lưu trực tiếp vào cơ sở dữ liệu tài khoản của bạn.",
+        intent: { kind: "favorite-major", id: major.id },
+      },
+      () => {
+        const added = toggleInterestedMajor(major.id);
+        toast(added ? `Đã thêm ${major.name} vào ngành quan tâm` : `Đã bỏ ${major.name} khỏi ngành quan tâm`, "success");
+      },
+    );
   };
 
   const handleCompare = () => {

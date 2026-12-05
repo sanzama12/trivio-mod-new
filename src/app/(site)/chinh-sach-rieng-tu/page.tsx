@@ -22,7 +22,7 @@ export default function PrivacyPage() {
               <li><strong>Sở thích nghề nghiệp:</strong> kết quả trắc nghiệm RIASEC, lĩnh vực, ngành quan tâm và môn học thế mạnh do bạn cung cấp. Kết quả hoàn thành được lưu trên trình duyệt, đồng bộ vào tài khoản khi đăng nhập. Các chương trình đã lưu và nguyện vọng được dùng để điều chỉnh gợi ý khi bạn bật “Dùng mục đã lưu”.</li>
               <li><strong>Cá nhân hóa theo lượt xem:</strong> khi bạn cho phép, Trovio lưu mã ngành, trường hoặc chương trình đã xem, số lượt và thời điểm xem trong trình duyệt tối đa 90 ngày. Các mã này được gửi tới bộ gợi ý của Trovio để ưu tiên nội dung liên quan, với trọng số giảm dần theo thời gian. Bạn có thể tắt hoặc xóa lịch sử gợi ý ngay trong khung “Ngành phù hợp với bạn”. Tính năng tuân theo Do Not Track, Global Privacy Control và lựa chọn quyền riêng tư của bạn.</li>
               <li><strong>Chia sẻ với phụ huynh (khi bạn chủ động tạo link):</strong> người có link xem được tên (không có email) và danh sách nguyện vọng; điểm và ghi chú chỉ hiện nếu bạn cho phép. Link có hạn 7 hoặc 30 ngày và thu hồi được bất cứ lúc nào. Góp ý người xem gửi (tên tự điền, nội dung) chỉ bạn đọc được.</li>
-              <li><strong>Trợ lý hỏi đáp:</strong> nhật ký cải thiện chất lượng được lưu ẩn danh và tự che email, số điện thoại. Lịch sử để bạn xem lại được lưu cục bộ khi chưa đăng nhập hoặc lưu riêng theo tài khoản khi đã đăng nhập; bạn có thể xoá từng cuộc trò chuyện. Đừng nhập thông tin cá nhân vào khung chat.</li>
+              <li><strong>Trợ lý hỏi đáp:</strong> nhật ký cải thiện chất lượng được lưu ẩn danh và tự che email, số điện thoại. Lịch sử hội thoại để bạn xem lại được lưu trực tiếp trên cơ sở dữ liệu theo tài khoản khi bạn đăng nhập; bạn có thể xoá từng cuộc trò chuyện bất kỳ lúc nào. Đừng nhập thông tin cá nhân vào khung chat.</li>
               <li><strong>Thông báo trong tài khoản:</strong> câu trả lời hỏi đáp, xét tuyển bổ sung và bản sửa dữ liệu từ trường được lưu theo tài khoản.</li>
               <li><strong>Thống kê sử dụng ẩn danh:</strong> khi bạn làm xong một bước (vào trang, làm trắc nghiệm Holland RIASEC, lưu chương trình, lập nguyện vọng, tạo link chia sẻ, hỏi trợ lý), trình duyệt gửi tên bước kèm một mã ngẫu nhiên do chính trình duyệt tạo. Không gửi tài khoản, địa chỉ IP, nội dung hay đường dẫn; dữ liệu tự xoá sau 365 ngày và chỉ dùng để biết người dùng hay dừng lại ở bước nào.</li>
               <li><strong>Phiếu khảo sát trải nghiệm (nếu bạn tham gia):</strong> điểm 10 câu hỏi, vai trò và góp ý tuỳ chọn; ẩn danh, không gắn tài khoản.</li>
@@ -39,8 +39,7 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                Chúng tôi chỉ dùng cookie cần thiết để duy trì phiên đăng nhập. Khi chưa đăng nhập, danh sách đã lưu được giữ trong bộ nhớ cục bộ (localStorage) của trình duyệt; khi đăng nhập, dữ liệu này
-                được gộp vào tài khoản và bản sao trên trình duyệt được xoá khi bạn đăng xuất.
+                Chúng tôi chỉ dùng cookie cần thiết để duy trì phiên đăng nhập. Toàn bộ danh sách đã lưu, nguyện vọng, kết quả trắc nghiệm và hồ sơ cá nhân được lưu trực tiếp trên cơ sở dữ liệu PostgreSQL gắn với tài khoản của bạn, không lưu dưới dạng tệp JSON trên trình duyệt.
               </p>
               <p className="mt-2">
                 Thống kê sử dụng ẩn danh (mục trên) không dùng cookie và không dùng công cụ của bên thứ ba. Trình duyệt bật “Do Not Track” hoặc “Global Privacy Control” sẽ tự động không gửi. Bạn cũng có thể

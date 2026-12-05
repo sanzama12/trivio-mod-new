@@ -69,6 +69,106 @@ function makeAllUniformAnswers(value: number): Record<string, number> {
   return Object.fromEntries(RIASEC_QUESTIONS.map((q) => [q.id, value]));
 }
 
+let cachedSqlOccupations: OnetOccupationRecord[] | null = null;
+
+/** Đọc trực tiếp 923 nghề O*NET 31.0 từ file SQL chuẩn (không dùng file JSON). */
+function loadOnetOccupationsFromSql(): OnetOccupationRecord[] {
+  if (cachedSqlOccupations) return cachedSqlOccupations;
+  const sqlPath = path.resolve(process.cwd(), "database/07_onet_riasec_standardization.sql");
+  const sql = fs.readFileSync(sqlPath, "utf8");
+  const marker = "INSERT INTO trovio.nghe_nghiep_onet";
+  const startIdx = sql.indexOf(marker);
+  assert.ok(startIdx >= 0, "Không tìm thấy câu lệnh INSERT INTO trovio.nghe_nghiep_onet trong SQL");
+  const valuesIdx = sql.indexOf(") VALUES", startIdx);
+  const conflictIdx = sql.indexOf("ON CONFLICT (ma_onet_soc)", valuesIdx);
+  const block = sql.slice(valuesIdx + ") VALUES".length, conflictIdx).trim();
+
+  const parseSqlTuple = (tupleLine: string): string[] => {
+    let s = tupleLine.trim();
+    if (s.endsWith(",")) s = s.slice(0, -1).trim();
+    assert.ok(s.startsWith("(") && s.endsWith(")"), `Dòng SQL tuple không hợp lệ: ${s.slice(0, 60)}`);
+    const inner = s.slice(1, -1);
+    const fields: string[] = [];
+    let cur = "";
+    let inQuote = false;
+    let bracketDepth = 0;
+    for (let i = 0; i < inner.length; i += 1) {
+      const ch = inner[i];
+      if (inQuote) {
+        if (ch === "'" && inner[i + 1] === "'") {
+          cur += "'";
+          i += 1;
+        } else if (ch === "'") {
+          inQuote = false;
+          cur += ch;
+        } else {
+          cur += ch;
+        }
+        continue;
+      }
+      if (ch === "'") {
+        inQuote = true;
+        cur += ch;
+      } else if (ch === "[") {
+        bracketDepth += 1;
+        cur += ch;
+      } else if (ch === "]") {
+        bracketDepth -= 1;
+        cur += ch;
+      } else if (ch === "," && bracketDepth === 0) {
+        fields.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) fields.push(cur.trim());
+    return fields;
+  };
+
+  const unquote = (raw: string): string | null => {
+    if (raw === "NULL") return null;
+    if (raw.startsWith("'") && raw.endsWith("'")) return raw.slice(1, -1);
+    return raw;
+  };
+
+  const parseHighPoints = (raw: string): RiasecType[] => {
+    if (raw.startsWith("'{}'")) return [];
+    const m = raw.match(/^ARRAY\[(.*)\]::text\[\]$/);
+    if (!m || !m[1].trim()) return [];
+    return m[1]
+      .split(",")
+      .map((part) => unquote(part.trim()))
+      .filter((c): c is RiasecType => c !== null && RIASEC_ORDER.includes(c as RiasecType));
+  };
+
+  const lines = block.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  cachedSqlOccupations = lines.map((line) => {
+    const f = parseSqlTuple(line);
+    assert.equal(f.length, 14, `Mỗi dòng nghề O*NET phải có đủ 14 cột SQL, nhận ${f.length}`);
+    return {
+      code: unquote(f[0])!,
+      titleEn: unquote(f[1])!,
+      titleVi: unquote(f[2]),
+      descriptionEn: unquote(f[3]) ?? "",
+      descriptionVi: null,
+      scores: {
+        R: Number(f[4]),
+        I: Number(f[5]),
+        A: Number(f[6]),
+        S: Number(f[7]),
+        E: Number(f[8]),
+        C: Number(f[9]),
+      },
+      jobZone: f[10] === "NULL" ? null : Number(f[10]),
+      highPointCodes: parseHighPoints(f[11]),
+      dataVersion: unquote(f[12])!,
+      sourceUpdatedAt: unquote(f[13]),
+    };
+  });
+  return cachedSqlOccupations;
+}
+
 /* ───────────────────────── 1. KIỂM THỬ CHẤM ĐIỂM ───────────────────────── */
 
 test("[Scoring] O*NET Interest Profiler Short Form has exact 60 questions, 10 per RIASEC group, and 0-4 answer scale", () => {
@@ -279,45 +379,18 @@ test("[Classifier] satisfies every exact Mini-IP Table 2 boundary from Section 2
 
 /* ───────────────────────── 4. KIỂM THỬ DỮ LIỆU & MAPPING ───────────────────────── */
 
-test("[Data Integrity] local O*NET 31.0 JSON has 923 valid OI occupations (IH separated) and valid verified VN mapping", () => {
-  const occPath = path.resolve(process.cwd(), "database/data/onet-31.0-occupations.json");
-  const mapPath = path.resolve(process.cwd(), "database/data/vn-major-onet-mapping.v1.json");
+test("[Data Integrity] SQL O*NET 31.0 schema & seed has 923 valid OI occupations with 100% Vietnamese titles and zero JSON data files", () => {
+  const dataDir = path.resolve(process.cwd(), "database/data");
+  assert.equal(fs.existsSync(dataDir), false, "Không được lưu file JSON trong database/data");
 
-  const occFile = JSON.parse(fs.readFileSync(occPath, "utf8")) as {
-    version: string;
-    scaleIdUsed: string;
-    occupationCount: number;
-    occupations: OnetOccupationRecord[];
-  };
-  const mapFile = JSON.parse(fs.readFileSync(mapPath, "utf8")) as {
-    version: string;
-    onetDataVersion: string;
-    stats: {
-      totalLiveMajors: number;
-      verifiedMajorCount: number;
-      unmappedMajorCount: number;
-      uniqueMappedOccupations: number;
-      totalVerifiedLinks: number;
-    };
-    mappings: Array<{
-      majorId: string;
-      moetCode: string;
-      onetSocCode: string;
-      relationType: "direct" | "extended";
-      evidence: string;
-      cipRefs: string[];
-      verificationStatus: "verified" | "draft" | "rejected";
-    }>;
-  };
-
-  assert.equal(occFile.scaleIdUsed, "OI");
-  assert.equal(occFile.occupations.length, 923);
-  assert.equal(occFile.occupationCount, 923);
+  const occupations = loadOnetOccupationsFromSql();
+  assert.equal(occupations.length, 923);
 
   const occByCode = new Map<string, OnetOccupationRecord>();
-  for (const occ of occFile.occupations) {
+  for (const occ of occupations) {
     assert.equal(occByCode.has(occ.code), false, `Trùng mã nghề O*NET ${occ.code}`);
     occByCode.set(occ.code, occ);
+    assert.ok(occ.titleVi && occ.titleVi.trim().length > 0, `Thiếu tên tiếng Việt cho nghề ${occ.code}`);
     for (const dim of RIASEC_ORDER) {
       const val = occ.scores[dim];
       assert.equal(typeof val, "number");
@@ -326,29 +399,15 @@ test("[Data Integrity] local O*NET 31.0 JSON has 923 valid OI occupations (IH se
     assert.ok(Array.isArray(occ.highPointCodes));
     assert.ok(occ.highPointCodes.every((c) => RIASEC_ORDER.includes(c)));
   }
-
-  assert.equal(mapFile.mappings.length, mapFile.stats.totalVerifiedLinks);
-  assert.ok(mapFile.mappings.length >= 300);
-  const pairSet = new Set<string>();
-  for (const link of mapFile.mappings) {
-    assert.ok(occByCode.has(link.onetSocCode), `Mapping trỏ tới mã nghề không tồn tại: ${link.onetSocCode}`);
-    assert.match(link.moetCode, /^\d{7}$/, `Mã ngành Việt Nam phải là 7 chữ số: ${link.moetCode}`);
-    assert.ok(link.evidence.trim().length > 10, `Thiếu nguồn chứng minh cho ${link.majorId} -> ${link.onetSocCode}`);
-    assert.ok(link.relationType === "direct" || link.relationType === "extended");
-    const pairKey = `${link.majorId}|${link.onetSocCode}`;
-    assert.equal(pairSet.has(pairKey), false, `Trùng cặp mapping ${pairKey}`);
-    pairSet.add(pairKey);
-  }
 });
 
 test("[Matching & Mapping Rules] excludes draft/unverified links, avoids duplicates, respects >200 cap, preserves r under Job Zone filter, and stays deterministic", () => {
-  const occPath = path.resolve(process.cwd(), "database/data/onet-31.0-occupations.json");
-  const occFile = JSON.parse(fs.readFileSync(occPath, "utf8")) as { occupations: OnetOccupationRecord[] };
+  const occupations = loadOnetOccupationsFromSql();
   const userScores: Record<RiasecType, number> = { R: 16, I: 19, A: 7, S: 5, E: 9, C: 14 };
 
   // 1. Tính xác định 100%: chạy 2 lần cho kết quả giống hệt nhau
-  const run1 = matchOccupations(userScores, occFile.occupations);
-  const run2 = matchOccupations(userScores, occFile.occupations);
+  const run1 = matchOccupations(userScores, occupations);
+  const run2 = matchOccupations(userScores, occupations);
   assert.deepEqual(run1, run2);
   assert.equal(run1.status, "VALID");
 
@@ -360,12 +419,12 @@ test("[Matching & Mapping Rules] excludes draft/unverified links, avoids duplica
   if (run1.totalMatchedBeforeCap > 200) {
     assert.ok(run1.autoHiddenTiers.includes("OKAY"));
     assert.ok(run1.displayed.every((o) => o.tier !== "OKAY"));
-    const expanded = matchOccupations(userScores, occFile.occupations, { applyMiniIp200Cap: false });
+    const expanded = matchOccupations(userScores, occupations, { applyMiniIp200Cap: false });
     assert.equal(expanded.displayed.length, run1.totalMatchedBeforeCap);
   }
 
   // 2. Lọc Job Zone KHÔNG làm thay đổi hệ số Pearson r gốc của từng nghề
-  const zone4Only = matchOccupations(userScores, occFile.occupations, {
+  const zone4Only = matchOccupations(userScores, occupations, {
     jobZones: [4],
     applyMiniIp200Cap: false,
   });
@@ -376,7 +435,7 @@ test("[Matching & Mapping Rules] excludes draft/unverified links, avoids duplica
   }
 
   // 3. Khám phá tách biệt theo 1 nhóm sở thích (IH) chỉ trả nghề có First High-Point Code trùng nhóm chọn
-  const ihExplored = exploreOccupationsByTopInterest("I", occFile.occupations, { limit: 15 });
+  const ihExplored = exploreOccupationsByTopInterest("I", occupations, { limit: 15 });
   assert.ok(ihExplored.length > 0);
   assert.ok(ihExplored.every((o) => o.highPointCodes[0] === "I"));
 
@@ -427,13 +486,12 @@ test("[Matching & Mapping Rules] excludes draft/unverified links, avoids duplica
 
 /* ───────────────────────── 5. KIỂM THỬ TOÀN LUỒNG & PHÂN QUYỀN ───────────────────────── */
 
-test("[End-to-End Service] submit 30 items offline, retake preserves history, and strict ownership blocks cross-user access", async (t) => {
-  const occPath = path.resolve(process.cwd(), "database/data/onet-31.0-occupations.json");
-  const occFile = JSON.parse(fs.readFileSync(occPath, "utf8")) as { occupations: OnetOccupationRecord[] };
+test("[End-to-End Service] submit 60 items offline, retake preserves history, and strict ownership blocks cross-user access", async (t) => {
+  const occupations = loadOnetOccupationsFromSql();
 
   const storeRecords = new Map<string, AssessmentResultRecord>();
 
-  t.mock.method(repositories.onetOccupations, "findAll", async () => occFile.occupations);
+  t.mock.method(repositories.onetOccupations, "findAll", async () => occupations);
   t.mock.method(repositories.majorOccupations, "findAll", async () => [
     {
       majorId: "maj-cntt",

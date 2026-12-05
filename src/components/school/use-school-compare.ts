@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { Region, School, SchoolType } from "@/domain/types";
 import type { UniversityComparisonReport } from "@/domain/school-comparison";
 import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
 import { trackUsage } from "@/lib/track";
@@ -37,6 +38,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
   } = useTrovio();
 
   const searchParams = useSearchParams();
+  const { requireLogin } = useLoginGate();
   const toast = useToast();
 
   const [report, setReport] = useState<UniversityComparisonReport | null>(null);
@@ -244,10 +246,19 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
 
   const handleToggleFavorite = useCallback(
     (schoolId: string, schoolName: string) => {
-      const added = toggleFavoriteSchool(schoolId);
-      toast(added ? `Đã lưu ${schoolName} vào trường yêu thích` : `Đã bỏ ${schoolName} khỏi trường yêu thích`, "success");
+      requireLogin(
+        {
+          title: "Đăng nhập để lưu trường yêu thích",
+          reason: "Danh sách trường yêu thích được lưu trực tiếp vào cơ sở dữ liệu tài khoản của bạn.",
+          intent: { kind: "favorite-school", id: schoolId },
+        },
+        () => {
+          const added = toggleFavoriteSchool(schoolId);
+          toast(added ? `Đã lưu ${schoolName} vào trường yêu thích` : `Đã bỏ ${schoolName} khỏi trường yêu thích`, "success");
+        },
+      );
     },
-    [toast, toggleFavoriteSchool],
+    [requireLogin, toast, toggleFavoriteSchool],
   );
 
   const handleClearAll = useCallback(() => {
@@ -267,17 +278,22 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
       toast("Cần ít nhất 2 trường để lưu kết quả so sánh.", "warning");
       return;
     }
-    const ok = saveSchoolComparison(
-      report.schools.map((s) => s.id),
-      report.schools.map((s) => s.shortName),
+    requireLogin(
+      {
+        title: "Đăng nhập để lưu bộ so sánh",
+        reason: "Bộ so sánh trường đại học được lưu trực tiếp vào cơ sở dữ liệu tài khoản để xem lại trên mọi thiết bị.",
+      },
+      () => {
+        const ok = saveSchoolComparison(
+          report.schools.map((s) => s.id),
+          report.schools.map((s) => s.shortName),
+        );
+        if (ok) {
+          toast("Đã lưu bộ so sánh trường vào hồ sơ cá nhân", "success");
+        }
+      },
     );
-    if (ok) {
-      toast(
-        user ? "Đã lưu bộ so sánh trường vào hồ sơ cá nhân" : "Đã lưu bộ so sánh trường vào trình duyệt của bạn",
-        "success",
-      );
-    }
-  }, [report, saveSchoolComparison, toast, user]);
+  }, [report, requireLogin, saveSchoolComparison, toast]);
 
   const handleShareComparison = useCallback(async () => {
     if (typeof window === "undefined" || !report || report.schools.length < 2) return;

@@ -91,6 +91,8 @@ export const repositories = {
   bigFiveResults: postgresBigFiveResultRepository,
 };
 
+export { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
+export { invalidateChatbotKbCache } from "./postgres-chatbot-kb";
 export type Repositories = typeof repositories;
 export type { DonationRecord, DonationStats, ExpiredDonationRecord } from "./postgres-donations";
 export type { ChatbotDbStats, ChatbotKbRecord, ChatbotLexiconEntry } from "./postgres-chatbot-kb";

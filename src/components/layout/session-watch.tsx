@@ -13,35 +13,8 @@ import { useTrovio } from "@/stores/trovio-store";
 
 const WARN_MS = 5 * 60_000;
 const HEARTBEAT_MS = 60_000;
-const AUTO_LOGOUT_NOTICE_KEY = "trovio:auto-logged-out";
+const AUTO_LOGOUT_COOKIE = "trovio_auto_logged_out";
 const PROTECTED_PREFIXES = ["/ho-so", "/da-luu", "/quan-tri", "/khao-sat", "/trac-nghiem"];
-
-function clearLocalOwnerCache() {
-  try {
-    const raw = window.localStorage.getItem("trovio:v1");
-    if (!raw) return;
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (parsed && typeof parsed === "object" && parsed.owner) {
-      window.localStorage.setItem(
-        "trovio:v1",
-        JSON.stringify({
-          ...parsed,
-          saved: [],
-          wishlist: [],
-          favoriteSchools: [],
-          favoriteMajors: [],
-          profile: null,
-          riasec: null,
-          goal: null,
-          preferences: null,
-          owner: null,
-        }),
-      );
-    }
-  } catch {
-    // ignore storage errors
-  }
-}
 
 export function SessionWatch() {
   const toast = useToast();
@@ -53,13 +26,10 @@ export function SessionWatch() {
 
   // Hiển thị thông báo một lần sau khi vừa tự động đăng xuất trên trang công khai.
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(AUTO_LOGOUT_NOTICE_KEY) === "1") {
-        window.sessionStorage.removeItem(AUTO_LOGOUT_NOTICE_KEY);
-        toast("Phiên đăng nhập 1 giờ đã hết hạn — hệ thống đã tự động đăng xuất.", "info");
-      }
-    } catch {
-      // ignore storage errors
+    if (typeof document === "undefined") return;
+    if (document.cookie.split(";").some((c) => c.trim() === `${AUTO_LOGOUT_COOKIE}=1`)) {
+      document.cookie = `${AUTO_LOGOUT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+      toast("Phiên đăng nhập 1 giờ đã hết hạn — hệ thống đã tự động đăng xuất.", "info");
     }
   }, [toast]);
 
@@ -94,8 +64,6 @@ export function SessionWatch() {
         keepalive: true,
       }).catch(() => null);
 
-      clearLocalOwnerCache();
-
       const currentPath = pathnameRef.current || window.location.pathname || "/";
       const isProtected = PROTECTED_PREFIXES.some(
         (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`),
@@ -104,11 +72,7 @@ export function SessionWatch() {
       if (isProtected) {
         window.location.assign(`/het-phien?next=${encodeURIComponent(currentPath)}`);
       } else {
-        try {
-          window.sessionStorage.setItem(AUTO_LOGOUT_NOTICE_KEY, "1");
-        } catch {
-          // ignore
-        }
+        document.cookie = `${AUTO_LOGOUT_COOKIE}=1; Path=/; Max-Age=30; SameSite=Lax`;
         window.location.reload();
       }
     };

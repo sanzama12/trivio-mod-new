@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MAX_QUESTION, type ChatAnswer, type ChatConversationView, type ChatHistoryMessage } from "@/domain/chat";
+import { MAX_QUESTION, type ChatAnswer, type ChatConversationView } from "@/domain/chat";
 import { isChatImageMime, MAX_CHAT_IMAGE_BYTES, MAX_CHAT_SOURCE_IMAGE_BYTES } from "@/domain/chat-image";
 import type { ChatQuotaView } from "@/domain/chat-quota";
 import { useTrovio } from "@/stores/trovio-store";
@@ -23,7 +23,6 @@ export const CHAT_STARTERS = [
 ];
 
 const MAX_MESSAGES = 40;
-const GUEST_HISTORY_KEY = "trovio:chat-history:v1";
 
 let msgSeq = 0;
 const nextMsgId = () => `m${++msgSeq}`;
@@ -62,27 +61,6 @@ async function prepareImage(file: File): Promise<PreparedChatImage> {
     };
   } finally {
     bitmap.close();
-  }
-}
-
-function readGuestHistory(): ChatConversationView[] {
-  try {
-    const value = JSON.parse(localStorage.getItem(GUEST_HISTORY_KEY) ?? "[]") as unknown;
-    return Array.isArray(value)
-      ? value
-          .filter((item): item is ChatConversationView => !!item && typeof item === "object" && typeof (item as ChatConversationView).id === "string")
-          .slice(0, 20)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeGuestHistory(items: ChatConversationView[]) {
-  try {
-    localStorage.setItem(GUEST_HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
-  } catch {
-    /* storage unavailable */
   }
 }
 
@@ -178,7 +156,7 @@ export function useChatSession(active: boolean) {
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
     if (!user) {
-      setHistory(readGuestHistory());
+      setHistory([]);
       setHistoryLoading(false);
       return;
     }
@@ -264,30 +242,6 @@ export function useChatSession(active: boolean) {
           push(botMessage);
           const resolvedId = data.conversationId ?? requestedConversationId;
           if (resolvedId) setConversationId(resolvedId);
-          if (!user && resolvedId) {
-            const now = new Date().toISOString();
-            const historyMessages: ChatHistoryMessage[] = [...messages, userMessage, botMessage]
-              .flatMap((message): ChatHistoryMessage[] =>
-                message.role === "user"
-                  ? [{ id: message.id, role: "user", at: now, text: message.text }]
-                  : message.role === "bot"
-                    ? [{ id: message.id, role: "assistant", at: now, answer: message.answer, logId: message.logId }]
-                    : [],
-              )
-              .slice(-MAX_MESSAGES);
-            const existing = readGuestHistory();
-            const previous = existing.find((item) => item.id === resolvedId);
-            writeGuestHistory([
-              {
-                id: resolvedId,
-                title: previous?.title ?? displayedQuestion.slice(0, 80),
-                createdAt: previous?.createdAt ?? now,
-                updatedAt: now,
-                messages: historyMessages,
-              },
-              ...existing.filter((item) => item.id !== resolvedId),
-            ]);
-          }
           track("chat_asked");
           setCtx(data.answer.context ?? {});
         } else {
@@ -328,8 +282,6 @@ export function useChatSession(active: boolean) {
           push({ id: nextMsgId(), role: "error", text: "Chưa xóa được hội thoại. Kiểm tra kết nối và thử lại." });
           return;
         }
-      } else {
-        writeGuestHistory(readGuestHistory().filter((item) => item.id !== id));
       }
       if (conversationId === id) reset();
       await loadHistory();

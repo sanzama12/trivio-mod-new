@@ -12,7 +12,7 @@ async function main() {
     await client.query("BEGIN");
     assert.equal(await saveStagingEntry("storage-verification", key, { test: "Database only" }, { client }), true);
     assert.equal(await saveStagingEntry("storage-verification", key, { test: "Must not overwrite" }, { client, onlyMissing: true }), false);
-    const staged = await client.query("SELECT payload FROM trovio.app_documents WHERE collection='etl-staging' AND id=$1", [`storage-verification:${key}`]);
+    const staged = await client.query("SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='etl-staging' AND ma=$1", [`storage-verification:${key}`]);
     assert.deepEqual(staged.rows[0].payload.value, { test: "Database only" });
     await client.query(`CREATE TABLE trovio."${table}" (id int GENERATED ALWAYS AS IDENTITY, name text, details jsonb, calculated int GENERATED ALWAYS AS (id+1) STORED)`);
     await client.query(`INSERT INTO trovio."${table}" (name,details) VALUES ($1,$2::jsonb)`, ["Đại học O'Brien", JSON.stringify({ values: [1, "A"] })]);

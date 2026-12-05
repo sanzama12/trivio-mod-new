@@ -10,6 +10,7 @@ import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { classifySchoolInstitution } from "@/lib/school-compare-utils";
 import { SchoolLogo } from "./school-logo";
 import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
@@ -23,6 +24,7 @@ export function SchoolCard({
   const schoolType = school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[school.type] || "Trường công lập");
   const institution = classifySchoolInstitution(school);
   const { isFavoriteSchool, toggleFavoriteSchool, inSchoolCompare, toggleSchoolCompare, schoolCompare, hydrated } = useTrovio();
+  const { requireLogin } = useLoginGate();
   const toast = useToast();
   const saved = hydrated && isFavoriteSchool(school.id);
   const comparing = hydrated && inSchoolCompare(school.id);
@@ -78,8 +80,17 @@ export function SchoolCard({
           type="button"
           aria-label={saved ? `Bỏ lưu ${school.name}` : `Lưu ${school.name}`}
           onClick={() => {
-            const added = toggleFavoriteSchool(school.id);
-            toast(added ? `Đã lưu ${school.name} vào trường yêu thích` : `Đã bỏ ${school.name} khỏi trường yêu thích`, "success");
+            requireLogin(
+              {
+                title: "Đăng nhập để lưu trường yêu thích",
+                reason: "Danh sách trường yêu thích được lưu trực tiếp vào cơ sở dữ liệu tài khoản của bạn.",
+                intent: { kind: "favorite-school", id: school.id },
+              },
+              () => {
+                const added = toggleFavoriteSchool(school.id);
+                toast(added ? `Đã lưu ${school.name} vào trường yêu thích` : `Đã bỏ ${school.name} khỏi trường yêu thích`, "success");
+              },
+            );
           }}
           className={cn(
             "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors",

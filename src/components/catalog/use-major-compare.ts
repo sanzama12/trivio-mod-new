@@ -8,6 +8,7 @@ import type {
   MajorComparisonReport,
 } from "@/domain/major-comparison";
 import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { scoreMajorSearchMatch } from "@/lib/major-compare-utils";
 import { trackUsage } from "@/lib/track";
@@ -39,6 +40,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
   } = useTrovio();
 
   const searchParams = useSearchParams();
+  const { requireLogin } = useLoginGate();
   const toast = useToast();
 
   const [report, setReport] = useState<MajorComparisonReport | null>(null);
@@ -302,13 +304,22 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
 
   const handleToggleFavorite = useCallback(
     (majorId: string, majorName: string) => {
-      const added = toggleInterestedMajor(majorId);
-      toast(
-        added ? `Đã lưu ngành ${majorName} vào danh sách quan tâm` : `Đã bỏ lưu ngành ${majorName}`,
-        "success",
+      requireLogin(
+        {
+          title: "Đăng nhập để lưu ngành quan tâm",
+          reason: "Danh sách ngành quan tâm được lưu trực tiếp vào cơ sở dữ liệu tài khoản của bạn.",
+          intent: { kind: "favorite-major", id: majorId },
+        },
+        () => {
+          const added = toggleInterestedMajor(majorId);
+          toast(
+            added ? `Đã lưu ngành ${majorName} vào danh sách quan tâm` : `Đã bỏ lưu ngành ${majorName}`,
+            "success",
+          );
+        },
       );
     },
-    [toast, toggleInterestedMajor],
+    [requireLogin, toast, toggleInterestedMajor],
   );
 
   const handleClearAll = useCallback(() => {
@@ -328,17 +339,22 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
       toast("Cần ít nhất 2 ngành để lưu kết quả so sánh.", "warning");
       return;
     }
-    const ok = saveMajorComparison(
-      report.majors.map((m) => m.id),
-      report.majors.map((m) => m.name),
+    requireLogin(
+      {
+        title: "Đăng nhập để lưu bộ so sánh ngành",
+        reason: "Bộ so sánh ngành học được lưu trực tiếp vào cơ sở dữ liệu tài khoản để xem lại trên mọi thiết bị.",
+      },
+      () => {
+        const ok = saveMajorComparison(
+          report.majors.map((m) => m.id),
+          report.majors.map((m) => m.name),
+        );
+        if (ok) {
+          toast("Đã lưu bộ so sánh ngành vào hồ sơ cá nhân", "success");
+        }
+      },
     );
-    if (ok) {
-      toast(
-        user ? "Đã lưu bộ so sánh ngành vào hồ sơ cá nhân" : "Đã lưu bộ so sánh ngành vào trình duyệt của bạn",
-        "success",
-      );
-    }
-  }, [report, saveMajorComparison, toast, user]);
+  }, [report, requireLogin, saveMajorComparison, toast]);
 
   const handleShareComparison = useCallback(async () => {
     if (typeof window === "undefined" || !report || report.majors.length < 2) return;

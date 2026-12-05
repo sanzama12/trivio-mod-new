@@ -6,7 +6,6 @@
  * - `postgresAssessmentResultRepository`: lưu bất biến lịch sử làm bài (không ghi đè cũ), kiểm soát quyền sở hữu nghiêm ngặt.
  */
 import { query } from "@database/client";
-import viTitlesData from "@database/data/onet-31.0-vi-titles.json";
 import type { RiasecType } from "@/domain/types";
 import type {
   AssessmentInvalidReason,
@@ -39,6 +38,7 @@ interface OccupationRow {
   ten_tieng_viet: string | null;
   mo_ta_tieng_anh: string;
   mo_ta_tieng_viet: string | null;
+  cong_viec_thuong_lam: string[] | null;
   diem_r: string | number;
   diem_i: string | number;
   diem_a: string | number;
@@ -87,33 +87,18 @@ interface AssessmentRow {
 
 const VALID_RIASEC = new Set<RiasecType>(["R", "I", "A", "S", "E", "C"]);
 
-const STATIC_VI_TITLES: Record<string, string> = viTitlesData.titles;
-
-function extractPlainDescriptionVi(raw: string | null): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(trimmed) as { descriptionVi?: unknown };
-      if (typeof parsed.descriptionVi === "string" && parsed.descriptionVi.trim()) {
-        return parsed.descriptionVi.trim();
-      }
-    } catch {
-      return null;
-    }
-  }
-  return trimmed;
-}
-
 function mapOccupationRow(row: OccupationRow): OnetOccupationRecord {
   const highPoints = (row.high_point_codes ?? []).filter((c): c is RiasecType => VALID_RIASEC.has(c as RiasecType));
+  const tasksVi = Array.isArray(row.cong_viec_thuong_lam)
+    ? row.cong_viec_thuong_lam.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+    : [];
   return {
     code: row.ma_onet_soc,
     titleEn: row.ten_tieng_anh,
-    titleVi: row.ten_tieng_viet || STATIC_VI_TITLES[row.ma_onet_soc] || null,
+    titleVi: row.ten_tieng_viet?.trim() || null,
     descriptionEn: row.mo_ta_tieng_anh ?? "",
-    descriptionVi: extractPlainDescriptionVi(row.mo_ta_tieng_viet),
+    descriptionVi: row.mo_ta_tieng_viet?.trim() || null,
+    tasksVi,
     scores: {
       R: Number(row.diem_r),
       I: Number(row.diem_i),
@@ -177,7 +162,7 @@ export const postgresOnetOccupationRepository: OnetOccupationRepository = {
       return cachedOccupations.items;
     }
     const rows = await query<OccupationRow>(
-      `SELECT ma_onet_soc, ten_tieng_anh, ten_tieng_viet, mo_ta_tieng_anh, mo_ta_tieng_viet,
+      `SELECT ma_onet_soc, ten_tieng_anh, ten_tieng_viet, mo_ta_tieng_anh, mo_ta_tieng_viet, cong_viec_thuong_lam,
               diem_r, diem_i, diem_a, diem_s, diem_e, diem_c,
               job_zone, high_point_codes, phien_ban_du_lieu, ngay_cap_nhat_goc
        FROM trovio.nghe_nghiep_onet

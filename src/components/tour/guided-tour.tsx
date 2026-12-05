@@ -48,10 +48,8 @@ export function GuidedTour() {
 
   const close = useCallback(() => {
     setStep(null);
-    try {
-      window.localStorage.setItem(TOUR_DONE_KEY, new Date().toISOString());
-    } catch {
-      /* bỏ qua */
+    if (typeof document !== "undefined") {
+      document.cookie = `${TOUR_DONE_KEY}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
     }
   }, []);
 
@@ -63,12 +61,7 @@ export function GuidedTour() {
       setStep(0);
       router.replace("/", { scroll: false });
     } else if (pathname === "/") {
-      let seen = true;
-      try {
-        seen = !!window.localStorage.getItem(TOUR_DONE_KEY);
-      } catch {
-        /* storage bị chặn: không tự mở */
-      }
+      const seen = typeof document !== "undefined" && document.cookie.split(";").some((c) => c.trim().startsWith(`${TOUR_DONE_KEY}=`));
       if (!seen) {
         const t = setTimeout(start, 900);
         return () => {

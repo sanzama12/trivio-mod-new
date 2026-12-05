@@ -1,2259 +1,1227 @@
 -- ==========================================================================
--- FILE 1/3: SCHEMA DDL, THUẬT TOÁN SQL & CHỈ MỤC TỐC ĐỘ CAO
--- Xuất bản: 2026-12-01T07:49:08.965Z
--- Chạy file này ĐẦU TIÊN để khởi tạo cấu trúc 37+ bảng, View, Trigger & Index
+-- FILE 1/3: LƯỢC ĐỒ CSDL TIẾNG VIỆT, THUẬT TOÁN SQL & CHỈ MỤC TỐC ĐỘ CAO
+-- Xuất bản: 2026-12-05T14:25:10.669Z
+-- ==========================================================================
+
+-- ==========================================================================
+-- LƯỢC ĐỒ CƠ SỞ DỮ LIỆU TRIOVO — THIẾT KẾ 100% TIẾNG VIỆT KHÔNG DẤU (PostgreSQL 14+)
+-- Bao gồm toàn bộ 38 bảng lõi trong schema `trovio`, 4 View, 11 Hàm SQL,
+-- toàn bộ chỉ mục (Index), ràng buộc toàn vẹn (PK/FK/CHECK) và chú thích tiếng Việt.
+-- (2 bảng hồ sơ so sánh chuyên sâu nằm ở file 05 & 06; 4 bảng Chatbot KB ở file 04.)
 -- ==========================================================================
 
 CREATE SCHEMA IF NOT EXISTS trovio;
 SET search_path TO trovio, public;
 
--- =====================================================================================================
--- TROVIO — Lược đồ cơ sở dữ liệu quan hệ (PostgreSQL 14+)
--- Chuẩn hoá theo mã nguồn hiện tại: src/domain/types.ts, src/services/*,
--- database/repositories/json-file.ts (DB_VERSION = 8). Mỗi bảng ghi rõ kiểu dữ liệu TypeScript tương ứng.
---
--- Nguyên tắc:
---   • Khoá chính dạng TEXT giữ đúng mã đang dùng trong code (VD 'neu', 'ke-toan', 'neu-ke-toan', 'u-001')
---     để nhập dữ liệu từ bản JSON sang không phải đổi mã. Bảng phát sinh nhiều dùng BIGINT IDENTITY.
---   • Dạng chuẩn 3 (3NF): mảng/đối tượng lồng trong JSON được tách thành bảng con
---     (VD Program.combos → program_combos, Program.cutoffs + altCutoffs → program_cutoffs).
---   • Ràng buộc nghiệp vụ đặt ngay trong CSDL (CHECK, trigger) khớp với kiểm tra ở service:
---     điểm môn 0–10, thang điểm theo phương thức, tối đa 3 nhóm Holland/ngành…
---   • "Xoá" trường/ngành/chương trình ở trang quản trị là TẠM ẨN (cột hidden), không xoá dòng.
---
--- Khởi tạo/cập nhật: npm run db:migrate (schema nền + toàn bộ migration).
--- Database mới: sau migration, có thể nạp database/seed.sql (chỉ dữ liệu tham chiếu).
--- Migration tăng dần nằm trong database/migrations/ và được database/scripts/migrate-pg.ts áp dụng.
--- =====================================================================================================
-
-BEGIN;
-
-CREATE SCHEMA IF NOT EXISTS trovio;
-SET search_path TO trovio, public;
-
--- Cập nhật cột updated_at tự động
-CREATE OR REPLACE FUNCTION touch_updated_at() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  NEW.updated_at := now();
-  RETURN NEW;
-END $$;
-
--- =====================================================================================================
--- 1. DANH MỤC THAM CHIẾU (lookup) — giá trị cố định trong code, nạp bằng seed-reference.sql
--- =====================================================================================================
-
--- Region = 'bac' | 'trung' | 'nam'  (miền của trường, bộ lọc khu vực)
-CREATE TABLE regions (
-  code        TEXT PRIMARY KEY CHECK (code IN ('bac', 'trung', 'nam')),
-  name        TEXT NOT NULL
-);
-
--- PriorityRegion — khu vực ưu tiên của thí sinh (KHÁC với miền của trường) · PRIORITY_REGION_POINTS
-CREATE TABLE priority_regions (
-  code        TEXT PRIMARY KEY CHECK (code IN ('KV1', 'KV2-NT', 'KV2', 'KV3')),
-  name        TEXT NOT NULL,
-  points      NUMERIC(4, 2) NOT NULL CHECK (points BETWEEN 0 AND 1)
-);
-
--- PriorityGroup — nhóm đối tượng ưu tiên · PRIORITY_GROUP_POINTS
-CREATE TABLE priority_groups (
-  code        TEXT PRIMARY KEY CHECK (code IN ('none', 'UT1', 'UT2')),
-  name        TEXT NOT NULL,
-  points      NUMERIC(4, 2) NOT NULL CHECK (points BETWEEN 0 AND 2)
-);
-
--- AdmissionMethodKey + ADMISSION_METHODS (thang điểm, hệ số quy đổi ưu tiên)
-CREATE TABLE admission_methods (
-  code        TEXT PRIMARY KEY CHECK (code IN ('thpt', 'hocba', 'dgnl-hn', 'dgnl-hcm', 'tsa')),
-  name        TEXT NOT NULL,
-  short_name  TEXT NOT NULL,
-  max_score   NUMERIC(7, 2) NOT NULL CHECK (max_score > 0),
-  factor      NUMERIC(6, 2) NOT NULL CHECK (factor > 0),        -- hệ số quy đổi điểm ưu tiên & ngưỡng theo thang 30
-  decimals    SMALLINT NOT NULL CHECK (decimals BETWEEN 0 AND 2),
-  needs_combo BOOLEAN NOT NULL                                    -- true: cần tổ hợp 3 môn (THPT, học bạ)
-);
-
--- Subject (môn học)
-CREATE TABLE subjects (
-  id          TEXT PRIMARY KEY,                                   -- 'toan', 'ly', 'anh'…
-  name        TEXT NOT NULL,
-  short_name  TEXT NOT NULL
-);
-
--- Combo (tổ hợp xét tuyển) + Combo.subjects[3]
-CREATE TABLE combos (
-  code        TEXT PRIMARY KEY CHECK (code ~ '^[A-Z][0-9]{2}$')   -- 'A00', 'D01'…
-);
-
-CREATE TABLE combo_subjects (
-  combo_code  TEXT NOT NULL REFERENCES combos (code) ON DELETE CASCADE,
-  position    SMALLINT NOT NULL CHECK (position BETWEEN 1 AND 3),
-  subject_id  TEXT NOT NULL REFERENCES subjects (id),
-  PRIMARY KEY (combo_code, position),
-  UNIQUE (combo_code, subject_id)
-);
-
--- Vai trò hệ thống (code: User.admin, User.moderator, User.schoolStaff.status = 'approved')
-CREATE TABLE system_roles (
-  code        TEXT PRIMARY KEY CHECK (code IN ('admin', 'moderator', 'school_staff')),
-  name        TEXT NOT NULL,
-  description TEXT NOT NULL
-);
-
--- =====================================================================================================
--- 2. DANH MỤC TUYỂN SINH: nhóm ngành, trường, ngành, chương trình (truong_nganh)
--- =====================================================================================================
-
--- MajorGroup
-CREATE TABLE major_groups (
-  id          TEXT PRIMARY KEY,                                   -- 'cntt', 'kinh-te'…
-  slug        TEXT NOT NULL UNIQUE,
-  name        TEXT NOT NULL,
-  icon        TEXT NOT NULL,
-  tone        TEXT NOT NULL CHECK (tone IN ('primary', 'accent', 'success', 'danger', 'pink', 'teal', 'violet', 'slate')),
-  description TEXT NOT NULL DEFAULT '' CHECK (length(description) <= 320),
-  position    SMALLINT NOT NULL DEFAULT 0 CHECK (position >= 0),
-  featured    BOOLEAN NOT NULL DEFAULT true,
-  hidden      BOOLEAN NOT NULL DEFAULT false,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX major_groups_public_order_idx ON major_groups (featured DESC, position, name) WHERE NOT hidden;
-CREATE TRIGGER major_groups_touch BEFORE UPDATE ON major_groups FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-
--- School (+ SchoolOverrides/customSchools của bản JSON gộp vào đây)
-CREATE TABLE schools (
-  id            TEXT PRIMARY KEY,                                 -- 'neu', 'hust'…
-  slug          TEXT NOT NULL UNIQUE,
-  code          TEXT NOT NULL UNIQUE,                             -- mã trường: 'KHA', 'BKA'…
-  name          TEXT NOT NULL,
-  short_name    TEXT NOT NULL,
-  type          TEXT NOT NULL CHECK (type IN ('cong-lap', 'tu-thuc', 'quoc-te')),
-  region_code   TEXT NOT NULL REFERENCES regions (code),
-  city          TEXT NOT NULL,
-  founded       SMALLINT CHECK (founded BETWEEN 1800 AND 2100),
-  students      INTEGER CHECK (students >= 0),
-  highlight     TEXT NOT NULL DEFAULT '',
-  website       TEXT NOT NULL DEFAULT '' CHECK (website = '' OR website ~ '^https?://'),
-  logo_url      TEXT CHECK (logo_url IS NULL OR logo_url ~ '^https://'),
-  cover_url     TEXT CHECK (cover_url IS NULL OR cover_url ~ '^https://'),
-  description   TEXT NOT NULL DEFAULT '',
-  scholarships  TEXT NOT NULL DEFAULT '',
-  hidden        BOOLEAN NOT NULL DEFAULT false,                   -- quản trị viên tạm ẩn
-  is_custom     BOOLEAN NOT NULL DEFAULT false,                   -- do quản trị viên thêm
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX schools_region_idx ON schools (region_code) WHERE NOT hidden;
-CREATE TRIGGER schools_touch BEFORE UPDATE ON schools FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-
--- School.campuses[] (A02 "Trường & Cơ sở")
-CREATE TABLE school_campuses (
-  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  school_id   TEXT NOT NULL REFERENCES schools (id) ON DELETE CASCADE,
-  name        TEXT NOT NULL,
-  position    SMALLINT NOT NULL DEFAULT 0,
-  UNIQUE (school_id, name)
-);
-
--- Major
-CREATE TABLE majors (
-  id          TEXT PRIMARY KEY,                                   -- 'ke-toan'…
-  slug        TEXT NOT NULL UNIQUE,
-  code        TEXT NOT NULL CHECK (code ~ '^[0-9]{7}[A-Za-z0-9_]*$'),          -- mã ngành 7 số + hậu tố (A03)
-  name        TEXT NOT NULL,
-  group_id    TEXT NOT NULL REFERENCES major_groups (id),
-  summary     TEXT NOT NULL DEFAULT '',
-  description TEXT NOT NULL DEFAULT '',
-  hidden      BOOLEAN NOT NULL DEFAULT false,                     -- ngành mới = "Chờ duyệt" (ẩn) tới khi duyệt
-  is_custom   BOOLEAN NOT NULL DEFAULT false,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX majors_group_idx ON majors (group_id);
-CREATE UNIQUE INDEX majors_code_uq ON majors (code);
-CREATE TRIGGER majors_touch BEFORE UPDATE ON majors FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-
--- Program (chương trình đào tạo = ngành × trường; ERD cũ gọi là truong_nganh)
-CREATE TABLE programs (
-  id                   TEXT PRIMARY KEY,                          -- 'neu-ke-toan'…
-  slug                 TEXT NOT NULL UNIQUE,
-  school_id            TEXT NOT NULL REFERENCES schools (id),
-  major_id             TEXT NOT NULL REFERENCES majors (id),
-  name                 TEXT NOT NULL,
-  admission_code       TEXT NOT NULL,                             -- mã xét tuyển: 'KT01'…
-  training_type        TEXT NOT NULL CHECK (training_type IN ('Chính quy', 'Chất lượng cao', 'Tiên tiến', 'Quốc tế')),
-  campus               TEXT NOT NULL DEFAULT '',
-  tuition_min          NUMERIC(8, 2) NOT NULL CHECK (tuition_min >= 0), -- triệu đồng/năm
-  tuition_max          NUMERIC(8, 2) NOT NULL,
-  duration_years       NUMERIC(3, 1) NOT NULL CHECK (duration_years BETWEEN 1 AND 8),
-  quota                INTEGER NOT NULL CHECK (quota >= 0),       -- chỉ tiêu
-  competition          TEXT NOT NULL CHECK (competition IN ('Cao', 'Trung bình', 'Thấp')),
-  overview             TEXT NOT NULL DEFAULT '',
-  data_updated         TEXT NOT NULL CHECK (data_updated ~ '^[0-9]{4}-[0-9]{2}$'), -- Program.updatedAt 'YYYY-MM'
-  source               TEXT NOT NULL DEFAULT '',                  -- mô tả nguồn
-  source_url           TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  source_checked_at    DATE,
-  source_note          TEXT,
-  admin_verified_at    DATE,                                      -- A05 "Xác minh hàng loạt"
-  school_verified_at   DATE,                                      -- trường xác nhận (hiệu lực 12 tháng)
-  school_verified_note TEXT,
-  hidden               BOOLEAN NOT NULL DEFAULT false,
-  is_custom            BOOLEAN NOT NULL DEFAULT false,
-  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (tuition_max >= tuition_min),
-  UNIQUE (school_id, admission_code)
-);
-CREATE INDEX programs_school_idx ON programs (school_id) WHERE NOT hidden;
-CREATE INDEX programs_major_idx ON programs (major_id) WHERE NOT hidden;
-CREATE TRIGGER programs_touch BEFORE UPDATE ON programs FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-
--- Program.combos[] — tổ hợp chương trình xét
-CREATE TABLE program_combos (
-  program_id  TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  combo_code  TEXT NOT NULL REFERENCES combos (code),
-  PRIMARY KEY (program_id, combo_code)
-);
-
--- Program.methods[] (AdmissionMethod) — phương thức xét tuyển hiển thị ở trang chương trình
-CREATE TABLE program_admission_methods (
-  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  program_id  TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  method_code TEXT REFERENCES admission_methods (code),            -- NULL = phương thức khác (xét tuyển thẳng, chứng chỉ…)
-  name        TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  requirement TEXT NOT NULL DEFAULT '',
-  tag         TEXT NOT NULL DEFAULT '',
-  position    SMALLINT NOT NULL DEFAULT 0
-);
-CREATE UNIQUE INDEX program_admission_methods_uq ON program_admission_methods (program_id, method_code) WHERE method_code IS NOT NULL;
-
--- Program.cutoffs[] (THPT, nhiều năm) + Program.altCutoffs[] (học bạ/ĐGNL) — gộp một bảng theo phương thức
-CREATE TABLE program_cutoffs (
-  program_id   TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  method_code  TEXT NOT NULL REFERENCES admission_methods (code),
-  year         SMALLINT NOT NULL CHECK (year BETWEEN 2000 AND 2100),
-  score        NUMERIC(7, 2) NOT NULL CHECK (score > 0),
-  is_estimated BOOLEAN NOT NULL DEFAULT false,                    -- MethodCutoff.estimated: số ước tính, chưa phải trường công bố
-  PRIMARY KEY (program_id, method_code, year)
-);
-CREATE INDEX program_cutoffs_year_idx ON program_cutoffs (method_code, year);
-
--- Điểm chuẩn không vượt thang của phương thức (30 / 150 / 1200)
-CREATE OR REPLACE FUNCTION check_cutoff_scale() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE m NUMERIC;
-BEGIN
-  SELECT max_score INTO m FROM admission_methods WHERE code = NEW.method_code;
-  IF NEW.score > m THEN
-    RAISE EXCEPTION 'Điểm chuẩn % vượt thang % của phương thức %', NEW.score, m, NEW.method_code;
-  END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER program_cutoffs_scale BEFORE INSERT OR UPDATE ON program_cutoffs FOR EACH ROW EXECUTE FUNCTION check_cutoff_scale();
-
--- Program.verifiedFields — trường xác nhận từng nhóm số liệu trên Cổng trường
-CREATE TABLE program_verified_fields (
-  program_id  TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  field       TEXT NOT NULL CHECK (field IN ('cutoff', 'tuition', 'quota', 'combos')),
-  verified_at DATE NOT NULL,
-  PRIMARY KEY (program_id, field)
-);
-
--- =====================================================================================================
--- 3. TÀI KHOẢN & PHÂN QUYỀN
--- =====================================================================================================
-
--- User (mật khẩu chỉ lưu băm scrypt; OTP email lưu băm)
-CREATE TABLE users (
-  id                 TEXT PRIMARY KEY,
-  email              TEXT NOT NULL CHECK (email = lower(email) AND email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
-  name               TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 80),
-  avatar_url         TEXT,
-  password_hash      TEXT,                                        -- NULL khi chỉ đăng nhập Google
-  google_id          TEXT UNIQUE,
-  verified           BOOLEAN NOT NULL DEFAULT false,              -- đã xác thực email
-  locked             BOOLEAN NOT NULL DEFAULT false,              -- khoá do sai mật khẩu 5 lần
-  disabled           BOOLEAN NOT NULL DEFAULT false,              -- quản trị viên khoá (A08)
-  failed_attempts    SMALLINT NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
-  session_version    INTEGER NOT NULL DEFAULT 0,                  -- tăng lên → đăng xuất mọi thiết bị
-  email_otp_hash     TEXT,
-  email_otp_expires  TIMESTAMPTZ,
-  -- Hồ sơ onboarding (đều tuỳ chọn). Không thu giới tính / ngày sinh.
-  user_role          TEXT CHECK (user_role IN ('student', 'parent', 'teacher', 'school')),
-  grad_year          SMALLINT CHECK (grad_year BETWEEN 2000 AND 2100),
-  province           TEXT,
-  under16            BOOLEAN NOT NULL DEFAULT false,
-  parent_consent     BOOLEAN NOT NULL DEFAULT false,
-  onboarded          BOOLEAN NOT NULL DEFAULT false,
-  last_login_at      TIMESTAMPTZ,
-  data_updated_at    TIMESTAMPTZ,                                 -- UserData.updatedAt (đồng bộ đa thiết bị)
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (NOT under16 OR parent_consent)
-);
-CREATE UNIQUE INDEX users_email_uq ON users (email);
-
--- Vai trò hệ thống của tài khoản (admin, moderator). Cán bộ tuyển sinh dùng bảng school_staff.
-CREATE TABLE user_system_roles (
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  role_code   TEXT NOT NULL REFERENCES system_roles (code),
-  granted_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  granted_by  TEXT REFERENCES users (id) ON DELETE SET NULL,
-  PRIMARY KEY (user_id, role_code)
-);
-
--- User.schoolStaff — cán bộ tuyển sinh (C5 Cổng trường), quản trị viên duyệt
-CREATE TABLE school_staff (
-  user_id      TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-  school_id    TEXT NOT NULL REFERENCES schools (id),
-  status       TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
-  requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  reviewed_at  TIMESTAMPTZ,
-  reviewed_by  TEXT REFERENCES users (id) ON DELETE SET NULL
-);
-CREATE INDEX school_staff_school_idx ON school_staff (school_id) WHERE status = 'approved';
-
--- Phiên đăng nhập (cookie phiên ký HMAC; bảng này dùng khi chuyển sang lưu phiên phía server)
-CREATE TABLE user_sessions (
-  id          TEXT PRIMARY KEY,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  version     INTEGER NOT NULL,                                   -- phải bằng users.session_version
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at  TIMESTAMPTZ NOT NULL,                               -- SESSION_MAX_AGE = 7 ngày
-  CHECK (expires_at > created_at)
-);
-CREATE INDEX user_sessions_user_idx ON user_sessions (user_id);
-
--- =====================================================================================================
--- 4. DỮ LIỆU CÁ NHÂN ĐỒNG BỘ THEO TÀI KHOẢN (UserData) — khách lưu localStorage, đăng nhập thì gộp vào đây
--- =====================================================================================================
-
--- StoredProfile (ScoreProfile + AdmissionScore) — hồ sơ điểm, 1 bản/tài khoản
-CREATE TABLE score_profiles (
-  user_id          TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-  method_code      TEXT NOT NULL DEFAULT 'thpt' REFERENCES admission_methods (code),
-  combo_code       TEXT REFERENCES combos (code),                 -- NULL với ĐGNL
-  priority_region  TEXT NOT NULL REFERENCES priority_regions (code),
-  priority_group   TEXT NOT NULL REFERENCES priority_groups (code),
-  budget_max       NUMERIC(8, 2) CHECK (budget_max > 0),          -- triệu/năm, NULL = không giới hạn
-  -- AdmissionScore (kết quả tính, lưu lại để so sánh nhanh)
-  raw_total        NUMERIC(7, 2) NOT NULL CHECK (raw_total >= 0),
-  priority_points  NUMERIC(6, 2) NOT NULL CHECK (priority_points >= 0),
-  priority_applied NUMERIC(6, 2) NOT NULL CHECK (priority_applied >= 0),
-  total            NUMERIC(7, 2) NOT NULL CHECK (total >= 0),
-  reduced          BOOLEAN NOT NULL,                              -- tổng ≥ 22,5 → điểm ưu tiên giảm dần
-  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (total <= raw_total + priority_points)
-);
-
--- ScoreProfile.scores — điểm từng môn (thang 10)
-CREATE TABLE score_profile_subjects (
-  user_id     TEXT NOT NULL REFERENCES score_profiles (user_id) ON DELETE CASCADE,
-  subject_id  TEXT NOT NULL REFERENCES subjects (id),
-  score       NUMERIC(4, 2) NOT NULL CHECK (score BETWEEN 0 AND 10),
-  PRIMARY KEY (user_id, subject_id)
-);
-
--- ScoreProfile.regions[] / schoolTypes[] / groupIds[] — điều kiện tìm kiếm đã lưu
-CREATE TABLE score_profile_regions (
-  user_id     TEXT NOT NULL REFERENCES score_profiles (user_id) ON DELETE CASCADE,
-  region_code TEXT NOT NULL REFERENCES regions (code),
-  PRIMARY KEY (user_id, region_code)
-);
-
-CREATE TABLE score_profile_school_types (
-  user_id     TEXT NOT NULL REFERENCES score_profiles (user_id) ON DELETE CASCADE,
-  school_type TEXT NOT NULL CHECK (school_type IN ('cong-lap', 'tu-thuc', 'quoc-te')),
-  PRIMARY KEY (user_id, school_type)
-);
-
-CREATE TABLE score_profile_major_groups (
-  user_id     TEXT NOT NULL REFERENCES score_profiles (user_id) ON DELETE CASCADE,
-  group_id    TEXT NOT NULL REFERENCES major_groups (id),
-  PRIMARY KEY (user_id, group_id)
-);
-
--- UserData.saved[] — chương trình đã lưu (tối đa 200, có thứ tự)
-CREATE TABLE saved_programs (
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  program_id  TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  position    SMALLINT NOT NULL CHECK (position BETWEEN 0 AND 199),
-  saved_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, program_id),
-  UNIQUE (user_id, position) DEFERRABLE INITIALLY DEFERRED
-);
-
--- UserData.wishlist[] (WishlistItem) — nguyện vọng dự kiến, thứ tự = thứ tự nguyện vọng (tối đa 50)
--- Mục nguyện vọng luôn nằm trong danh sách đã lưu (mergeUserData) → khoá ngoại tới saved_programs.
-CREATE TABLE wishlist_items (
-  user_id     TEXT NOT NULL,
-  program_id  TEXT NOT NULL,
-  position    SMALLINT NOT NULL CHECK (position BETWEEN 0 AND 49),
-  note        VARCHAR(300) NOT NULL DEFAULT '',
-  PRIMARY KEY (user_id, program_id),
-  UNIQUE (user_id, position) DEFERRABLE INITIALLY DEFERRED,
-  FOREIGN KEY (user_id, program_id) REFERENCES saved_programs (user_id, program_id) ON DELETE CASCADE
-);
-
--- Goal — mục tiêu đặt qua hội thoại (/muc-tieu)
-CREATE TABLE goals (
-  user_id        TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-  major_id       TEXT REFERENCES majors (id) ON DELETE SET NULL,
-  method_code    TEXT NOT NULL DEFAULT 'thpt' REFERENCES admission_methods (code),
-  combo_code     TEXT REFERENCES combos (code),
-  target_score   NUMERIC(7, 2) CHECK (target_score > 0),
-  ref_program_id TEXT REFERENCES programs (id) ON DELETE SET NULL,
-  budget_max     NUMERIC(8, 2) CHECK (budget_max > 0),
-  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE goal_regions (
-  user_id     TEXT NOT NULL REFERENCES goals (user_id) ON DELETE CASCADE,
-  region_code TEXT NOT NULL REFERENCES regions (code),
-  PRIMARY KEY (user_id, region_code)
-);
-
--- =====================================================================================================
--- 9. CỘNG ĐỒNG: hỏi đáp sinh viên
--- =====================================================================================================
-
--- QaQuestion — hỏi đáp sinh viên theo chương trình
-CREATE TABLE qa_questions (
-  id          TEXT PRIMARY KEY,
-  program_id  TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  user_id     TEXT REFERENCES users (id) ON DELETE SET NULL,
-  text        TEXT NOT NULL CHECK (length(text) BETWEEN 10 AND 500),
-  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
-  is_demo     BOOLEAN NOT NULL DEFAULT false,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX qa_questions_program_idx ON qa_questions (program_id, status);
-
--- QaAnswer — sinh viên trả lời (xác thực bằng email đuôi trường)
-CREATE TABLE qa_answers (
-  id            TEXT PRIMARY KEY,
-  question_id   TEXT NOT NULL REFERENCES qa_questions (id) ON DELETE CASCADE,
-  user_id       TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  display_name  TEXT NOT NULL,
-  school_domain TEXT NOT NULL,                                    -- 'st.neu.edu.vn'
-  text          TEXT NOT NULL CHECK (length(text) BETWEEN 10 AND 1500),
-  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE qa_answer_helpful_votes (
-  answer_id   TEXT NOT NULL REFERENCES qa_answers (id) ON DELETE CASCADE,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  PRIMARY KEY (answer_id, user_id)
-);
-
-CREATE TABLE qa_answer_reports (
-  answer_id   TEXT NOT NULL REFERENCES qa_answers (id) ON DELETE CASCADE,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  reported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (answer_id, user_id)
-);
-
--- =====================================================================================================
--- 10. CHIA SẺ VỚI PHỤ HUYNH & LỚP CỦA GIÁO VIÊN
--- =====================================================================================================
-
--- Share — link chỉ xem (id ngẫu nhiên 144 bit là phần bí mật trên URL)
-CREATE TABLE shares (
-  id          TEXT PRIMARY KEY CHECK (length(id) >= 24),
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  show_notes  BOOLEAN NOT NULL DEFAULT true,
-  show_score  BOOLEAN NOT NULL DEFAULT true,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at  TIMESTAMPTZ NOT NULL,
-  revoked_at  TIMESTAMPTZ,
-  CHECK (expires_at > created_at)
-);
-CREATE INDEX shares_user_idx ON shares (user_id);
-
--- ShareComment — phụ huynh góp ý (tối đa 30/link)
-CREATE TABLE share_comments (
-  id          TEXT PRIMARY KEY,
-  share_id    TEXT NOT NULL REFERENCES shares (id) ON DELETE CASCADE,
-  owner_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  name        VARCHAR(40) NOT NULL,
-  message     VARCHAR(500) NOT NULL,
-  program_id  TEXT REFERENCES programs (id) ON DELETE SET NULL,
-  is_read     BOOLEAN NOT NULL DEFAULT false,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- =====================================================================================================
--- 11. VẬN HÀNH & QUẢN TRỊ: thông báo, nhật ký, nhập liệu, cổng trường, chatbot, thống kê
--- =====================================================================================================
-
--- AppNotification — chuông thông báo
-CREATE TABLE notifications (
-  id          TEXT PRIMARY KEY,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  kind        TEXT NOT NULL CHECK (kind IN ('supplementary', 'qa-answer', 'school-submission')),
-  title       TEXT NOT NULL,
-  body        TEXT NOT NULL,
-  href        TEXT CHECK (href IS NULL OR href ~ '^/'),           -- chỉ đường dẫn nội bộ
-  is_read     BOOLEAN NOT NULL DEFAULT false,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX notifications_user_idx ON notifications (user_id, is_read, created_at DESC);
-
--- AuditEntry — nhật ký thay đổi (ai, lúc nào, đối tượng nào, trước → sau)
-CREATE TABLE audit_logs (
-  id          TEXT PRIMARY KEY,
-  at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-  actor_id    TEXT REFERENCES users (id) ON DELETE SET NULL,
-  actor_email TEXT NOT NULL,                                      -- giữ lại kể cả khi tài khoản bị xoá
-  target_type TEXT NOT NULL DEFAULT 'program' CHECK (target_type IN ('program', 'qa', 'chat-alias', 'school', 'major', 'import', 'user', 'school-submission')),
-  target_id   TEXT NOT NULL,                                      -- AuditEntry.programId (id đối tượng)
-  action      TEXT NOT NULL CHECK (action IN ('update', 'verify', 'reset', 'approve', 'reject', 'delete', 'create'))
-);
-CREATE INDEX audit_logs_target_idx ON audit_logs (target_type, target_id, at DESC);
-CREATE INDEX audit_logs_at_idx ON audit_logs (at DESC);
-
--- AuditEntry.changes[]
-CREATE TABLE audit_changes (
-  audit_id     TEXT NOT NULL REFERENCES audit_logs (id) ON DELETE CASCADE,
-  position     SMALLINT NOT NULL,
-  field        TEXT NOT NULL,
-  before_value TEXT NOT NULL DEFAULT '',
-  after_value  TEXT NOT NULL DEFAULT '',
-  PRIMARY KEY (audit_id, position)
-);
-
--- ImportBatch — A07 lô nhập CSV/XLSX
-CREATE TABLE import_batches (
-  id          TEXT PRIMARY KEY,
-  file_name   TEXT NOT NULL,
-  by_id       TEXT REFERENCES users (id) ON DELETE SET NULL,
-  by_name     TEXT NOT NULL,
-  at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-  valid_rows  INTEGER NOT NULL CHECK (valid_rows >= 0),
-  error_rows  INTEGER NOT NULL CHECK (error_rows >= 0),
-  warning_rows INTEGER NOT NULL CHECK (warning_rows >= 0),
-  created_rows INTEGER NOT NULL CHECK (created_rows >= 0),
-  updated_rows INTEGER NOT NULL CHECK (updated_rows >= 0)
-);
-
--- SchoolSubmission — bản sửa cán bộ tuyển sinh gửi, quản trị viên duyệt
-CREATE TABLE school_submissions (
-  id           TEXT PRIMARY KEY,
-  school_id    TEXT NOT NULL REFERENCES schools (id) ON DELETE CASCADE,
-  program_id   TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  user_id      TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  field        TEXT NOT NULL CHECK (field IN ('cutoff', 'tuition', 'quota', 'combos')),
-  current_value TEXT NOT NULL,
-  proposed_value TEXT NOT NULL,
-  evidence_url TEXT NOT NULL CHECK (evidence_url ~ '^https://'),
-  note         TEXT NOT NULL DEFAULT '',
-  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
-  admin_note   TEXT,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  resolved_at  TIMESTAMPTZ,
-  resolved_by  TEXT REFERENCES users (id) ON DELETE SET NULL,
-  CHECK ((status = 'pending') = (resolved_at IS NULL))
-);
-CREATE INDEX school_submissions_pending_idx ON school_submissions (status, created_at) WHERE status = 'pending';
-
--- ChatAlias — từ khoá chatbot do quản trị viên thêm (trỏ tới ngành hoặc trường)
-CREATE TABLE chat_aliases (
-  id          TEXT PRIMARY KEY,
-  alias       TEXT NOT NULL,
-  label       TEXT NOT NULL,
-  kind        TEXT NOT NULL CHECK (kind IN ('major', 'school')),
-  target_id   TEXT NOT NULL,                                      -- majors.id hoặc schools.id (kiểm tra bằng trigger)
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  created_by  TEXT REFERENCES users (id) ON DELETE SET NULL,
-  UNIQUE (alias)
-);
-
-CREATE OR REPLACE FUNCTION check_chat_alias_target() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF NEW.kind = 'major' AND NOT EXISTS (SELECT 1 FROM majors WHERE id = NEW.target_id) THEN
-    RAISE EXCEPTION 'Ngành % không tồn tại', NEW.target_id;
-  ELSIF NEW.kind = 'school' AND NOT EXISTS (SELECT 1 FROM schools WHERE id = NEW.target_id) THEN
-    RAISE EXCEPTION 'Trường % không tồn tại', NEW.target_id;
-  END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER chat_aliases_target BEFORE INSERT OR UPDATE ON chat_aliases FOR EACH ROW EXECUTE FUNCTION check_chat_alias_target();
-
--- ChatLog — câu hỏi trợ lý (không lưu tài khoản)
-CREATE TABLE chat_logs (
-  id          TEXT PRIMARY KEY,
-  at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-  question    VARCHAR(500) NOT NULL,
-  intent      TEXT NOT NULL,
-  kind        TEXT NOT NULL CHECK (kind IN ('answer', 'refusal', 'clarify', 'unknown')),
-  helpful     BOOLEAN
-);
-CREATE INDEX chat_logs_at_idx ON chat_logs (at DESC);
-
--- analytics — phễu hành vi ẩn danh: mỗi mã trình duyệt tính 1 lần/sự kiện/ngày, tự xoá sau 365 ngày
-CREATE TABLE analytics_events (
-  day         DATE NOT NULL,
-  event       TEXT NOT NULL CHECK (event IN ('visit', 'score_saved', 'program_saved', 'wishlist_added', 'share_created', 'chat_asked')),
-  anon_id     TEXT NOT NULL CHECK (length(anon_id) BETWEEN 16 AND 64),
-  PRIMARY KEY (day, event, anon_id)
-);
-
--- SusResponse — khảo sát SUS 10 câu (thang 1–5), điểm 0–100
-CREATE TABLE sus_responses (
-  id          TEXT PRIMARY KEY,
-  at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-  q1  SMALLINT NOT NULL CHECK (q1 BETWEEN 1 AND 5),
-  q2  SMALLINT NOT NULL CHECK (q2 BETWEEN 1 AND 5),
-  q3  SMALLINT NOT NULL CHECK (q3 BETWEEN 1 AND 5),
-  q4  SMALLINT NOT NULL CHECK (q4 BETWEEN 1 AND 5),
-  q5  SMALLINT NOT NULL CHECK (q5 BETWEEN 1 AND 5),
-  q6  SMALLINT NOT NULL CHECK (q6 BETWEEN 1 AND 5),
-  q7  SMALLINT NOT NULL CHECK (q7 BETWEEN 1 AND 5),
-  q8  SMALLINT NOT NULL CHECK (q8 BETWEEN 1 AND 5),
-  q9  SMALLINT NOT NULL CHECK (q9 BETWEEN 1 AND 5),
-  q10 SMALLINT NOT NULL CHECK (q10 BETWEEN 1 AND 5),
-  score       NUMERIC(5, 2) GENERATED ALWAYS AS (
-                ((q1 - 1) + (5 - q2) + (q3 - 1) + (5 - q4) + (q5 - 1) + (5 - q6) + (q7 - 1) + (5 - q8) + (q9 - 1) + (5 - q10)) * 2.5
-              ) STORED,
-  role        TEXT,
-  comment     VARCHAR(1000)
-);
-
--- =====================================================================================================
--- 12. HÀM & VIEW nghiệp vụ (khớp services/scoring.service.ts, recommendation.service.ts)
--- =====================================================================================================
-
--- computeAdmissionScore: tổng 3 môn + điểm ưu tiên; tổng ≥ 22,5 (quy đổi theo thang) → ưu tiên giảm dần
-CREATE OR REPLACE FUNCTION admission_score(p_raw NUMERIC, p_region TEXT, p_group TEXT, p_method TEXT DEFAULT 'thpt')
-RETURNS TABLE (raw_total NUMERIC, priority_points NUMERIC, priority_applied NUMERIC, total NUMERIC, reduced BOOLEAN)
-LANGUAGE sql STABLE AS $$
-  WITH m AS (SELECT max_score AS mx, factor AS f FROM admission_methods WHERE code = p_method),
-       p AS (
-         SELECT round(((SELECT points FROM priority_regions WHERE code = p_region)
-                     + (SELECT points FROM priority_groups WHERE code = p_group)) * m.f, 2) AS pts,
-                22.5 * m.f AS thr, m.mx
-         FROM m)
-  SELECT round(p_raw, 2),
-         p.pts,
-         CASE WHEN p_raw >= p.thr THEN round((p.mx - p_raw) / (p.mx - p.thr) * p.pts, 2) ELSE p.pts END,
-         round(least(p.mx, p_raw + CASE WHEN p_raw >= p.thr THEN round((p.mx - p_raw) / (p.mx - p.thr) * p.pts, 2) ELSE p.pts END), 2),
-         p_raw >= p.thr
-  FROM p;
-$$;
-
--- fitLevelOf: An toàn (≥ +1), Vừa sức (≥ −0,5), Thử sức — quy đổi theo hệ số thang điểm
-CREATE OR REPLACE FUNCTION fit_level(p_user_score NUMERIC, p_cutoff NUMERIC, p_method TEXT DEFAULT 'thpt')
-RETURNS TEXT LANGUAGE sql STABLE AS $$
-  SELECT CASE
-           WHEN p_user_score - p_cutoff >= 1 * m.factor THEN 'an-toan'
-           WHEN p_user_score - p_cutoff >= -0.5 * m.factor THEN 'vua-suc'
-           ELSE 'thu-suc'
-         END
-  FROM admission_methods m WHERE m.code = p_method;
-$$;
-
--- Điểm chuẩn gần nhất của mỗi chương trình theo từng phương thức
-CREATE VIEW v_program_latest_cutoffs AS
-SELECT DISTINCT ON (program_id, method_code)
-       program_id, method_code, year, score, is_estimated
-FROM program_cutoffs
-ORDER BY program_id, method_code, year DESC;
-
--- Chương trình đang hiển thị cho học sinh (trường, ngành, chương trình đều không bị ẩn) + điểm THPT gần nhất
-CREATE VIEW v_public_programs AS
-SELECT p.id, p.slug, p.name, p.admission_code, p.training_type,
-       s.id AS school_id, s.name AS school_name, s.code AS school_code, s.region_code, s.type AS school_type,
-       m.id AS major_id, m.name AS major_name, m.group_id,
-       p.tuition_min, p.tuition_max, p.quota, p.competition,
-       c.year AS latest_cutoff_year, c.score AS latest_cutoff,
-       (SELECT count(*) FROM program_cutoffs pc WHERE pc.program_id = p.id AND pc.method_code = 'thpt') AS thpt_years,
-       (p.school_verified_at IS NOT NULL AND p.school_verified_at > current_date - INTERVAL '12 months') AS school_verified
-FROM programs p
-JOIN schools s ON s.id = p.school_id AND NOT s.hidden
-JOIN majors m ON m.id = p.major_id AND NOT m.hidden
-LEFT JOIN v_program_latest_cutoffs c ON c.program_id = p.id AND c.method_code = 'thpt'
-WHERE NOT p.hidden;
-
--- Tiến độ xác minh dữ liệu (A01): đã xác minh trong 12 tháng / chờ / thiếu dữ liệu
-CREATE VIEW v_verification_progress AS
-SELECT p.id AS program_id,
-       CASE
-         WHEN NOT EXISTS (SELECT 1 FROM program_cutoffs c WHERE c.program_id = p.id) THEN 'thieu-du-lieu'
-         WHEN greatest(p.admin_verified_at, p.school_verified_at) > current_date - INTERVAL '12 months' THEN 'da-xac-minh'
-         ELSE 'cho-xac-minh'
-       END AS status
-FROM programs p
-WHERE NOT p.hidden;
-
--- Danh sách nguyện vọng của học sinh kèm thông tin chương trình
-CREATE VIEW v_wishlists AS
-SELECT w.user_id, w.position + 1 AS nguyen_vong, w.note, vp.*
-FROM wishlist_items w
-JOIN v_public_programs vp ON vp.id = w.program_id;
-
--- =====================================================================================================
--- 13. CHÚ THÍCH BẢNG (hiện trong pgAdmin / DBeaver, dùng khi viết báo cáo)
--- =====================================================================================================
-COMMENT ON TABLE schools IS 'Trường đại học (A02). Xoá = tạm ẩn (hidden).';
-COMMENT ON TABLE majors IS 'Ngành đào tạo (A03), mã ngành 7 số và nhóm ngành.';
-COMMENT ON TABLE programs IS 'Chương trình đào tạo = ngành tại một trường (ERD cũ: truong_nganh).';
-COMMENT ON TABLE program_cutoffs IS 'Điểm chuẩn theo chương trình × phương thức × năm (ERD cũ: diem_chuan).';
-COMMENT ON TABLE score_profiles IS 'Hồ sơ điểm của học sinh (S07) + kết quả tính điểm xét tuyển.';
-COMMENT ON TABLE wishlist_items IS 'Nguyện vọng dự kiến, thứ tự = position + 1 (ERD cũ: nguyen_vong).';
-COMMENT ON TABLE audit_logs IS 'Nhật ký mọi thay đổi dữ liệu của quản trị viên / kiểm duyệt viên / cổng trường.';
-COMMENT ON TABLE analytics_events IS 'Phễu hành vi ẩn danh (chỉ gửi sau khi đồng ý cookie), xoá sau 365 ngày.';
-
-COMMIT;
-
-
--- Consolidated migration history. Use npm run db:migrate; do not run this entire file directly.
--- Keep each @migration ID unchanged: deployed databases track these original IDs.
-
--- @migration 20261013_postgres_runtime.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Aggregate không phù hợp để tách nhỏ ngay (cấu hình quản trị và một số workflow)
--- vẫn được lưu bền vững trong PostgreSQL. Không có dữ liệu mẫu được tạo tại đây.
-CREATE TABLE IF NOT EXISTS app_documents (
-  collection TEXT NOT NULL,
-  id          TEXT NOT NULL,
-  owner_id    TEXT,
-  parent_id   TEXT,
-  status      TEXT,
-  payload     JSONB NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (collection, id)
-);
-
-CREATE INDEX IF NOT EXISTS app_documents_owner_idx
-  ON app_documents (collection, owner_id, updated_at DESC);
-CREATE INDEX IF NOT EXISTS app_documents_parent_idx
-  ON app_documents (collection, parent_id, updated_at DESC);
-CREATE INDEX IF NOT EXISTS app_documents_status_idx
-  ON app_documents (collection, status, updated_at DESC);
-
-ALTER TABLE users ADD COLUMN IF NOT EXISTS lock_until TIMESTAMPTZ;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS teacher_verification_status TEXT;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS teacher_verification_id TEXT;
-
-COMMIT;
--- @migration 20261018_edudecision_foundation.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Nền tảng nghiệp vụ EduDecision/Trovio. Migration chỉ cộng thêm cấu trúc,
--- không sinh dữ liệu mẫu và không sửa/xoá dữ liệu tuyển sinh hiện có.
-
-ALTER TABLE IF EXISTS quiz_results ADD COLUMN IF NOT EXISTS assessment_version TEXT;
-ALTER TABLE IF EXISTS quiz_results ADD COLUMN IF NOT EXISTS scoring_model_version TEXT;
-ALTER TABLE IF EXISTS quiz_results ADD COLUMN IF NOT EXISTS question_count SMALLINT CHECK (question_count > 0);
-ALTER TABLE IF EXISTS quiz_results ADD COLUMN IF NOT EXISTS confidence_score SMALLINT CHECK (confidence_score BETWEEN 0 AND 100);
-
-CREATE TABLE IF NOT EXISTS assessment_definitions (
-  id                    TEXT PRIMARY KEY,
-  kind                  TEXT NOT NULL CHECK (kind IN ('riasec', 'work-style', 'skills', 'values')),
-  version               TEXT NOT NULL,
-  title                 TEXT NOT NULL,
-  instructions          TEXT NOT NULL DEFAULT '',
-  scoring_model_version TEXT NOT NULL,
-  status                TEXT NOT NULL CHECK (status IN ('draft', 'published', 'retired')),
-  published_at          TIMESTAMPTZ,
-  created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (kind, version)
-);
-
-CREATE TABLE IF NOT EXISTS assessment_items (
-  id            TEXT PRIMARY KEY,
-  definition_id TEXT NOT NULL REFERENCES assessment_definitions (id) ON DELETE CASCADE,
-  dimension     TEXT NOT NULL,
-  prompt        TEXT NOT NULL,
-  position      INTEGER NOT NULL CHECK (position >= 0),
-  active        BOOLEAN NOT NULL DEFAULT true,
-  metadata      JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(metadata) = 'object'),
-  UNIQUE (definition_id, position)
-);
-
-CREATE TABLE IF NOT EXISTS assessment_sessions (
-  id            TEXT PRIMARY KEY,
-  user_id       TEXT REFERENCES users (id) ON DELETE CASCADE,
-  definition_id TEXT NOT NULL REFERENCES assessment_definitions (id),
-  status        TEXT NOT NULL CHECK (status IN ('in-progress', 'completed', 'abandoned')),
-  started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  completed_at  TIMESTAMPTZ,
-  consent_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(consent_snapshot) = 'object'),
-  CHECK ((status = 'completed') = (completed_at IS NOT NULL))
-);
-CREATE INDEX IF NOT EXISTS assessment_sessions_user_idx ON assessment_sessions (user_id, started_at DESC);
-
-CREATE TABLE IF NOT EXISTS assessment_responses (
-  session_id  TEXT NOT NULL REFERENCES assessment_sessions (id) ON DELETE CASCADE,
-  item_id     TEXT NOT NULL REFERENCES assessment_items (id),
-  value       NUMERIC(8, 3) NOT NULL,
-  answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (session_id, item_id)
-);
-
-CREATE TABLE IF NOT EXISTS assessment_results (
-  session_id       TEXT PRIMARY KEY REFERENCES assessment_sessions (id) ON DELETE CASCADE,
-  result_payload   JSONB NOT NULL CHECK (jsonb_typeof(result_payload) = 'object'),
-  completeness     NUMERIC(5, 4) NOT NULL CHECK (completeness BETWEEN 0 AND 1),
-  confidence_score SMALLINT CHECK (confidence_score BETWEEN 0 AND 100),
-  caveat           TEXT NOT NULL DEFAULT '',
-  computed_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS career_clusters (
-  id                TEXT PRIMARY KEY,
-  name              TEXT NOT NULL,
-  description       TEXT NOT NULL DEFAULT '',
-  source_url        TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  source_checked_at DATE,
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS occupations (
-  id                TEXT PRIMARY KEY,
-  cluster_id        TEXT REFERENCES career_clusters (id) ON DELETE SET NULL,
-  external_code     TEXT,
-  name              TEXT NOT NULL,
-  description       TEXT NOT NULL DEFAULT '',
-  outlook_status    TEXT NOT NULL DEFAULT 'unknown' CHECK (outlook_status IN ('unknown', 'verified')),
-  source_url        TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  source_checked_at DATE,
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX IF NOT EXISTS occupations_external_code_uq ON occupations (external_code) WHERE external_code IS NOT NULL;
-
-CREATE TABLE IF NOT EXISTS major_occupations (
-  major_id      TEXT NOT NULL REFERENCES majors (id) ON DELETE CASCADE,
-  occupation_id TEXT NOT NULL REFERENCES occupations (id) ON DELETE CASCADE,
-  relevance     NUMERIC(5, 4) CHECK (relevance BETWEEN 0 AND 1),
-  rationale     TEXT NOT NULL DEFAULT '',
-  source_url    TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  PRIMARY KEY (major_id, occupation_id)
-);
-
-CREATE TABLE IF NOT EXISTS admission_cycles (
-  year         SMALLINT PRIMARY KEY CHECK (year BETWEEN 2000 AND 2100),
-  status       TEXT NOT NULL CHECK (status IN ('draft', 'open', 'closed', 'archived')),
-  source_url   TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  published_at TIMESTAMPTZ,
-  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS program_offerings (
-  id             TEXT PRIMARY KEY,
-  program_id     TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  admission_year SMALLINT NOT NULL REFERENCES admission_cycles (year),
-  campus         TEXT NOT NULL DEFAULT '',
-  status         TEXT NOT NULL CHECK (status IN ('draft', 'published', 'closed', 'withdrawn')),
-  source_url     TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  source_checked_at DATE,
-  published_at   TIMESTAMPTZ,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (program_id, admission_year, campus)
-);
-CREATE INDEX IF NOT EXISTS program_offerings_year_idx ON program_offerings (admission_year, status);
-
-CREATE TABLE IF NOT EXISTS program_offering_methods (
-  offering_id TEXT NOT NULL REFERENCES program_offerings (id) ON DELETE CASCADE,
-  method_code TEXT NOT NULL REFERENCES admission_methods (code),
-  quota       INTEGER CHECK (quota >= 0),
-  rules       JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(rules) = 'object'),
-  PRIMARY KEY (offering_id, method_code)
-);
-
-CREATE TABLE IF NOT EXISTS program_tuition_records (
-  id                TEXT PRIMARY KEY,
-  offering_id       TEXT NOT NULL REFERENCES program_offerings (id) ON DELETE CASCADE,
-  amount_min        NUMERIC(12, 2) CHECK (amount_min IS NULL OR amount_min >= 0),
-  amount_max        NUMERIC(12, 2) CHECK (amount_max IS NULL OR amount_max >= 0),
-  unit              TEXT NOT NULL DEFAULT 'million-vnd-per-year' CHECK (unit IN ('million-vnd-per-year', 'vnd-per-credit', 'vnd-per-year')),
-  data_status       TEXT NOT NULL CHECK (data_status IN ('unknown', 'sourced', 'reviewed', 'verified')),
-  source_url        TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  source_checked_at DATE,
-  note              TEXT NOT NULL DEFAULT '',
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (amount_min IS NULL OR amount_max IS NULL OR amount_max >= amount_min),
-  CHECK (data_status = 'unknown' OR (amount_min IS NOT NULL AND amount_max IS NOT NULL AND source_url IS NOT NULL))
-);
-CREATE INDEX IF NOT EXISTS program_tuition_offering_idx ON program_tuition_records (offering_id, created_at DESC);
-
-CREATE TABLE IF NOT EXISTS admission_plans (
-  id          TEXT PRIMARY KEY,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  title       TEXT NOT NULL,
-  cycle_year  SMALLINT REFERENCES admission_cycles (year),
-  status      TEXT NOT NULL CHECK (status IN ('draft', 'active', 'completed', 'archived')),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS admission_plan_items (
-  plan_id       TEXT NOT NULL REFERENCES admission_plans (id) ON DELETE CASCADE,
-  offering_id   TEXT NOT NULL REFERENCES program_offerings (id) ON DELETE CASCADE,
-  position      SMALLINT NOT NULL CHECK (position BETWEEN 0 AND 99),
-  strategy_band TEXT CHECK (strategy_band IN ('safe', 'target', 'reach', 'unknown')),
-  note          TEXT NOT NULL DEFAULT '',
-  PRIMARY KEY (plan_id, offering_id),
-  UNIQUE (plan_id, position) DEFERRABLE INITIALLY DEFERRED
-);
-
-CREATE TABLE IF NOT EXISTS model_configs (
-  id          TEXT PRIMARY KEY,
-  model_kind  TEXT NOT NULL CHECK (model_kind IN ('recommendation', 'decision-matrix', 'assessment-scoring')),
-  version     TEXT NOT NULL,
-  status      TEXT NOT NULL CHECK (status IN ('draft', 'active', 'retired')),
-  config      JSONB NOT NULL CHECK (jsonb_typeof(config) = 'object'),
-  explanation TEXT NOT NULL DEFAULT '',
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  activated_at TIMESTAMPTZ,
-  UNIQUE (model_kind, version)
-);
-
-CREATE TABLE IF NOT EXISTS recommendation_runs (
-  id               TEXT PRIMARY KEY,
-  user_id          TEXT REFERENCES users (id) ON DELETE SET NULL,
-  model_config_id  TEXT REFERENCES model_configs (id),
-  input_snapshot   JSONB NOT NULL CHECK (jsonb_typeof(input_snapshot) = 'object'),
-  missing_fields   JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(missing_fields) = 'array'),
-  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS recommendation_runs_user_idx ON recommendation_runs (user_id, created_at DESC);
-
-CREATE TABLE IF NOT EXISTS recommendation_matches (
-  run_id          TEXT NOT NULL REFERENCES recommendation_runs (id) ON DELETE CASCADE,
-  program_id      TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  rank            INTEGER NOT NULL CHECK (rank > 0),
-  score           NUMERIC(6, 3) CHECK (score BETWEEN 0 AND 100),
-  data_coverage   NUMERIC(5, 4) NOT NULL CHECK (data_coverage BETWEEN 0 AND 1),
-  strategy_band   TEXT NOT NULL CHECK (strategy_band IN ('safe', 'target', 'reach', 'unknown')),
-  explanation     JSONB NOT NULL CHECK (jsonb_typeof(explanation) = 'object'),
-  PRIMARY KEY (run_id, program_id),
-  UNIQUE (run_id, rank)
-);
-
-CREATE TABLE IF NOT EXISTS decision_scenarios (
-  id          TEXT PRIMARY KEY,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  title       TEXT NOT NULL,
-  weights     JSONB NOT NULL CHECK (jsonb_typeof(weights) = 'object'),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS decision_scenario_items (
-  scenario_id  TEXT NOT NULL REFERENCES decision_scenarios (id) ON DELETE CASCADE,
-  program_id   TEXT NOT NULL REFERENCES programs (id) ON DELETE CASCADE,
-  score        NUMERIC(6, 3) CHECK (score BETWEEN 0 AND 100),
-  data_coverage NUMERIC(5, 4) NOT NULL CHECK (data_coverage BETWEEN 0 AND 1),
-  explanation  JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(explanation) = 'object'),
-  PRIMARY KEY (scenario_id, program_id)
-);
-
-CREATE TABLE IF NOT EXISTS action_items (
-  id          TEXT PRIMARY KEY,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  plan_id     TEXT REFERENCES admission_plans (id) ON DELETE CASCADE,
-  title       TEXT NOT NULL,
-  due_at      TIMESTAMPTZ,
-  status      TEXT NOT NULL CHECK (status IN ('todo', 'doing', 'done', 'cancelled')),
-  source_url  TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS action_items_user_idx ON action_items (user_id, status, due_at);
-
-CREATE TABLE IF NOT EXISTS progress_logs (
-  id             TEXT PRIMARY KEY,
-  action_item_id TEXT NOT NULL REFERENCES action_items (id) ON DELETE CASCADE,
-  user_id        TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  note           TEXT NOT NULL DEFAULT '',
-  progress       SMALLINT NOT NULL CHECK (progress BETWEEN 0 AND 100),
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS data_evidence_records (
-  id                TEXT PRIMARY KEY,
-  entity_type       TEXT NOT NULL CHECK (entity_type IN ('school', 'major', 'program', 'offering', 'occupation', 'timeline')),
-  entity_id         TEXT NOT NULL,
-  field             TEXT NOT NULL,
-  data_year         SMALLINT CHECK (data_year BETWEEN 2000 AND 2100),
-  status            TEXT NOT NULL CHECK (status IN ('missing', 'sourced', 'reviewed', 'verified', 'rejected')),
-  source_url        TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  source_title      TEXT,
-  source_checked_at DATE,
-  verified_by       TEXT REFERENCES users (id) ON DELETE SET NULL,
-  verified_at       TIMESTAMPTZ,
-  note              TEXT NOT NULL DEFAULT '',
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (status = 'missing' OR source_url IS NOT NULL)
-);
-CREATE INDEX IF NOT EXISTS data_evidence_lookup_idx ON data_evidence_records (entity_type, entity_id, field, data_year DESC NULLS LAST);
-
-CREATE TABLE IF NOT EXISTS feature_flags (
-  key         TEXT PRIMARY KEY,
-  enabled     BOOLEAN NOT NULL DEFAULT false,
-  config      JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(config) = 'object'),
-  description TEXT NOT NULL DEFAULT '',
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_by  TEXT REFERENCES users (id) ON DELETE SET NULL
-);
-
-COMMENT ON TABLE assessment_definitions IS 'Bộ đánh giá có phiên bản; RIASEC chỉ đo sở thích nghề nghiệp, không chẩn đoán năng lực.';
-COMMENT ON TABLE program_offerings IS 'Phiên bản chương trình tuyển sinh theo năm và cơ sở.';
-COMMENT ON TABLE program_tuition_records IS 'Học phí theo năm; unknown cho phép lưu trạng thái thiếu mà không dùng số 0 làm dữ liệu.';
-COMMENT ON TABLE recommendation_matches IS 'Kết quả gợi ý có điểm, độ phủ dữ liệu và giải thích tại thời điểm chạy.';
-COMMENT ON TABLE data_evidence_records IS 'Dấu vết nguồn và trạng thái xác minh theo từng trường dữ liệu.';
-
-COMMIT;
-
--- @migration 20261019_catalog_taxonomy.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Nâng nhóm ngành từ nhãn lọc thành taxonomy biên tập có vòng đời rõ ràng.
-ALTER TABLE major_groups ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
-ALTER TABLE major_groups ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT true;
-ALTER TABLE major_groups ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT false;
-ALTER TABLE major_groups ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now();
-ALTER TABLE major_groups ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
-
-UPDATE major_groups AS target
-SET description = source.description,
-    featured = true,
-    updated_at = now()
-FROM (VALUES
-  ('cntt', 'Phần mềm, dữ liệu, trí tuệ nhân tạo và các hệ thống số.'),
-  ('kinh-te', 'Kinh doanh, tài chính, marketing, quản trị và thương mại.'),
-  ('y-duoc', 'Chăm sóc sức khỏe, dược học, y khoa và khoa học sự sống.'),
-  ('ky-thuat', 'Cơ khí, điện, tự động hóa, xây dựng và công nghệ sản xuất.'),
-  ('xa-hoi', 'Luật, truyền thông, ngôn ngữ, tâm lý và nghiên cứu xã hội.'),
-  ('nghe-thuat', 'Thiết kế, mỹ thuật, kiến trúc sáng tạo và nghệ thuật ứng dụng.'),
-  ('giao-duc', 'Giảng dạy, quản lý giáo dục và phát triển người học.'),
-  ('nong-lam', 'Nông nghiệp, lâm nghiệp, tài nguyên và phát triển bền vững.')
-) AS source(id, description)
-WHERE target.id = source.id
-  AND target.description = '';
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'major_groups'::regclass
-      AND conname = 'major_groups_description_length_ck'
-  ) THEN
-    ALTER TABLE major_groups
-      ADD CONSTRAINT major_groups_description_length_ck CHECK (length(description) <= 320);
-  END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'major_groups'::regclass
-      AND conname = 'major_groups_position_ck'
-  ) THEN
-    ALTER TABLE major_groups
-      ADD CONSTRAINT major_groups_position_ck CHECK (position >= 0);
-  END IF;
-END $$;
-
-CREATE INDEX IF NOT EXISTS major_groups_public_order_idx
-  ON major_groups (featured DESC, position, name) WHERE NOT hidden;
--- Một mã ngành quốc gia có thể có nhiều biến thể/chuyên ngành hoặc chương trình
--- do các trường công bố, nên code là khóa tra cứu chứ không phải định danh duy nhất.
-CREATE INDEX IF NOT EXISTS majors_code_idx ON majors (code);
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_trigger
-    WHERE tgrelid = 'major_groups'::regclass
-      AND tgname = 'major_groups_touch'
-      AND NOT tgisinternal
-  ) THEN
-    CREATE TRIGGER major_groups_touch
-      BEFORE UPDATE ON major_groups
-      FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-  END IF;
-END $$;
-
-COMMENT ON TABLE major_groups IS 'Taxonomy nhóm ngành dùng chung cho lọc, định hướng và trình bày danh mục.';
-COMMENT ON COLUMN major_groups.featured IS 'Ưu tiên biên tập trên bề mặt khám phá; không phải nội dung quảng cáo.';
-
-COMMIT;
-
--- @migration 20261019_school_cover.sql
-BEGIN;
-SET search_path TO trovio, public;
-
-ALTER TABLE schools ADD COLUMN IF NOT EXISTS cover_url TEXT;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'schools'::regclass
-      AND conname = 'schools_cover_url_https_ck'
-  ) THEN
-    ALTER TABLE schools
-      ADD CONSTRAINT schools_cover_url_https_ck
-      CHECK (cover_url IS NULL OR cover_url ~ '^https://');
-  END IF;
-END $$;
-
-COMMENT ON COLUMN schools.cover_url IS 'URL HTTPS của ảnh bìa trường đã được kiểm duyệt; null khi chưa có.';
-
-COMMIT;
-
--- @migration 20261019_school_logos.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Logo là thuộc tính của trường, không phải của giao diện, để mọi bề mặt dùng cùng dữ liệu.
-ALTER TABLE schools ADD COLUMN IF NOT EXISTS logo_url TEXT;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'schools'::regclass
-      AND conname = 'schools_logo_url_https_ck'
-  ) THEN
-    ALTER TABLE schools
-      ADD CONSTRAINT schools_logo_url_https_ck
-      CHECK (logo_url IS NULL OR logo_url ~ '^https://');
-  END IF;
-END $$;
-
--- Chỉ seed các mã trường khớp chắc chắn với bộ logo công khai của VNOI-Admin.
--- Dữ liệu quản trị đã nhập luôn được giữ nguyên.
-UPDATE schools AS target
-SET logo_url = 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/' || source.file_name,
-    updated_at = now()
-FROM (VALUES
-  ('BKA', '3.png'),
-  ('FPT', '5.png'),
-  ('QSB', '6.png'),
-  ('SPS', '8.png'),
-  ('SPK', '9.png'),
-  ('SPH', '10.png'),
-  ('QSC', '13.png'),
-  ('QHT', '18.png'),
-  ('PKA', '19.png'),
-  ('DDK', '24.png'),
-  ('VKU', '26.png'),
-  ('FUV', '27.png'),
-  ('KHA', '28.png'),
-  ('VIN', '34.png'),
-  ('BVH', '35.png'),
-  ('TCT', '40.png'),
-  ('KQH', '41.png'),
-  ('CSH', '43.png'),
-  ('QSQ', '44.png'),
-  ('QSX', '51.png'),
-  ('DCN', 'haui.png'),
-  ('DHT', '55.png'),
-  ('NTH', '56.png'),
-  ('HUI', '57.png'),
-  ('BVS', '58.png'),
-  ('RMU', '59.png'),
-  ('TDM', '61.png'),
-  ('DTL', '63.png'),
-  ('HQH', '65.png'),
-  ('MBS', '67.png'),
-  ('TLA', '68.png'),
-  ('MHN', '70.png'),
-  ('DTT', '71.png'),
-  ('DDL', '72.png'),
-  ('DNT', '73.png'),
-  ('EIU', '74.png'),
-  ('GTS', '75.png'),
-  ('HDT', '76.png'),
-  ('SIU', '78.png'),
-  ('HHA', '79.png'),
-  ('GHA', '81.png'),
-  ('DVT', '82.png'),
-  ('DKC', '83.png'),
-  ('TCU', '84.png'),
-  ('HIU', '85.png'),
-  ('DDT', '87.png'),
-  ('DCT', '88.png'),
-  ('DTC', '89.png'),
-  ('PCH', '90.png'),
-  ('DDS', '91.png'),
-  ('HTC', '92.png'),
-  ('ANH', '93.png'),
-  ('TSN', '94.png'),
-  ('SGD', '96.png'),
-  ('UMT', '101.png'),
-  ('TTG', '102.png'),
-  ('DDQ', '104.png'),
-  ('DVH', '105.png'),
-  ('SPD', '106.png'),
-  ('DQN', '107.png'),
-  ('NHH', '108.png'),
-  ('VLU', '109.png'),
-  ('KTD', '111.png'),
-  ('DVL', '112.png'),
-  ('TDV', '113.png'),
-  ('KTA', 'HAU.png'),
-  ('XDA', 'HUCE.png'),
-  ('DSK', 'ute-udn.png'),
-  ('CMC', 'cmc.png'),
-  ('NLS', 'HCMUAF.png')
-) AS source(code, file_name)
-WHERE target.code = source.code
-  AND (target.logo_url IS NULL OR target.logo_url = '');
-
-COMMENT ON COLUMN schools.logo_url IS 'URL HTTPS của logo trường đã được kiểm duyệt; null khi chưa có để UI dùng fallback mã trường.';
-
-COMMIT;
-
--- @migration 20261020_identity_integrity.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- ID là định danh nội bộ bất biến. Mã nghiệp vụ và slug không phải ID.
-ALTER TABLE schools ALTER COLUMN id SET DEFAULT ('sch-' || gen_random_uuid()::text);
-ALTER TABLE majors ALTER COLUMN id SET DEFAULT ('maj-' || gen_random_uuid()::text);
-ALTER TABLE programs ALTER COLUMN id SET DEFAULT ('prg-' || gen_random_uuid()::text);
-ALTER TABLE users ALTER COLUMN id SET DEFAULT ('u-' || gen_random_uuid()::text);
-
-CREATE FUNCTION prevent_identity_change() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF NEW.id IS DISTINCT FROM OLD.id THEN
-    RAISE EXCEPTION 'ID của % là bất biến; cập nhật code/slug thay vì đổi ID', TG_TABLE_NAME;
-  END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER schools_identity BEFORE UPDATE OF id ON schools FOR EACH ROW EXECUTE FUNCTION prevent_identity_change();
-CREATE TRIGGER majors_identity BEFORE UPDATE OF id ON majors FOR EACH ROW EXECUTE FUNCTION prevent_identity_change();
-CREATE TRIGGER programs_identity BEFORE UPDATE OF id ON programs FOR EACH ROW EXECUTE FUNCTION prevent_identity_change();
-CREATE TRIGGER users_identity BEFORE UPDATE OF id ON users FOR EACH ROW EXECUTE FUNCTION prevent_identity_change();
-
--- Không chọn ngẫu nhiên một ngành khi mã cũ đã bị dùng cho nhiều chuyên ngành.
--- Lưu nguyên chứng cứ; NULL nghĩa là chưa xác định, không phải mã giả mới.
-CREATE TABLE major_code_review (
-  major_id TEXT PRIMARY KEY REFERENCES majors(id) ON DELETE CASCADE,
-  original_code TEXT NOT NULL,
-  reason TEXT NOT NULL CHECK (reason IN ('generated_or_nonstandard', 'duplicate')),
-  recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-INSERT INTO major_code_review (major_id, original_code, reason)
-SELECT id, code,
-  CASE WHEN code !~ '^[0-9]{7}$' OR code LIKE '799%' THEN 'generated_or_nonstandard' ELSE 'duplicate' END
-FROM majors
-WHERE code !~ '^[0-9]{7}$' OR code LIKE '799%'
-   OR upper(btrim(code)) IN (SELECT upper(btrim(code)) FROM majors GROUP BY 1 HAVING count(*) > 1);
-ALTER TABLE majors ALTER COLUMN code DROP NOT NULL;
-UPDATE majors SET code = NULL WHERE id IN (SELECT major_id FROM major_code_review);
-ALTER TABLE majors DROP CONSTRAINT IF EXISTS majors_code_check;
-ALTER TABLE majors ADD CONSTRAINT majors_code_check CHECK (code IS NULL OR (code ~ '^[0-9]{7}$' AND code NOT LIKE '799%'));
-CREATE UNIQUE INDEX IF NOT EXISTS majors_code_uq ON majors(code);
-CREATE UNIQUE INDEX schools_code_normalized_uq ON schools(upper(btrim(code)));
-CREATE UNIQUE INDEX programs_admission_normalized_uq ON programs(school_id, upper(btrim(admission_code)));
-ALTER TABLE schools ADD CONSTRAINT schools_code_nonempty CHECK (btrim(code) <> '');
-ALTER TABLE programs ADD CONSTRAINT programs_admission_nonempty CHECK (btrim(admission_code) <> '');
-
--- Khoá ngoại cần index kể cả bản ghi ẩn (admin, kiểm tra quan hệ, khôi phục).
-CREATE INDEX programs_major_all_idx ON programs(major_id);
-CREATE INDEX app_documents_recent_idx ON app_documents(collection, updated_at DESC);
-ALTER TABLE app_documents ADD CONSTRAINT app_documents_identity_check
-  CHECK (btrim(collection) <> '' AND btrim(id) <> '' AND
-    (NOT payload ? 'id' OR payload->>'id' = id));
-
-COMMENT ON COLUMN majors.code IS 'Mã ngành đã xác định, duy nhất; NULL khi cần đối soát. Tên chuyên ngành nằm ở programs.name.';
-COMMENT ON TABLE major_code_review IS 'Chứng cứ mã cũ chưa xác định; không dùng làm khoá tra cứu hoặc tự gộp ngành.';
-COMMIT;
-
--- @migration 20261020_learning_materials.sql
-BEGIN;
-CREATE TABLE trovio.material_files (
- id TEXT PRIMARY KEY DEFAULT ('file-'||gen_random_uuid()::text),
- filename TEXT NOT NULL CHECK(length(filename) BETWEEN 1 AND 180),
- mime_type TEXT NOT NULL DEFAULT 'application/pdf' CHECK(mime_type='application/pdf'),
- bytes BYTEA NOT NULL CHECK(octet_length(bytes) BETWEEN 8 AND 10485760),
- created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TABLE trovio.learning_materials (
- id TEXT PRIMARY KEY DEFAULT ('material-'||gen_random_uuid()::text),
- slug TEXT NOT NULL UNIQUE CHECK(length(slug) BETWEEN 3 AND 180 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
- title TEXT NOT NULL CHECK(length(btrim(title)) BETWEEN 5 AND 180),
- description TEXT NOT NULL DEFAULT '' CHECK(length(description)<=3000),
- subject_id TEXT NOT NULL REFERENCES trovio.subjects(id),
- kind TEXT NOT NULL CHECK(kind IN ('pdf','video','image')),
- media_url TEXT CHECK(media_url IS NULL OR media_url ~ '^https://'),
- pdf_file_id TEXT UNIQUE REFERENCES trovio.material_files(id),
- status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
- created_by TEXT REFERENCES trovio.users(id) ON DELETE SET NULL,
- updated_by TEXT REFERENCES trovio.users(id) ON DELETE SET NULL,
- version INTEGER NOT NULL DEFAULT 1 CHECK(version>0),
- published_at TIMESTAMPTZ,
- created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
- updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
- CHECK((kind='pdf' AND media_url IS NULL) OR (kind<>'pdf' AND pdf_file_id IS NULL)),
- CHECK(status<>'published' OR (published_at IS NOT NULL AND
-   ((kind='pdf' AND pdf_file_id IS NOT NULL) OR (kind<>'pdf' AND media_url IS NOT NULL))))
-);
-CREATE INDEX learning_materials_subject_public_idx ON trovio.learning_materials(subject_id,published_at DESC,id) WHERE status='published';
-CREATE INDEX learning_materials_public_idx ON trovio.learning_materials(published_at DESC,id) WHERE status='published';
-CREATE INDEX learning_materials_admin_idx ON trovio.learning_materials(status,updated_at DESC,id);
-CREATE FUNCTION trovio.material_update_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=trovio,public AS $$
-BEGIN
- IF NEW.id IS DISTINCT FROM OLD.id THEN RAISE EXCEPTION 'Material ID is immutable'; END IF;
- IF OLD.published_at IS NOT NULL AND NEW.slug IS DISTINCT FROM OLD.slug THEN RAISE EXCEPTION 'Published material slug is immutable'; END IF;
- NEW.version := OLD.version+1;
- NEW.updated_at := now();
- RETURN NEW;
-END $$;
-CREATE TRIGGER learning_materials_guard BEFORE UPDATE ON trovio.learning_materials FOR EACH ROW EXECUTE FUNCTION trovio.material_update_guard();
-CREATE TABLE trovio.material_events (
- id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- material_id TEXT NOT NULL REFERENCES trovio.learning_materials(id),
- actor_id TEXT REFERENCES trovio.users(id) ON DELETE SET NULL,
- version INTEGER NOT NULL,
- status TEXT NOT NULL CHECK(status IN ('draft','published','archived')),
- created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
- UNIQUE(material_id,version)
-);
-CREATE VIEW trovio.published_materials AS SELECT * FROM trovio.learning_materials WHERE status='published' AND published_at<=now();
-COMMIT;
-
--- @migration 20261020_news_content.sql
-BEGIN;
-SET search_path TO trovio, public;
-
-CREATE TABLE news_categories (
-  code TEXT PRIMARY KEY CHECK (code ~ '^[a-z0-9-]+$'),
-  name TEXT NOT NULL,
-  position SMALLINT NOT NULL DEFAULT 0
-);
-INSERT INTO news_categories(code,name,position) VALUES
- ('tuyen-sinh','Tuyển sinh',1),
- ('huong-dan-nguyen-vong','Hướng dẫn nguyện vọng',2),
- ('tin-giao-duc','Tin giáo dục',3);
-
-CREATE TABLE news_posts (
-  id TEXT PRIMARY KEY DEFAULT ('news-' || gen_random_uuid()::text),
-  slug TEXT NOT NULL UNIQUE CHECK (length(slug) BETWEEN 3 AND 180 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  title TEXT NOT NULL CHECK (length(btrim(title)) BETWEEN 5 AND 180),
-  summary TEXT NOT NULL DEFAULT '' CHECK (length(summary)<=500),
-  body TEXT NOT NULL DEFAULT '' CHECK (length(body)<=50000),
-  category_code TEXT NOT NULL REFERENCES news_categories(code),
-  content_type TEXT NOT NULL CHECK (content_type IN ('article','video')),
-  video_url TEXT CHECK (video_url IS NULL OR video_url ~ '^https://'),
-  cover_url TEXT CHECK (cover_url IS NULL OR cover_url ~ '^https://'),
-  source_url TEXT CHECK (source_url IS NULL OR source_url ~ '^https://'),
-  season SMALLINT CHECK (season BETWEEN 2000 AND 2100),
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
-  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
-  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
-  version INTEGER NOT NULL DEFAULT 1 CHECK (version>0),
-  published_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (content_type='video' OR video_url IS NULL),
-  CHECK (status <> 'published' OR (published_at IS NOT NULL AND length(btrim(summary))>=20
-    AND ((content_type='article' AND length(btrim(body))>=20) OR (content_type='video' AND video_url IS NOT NULL))))
-);
-CREATE INDEX news_posts_public_recent_idx ON news_posts(published_at DESC,id) WHERE status='published';
-CREATE INDEX news_posts_public_category_idx ON news_posts(category_code,published_at DESC,id) WHERE status='published';
-CREATE INDEX news_posts_admin_idx ON news_posts(status,updated_at DESC,id);
-
-CREATE FUNCTION news_post_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=trovio,public AS $$
-BEGIN
-  IF NEW.id IS DISTINCT FROM OLD.id THEN RAISE EXCEPTION 'News ID is immutable'; END IF;
-  IF OLD.published_at IS NOT NULL AND NEW.slug IS DISTINCT FROM OLD.slug THEN
-    RAISE EXCEPTION 'Published news slug is immutable';
-  END IF;
-  NEW.version := OLD.version + 1;
-  NEW.updated_at := now();
-  RETURN NEW;
-END $$;
-CREATE TRIGGER news_post_update BEFORE UPDATE ON news_posts FOR EACH ROW EXECUTE FUNCTION news_post_guard();
-
-CREATE TABLE news_post_events (
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  post_id TEXT NOT NULL REFERENCES news_posts(id) ON DELETE RESTRICT,
-  actor_id TEXT REFERENCES users(id) ON DELETE SET NULL,
-  version INTEGER NOT NULL,
-  action TEXT NOT NULL CHECK (action IN ('created','updated')),
-  previous_status TEXT,
-  status TEXT NOT NULL CHECK (status IN ('draft','published','archived')),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE(post_id,version)
-);
-CREATE VIEW published_news AS SELECT * FROM news_posts WHERE status='published' AND published_at<=now();
-COMMENT ON TABLE news_posts IS 'Bài viết/video biên tập; body là văn bản thuần có quy ước tiêu đề, không phải HTML. Video lưu URL, không lưu binary.';
-COMMIT;
-
--- @migration 20261020_news_rich_text.sql
-BEGIN;
-ALTER TABLE trovio.news_posts ADD COLUMN body_format TEXT NOT NULL DEFAULT 'plain'
-  CHECK (body_format IN ('plain','html'));
-COMMENT ON COLUMN trovio.news_posts.body_format IS 'plain: văn bản cũ; html: rich text được làm sạch ở server trước khi lưu và khi render.';
-CREATE OR REPLACE VIEW trovio.published_news AS SELECT * FROM trovio.news_posts
-  WHERE status='published' AND published_at<=now();
-COMMIT;
-
--- @migration 20261020_program_storage.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Bản gốc chỉ phục vụ reset. Mọi truy vấn runtime đọc bảng quan hệ hiện hành.
-CREATE TABLE program_baselines (
-  program_id TEXT PRIMARY KEY REFERENCES programs(id) ON DELETE CASCADE,
-  payload JSONB NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
-  captured_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE FUNCTION program_snapshot(target_id TEXT) RETURNS JSONB LANGUAGE sql STABLE
-SET search_path = trovio, public AS $$
-  SELECT jsonb_build_object(
-    'name', p.name,
-    'admissionCode', p.admission_code,
-    'trainingType', p.training_type,
-    'campus', p.campus,
-    'tuitionMin', p.tuition_min,
-    'tuitionMax', p.tuition_max,
-    'durationYears', p.duration_years,
-    'quota', p.quota,
-    'source', p.source,
-    'updatedAt', p.data_updated,
-    'sourceUrl', p.source_url,
-    'sourceCheckedAt', p.source_checked_at::text,
-    'sourceNote', p.source_note,
-    'adminVerifiedAt', p.admin_verified_at::text,
-    'schoolVerifiedAt', p.school_verified_at::text,
-    'schoolVerifiedNote', p.school_verified_note,
-    'hidden', p.hidden,
-    'competition', p.competition,
-    'combos', COALESCE((SELECT jsonb_agg(combo_code ORDER BY combo_code) FROM program_combos WHERE program_id=p.id), '[]'),
-    'methods', COALESCE((SELECT jsonb_agg(jsonb_build_object('key', method_code, 'name', name, 'desc', description, 'requirement', requirement, 'tag', tag) ORDER BY position, id) FROM program_admission_methods WHERE program_id=p.id), '[]'),
-    'cutoffs', COALESCE((SELECT jsonb_agg(jsonb_build_object('year', year, 'score', score, 'estimated', is_estimated) ORDER BY year DESC) FROM program_cutoffs WHERE program_id=p.id AND method_code='thpt'), '[]'),
-    'altCutoffs', COALESCE((SELECT jsonb_agg(jsonb_build_object('method', method_code, 'year', year, 'score', score, 'estimated', is_estimated) ORDER BY year DESC, method_code) FROM program_cutoffs WHERE program_id=p.id AND method_code<>'thpt'), '[]'),
-    'verifiedFields', COALESCE((SELECT jsonb_object_agg(field, verified_at::text) FROM program_verified_fields WHERE program_id=p.id), '{}')
-  ) FROM programs p WHERE p.id=target_id
-$$;
-
-CREATE FUNCTION apply_program_patch(target_id TEXT, patch JSONB) RETURNS VOID LANGUAGE plpgsql
-SET search_path = trovio, public AS $$
-DECLARE unknown_key TEXT;
-BEGIN
-  PERFORM 1 FROM programs WHERE id=target_id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Chương trình không tồn tại: %', target_id; END IF;
-  IF patch IS NULL OR jsonb_typeof(patch) <> 'object' THEN RAISE EXCEPTION 'Patch phải là object'; END IF;
-  SELECT key INTO unknown_key FROM jsonb_object_keys(patch) key WHERE key <> ALL(ARRAY['name','admissionCode','trainingType','campus','tuitionMin','tuitionMax','durationYears','quota','source','updatedAt','sourceUrl','sourceCheckedAt','sourceNote','adminVerifiedAt','schoolVerifiedAt','schoolVerifiedNote','hidden','competition','combos','cutoffs','altCutoffs','methods','verifiedFields']) LIMIT 1;
-  IF unknown_key IS NOT NULL THEN RAISE EXCEPTION 'Trường patch không hợp lệ: %', unknown_key; END IF;
-  UPDATE programs SET
-    name = CASE WHEN patch ? 'name' THEN (patch->>'name')::text ELSE name END,
-    admission_code = CASE WHEN patch ? 'admissionCode' THEN (patch->>'admissionCode')::text ELSE admission_code END,
-    training_type = CASE WHEN patch ? 'trainingType' THEN (patch->>'trainingType')::text ELSE training_type END,
-    campus = CASE WHEN patch ? 'campus' THEN (patch->>'campus')::text ELSE campus END,
-    tuition_min = CASE WHEN patch ? 'tuitionMin' THEN (patch->>'tuitionMin')::numeric ELSE tuition_min END,
-    tuition_max = CASE WHEN patch ? 'tuitionMax' THEN (patch->>'tuitionMax')::numeric ELSE tuition_max END,
-    duration_years = CASE WHEN patch ? 'durationYears' THEN (patch->>'durationYears')::numeric ELSE duration_years END,
-    quota = CASE WHEN patch ? 'quota' THEN (patch->>'quota')::integer ELSE quota END,
-    source = CASE WHEN patch ? 'source' THEN (patch->>'source')::text ELSE source END,
-    data_updated = CASE WHEN patch ? 'updatedAt' THEN (patch->>'updatedAt')::text ELSE data_updated END,
-    source_url = CASE WHEN patch ? 'sourceUrl' THEN (patch->>'sourceUrl')::text ELSE source_url END,
-    source_checked_at = CASE WHEN patch ? 'sourceCheckedAt' THEN (patch->>'sourceCheckedAt')::date ELSE source_checked_at END,
-    source_note = CASE WHEN patch ? 'sourceNote' THEN (patch->>'sourceNote')::text ELSE source_note END,
-    admin_verified_at = CASE WHEN patch ? 'adminVerifiedAt' THEN (patch->>'adminVerifiedAt')::date ELSE admin_verified_at END,
-    school_verified_at = CASE WHEN patch ? 'schoolVerifiedAt' THEN (patch->>'schoolVerifiedAt')::date ELSE school_verified_at END,
-    school_verified_note = CASE WHEN patch ? 'schoolVerifiedNote' THEN (patch->>'schoolVerifiedNote')::text ELSE school_verified_note END,
-    hidden = CASE WHEN patch ? 'hidden' THEN (patch->>'hidden')::boolean ELSE hidden END,
-    competition = CASE WHEN patch ? 'competition' THEN (patch->>'competition')::text ELSE competition END
-  WHERE id=target_id;
-  IF patch ? 'combos' THEN
-    DELETE FROM program_combos WHERE program_id=target_id;
-    INSERT INTO program_combos(program_id, combo_code)
-    SELECT target_id, value FROM jsonb_array_elements_text(patch->'combos');
-  END IF;
-  IF patch ? 'methods' THEN
-    DELETE FROM program_admission_methods WHERE program_id=target_id;
-    INSERT INTO program_admission_methods(program_id, method_code, name, description, requirement, tag, position)
-    SELECT target_id, NULLIF(item->>'key',''), item->>'name', COALESCE(item->>'desc',''), COALESCE(item->>'requirement',''), COALESCE(item->>'tag',''), (pos-1)::smallint
-    FROM jsonb_array_elements(patch->'methods') WITH ORDINALITY items(item,pos);
-  END IF;
-  IF patch ? 'cutoffs' THEN
-    DELETE FROM program_cutoffs WHERE program_id=target_id AND method_code='thpt';
-    INSERT INTO program_cutoffs(program_id, method_code, year, score, is_estimated)
-    SELECT target_id, 'thpt', (item->>'year')::smallint, (item->>'score')::numeric, COALESCE((item->>'estimated')::boolean,false)
-    FROM jsonb_array_elements(patch->'cutoffs') items(item);
-  END IF;
-  IF patch ? 'altCutoffs' THEN
-    IF EXISTS (SELECT 1 FROM jsonb_array_elements(patch->'altCutoffs') items(item) WHERE item->>'method'='thpt') THEN
-      RAISE EXCEPTION 'Điểm THPT phải nằm trong cutoffs';
-    END IF;
-    DELETE FROM program_cutoffs WHERE program_id=target_id AND method_code<>'thpt';
-    INSERT INTO program_cutoffs(program_id, method_code, year, score, is_estimated)
-    SELECT target_id, item->>'method', (item->>'year')::smallint, (item->>'score')::numeric, COALESCE((item->>'estimated')::boolean,false)
-    FROM jsonb_array_elements(patch->'altCutoffs') items(item);
-  END IF;
-  IF patch ? 'verifiedFields' THEN
-    DELETE FROM program_verified_fields WHERE program_id=target_id;
-    INSERT INTO program_verified_fields(program_id, field, verified_at)
-    SELECT target_id, key, value::date FROM jsonb_each_text(patch->'verifiedFields');
-  END IF;
-  IF NOT patch ? 'competition' AND (patch ? 'cutoffs' OR patch ? 'quota') THEN
-    UPDATE programs SET competition = CASE
-      WHEN (SELECT score FROM program_cutoffs WHERE program_id=target_id AND method_code='thpt' AND NOT is_estimated ORDER BY year DESC LIMIT 1)>=25 THEN 'Cao'
-      WHEN (SELECT score FROM program_cutoffs WHERE program_id=target_id AND method_code='thpt' AND NOT is_estimated ORDER BY year DESC LIMIT 1)>=20 THEN 'Trung bình'
-      WHEN quota>0 AND quota<=50 THEN 'Cao' ELSE 'Thấp' END WHERE id=target_id;
-  END IF;
-END $$;
-
--- Khoá chương trình trước khi chụp bản gốc và sửa; cả batch + audit cùng transaction.
-CREATE FUNCTION save_program_patch(target_id TEXT, patch JSONB) RETURNS VOID LANGUAGE plpgsql
-SET search_path = trovio, public AS $$
-DECLARE original JSONB;
-BEGIN
-  PERFORM 1 FROM programs WHERE id=target_id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Chương trình không tồn tại: %', target_id; END IF;
-  IF patch IS NULL THEN
-    SELECT payload INTO original FROM program_baselines WHERE program_id=target_id;
-    IF original IS NOT NULL THEN
-      PERFORM apply_program_patch(target_id, original);
-      DELETE FROM program_baselines WHERE program_id=target_id;
-    END IF;
-  ELSE
-    INSERT INTO program_baselines(program_id,payload) VALUES (target_id,program_snapshot(target_id)) ON CONFLICT DO NOTHING;
-    PERFORM apply_program_patch(target_id, patch);
-  END IF;
-END $$;
-
--- Migrate tất cả patch trong cùng transaction; vi phạm dữ liệu sẽ rollback toàn bộ.
-DO $$ DECLARE entry RECORD; BEGIN
-  FOR entry IN SELECT id,payload FROM app_documents WHERE collection='program-patch' ORDER BY id LOOP
-    PERFORM save_program_patch(entry.id, entry.payload);
-  END LOOP;
-END $$;
-DELETE FROM app_documents WHERE collection='program-patch';
-ALTER TABLE app_documents ADD CONSTRAINT app_documents_no_program_patch CHECK (collection <> 'program-patch');
-
-CREATE VIEW public_programs AS
-SELECT p.* FROM programs p
-JOIN schools s ON s.id=p.school_id AND NOT s.hidden
-JOIN majors m ON m.id=p.major_id AND NOT m.hidden
-JOIN major_groups g ON g.id=m.group_id AND NOT g.hidden
-WHERE NOT p.hidden;
-COMMIT;
-
--- @migration 20261020_schema_search_path.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Runtime SQL đã qualified; trigger/hàm cũ cũng phải tự xác định schema.
--- Không phụ thuộc SET theo session vì transaction pooling có thể đổi backend.
-DO $$
-DECLARE fn RECORD;
-BEGIN
-  FOR fn IN
-    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS arguments
-    FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-    WHERE n.nspname='trovio' AND p.prokind='f'
-  LOOP
-    EXECUTE format('ALTER FUNCTION trovio.%I(%s) SET search_path = trovio, public', fn.proname, fn.arguments);
-  END LOOP;
-END $$;
-COMMIT;
-
--- @migration 20261020_two_account_roles.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- One account has exactly one application role. Preserve all existing admins;
--- former moderator/school/teacher/persona roles become ordinary users.
-ALTER TABLE users ADD COLUMN access_role TEXT NOT NULL DEFAULT 'user'
-  CHECK (access_role IN ('user', 'admin'));
-UPDATE users u SET access_role='admin'
-WHERE EXISTS (SELECT 1 FROM user_system_roles r WHERE r.user_id=u.id AND r.role_code='admin');
-
-COMMENT ON COLUMN users.access_role IS 'Only two application actors: user and admin. Review authors are users.';
--- Legacy role tables/columns are retained until the separately reviewed compaction.
-COMMIT;
-
--- @migration 20261020_z_archive_retired_tables.sql
-BEGIN;
-SET LOCAL lock_timeout='5s';
-CREATE SCHEMA IF NOT EXISTS trovio_archive;
--- Reversible retirement: retain historical data, identities and dependencies.
-LOCK TABLE trovio.school_staff, trovio.user_system_roles, trovio.system_roles IN ACCESS EXCLUSIVE MODE;
-DO $$ DECLARE target TEXT; occupied BOOLEAN; BEGIN
-FOREACH target IN ARRAY ARRAY['action_items', 'admission_cycles', 'admission_plan_items', 'admission_plans', 'assessment_definitions', 'assessment_items', 'assessment_responses', 'assessment_results', 'assessment_sessions', 'audit_changes', 'audit_logs', 'career_clusters', 'chat_aliases', 'chat_logs', 'class_members', 'data_evidence_records', 'data_reports', 'deadline_reminders', 'decision_scenario_items', 'decision_scenarios', 'feature_flags', 'goal_regions', 'goals', 'import_batches', 'major_careers', 'major_curriculum_blocks', 'major_curriculum_items', 'major_occupations', 'major_outcomes', 'major_work_styles', 'mbti_codes', 'model_configs', 'occupations', 'outcome_surveys', 'program_offering_methods', 'program_offerings', 'program_tuition_records', 'progress_logs', 'qa_answer_helpful_votes', 'qa_answer_reports', 'qa_answers', 'qa_questions', 'quiz_result_scores', 'quiz_results', 'recommendation_matches', 'recommendation_runs', 'review_flags', 'review_helpful_votes', 'review_reports', 'saved_programs', 'school_outcomes', 'school_reviews', 'school_submissions', 'score_profile_major_groups', 'score_profile_regions', 'score_profile_school_types', 'score_profile_subjects', 'score_profiles', 'share_comments', 'sus_responses', 'teacher_classes', 'user_sessions', 'wishlist_items', 'work_styles'] LOOP
--- Some historical installations had extra tables absent on a fresh database.
-IF to_regclass(format('trovio.%I', target)) IS NULL THEN CONTINUE; END IF;
-EXECUTE format('LOCK TABLE trovio.%I IN ACCESS EXCLUSIVE MODE', target);
-EXECUTE format('SELECT EXISTS(SELECT 1 FROM trovio.%I)',target) INTO occupied;
-IF occupied THEN RAISE EXCEPTION 'Retirement stopped: expected empty table % now has data',target; END IF;
-END LOOP;
-IF EXISTS (SELECT 1 FROM trovio.user_system_roles r JOIN trovio.users u ON u.id=r.user_id WHERE r.role_code='admin' AND u.access_role<>'admin') THEN RAISE EXCEPTION 'Admin roles have not been migrated'; END IF;
-END $$;
-ALTER VIEW trovio.v_wishlists SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.action_items SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.admission_cycles SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.admission_plan_items SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.admission_plans SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.assessment_definitions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.assessment_items SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.assessment_responses SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.assessment_results SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.assessment_sessions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.audit_changes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.audit_logs SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.career_clusters SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.chat_aliases SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.chat_logs SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.class_members SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.data_evidence_records SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.data_reports SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.deadline_reminders SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.decision_scenario_items SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.decision_scenarios SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.feature_flags SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.goal_regions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.goals SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.import_batches SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.major_careers SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.major_curriculum_blocks SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.major_curriculum_items SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.major_occupations SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.major_outcomes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.major_work_styles SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.mbti_codes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.model_configs SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.occupations SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.outcome_surveys SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.program_offering_methods SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.program_offerings SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.program_tuition_records SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.progress_logs SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.qa_answer_helpful_votes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.qa_answer_reports SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.qa_answers SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.qa_questions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.quiz_result_scores SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.quiz_results SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.recommendation_matches SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.recommendation_runs SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.review_flags SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.review_helpful_votes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.review_reports SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.saved_programs SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.school_outcomes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.school_reviews SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.school_submissions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.score_profile_major_groups SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.score_profile_regions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.score_profile_school_types SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.score_profile_subjects SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.score_profiles SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.share_comments SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.sus_responses SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.teacher_classes SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.user_sessions SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.wishlist_items SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.work_styles SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.school_staff SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.user_system_roles SET SCHEMA trovio_archive;
-ALTER TABLE IF EXISTS trovio.system_roles SET SCHEMA trovio_archive;
-COMMIT;
-
--- @migration 20261020_zz_finalize_account_roles.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Preserve the legacy fields before removing obsolete role/persona columns.
-CREATE TABLE trovio_archive.user_role_history (
-  user_id TEXT PRIMARY KEY,
-  legacy_profile JSONB NOT NULL,
-  archived_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-INSERT INTO trovio_archive.user_role_history(user_id, legacy_profile)
-SELECT id, jsonb_build_object(
-  'user_role', user_role,
-  'teacher_verification_status', teacher_verification_status,
-  'teacher_verification_id', teacher_verification_id
-) FROM users;
-
--- Materialize only privileges already granted by the old verified-email policy.
--- The migration runner supplies the existing ADMIN_EMAILS list as a local setting.
-UPDATE users SET access_role='admin'
-WHERE verified AND lower(email) IN (
-  SELECT lower(btrim(value))
-  FROM unnest(string_to_array(COALESCE(current_setting('trovio.legacy_admin_emails', true), ''), ',')) value
-  WHERE btrim(value) <> ''
-);
-
-ALTER TABLE users DROP COLUMN user_role,
-  DROP COLUMN teacher_verification_status,
-  DROP COLUMN teacher_verification_id;
-
--- Retire stored records for features whose UI and API have already been removed.
--- Copy exact records first; the INSERT and DELETE share the same transaction.
-CREATE TABLE trovio_archive.retired_role_documents (LIKE app_documents INCLUDING ALL);
-INSERT INTO trovio_archive.retired_role_documents
-SELECT * FROM app_documents WHERE collection IN ('teacher-class', 'teacher-verification', 'school-submission');
-DELETE FROM app_documents WHERE collection IN ('teacher-class', 'teacher-verification', 'school-submission');
-
-COMMENT ON COLUMN users.access_role IS 'Single source of authorization: user or admin. Review authors are users.';
-COMMIT;
-
--- @migration 20261021_remove_additional_work_style_tables.sql
-BEGIN;
-SET search_path TO trovio, public;
-
-DROP TABLE IF EXISTS major_group_work_styles CASCADE;
-DROP TABLE IF EXISTS work_style_questions CASCADE;
-DROP TABLE IF EXISTS work_axes CASCADE;
-
-DO $archive$
-DECLARE
-  target TEXT;
-BEGIN
-  IF to_regnamespace('trovio_archive') IS NOT NULL THEN
-    FOREACH target IN ARRAY ARRAY['major_group_work_styles', 'work_style_questions', 'work_axes'] LOOP
-      EXECUTE format('DROP TABLE IF EXISTS trovio_archive.%I CASCADE', target);
-    END LOOP;
-  END IF;
-END
-$archive$;
-
-COMMIT;
-
--- @migration 20261021_remove_quiz_teacher_channel.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Hai tính năng đã bị gỡ khỏi sản phẩm: trắc nghiệm và kênh lớp giáo viên.
-DROP TABLE IF EXISTS assessment_responses CASCADE;
-DROP TABLE IF EXISTS assessment_results CASCADE;
-DROP TABLE IF EXISTS assessment_sessions CASCADE;
-DROP TABLE IF EXISTS assessment_items CASCADE;
-DROP TABLE IF EXISTS assessment_definitions CASCADE;
-DROP TABLE IF EXISTS quiz_result_scores CASCADE;
-DROP TABLE IF EXISTS quiz_results CASCADE;
-DROP TABLE IF EXISTS riasec_questions CASCADE;
-DROP TABLE IF EXISTS riasec_type_weights CASCADE;
-DROP TABLE IF EXISTS major_riasec CASCADE;
-DROP TABLE IF EXISTS riasec_types CASCADE;
-DROP TABLE IF EXISTS work_styles CASCADE;
-DROP TABLE IF EXISTS mbti_codes CASCADE;
-DROP TABLE IF EXISTS class_members CASCADE;
-DROP TABLE IF EXISTS teacher_classes CASCADE;
-
-DO $archive$
-DECLARE
-  target TEXT;
-BEGIN
-  IF to_regnamespace('trovio_archive') IS NOT NULL THEN
-    FOREACH target IN ARRAY ARRAY[
-      'assessment_responses', 'assessment_results', 'assessment_sessions', 'assessment_items', 'assessment_definitions',
-      'quiz_result_scores', 'quiz_results', 'riasec_questions', 'riasec_type_weights', 'major_riasec', 'riasec_types',
-      'work_styles', 'mbti_codes', 'class_members', 'teacher_classes'
-    ] LOOP
-      EXECUTE format('DROP TABLE IF EXISTS trovio_archive.%I CASCADE', target);
-    END LOOP;
-  END IF;
-END
-$archive$;
-
-DELETE FROM app_documents
-WHERE collection IN ('teacher-class', 'teacher-verification', 'quiz-config', 'riasec');
-
-DELETE FROM analytics_events
-WHERE event IN ('quiz_done', 'quiz_started', 'style_done', 'mbti_added');
-ALTER TABLE analytics_events DROP CONSTRAINT IF EXISTS analytics_events_event_check;
-ALTER TABLE analytics_events ADD CONSTRAINT analytics_events_event_check
-  CHECK (event IN ('visit', 'score_saved', 'program_saved', 'wishlist_added', 'share_created', 'chat_asked'));
-
-DELETE FROM notifications WHERE kind = 'class-reminder';
-ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_kind_check;
-ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check
-  CHECK (kind IN ('reminder', 'supplementary', 'qa-answer', 'school-submission'));
-
--- Existing installations may still have the retired recommendation configuration.
-DO $legacy_recommend_rules$
-BEGIN
-  IF to_regclass('trovio.recommend_rules') IS NOT NULL THEN
-    DELETE FROM recommend_rules WHERE kind = 'riasec-match';
-    ALTER TABLE recommend_rules DROP CONSTRAINT IF EXISTS recommend_rules_kind_check;
-    ALTER TABLE recommend_rules ADD CONSTRAINT recommend_rules_kind_check
-      CHECK (kind IN ('budget', 'diversity', 'goal-priority', 'min-years', 'boost-cutoff', 'boost-school-type'));
-  END IF;
-END
-$legacy_recommend_rules$;
-
-ALTER TABLE IF EXISTS audit_logs DROP CONSTRAINT IF EXISTS audit_logs_target_type_check;
-ALTER TABLE IF EXISTS audit_logs ADD CONSTRAINT audit_logs_target_type_check
-  CHECK (target_type IN ('program', 'qa', 'timeline', 'chat-alias', 'school', 'major', 'rules', 'import', 'user', 'school-submission'));
-
-ALTER TABLE users
-  DROP COLUMN IF EXISTS teacher_verification_status,
-  DROP COLUMN IF EXISTS teacher_verification_id;
-
-COMMIT;
-
--- @migration 20261114_legacy_major_defaults.sql
-BEGIN;
-
--- Older installations retain these retired columns. Current writers omit them.
--- Preserve existing values/defaults and leave installations without the columns alone.
-DO $legacy_major_defaults$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'trovio' AND table_name = 'majors'
-      AND column_name = 'demand' AND column_default IS NULL
-  ) THEN
-    ALTER TABLE trovio.majors ALTER COLUMN demand SET DEFAULT 'Trung bình';
-  END IF;
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'trovio' AND table_name = 'majors'
-      AND column_name = 'growth' AND column_default IS NULL
-  ) THEN
-    ALTER TABLE trovio.majors ALTER COLUMN growth SET DEFAULT 0;
-  END IF;
-END
-$legacy_major_defaults$;
-
-COMMIT;
-
--- @migration 20261115_remove_dashboard_features.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Remove the retired news, recommendation configuration and admission calendar modules.
-DROP VIEW IF EXISTS published_news;
-DROP TABLE IF EXISTS news_post_events;
-DROP TABLE IF EXISTS news_posts;
-DROP TABLE IF EXISTS news_articles;
-DROP TABLE IF EXISTS news_categories;
-DROP FUNCTION IF EXISTS news_post_guard();
-DROP TABLE IF EXISTS recommend_rule_params;
-DROP TABLE IF EXISTS recommend_rules;
-DROP TABLE IF EXISTS recommend_weights;
-DROP TABLE IF EXISTS deadline_reminders;
-DROP TABLE IF EXISTS reminder_log;
-DROP TABLE IF EXISTS timeline_config;
-
--- Earlier installations archived reminder subscriptions with a foreign key to timeline_events.
-DO $retired_archive$
-DECLARE
-  target TEXT;
-BEGIN
-  IF to_regnamespace('trovio_archive') IS NOT NULL THEN
-    FOREACH target IN ARRAY ARRAY[
-      'deadline_reminders', 'reminder_log', 'timeline_config', 'timeline_events',
-      'recommend_rule_params', 'recommend_rules', 'recommend_weights',
-      'news_post_events', 'news_posts', 'news_articles', 'news_categories'
-    ] LOOP
-      EXECUTE format('DROP TABLE IF EXISTS trovio_archive.%I', target);
-    END LOOP;
-  END IF;
-END
-$retired_archive$;
-
-DROP TABLE IF EXISTS timeline_events;
-ALTER TABLE users DROP COLUMN IF EXISTS email_reminders;
-
-DELETE FROM app_documents
-WHERE collection IN ('recommend-config', 'timeline-config', 'reminder-log', 'news-post', 'news-category')
-   OR (collection = 'notification' AND payload->>'kind' = 'reminder')
-   OR (collection = 'audit' AND payload->>'targetType' IN ('rules', 'timeline'));
-
-UPDATE app_documents
-SET payload = payload - 'reminders', updated_at = now()
-WHERE collection = 'user-data' AND payload ? 'reminders';
-
-DELETE FROM notifications WHERE kind = 'reminder';
-ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_kind_check;
-ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check
-  CHECK (kind IN ('supplementary', 'qa-answer', 'school-submission'));
-
-COMMIT;
-
--- @migration 20261115_restore_donations.sql
-BEGIN;
-SET search_path TO trovio, public;
-
-CREATE TABLE IF NOT EXISTS donations (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  donor_name TEXT NOT NULL,
-  donor_email TEXT,
-  amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 10000),
-  message TEXT,
-  order_info TEXT NOT NULL,
-  vnp_txn_ref TEXT NOT NULL UNIQUE,
-  vnp_transaction_no TEXT,
-  vnp_bank_code TEXT,
-  vnp_card_type TEXT,
-  vnp_pay_date TIMESTAMPTZ,
-  vnp_response_code TEXT,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'success', 'failed', 'cancelled')),
-  ip_address TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  paid_at TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_donations_status ON donations(status);
-CREATE INDEX IF NOT EXISTS idx_donations_created_at ON donations(created_at DESC);
-
-DO $donations_trigger$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'trovio.donations'::regclass AND tgname = 'trg_donations_touch') THEN
-    CREATE TRIGGER trg_donations_touch BEFORE UPDATE ON donations
-      FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-  END IF;
-END
-$donations_trigger$;
-
-COMMIT;
-
--- @migration 20261116_doc_requirements.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Lịch sử đóng góp của từng tài khoản (người chưa đăng nhập vẫn ủng hộ ẩn danh như cũ).
-ALTER TABLE donations ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id) ON DELETE SET NULL;
-CREATE INDEX IF NOT EXISTS idx_donations_user ON donations(user_id, created_at DESC) WHERE user_id IS NOT NULL;
-
--- Thông tin học thuật và nghề nghiệp của ngành (tách bảng để không đổi bảng majors đang có).
-CREATE TABLE IF NOT EXISTS major_career_info (
-  major_id           TEXT PRIMARY KEY REFERENCES majors(id) ON DELETE CASCADE,
-  knowledge          TEXT NOT NULL DEFAULT '',
-  career_orientation TEXT NOT NULL DEFAULT '',
-  careers            TEXT[] NOT NULL DEFAULT '{}',
-  updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- Danh mục sở thích / lĩnh vực nghề nghiệp do quản trị viên quản lý.
-CREATE TABLE IF NOT EXISTS interests (
-  id          TEXT PRIMARY KEY CHECK (id ~ '^[a-z0-9][a-z0-9-]{1,59}$'),
-  name        TEXT NOT NULL CHECK (length(name) BETWEEN 2 AND 80),
-  kind        TEXT NOT NULL CHECK (kind IN ('interest', 'field')),
-  description TEXT NOT NULL DEFAULT '',
-  hidden      BOOLEAN NOT NULL DEFAULT false,
-  position    INTEGER NOT NULL DEFAULT 0,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS interest_majors (
-  interest_id TEXT NOT NULL REFERENCES interests(id) ON DELETE CASCADE,
-  major_id    TEXT NOT NULL REFERENCES majors(id) ON DELETE CASCADE,
-  PRIMARY KEY (interest_id, major_id)
-);
-CREATE INDEX IF NOT EXISTS interest_majors_major_idx ON interest_majors(major_id);
-CREATE TABLE IF NOT EXISTS subject_majors (
-  subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
-  major_id   TEXT NOT NULL REFERENCES majors(id) ON DELETE CASCADE,
-  PRIMARY KEY (subject_id, major_id)
-);
-CREATE INDEX IF NOT EXISTS subject_majors_major_idx ON subject_majors(major_id);
-
--- Dữ liệu tuyển sinh theo từng năm: mỗi (chương trình, năm) có một dòng, kể cả khi không đổi so với năm trước.
-CREATE TABLE IF NOT EXISTS program_year_data (
-  program_id       TEXT NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
-  year             SMALLINT NOT NULL CHECK (year BETWEEN 2000 AND 2100),
-  tuition_min      NUMERIC(8, 2) CHECK (tuition_min IS NULL OR tuition_min >= 0),
-  tuition_max      NUMERIC(8, 2) CHECK (tuition_max IS NULL OR tuition_max >= 0),
-  quota            INTEGER CHECK (quota IS NULL OR quota >= 0),
-  admission_status TEXT NOT NULL DEFAULT 'chua-cong-bo' CHECK (admission_status IN ('dang-tuyen', 'tam-dung', 'ngung-tuyen', 'chua-cong-bo')),
-  note             TEXT NOT NULL DEFAULT '',
-  updated_by       TEXT,
-  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (program_id, year),
-  CHECK (tuition_min IS NULL OR tuition_max IS NULL OR tuition_max >= tuition_min)
-);
-
--- Nguồn thông tin bổ sung cho trợ lý AI (câu hỏi thường gặp, ghi chú, đường dẫn tham khảo).
-CREATE TABLE IF NOT EXISTS ai_sources (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  title      TEXT NOT NULL CHECK (length(title) BETWEEN 3 AND 120),
-  kind       TEXT NOT NULL CHECK (kind IN ('faq', 'note', 'link')),
-  keywords   TEXT NOT NULL DEFAULT '',
-  content    TEXT NOT NULL CHECK (length(content) BETWEEN 1 AND 4000),
-  url        TEXT CHECK (url IS NULL OR url ~ '^https://'),
-  enabled    BOOLEAN NOT NULL DEFAULT true,
-  hits       INTEGER NOT NULL DEFAULT 0,
-  created_by TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- Lượt quan tâm và tìm kiếm ẩn danh (chỉ ghi khi người dùng đồng ý thống kê).
-CREATE TABLE IF NOT EXISTS usage_events (
-  day       DATE NOT NULL,
-  kind      TEXT NOT NULL CHECK (kind IN ('school_view', 'major_view', 'program_view', 'search')),
-  entity_id TEXT NOT NULL DEFAULT '',
-  anon_id   TEXT NOT NULL CHECK (length(anon_id) BETWEEN 8 AND 64),
-  hits      INTEGER NOT NULL DEFAULT 1,
-  PRIMARY KEY (day, kind, entity_id, anon_id)
-);
-CREATE INDEX IF NOT EXISTS usage_events_kind_idx ON usage_events(kind, day);
-
-DO $doc_triggers$
-DECLARE t TEXT;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['major_career_info', 'interests', 'program_year_data', 'ai_sources'] LOOP
-    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = ('trovio.' || t)::regclass AND tgname = 'trg_' || t || '_touch') THEN
-      EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION touch_updated_at()', 'trg_' || t || '_touch', t);
-    END IF;
-  END LOOP;
-END
-$doc_triggers$;
-
-COMMIT;
-
--- @migration 20261117_usage_interest_actions.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Ngoài lượt xem, ghi nhận cả lượt lưu trường/ngành/chương trình và thêm nguyện vọng để thống kê mức quan tâm.
-ALTER TABLE usage_events DROP CONSTRAINT IF EXISTS usage_events_kind_check;
-ALTER TABLE usage_events ADD CONSTRAINT usage_events_kind_check
-  CHECK (kind IN ('school_view', 'major_view', 'program_view', 'search', 'school_save', 'major_save', 'program_save', 'wishlist_add'));
-
-COMMIT;
-
--- @migration 20261118_integrity_constraints_indexes.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Dấu vết người quản trị phải trỏ tới tài khoản thật. Khi tài khoản bị xóa,
--- dữ liệu tuyển sinh và nguồn tham khảo vẫn được giữ nguyên.
-ALTER TABLE program_year_data
-  ADD CONSTRAINT program_year_data_updated_by_fkey
-  FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL NOT VALID;
-ALTER TABLE ai_sources
-  ADD CONSTRAINT ai_sources_created_by_fkey
-  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL NOT VALID;
-ALTER TABLE program_year_data VALIDATE CONSTRAINT program_year_data_updated_by_fkey;
-ALTER TABLE ai_sources VALIDATE CONSTRAINT ai_sources_created_by_fkey;
-
--- PostgreSQL không tự tạo index ở phía tham chiếu của khóa ngoại. Các index
--- này tránh quét toàn bảng và giữ thời gian khóa ngắn khi cập nhật/xóa bảng cha.
-DO $optional_fk_indexes$
-BEGIN
-  -- Một số database nâng cấp lâu năm còn bảng này; bản cài mới đã loại bỏ nó.
-  IF to_regclass('trovio.benchmarks') IS NOT NULL THEN
-    CREATE INDEX IF NOT EXISTS benchmarks_source_idx ON benchmarks(source_id);
-  END IF;
-END
-$optional_fk_indexes$;
-CREATE INDEX IF NOT EXISTS combo_subjects_subject_idx ON combo_subjects(subject_id);
-CREATE INDEX IF NOT EXISTS learning_materials_created_by_idx ON learning_materials(created_by);
-CREATE INDEX IF NOT EXISTS learning_materials_updated_by_idx ON learning_materials(updated_by);
-CREATE INDEX IF NOT EXISTS material_events_actor_idx ON material_events(actor_id);
-CREATE INDEX IF NOT EXISTS program_admission_methods_method_idx ON program_admission_methods(method_code);
-CREATE INDEX IF NOT EXISTS program_combos_combo_idx ON program_combos(combo_code);
-CREATE INDEX IF NOT EXISTS program_year_data_updated_by_idx ON program_year_data(updated_by) WHERE updated_by IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ai_sources_created_by_idx ON ai_sources(created_by) WHERE created_by IS NOT NULL;
-
-COMMIT;
-
--- @migration 20261119_school_logo_resolution.sql
-BEGIN;
-SET search_path TO trovio, public;
-
--- Verified larger official images replace only known previous sources.
--- Preserve any logo subsequently entered by an administrator.
-UPDATE schools AS school
-SET logo_url = source.new_url, updated_at = now()
-FROM (VALUES
-  ('BKA', 'https://hust.edu.vn/uploads/sys/logo-dhbk-1-02_130_191.png', 'https://hust.edu.vn/uploads/sys/logo-dhbk-1-02_130_191.png'),
-  ('BVS', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/58.png', 'https://www.google.com/s2/favicons?domain=tuyensinh.ptithcm.edu.vn&sz=256'),
-  ('BVU', 'https://bvu.edu.vn/wp-content/uploads/Logo_header.png', 'https://bvu.edu.vn/wp-content/uploads/2024/10/image/jpeg/230727-BVU-Logo-Tagline-VIE-02.jpg'),
-  ('CSS', 'https://dhcsnd.edu.vn/_next/image?url=%2Flogo_new.png&w=96&q=75', 'https://dhcsnd.edu.vn/logo_new.png'),
-  ('DCL', 'https://mku.edu.vn/dist/2020/08/logo100x100-36x36.png', 'https://mku.edu.vn/dist/2020/08/logo-DHCL.jpg'),
-  ('DHV', 'https://dhv.edu.vn/wp-content/uploads/2025/09/cropped-dhv-logo.png', 'https://dhv.edu.vn/wp-content/uploads/2025/09/cropped-dhv-favicon.png'),
-  ('DKC', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/83.png', 'https://www.hutech.edu.vn/images/logo/logo.png'),
-  ('DLA', 'https://daihoclongan.edu.vn/templates/dla122020/img/logo1.png', 'https://daihoclongan.edu.vn/templates/dla122020/img/dla/logo.png'),
-  ('DNT', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/73.png', 'https://huflit.edu.vn/wp-content/uploads/huflit-brand/logo-huflit-vi-400.png'),
-  ('DNU', 'https://dnpu.edu.vn/thumbs/115x115x2/upload/photo/logodhdn-copy-6975.png', 'https://dnpu.edu.vn/upload/photo/favicon-4784.png'),
-  ('DTM', 'https://hcmunre.edu.vn/wp-content/themes/hcmunre/assets/img/logo-hcmunre-vi.webp', 'https://hcmunre.edu.vn/wp-content/uploads/2026/09/site-icon-512.png'),
-  ('DTT', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/71.png', 'https://tdtu.edu.vn/sites/www/files/logo_2.png'),
-  ('DVH', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/105.png', 'https://vhu.edu.vn/Resources/ImagePhoto/logo-heb-vi.png'),
-  ('DVL', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/112.png', 'https://www.vlu.edu.vn/icons/favicon_logo.png'),
-  ('DVT', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/82.png', 'https://www.tvu.edu.vn/img/tvu/logo-tvu-main.png'),
-  ('EIU', 'https://eiu.edu.vn/wp-content/uploads/2026/01/cropped-EIU-LOGO-1-1.png', 'https://eiu.edu.vn/wp-content/uploads/2025/03/cropped-Favicon-EIU-1.png'),
-  ('HHK', 'https://vau.edu.vn/wp-content/uploads/2026/08/cropped-Logo_VAA-2026-vuong-32x32.png', 'https://vau.edu.vn/wp-content/uploads/2026/08/cropped-Logo_VAA-2026-vuong.png'),
-  ('HIU', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/85.png', 'https://hiu.vn/wp-content/uploads/2020/02/Logo-HBU-Final.png'),
-  ('KSA', 'https://ueh.edu.vn/images/logo_ueh.png', 'https://ueh.edu.vn/images/ueh-logo.jpg'),
-  ('KSV', 'https://ueh.edu.vn/images/logo_ueh.png', 'https://ueh.edu.vn/images/ueh-logo.jpg'),
-  ('MBS', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/67.png', 'https://www.google.com/s2/favicons?domain=ou.edu.vn&sz=256'),
-  ('MIT', 'https://mit.vn/wp-content/uploads/2024/02/cropped-logo-new-2024-32x32.png', 'https://mit.vn/wp-content/uploads/2024/02/cropped-logo-new-2024.png'),
-  ('QSB', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/6.png', 'https://hcmut.edu.vn/img/bk.png'),
-  ('QSX', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/51.png', 'https://cms.hcmussh.edu.vn/api/file/6acfbf4a-3099-4236-83b4-8051a060323e.webp'),
-  ('SGD', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/96.png', 'https://www.sgu.edu.vn/wp-content/uploads/2026/01/logo_SGU.png'),
-  ('SPS', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/8.png', 'https://hcmue.edu.vn/images/Logo_Banner_SP/Logo-HCMUE-new.png'),
-  ('STS', 'https://upes.edu.vn/wp-content/uploads/2023/05/logonew.png', 'https://upes.edu.vn/wp-content/uploads/2023/07/Logo-Truong-Final.png'),
-  ('TCT', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/40.png', 'https://www.ctu.edu.vn/images/upload/logo.png'),
-  ('TDM', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/61.png', 'https://tdmu.edu.vn/img/brand/Asset%203.png'),
-  ('TTG', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/102.png', 'https://tgu.edu.vn/favicons/safari-pinned-tab.svg'),
-  ('UMT', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/101.png', 'https://sdn.umt.edu.vn/Logo_UMT_2_ca6ac362e2.png'),
-  ('VLU', 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/109.png', 'https://vlute.edu.vn/dist/images/logo.png'),
-  ('VTT', 'https://vttu.edu.vn/wp-content/uploads/2023/01/cropped-logo-truong-32x32.png', 'https://vttu.edu.vn/wp-content/uploads/2023/01/cropped-logo-truong.png'),
-  ('YCT', 'https://ctump.edu.vn/favicon.ico?favicon.3rntl0xc_a84k.ico', 'https://vanphongtruong.ctump.edu.vn/storage/cms/images/builder/logo-ctump-vi-ce1589.webp'),
-  ('YDS', 'https://ump.edu.vn/img/favicon.ico', 'https://ump.edu.vn/html/images/logo2.png')
-) AS source(code, old_url, new_url)
-WHERE school.code = source.code
-  AND (school.logo_url IS NULL OR school.logo_url = source.old_url
-    OR (school.code = 'BKA' AND school.logo_url = 'https://raw.githubusercontent.com/VNOI-Admin/uni-logo/master/logo/3.png'))
-  AND school.logo_url IS DISTINCT FROM source.new_url;
-
-COMMIT;
-
-
-
 -- ==========================================================================
--- PHẦN BỔ SUNG: BẢNG HẾT HẠN DONATE + THUẬT TOÁN SQL + HIGH-SPEED INDEXES
+-- 0. HÀM TIỆN ÍCH & TRIGGER DÙNG CHUNG
 -- ==========================================================================
 
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-
--- Bảng lưu vết tạm các đơn donate hết hạn (>60p) đã xóa khỏi trovio.donations
--- nhằm tự động khôi phục lên Admin nếu phát sinh thanh toán muộn (phút 61+)
-CREATE TABLE IF NOT EXISTS trovio.expired_donations (
-  id UUID PRIMARY KEY,
-  donor_name TEXT NOT NULL,
-  donor_email TEXT,
-  amount NUMERIC(12, 2) NOT NULL,
-  message TEXT,
-  order_info TEXT NOT NULL,
-  vnp_txn_ref TEXT NOT NULL UNIQUE,
-  ip_address TEXT,
-  user_id TEXT,
-  created_at TIMESTAMPTZ NOT NULL,
-  expired_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-DO $$
+CREATE OR REPLACE FUNCTION trovio.cap_nhat_thoi_gian()
+RETURNS trigger LANGUAGE plpgsql SET search_path TO 'trovio', 'public' AS $$
 BEGIN
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'trovio'
-      AND table_name = 'expired_donations'
-      AND column_name = 'user_id'
-      AND data_type <> 'text'
-  ) THEN
-    ALTER TABLE trovio.expired_donations
-      ALTER COLUMN user_id TYPE TEXT USING user_id::text;
-  END IF;
+  NEW.ngay_cap_nhat := now();
+  RETURN NEW;
 END $$;
 
--- Cập nhật mức ủng hộ tối thiểu >= 5.000 VNĐ
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conname = 'donations_amount_check'
-      AND conrelid = 'trovio.donations'::regclass
-  ) THEN
-    ALTER TABLE trovio.donations DROP CONSTRAINT donations_amount_check;
-  END IF;
-  ALTER TABLE trovio.donations ADD CONSTRAINT donations_amount_check CHECK (amount >= 5000);
-EXCEPTION WHEN duplicate_object THEN
-  NULL;
-END $$;
-
--- 1. Thuật toán chuẩn hóa tiếng Việt không dấu (IMMUTABLE để lập Index GIN)
-CREATE OR REPLACE FUNCTION trovio.normalize_vi(input_text TEXT)
-RETURNS TEXT
-LANGUAGE SQL
-IMMUTABLE
-STRICT
-PARALLEL SAFE
-AS $$
+CREATE OR REPLACE FUNCTION trovio.chuan_hoa_tieng_viet(van_ban text)
+RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT AS $$
   SELECT lower(
     translate(
-      input_text,
+      van_ban,
       'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ',
       'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyydaaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd'
     )
   );
 $$;
 
--- 2. Thuật toán tính điểm ưu tiên quy chế Bộ GD&ĐT 2023+ (giảm tuyến tính từ 22.5 điểm)
-CREATE OR REPLACE FUNCTION trovio.calc_priority_score_2023(raw_total NUMERIC, base_priority NUMERIC)
-RETURNS NUMERIC
-LANGUAGE SQL
-IMMUTABLE
-STRICT
-PARALLEL SAFE
-AS $$
-  SELECT LEAST(
-    30.0,
-    ROUND(
-      raw_total + CASE
-        WHEN raw_total < 22.5 THEN COALESCE(base_priority, 0)
-        ELSE GREATEST(0, ((30.0 - raw_total) / 7.5) * COALESCE(base_priority, 0))
-      END,
-      2
-    )
-  );
-$$;
+CREATE OR REPLACE FUNCTION trovio.chan_doi_dinh_danh()
+RETURNS trigger LANGUAGE plpgsql SET search_path TO 'trovio', 'public' AS $$
+BEGIN
+  IF NEW.ma IS DISTINCT FROM OLD.ma THEN
+    RAISE EXCEPTION 'Mã định danh (ma) của bảng % là bất biến; hãy cập nhật mã nghiệp vụ hoặc đường dẫn tĩnh thay vì đổi mã khoá chính', TG_TABLE_NAME;
+  END IF;
+  RETURN NEW;
+END $$;
 
--- 3. Thuật toán phân tầng cơ hội trúng tuyển (An toàn / Vừa sức / Thử sức)
-CREATE OR REPLACE FUNCTION trovio.classify_admission_fit(candidate_score NUMERIC, cutoff_score NUMERIC)
-RETURNS TEXT
-LANGUAGE SQL
-IMMUTABLE
-STRICT
-PARALLEL SAFE
-AS $$
+-- ==========================================================================
+-- 1. DANH MỤC THAM CHIẾU (9 BẢNG)
+-- ==========================================================================
+
+CREATE TABLE IF NOT EXISTS trovio.khu_vuc (
+  ma   TEXT PRIMARY KEY CHECK (ma IN ('bac', 'trung', 'nam')),
+  ten  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS trovio.khu_vuc_uu_tien (
+  ma        TEXT PRIMARY KEY CHECK (ma IN ('KV1', 'KV2-NT', 'KV2', 'KV3')),
+  ten       TEXT NOT NULL,
+  diem_cong NUMERIC(4, 2) NOT NULL CHECK (diem_cong BETWEEN 0 AND 1)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.doi_tuong_uu_tien (
+  ma        TEXT PRIMARY KEY CHECK (ma IN ('none', 'UT1', 'UT2')),
+  ten       TEXT NOT NULL,
+  diem_cong NUMERIC(4, 2) NOT NULL CHECK (diem_cong BETWEEN 0 AND 2)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.phuong_thuc_xet_tuyen (
+  ma                   TEXT PRIMARY KEY CHECK (ma IN ('thpt', 'hocba', 'dgnl-hn', 'dgnl-hcm', 'tsa')),
+  ten                  TEXT NOT NULL,
+  ten_ngan             TEXT NOT NULL,
+  diem_toi_da          NUMERIC(7, 2) NOT NULL CHECK (diem_toi_da > 0),
+  he_so                NUMERIC(6, 2) NOT NULL CHECK (he_so > 0),
+  so_chu_so_thap_phan  SMALLINT NOT NULL CHECK (so_chu_so_thap_phan BETWEEN 0 AND 2),
+  can_to_hop           BOOLEAN NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS trovio.mon_hoc (
+  ma       TEXT PRIMARY KEY,
+  ten      TEXT NOT NULL,
+  ten_ngan TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS trovio.to_hop_mon (
+  ma TEXT PRIMARY KEY CHECK (ma ~ '^[A-Z][0-9]{2}$')
+);
+
+CREATE TABLE IF NOT EXISTS trovio.to_hop_mon_chi_tiet (
+  ma_to_hop  TEXT NOT NULL REFERENCES trovio.to_hop_mon (ma) ON DELETE CASCADE,
+  vi_tri     SMALLINT NOT NULL CHECK (vi_tri BETWEEN 1 AND 3),
+  ma_mon_hoc TEXT NOT NULL REFERENCES trovio.mon_hoc (ma),
+  PRIMARY KEY (ma_to_hop, vi_tri),
+  UNIQUE (ma_to_hop, ma_mon_hoc)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.nguon_du_lieu (
+  ma               TEXT PRIMARY KEY,
+  tieu_de          TEXT NOT NULL,
+  don_vi_phat_hanh TEXT NOT NULL,
+  nam              SMALLINT NOT NULL CHECK (nam BETWEEN 1990 AND 2100),
+  duong_dan        TEXT CHECK (duong_dan IS NULL OR duong_dan ~ '^https?://'),
+  loai             TEXT NOT NULL CHECK (loai IN ('van-ban', 'thong-ke', 'khao-sat-truong', 'bao-chi', 'khao-sat-doanh-nghiep', 'minh-hoa')),
+  do_tin_cay       TEXT NOT NULL CHECK (do_tin_cay IN ('cao', 'trung-binh', 'tham-khao', 'minh-hoa')),
+  ghi_chu          TEXT NOT NULL DEFAULT '',
+  ngay_truy_cap    DATE NOT NULL,
+  tu_tao           BOOLEAN NOT NULL DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS trovio.moc_chuan_diem (
+  ma       TEXT PRIMARY KEY,
+  nhan     TEXT NOT NULL,
+  gia_tri  NUMERIC NOT NULL,
+  don_vi   TEXT NOT NULL,
+  nam      SMALLINT NOT NULL,
+  ma_nguon TEXT NOT NULL REFERENCES trovio.nguon_du_lieu (ma)
+);
+
+-- ==========================================================================
+-- 2. DANH MỤC TUYỂN SINH: NHÓM NGÀNH, TRƯỜNG, NGÀNH, CHƯƠNG TRÌNH (12 BẢNG)
+-- ==========================================================================
+
+CREATE TABLE IF NOT EXISTS trovio.nhom_nganh (
+  ma             TEXT PRIMARY KEY,
+  duong_dan_tinh TEXT NOT NULL UNIQUE,
+  ten            TEXT NOT NULL,
+  bieu_tuong     TEXT NOT NULL,
+  tong_mau       TEXT NOT NULL CHECK (tong_mau IN ('primary', 'accent', 'success', 'danger', 'pink', 'teal', 'violet', 'slate')),
+  vi_tri         SMALLINT NOT NULL DEFAULT 0 CHECK (vi_tri >= 0),
+  mo_ta          TEXT NOT NULL DEFAULT '' CHECK (length(mo_ta) <= 320),
+  noi_bat        BOOLEAN NOT NULL DEFAULT true,
+  da_an          BOOLEAN NOT NULL DEFAULT false,
+  ngay_tao       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_nhom_nganh_thu_tu_cong_khai ON trovio.nhom_nganh (noi_bat DESC, vi_tri, ten) WHERE NOT da_an;
+DROP TRIGGER IF EXISTS trg_nhom_nganh_cap_nhat ON trovio.nhom_nganh;
+CREATE TRIGGER trg_nhom_nganh_cap_nhat BEFORE UPDATE ON trovio.nhom_nganh FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+
+CREATE TABLE IF NOT EXISTS trovio.truong_dai_hoc (
+  ma                TEXT PRIMARY KEY DEFAULT ('sch-' || gen_random_uuid()::text),
+  duong_dan_tinh    TEXT NOT NULL UNIQUE,
+  ma_truong         TEXT NOT NULL UNIQUE CHECK (btrim(ma_truong) <> ''),
+  ten               TEXT NOT NULL,
+  ten_viet_tat      TEXT NOT NULL,
+  loai_hinh         TEXT NOT NULL CHECK (loai_hinh IN ('cong-lap', 'tu-thuc', 'quoc-te')),
+  ma_khu_vuc        TEXT NOT NULL REFERENCES trovio.khu_vuc (ma),
+  tinh_thanh        TEXT NOT NULL,
+  nam_thanh_lap     SMALLINT CHECK (nam_thanh_lap IS NULL OR nam_thanh_lap BETWEEN 1800 AND 2100),
+  quy_mo_sinh_vien  INTEGER CHECK (quy_mo_sinh_vien IS NULL OR quy_mo_sinh_vien >= 0),
+  diem_noi_bat      TEXT NOT NULL DEFAULT '',
+  trang_web         TEXT NOT NULL DEFAULT '' CHECK (trang_web = '' OR trang_web ~ '^https?://'),
+  anh_logo          TEXT CHECK (anh_logo IS NULL OR anh_logo ~ '^https://'),
+  anh_bia           TEXT CHECK (anh_bia IS NULL OR anh_bia ~ '^https://'),
+  mo_ta             TEXT NOT NULL DEFAULT '',
+  hoc_bong          TEXT NOT NULL DEFAULT '',
+  da_an             BOOLEAN NOT NULL DEFAULT false,
+  tu_tao            BOOLEAN NOT NULL DEFAULT false,
+  ngay_tao          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_truong_dai_hoc_khu_vuc ON trovio.truong_dai_hoc (ma_khu_vuc) WHERE NOT da_an;
+DROP TRIGGER IF EXISTS trg_truong_dai_hoc_cap_nhat ON trovio.truong_dai_hoc;
+CREATE TRIGGER trg_truong_dai_hoc_cap_nhat BEFORE UPDATE ON trovio.truong_dai_hoc FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+DROP TRIGGER IF EXISTS trg_truong_dai_hoc_bat_bien ON trovio.truong_dai_hoc;
+CREATE TRIGGER trg_truong_dai_hoc_bat_bien BEFORE UPDATE ON trovio.truong_dai_hoc FOR EACH ROW EXECUTE FUNCTION trovio.chan_doi_dinh_danh();
+
+CREATE TABLE IF NOT EXISTS trovio.co_so_dao_tao (
+  ma           BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  ma_truong_id TEXT NOT NULL REFERENCES trovio.truong_dai_hoc (ma) ON DELETE CASCADE,
+  ten_co_so    TEXT NOT NULL,
+  vi_tri       SMALLINT NOT NULL DEFAULT 0,
+  UNIQUE (ma_truong_id, ten_co_so)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.nganh_dao_tao (
+  ma                TEXT PRIMARY KEY DEFAULT ('maj-' || gen_random_uuid()::text),
+  duong_dan_tinh    TEXT NOT NULL UNIQUE,
+  ma_nganh          TEXT CHECK (ma_nganh IS NULL OR (ma_nganh ~ '^[0-9]{7}$' AND ma_nganh NOT LIKE '799%')),
+  ten               TEXT NOT NULL,
+  ma_nhom_nganh     TEXT NOT NULL REFERENCES trovio.nhom_nganh (ma),
+  tom_tat           TEXT NOT NULL DEFAULT '',
+  mo_ta             TEXT NOT NULL DEFAULT '',
+  nhu_cau_nhan_luc  TEXT NOT NULL DEFAULT 'Trung bình',
+  toc_do_tang_truong NUMERIC NOT NULL DEFAULT 0,
+  da_an             BOOLEAN NOT NULL DEFAULT false,
+  tu_tao            BOOLEAN NOT NULL DEFAULT false,
+  ngay_tao          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_nganh_dao_tao_nhom ON trovio.nganh_dao_tao (ma_nhom_nganh);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nganh_dao_tao_ma_nganh ON trovio.nganh_dao_tao (ma_nganh) WHERE ma_nganh IS NOT NULL;
+DROP TRIGGER IF EXISTS trg_nganh_dao_tao_cap_nhat ON trovio.nganh_dao_tao;
+CREATE TRIGGER trg_nganh_dao_tao_cap_nhat BEFORE UPDATE ON trovio.nganh_dao_tao FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+DROP TRIGGER IF EXISTS trg_nganh_dao_tao_bat_bien ON trovio.nganh_dao_tao;
+CREATE TRIGGER trg_nganh_dao_tao_bat_bien BEFORE UPDATE ON trovio.nganh_dao_tao FOR EACH ROW EXECUTE FUNCTION trovio.chan_doi_dinh_danh();
+
+CREATE TABLE IF NOT EXISTS trovio.ra_soat_ma_nganh (
+  ma_nganh_id   TEXT PRIMARY KEY REFERENCES trovio.nganh_dao_tao (ma) ON DELETE CASCADE,
+  ma_goc        TEXT NOT NULL,
+  ly_do         TEXT NOT NULL CHECK (ly_do IN ('generated_or_nonstandard', 'duplicate')),
+  ngay_ghi_nhan TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS trovio.chuong_trinh_dao_tao (
+  ma                      TEXT PRIMARY KEY DEFAULT ('prg-' || gen_random_uuid()::text),
+  duong_dan_tinh          TEXT NOT NULL UNIQUE,
+  ma_truong_id            TEXT NOT NULL REFERENCES trovio.truong_dai_hoc (ma),
+  ma_nganh_id             TEXT NOT NULL REFERENCES trovio.nganh_dao_tao (ma),
+  ten                     TEXT NOT NULL,
+  ma_xet_tuyen            TEXT NOT NULL CHECK (btrim(ma_xet_tuyen) <> ''),
+  he_dao_tao              TEXT NOT NULL CHECK (he_dao_tao IN ('Chính quy', 'Chất lượng cao', 'Tiên tiến', 'Quốc tế')),
+  co_so                   TEXT NOT NULL DEFAULT '',
+  hoc_phi_toi_thieu       NUMERIC(8, 2) NOT NULL CHECK (hoc_phi_toi_thieu >= 0),
+  hoc_phi_toi_da          NUMERIC(8, 2) NOT NULL,
+  so_nam_dao_tao          NUMERIC(3, 1) NOT NULL CHECK (so_nam_dao_tao BETWEEN 1 AND 8),
+  chi_tieu                INTEGER NOT NULL CHECK (chi_tieu >= 0),
+  muc_do_canh_tranh       TEXT NOT NULL CHECK (muc_do_canh_tranh IN ('Cao', 'Trung bình', 'Thấp')),
+  tong_quan               TEXT NOT NULL DEFAULT '',
+  ky_cap_nhat             TEXT NOT NULL CHECK (ky_cap_nhat ~ '^[0-9]{4}-[0-9]{2}$'),
+  nguon_du_lieu           TEXT NOT NULL DEFAULT '',
+  duong_dan_nguon         TEXT CHECK (duong_dan_nguon IS NULL OR duong_dan_nguon ~ '^https://'),
+  ngay_kiem_tra_nguon     DATE,
+  ghi_chu_nguon           TEXT,
+  ngay_admin_xac_minh     DATE,
+  ngay_truong_xac_minh    DATE,
+  ghi_chu_truong_xac_minh TEXT,
+  da_an                   BOOLEAN NOT NULL DEFAULT false,
+  tu_tao                  BOOLEAN NOT NULL DEFAULT false,
+  ngay_tao                TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (hoc_phi_toi_da >= hoc_phi_toi_thieu),
+  UNIQUE (ma_truong_id, ma_xet_tuyen)
+);
+CREATE INDEX IF NOT EXISTS idx_ctdt_truong ON trovio.chuong_trinh_dao_tao (ma_truong_id) WHERE NOT da_an;
+CREATE INDEX IF NOT EXISTS idx_ctdt_nganh ON trovio.chuong_trinh_dao_tao (ma_nganh_id) WHERE NOT da_an;
+DROP TRIGGER IF EXISTS trg_ctdt_cap_nhat ON trovio.chuong_trinh_dao_tao;
+CREATE TRIGGER trg_ctdt_cap_nhat BEFORE UPDATE ON trovio.chuong_trinh_dao_tao FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+DROP TRIGGER IF EXISTS trg_ctdt_bat_bien ON trovio.chuong_trinh_dao_tao;
+CREATE TRIGGER trg_ctdt_bat_bien BEFORE UPDATE ON trovio.chuong_trinh_dao_tao FOR EACH ROW EXECUTE FUNCTION trovio.chan_doi_dinh_danh();
+
+CREATE TABLE IF NOT EXISTS trovio.chuong_trinh_to_hop (
+  ma_chuong_trinh TEXT NOT NULL REFERENCES trovio.chuong_trinh_dao_tao (ma) ON DELETE CASCADE,
+  ma_to_hop       TEXT NOT NULL REFERENCES trovio.to_hop_mon (ma),
+  PRIMARY KEY (ma_chuong_trinh, ma_to_hop)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.chuong_trinh_phuong_thuc (
+  ma              BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  ma_chuong_trinh TEXT NOT NULL REFERENCES trovio.chuong_trinh_dao_tao (ma) ON DELETE CASCADE,
+  ma_phuong_thuc  TEXT REFERENCES trovio.phuong_thuc_xet_tuyen (ma),
+  ten             TEXT NOT NULL,
+  mo_ta           TEXT NOT NULL DEFAULT '',
+  yeu_cau         TEXT NOT NULL DEFAULT '',
+  nhan            TEXT NOT NULL DEFAULT '',
+  vi_tri          SMALLINT NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ct_phuong_thuc ON trovio.chuong_trinh_phuong_thuc (ma_chuong_trinh, ma_phuong_thuc) WHERE ma_phuong_thuc IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS trovio.diem_chuan (
+  ma_chuong_trinh TEXT NOT NULL REFERENCES trovio.chuong_trinh_dao_tao (ma) ON DELETE CASCADE,
+  ma_phuong_thuc  TEXT NOT NULL REFERENCES trovio.phuong_thuc_xet_tuyen (ma),
+  nam             SMALLINT NOT NULL CHECK (nam BETWEEN 2000 AND 2100),
+  diem            NUMERIC(7, 2) NOT NULL CHECK (diem > 0),
+  la_uoc_tinh     BOOLEAN NOT NULL DEFAULT false,
+  PRIMARY KEY (ma_chuong_trinh, ma_phuong_thuc, nam)
+);
+CREATE INDEX IF NOT EXISTS idx_diem_chuan_nam ON trovio.diem_chuan (ma_phuong_thuc, nam);
+
+CREATE OR REPLACE FUNCTION trovio.kiem_tra_thang_diem_chuan()
+RETURNS trigger LANGUAGE plpgsql SET search_path TO 'trovio', 'public' AS $$
+DECLARE diem_tran NUMERIC;
+BEGIN
+  SELECT diem_toi_da INTO diem_tran FROM trovio.phuong_thuc_xet_tuyen WHERE ma = NEW.ma_phuong_thuc;
+  IF NEW.diem > diem_tran THEN
+    RAISE EXCEPTION 'Điểm chuẩn % vượt thang % của phương thức %', NEW.diem, diem_tran, NEW.ma_phuong_thuc;
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_diem_chuan_thang_diem ON trovio.diem_chuan;
+CREATE TRIGGER trg_diem_chuan_thang_diem BEFORE INSERT OR UPDATE ON trovio.diem_chuan FOR EACH ROW EXECUTE FUNCTION trovio.kiem_tra_thang_diem_chuan();
+
+CREATE TABLE IF NOT EXISTS trovio.xac_minh_truong_du_lieu (
+  ma_chuong_trinh TEXT NOT NULL REFERENCES trovio.chuong_trinh_dao_tao (ma) ON DELETE CASCADE,
+  truong_du_lieu  TEXT NOT NULL CHECK (truong_du_lieu IN ('cutoff', 'tuition', 'quota', 'combos')),
+  ngay_xac_minh   DATE NOT NULL,
+  PRIMARY KEY (ma_chuong_trinh, truong_du_lieu)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.ban_goc_chuong_trinh (
+  ma_chuong_trinh TEXT PRIMARY KEY REFERENCES trovio.chuong_trinh_dao_tao (ma) ON DELETE CASCADE,
+  du_lieu_goc     JSONB NOT NULL,
+  ngay_luu        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ==========================================================================
+-- 3. NGƯỜI DÙNG, TÀI LIỆU ỨNG DỤNG, THÔNG BÁO, CHIA SẺ & ỦNG HỘ (6 BẢNG)
+-- ==========================================================================
+
+CREATE TABLE IF NOT EXISTS trovio.nguoi_dung (
+  ma                    TEXT PRIMARY KEY DEFAULT ('u-' || gen_random_uuid()::text),
+  email                 TEXT NOT NULL CHECK (email = lower(email) AND email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  ho_ten                TEXT NOT NULL CHECK (length(ho_ten) BETWEEN 1 AND 80),
+  anh_dai_dien          TEXT,
+  mat_khau_bam          TEXT,
+  ma_google             TEXT UNIQUE,
+  da_xac_thuc           BOOLEAN NOT NULL DEFAULT false,
+  bi_khoa               BOOLEAN NOT NULL DEFAULT false,
+  vo_hieu_hoa           BOOLEAN NOT NULL DEFAULT false,
+  so_lan_sai_mat_khau   SMALLINT NOT NULL DEFAULT 0 CHECK (so_lan_sai_mat_khau >= 0),
+  phien_ban_dang_nhap   INTEGER NOT NULL DEFAULT 0,
+  ma_otp_bam            TEXT,
+  han_otp               TIMESTAMPTZ,
+  nam_tot_nghiep        SMALLINT CHECK (nam_tot_nghiep IS NULL OR nam_tot_nghiep BETWEEN 2000 AND 2100),
+  tinh_thanh            TEXT,
+  duoi_16_tuoi          BOOLEAN NOT NULL DEFAULT false,
+  dong_y_phu_huynh      BOOLEAN NOT NULL DEFAULT false,
+  da_khoi_tao_ho_so     BOOLEAN NOT NULL DEFAULT false,
+  dong_y_khao_sat       BOOLEAN NOT NULL DEFAULT false,
+  ngay_dong_y_khao_sat  TIMESTAMPTZ,
+  ngay_moi_khao_sat     TIMESTAMPTZ,
+  lan_dang_nhap_cuoi    TIMESTAMPTZ,
+  ngay_cap_nhat_du_lieu TIMESTAMPTZ,
+  ngay_tao              TIMESTAMPTZ NOT NULL DEFAULT now(),
+  khoa_den              TIMESTAMPTZ,
+  vai_tro_truy_cap      TEXT NOT NULL DEFAULT 'user' CHECK (vai_tro_truy_cap IN ('user', 'admin')),
+  CHECK (NOT duoi_16_tuoi OR dong_y_phu_huynh)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nguoi_dung_email ON trovio.nguoi_dung (email);
+
+CREATE TABLE IF NOT EXISTS trovio.tai_lieu_ung_dung (
+  bo_suu_tap    TEXT NOT NULL,
+  ma            TEXT NOT NULL,
+  ma_chu_so_huu TEXT,
+  ma_cha        TEXT,
+  trang_thai    TEXT,
+  noi_dung      JSONB NOT NULL CHECK (jsonb_typeof(noi_dung) = 'object'),
+  ngay_tao      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (bo_suu_tap, ma),
+  CHECK (bo_suu_tap <> 'program-patch'),
+  CHECK (btrim(bo_suu_tap) <> '' AND btrim(ma) <> '' AND ((NOT (noi_dung ? 'id')) OR (noi_dung->>'id' = ma)))
+);
+CREATE INDEX IF NOT EXISTS idx_tlud_chu_so_huu ON trovio.tai_lieu_ung_dung (bo_suu_tap, ma_chu_so_huu);
+CREATE INDEX IF NOT EXISTS idx_tlud_cha ON trovio.tai_lieu_ung_dung (bo_suu_tap, ma_cha);
+CREATE INDEX IF NOT EXISTS idx_tlud_cap_nhat ON trovio.tai_lieu_ung_dung (bo_suu_tap, ngay_cap_nhat DESC);
+
+CREATE TABLE IF NOT EXISTS trovio.thong_bao (
+  ma            TEXT PRIMARY KEY,
+  ma_nguoi_dung TEXT NOT NULL REFERENCES trovio.nguoi_dung (ma) ON DELETE CASCADE,
+  loai          TEXT NOT NULL,
+  tieu_de       TEXT NOT NULL,
+  noi_dung      TEXT NOT NULL,
+  duong_dan     TEXT CHECK (duong_dan IS NULL OR duong_dan ~ '^/'),
+  da_doc        BOOLEAN NOT NULL DEFAULT false,
+  ngay_tao      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_thong_bao_nguoi_dung ON trovio.thong_bao (ma_nguoi_dung, da_doc, ngay_tao DESC);
+
+CREATE TABLE IF NOT EXISTS trovio.lien_ket_chia_se (
+  ma            TEXT PRIMARY KEY CHECK (length(ma) >= 24),
+  ma_nguoi_dung TEXT NOT NULL REFERENCES trovio.nguoi_dung (ma) ON DELETE CASCADE,
+  hien_ghi_chu  BOOLEAN NOT NULL DEFAULT true,
+  hien_diem     BOOLEAN NOT NULL DEFAULT true,
+  ngay_tao      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_het_han  TIMESTAMPTZ NOT NULL,
+  ngay_thu_hoi  TIMESTAMPTZ,
+  CHECK (ngay_het_han > ngay_tao)
+);
+CREATE INDEX IF NOT EXISTS idx_lien_ket_chia_se_nd ON trovio.lien_ket_chia_se (ma_nguoi_dung);
+
+CREATE TABLE IF NOT EXISTS trovio.ung_ho (
+  ma                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  ten_nguoi_ung_ho         TEXT NOT NULL,
+  email_nguoi_ung_ho       TEXT,
+  so_tien                  NUMERIC(12, 2) NOT NULL CHECK (so_tien >= 5000),
+  loi_nhan                 TEXT,
+  thong_tin_don_hang       TEXT NOT NULL,
+  ma_giao_dich_tham_chieu  TEXT NOT NULL UNIQUE,
+  ma_giao_dich_ngan_hang   TEXT,
+  ma_ngan_hang             TEXT,
+  loai_the                 TEXT,
+  thoi_gian_thanh_toan_vnp TIMESTAMPTZ,
+  ma_phan_hoi_vnp          TEXT,
+  trang_thai               TEXT NOT NULL DEFAULT 'pending' CHECK (trang_thai IN ('pending', 'success', 'failed', 'cancelled')),
+  dia_chi_ip               TEXT,
+  ngay_tao                 TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat            TIMESTAMPTZ NOT NULL DEFAULT now(),
+  thoi_gian_thanh_toan     TIMESTAMPTZ,
+  ma_nguoi_dung            TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ung_ho_trang_thai ON trovio.ung_ho (trang_thai, ngay_tao DESC);
+CREATE INDEX IF NOT EXISTS idx_ung_ho_nguoi_dung ON trovio.ung_ho (ma_nguoi_dung) WHERE ma_nguoi_dung IS NOT NULL;
+DROP TRIGGER IF EXISTS trg_ung_ho_cap_nhat ON trovio.ung_ho;
+CREATE TRIGGER trg_ung_ho_cap_nhat BEFORE UPDATE ON trovio.ung_ho FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+
+CREATE TABLE IF NOT EXISTS trovio.ung_ho_het_han (
+  ma                      UUID PRIMARY KEY,
+  ten_nguoi_ung_ho        TEXT NOT NULL,
+  email_nguoi_ung_ho      TEXT,
+  so_tien                 NUMERIC(12, 2) NOT NULL,
+  loi_nhan                TEXT,
+  thong_tin_don_hang      TEXT NOT NULL,
+  ma_giao_dich_tham_chieu TEXT NOT NULL UNIQUE,
+  dia_chi_ip              TEXT,
+  ma_nguoi_dung           TEXT,
+  ngay_tao                TIMESTAMPTZ NOT NULL,
+  thoi_gian_het_han       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ==========================================================================
+-- 4. DỮ LIỆU TUYỂN SINH THEO NĂM, NGHỀ NGHIỆP, SỞ THÍCH & HỌC LIỆU (11 BẢNG)
+-- ==========================================================================
+
+CREATE TABLE IF NOT EXISTS trovio.du_lieu_tuyen_sinh_theo_nam (
+  ma_chuong_trinh       TEXT NOT NULL REFERENCES trovio.chuong_trinh_dao_tao (ma) ON DELETE CASCADE,
+  nam                   SMALLINT NOT NULL CHECK (nam BETWEEN 2000 AND 2100),
+  hoc_phi_toi_thieu     NUMERIC(8, 2),
+  hoc_phi_toi_da        NUMERIC(8, 2),
+  chi_tieu              INTEGER,
+  trang_thai_tuyen_sinh TEXT NOT NULL DEFAULT 'open',
+  ghi_chu               TEXT NOT NULL DEFAULT '',
+  nguoi_cap_nhat        TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE SET NULL,
+  ngay_tao              TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (ma_chuong_trinh, nam)
+);
+DROP TRIGGER IF EXISTS trg_dlts_nam_cap_nhat ON trovio.du_lieu_tuyen_sinh_theo_nam;
+CREATE TRIGGER trg_dlts_nam_cap_nhat BEFORE UPDATE ON trovio.du_lieu_tuyen_sinh_theo_nam FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+
+CREATE TABLE IF NOT EXISTS trovio.thong_tin_nghe_nghiep_nganh (
+  ma_nganh_id            TEXT PRIMARY KEY REFERENCES trovio.nganh_dao_tao (ma) ON DELETE CASCADE,
+  kien_thuc_dao_tao      TEXT NOT NULL DEFAULT '',
+  dinh_huong_nghe_nghiep TEXT NOT NULL DEFAULT '',
+  vi_tri_viec_lam        TEXT[] NOT NULL DEFAULT '{}',
+  ngay_cap_nhat          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+DROP TRIGGER IF EXISTS trg_nghe_nghiep_cap_nhat ON trovio.thong_tin_nghe_nghiep_nganh;
+CREATE TRIGGER trg_nghe_nghiep_cap_nhat BEFORE UPDATE ON trovio.thong_tin_nghe_nghiep_nganh FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+
+CREATE TABLE IF NOT EXISTS trovio.so_thich (
+  ma            TEXT PRIMARY KEY CHECK (ma ~ '^[a-z0-9][a-z0-9-]{1,59}$'),
+  ten           TEXT NOT NULL CHECK (length(ten) BETWEEN 2 AND 80),
+  loai          TEXT NOT NULL CHECK (loai IN ('interest', 'field')),
+  mo_ta         TEXT NOT NULL DEFAULT '',
+  da_an         BOOLEAN NOT NULL DEFAULT false,
+  vi_tri        INTEGER NOT NULL DEFAULT 0,
+  ngay_tao      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+DROP TRIGGER IF EXISTS trg_so_thich_cap_nhat ON trovio.so_thich;
+CREATE TRIGGER trg_so_thich_cap_nhat BEFORE UPDATE ON trovio.so_thich FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+
+CREATE TABLE IF NOT EXISTS trovio.so_thich_nganh (
+  ma_so_thich TEXT NOT NULL REFERENCES trovio.so_thich (ma) ON DELETE CASCADE,
+  ma_nganh_id TEXT NOT NULL REFERENCES trovio.nganh_dao_tao (ma) ON DELETE CASCADE,
+  PRIMARY KEY (ma_so_thich, ma_nganh_id)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.mon_hoc_nganh (
+  ma_mon_hoc  TEXT NOT NULL REFERENCES trovio.mon_hoc (ma) ON DELETE CASCADE,
+  ma_nganh_id TEXT NOT NULL REFERENCES trovio.nganh_dao_tao (ma) ON DELETE CASCADE,
+  PRIMARY KEY (ma_mon_hoc, ma_nganh_id)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.tep_tai_lieu (
+  ma              TEXT PRIMARY KEY,
+  ten_tep         TEXT NOT NULL,
+  loai_mime       TEXT NOT NULL,
+  du_lieu_nhi_phan BYTEA NOT NULL,
+  ngay_tao        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS trovio.tai_lieu_hoc_tap (
+  ma              TEXT PRIMARY KEY,
+  duong_dan_tinh  TEXT NOT NULL UNIQUE CHECK (length(duong_dan_tinh) BETWEEN 3 AND 180 AND duong_dan_tinh ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  tieu_de         TEXT NOT NULL CHECK (length(btrim(tieu_de)) BETWEEN 5 AND 180),
+  mo_ta           TEXT NOT NULL DEFAULT '' CHECK (length(mo_ta) <= 3000),
+  ma_mon_hoc      TEXT NOT NULL REFERENCES trovio.mon_hoc (ma),
+  loai            TEXT NOT NULL CHECK (loai IN ('pdf', 'video', 'image')),
+  duong_dan_media TEXT CHECK (duong_dan_media IS NULL OR duong_dan_media ~ '^https://'),
+  ma_tep_pdf      TEXT REFERENCES trovio.tep_tai_lieu (ma),
+  trang_thai      TEXT NOT NULL DEFAULT 'draft' CHECK (trang_thai IN ('draft', 'published', 'archived')),
+  nguoi_tao       TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE SET NULL,
+  nguoi_cap_nhat  TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE SET NULL,
+  phien_ban       INTEGER NOT NULL DEFAULT 1 CHECK (phien_ban > 0),
+  ngay_xuat_ban   TIMESTAMPTZ,
+  ngay_tao        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((loai = 'pdf' AND duong_dan_media IS NULL) OR (loai <> 'pdf' AND ma_tep_pdf IS NULL)),
+  CHECK (trang_thai <> 'published' OR (ngay_xuat_ban IS NOT NULL AND ((loai = 'pdf' AND ma_tep_pdf IS NOT NULL) OR (loai <> 'pdf' AND duong_dan_media IS NOT NULL))))
+);
+
+CREATE OR REPLACE FUNCTION trovio.bao_ve_cap_nhat_tai_lieu()
+RETURNS trigger LANGUAGE plpgsql SET search_path TO 'trovio', 'public' AS $$
+BEGIN
+  IF NEW.ma IS DISTINCT FROM OLD.ma THEN RAISE EXCEPTION 'Mã tài liệu học tập là bất biến'; END IF;
+  IF OLD.ngay_xuat_ban IS NOT NULL AND NEW.duong_dan_tinh IS DISTINCT FROM OLD.duong_dan_tinh THEN
+    RAISE EXCEPTION 'Không được đổi đường dẫn tĩnh của tài liệu đã xuất bản';
+  END IF;
+  NEW.phien_ban := OLD.phien_ban + 1;
+  NEW.ngay_cap_nhat := now();
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_bao_ve_tai_lieu ON trovio.tai_lieu_hoc_tap;
+CREATE TRIGGER trg_bao_ve_tai_lieu BEFORE UPDATE ON trovio.tai_lieu_hoc_tap FOR EACH ROW EXECUTE FUNCTION trovio.bao_ve_cap_nhat_tai_lieu();
+
+CREATE TABLE IF NOT EXISTS trovio.su_kien_tai_lieu (
+  ma                 BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  ma_tai_lieu        TEXT NOT NULL REFERENCES trovio.tai_lieu_hoc_tap (ma) ON DELETE CASCADE,
+  ma_nguoi_thuc_hien TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE SET NULL,
+  phien_ban          INTEGER NOT NULL,
+  trang_thai         TEXT NOT NULL,
+  ngay_tao           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS trovio.nguon_du_lieu_ai (
+  ma            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tieu_de       TEXT NOT NULL CHECK (length(tieu_de) BETWEEN 3 AND 120),
+  loai          TEXT NOT NULL CHECK (loai IN ('faq', 'note', 'link')),
+  tu_khoa       TEXT NOT NULL DEFAULT '',
+  noi_dung      TEXT NOT NULL CHECK (length(noi_dung) BETWEEN 1 AND 4000),
+  duong_dan     TEXT CHECK (duong_dan IS NULL OR duong_dan ~ '^https://'),
+  kich_hoat     BOOLEAN NOT NULL DEFAULT true,
+  luot_truy_cap INTEGER NOT NULL DEFAULT 0,
+  nguoi_tao     TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE SET NULL,
+  ngay_tao      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ngay_cap_nhat TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+DROP TRIGGER IF EXISTS trg_nguon_ai_cap_nhat ON trovio.nguon_du_lieu_ai;
+CREATE TRIGGER trg_nguon_ai_cap_nhat BEFORE UPDATE ON trovio.nguon_du_lieu_ai FOR EACH ROW EXECUTE FUNCTION trovio.cap_nhat_thoi_gian();
+
+CREATE TABLE IF NOT EXISTS trovio.su_kien_phan_tich (
+  ngay       DATE NOT NULL,
+  su_kien    TEXT NOT NULL CHECK (su_kien IN ('visit', 'score_saved', 'program_saved', 'wishlist_added', 'share_created', 'chat_asked')),
+  ma_an_danh TEXT NOT NULL CHECK (length(ma_an_danh) BETWEEN 16 AND 64),
+  PRIMARY KEY (ngay, su_kien, ma_an_danh)
+);
+
+CREATE TABLE IF NOT EXISTS trovio.su_kien_su_dung (
+  ngay         DATE NOT NULL,
+  loai         TEXT NOT NULL CHECK (loai IN ('school_view', 'major_view', 'program_view', 'search', 'school_save', 'major_save', 'program_save', 'wishlist_add')),
+  ma_doi_tuong TEXT NOT NULL DEFAULT '',
+  ma_an_danh   TEXT NOT NULL CHECK (length(ma_an_danh) BETWEEN 8 AND 64),
+  so_luot      INTEGER NOT NULL DEFAULT 1 CHECK (so_luot >= 1),
+  PRIMARY KEY (ngay, loai, ma_doi_tuong, ma_an_danh)
+);
+CREATE INDEX IF NOT EXISTS idx_su_kien_su_dung_ngay ON trovio.su_kien_su_dung (loai, ngay);
+
+CREATE TABLE IF NOT EXISTS trovio.lich_su_migration (
+  ten                TEXT PRIMARY KEY,
+  thoi_gian_ap_dung  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ==========================================================================
+-- 5. VIEW NGHIỆP VỤ TIẾNG VIỆT (4 VIEW)
+-- ==========================================================================
+
+CREATE OR REPLACE VIEW trovio.v_diem_chuan_gan_nhat AS
+SELECT DISTINCT ON (ma_chuong_trinh, ma_phuong_thuc)
+       ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh
+FROM trovio.diem_chuan
+ORDER BY ma_chuong_trinh, ma_phuong_thuc, nam DESC;
+
+CREATE OR REPLACE VIEW trovio.v_chuong_trinh_cong_khai AS
+SELECT p.*
+FROM trovio.chuong_trinh_dao_tao p
+JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
+JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
+JOIN trovio.nhom_nganh g ON g.ma = m.ma_nhom_nganh AND NOT g.da_an
+WHERE NOT p.da_an;
+
+CREATE OR REPLACE VIEW trovio.v_tien_do_xac_minh AS
+SELECT p.ma AS ma_chuong_trinh,
+       CASE
+         WHEN NOT EXISTS (SELECT 1 FROM trovio.diem_chuan c WHERE c.ma_chuong_trinh = p.ma) THEN 'thieu-du-lieu'
+         WHEN greatest(p.ngay_admin_xac_minh, p.ngay_truong_xac_minh) > current_date - INTERVAL '12 months' THEN 'da-xac-minh'
+         ELSE 'cho-xac-minh'
+       END AS trang_thai
+FROM trovio.chuong_trinh_dao_tao p
+WHERE NOT p.da_an;
+
+CREATE OR REPLACE VIEW trovio.v_tai_lieu_cong_khai AS
+SELECT *
+FROM trovio.tai_lieu_hoc_tap
+WHERE trang_thai = 'published' AND ngay_xuat_ban <= now();
+
+-- ==========================================================================
+-- 6. HÀM NGHIỆP VỤ TUYỂN SINH & QUẢN TRỊ CHƯƠNG TRÌNH (TIẾNG VIỆT)
+-- ==========================================================================
+
+CREATE OR REPLACE FUNCTION trovio.tinh_diem_uu_tien_2023(tong_diem_tho numeric, diem_uu_tien_goc numeric)
+RETURNS numeric LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
   SELECT CASE
-    WHEN (candidate_score - cutoff_score) >= 1.0 THEN 'an-toan'
-    WHEN (candidate_score - cutoff_score) >= -0.5 THEN 'vua-suc'
-    ELSE 'thu-suc'
+    WHEN tong_diem_tho < 22.5 THEN round(diem_uu_tien_goc, 2)
+    WHEN tong_diem_tho >= 30 THEN 0::numeric
+    ELSE round(((30 - tong_diem_tho) / 7.5) * diem_uu_tien_goc, 2)
   END;
 $$;
 
--- 4. Hệ thống Partial, Covering & GIN Trigram Indexes tốc độ cao (ESR Rule)
-CREATE INDEX IF NOT EXISTS idx_programs_public_cover
-  ON trovio.programs (school_id, major_id, id)
-  INCLUDE (slug, name, admission_code, training_type, tuition_min, tuition_max)
-  WHERE NOT hidden;
+CREATE OR REPLACE FUNCTION trovio.tinh_diem_xet_tuyen(
+  p_diem_tho numeric,
+  p_khu_vuc text,
+  p_doi_tuong text,
+  p_phuong_thuc text DEFAULT 'thpt'
+)
+RETURNS TABLE (
+  tong_tho numeric,
+  diem_uu_tien_goc numeric,
+  diem_uu_tien_thuc_te numeric,
+  tong_diem numeric,
+  da_giam_dan boolean
+)
+LANGUAGE sql STABLE SET search_path TO 'trovio', 'public' AS $$
+  WITH m AS (SELECT diem_toi_da AS tran, he_so AS hs FROM trovio.phuong_thuc_xet_tuyen WHERE ma = p_phuong_thuc),
+       p AS (
+         SELECT round(((SELECT diem_cong FROM trovio.khu_vuc_uu_tien WHERE ma = p_khu_vuc)
+                     + (SELECT diem_cong FROM trovio.doi_tuong_uu_tien WHERE ma = p_doi_tuong)) * m.hs, 2) AS cong,
+                22.5 * m.hs AS nguong, m.tran
+         FROM m)
+  SELECT round(p_diem_tho, 2),
+         p.cong,
+         CASE WHEN p_diem_tho >= p.nguong THEN round((p.tran - p_diem_tho) / (p.tran - p.nguong) * p.cong, 2) ELSE p.cong END,
+         round(least(p.tran, p_diem_tho + CASE WHEN p_diem_tho >= p.nguong THEN round((p.tran - p_diem_tho) / (p.tran - p.nguong) * p.cong, 2) ELSE p.cong END), 2),
+         p_diem_tho >= p.nguong
+  FROM p;
+$$;
 
-CREATE INDEX IF NOT EXISTS idx_program_combos_cover
-  ON trovio.program_combos (program_id)
-  INCLUDE (combo_code);
+CREATE OR REPLACE FUNCTION trovio.phan_loai_muc_do_phu_hop(
+  p_diem_thi_sinh numeric,
+  p_diem_chuan numeric,
+  p_phuong_thuc text DEFAULT 'thpt'
+)
+RETURNS text LANGUAGE sql STABLE SET search_path TO 'trovio', 'public' AS $$
+  SELECT CASE
+           WHEN p_diem_thi_sinh - p_diem_chuan >= 1 * m.he_so THEN 'an-toan'
+           WHEN p_diem_thi_sinh - p_diem_chuan >= -0.5 * m.he_so THEN 'vua-suc'
+           ELSE 'thu-suc'
+         END
+  FROM trovio.phuong_thuc_xet_tuyen m WHERE m.ma = p_phuong_thuc;
+$$;
 
-CREATE INDEX IF NOT EXISTS idx_program_cutoffs_cover
-  ON trovio.program_cutoffs (program_id, method_code, year DESC)
-  INCLUDE (score, is_estimated);
+CREATE OR REPLACE FUNCTION trovio.chup_anh_chuong_trinh(p_ma_chuong_trinh text)
+RETURNS jsonb LANGUAGE sql STABLE SET search_path TO 'trovio', 'public' AS $$
+  SELECT jsonb_build_object(
+    'name', p.ten,
+    'admissionCode', p.ma_xet_tuyen,
+    'trainingType', p.he_dao_tao,
+    'campus', p.co_so,
+    'tuitionMin', p.hoc_phi_toi_thieu,
+    'tuitionMax', p.hoc_phi_toi_da,
+    'durationYears', p.so_nam_dao_tao,
+    'quota', p.chi_tieu,
+    'source', p.nguon_du_lieu,
+    'updatedAt', p.ky_cap_nhat,
+    'sourceUrl', p.duong_dan_nguon,
+    'sourceCheckedAt', p.ngay_kiem_tra_nguon::text,
+    'sourceNote', p.ghi_chu_nguon,
+    'adminVerifiedAt', p.ngay_admin_xac_minh::text,
+    'schoolVerifiedAt', p.ngay_truong_xac_minh::text,
+    'schoolVerifiedNote', p.ghi_chu_truong_xac_minh,
+    'hidden', p.da_an,
+    'competition', p.muc_do_canh_tranh,
+    'combos', COALESCE((SELECT jsonb_agg(ma_to_hop ORDER BY ma_to_hop) FROM trovio.chuong_trinh_to_hop WHERE ma_chuong_trinh = p.ma), '[]'),
+    'methods', COALESCE((SELECT jsonb_agg(jsonb_build_object('key', ma_phuong_thuc, 'name', ten, 'desc', mo_ta, 'requirement', yeu_cau, 'tag', nhan) ORDER BY vi_tri, ma) FROM trovio.chuong_trinh_phuong_thuc WHERE ma_chuong_trinh = p.ma), '[]'),
+    'cutoffs', COALESCE((SELECT jsonb_agg(jsonb_build_object('year', nam, 'score', diem, 'estimated', la_uoc_tinh) ORDER BY nam DESC) FROM trovio.diem_chuan WHERE ma_chuong_trinh = p.ma AND ma_phuong_thuc = 'thpt'), '[]'),
+    'altCutoffs', COALESCE((SELECT jsonb_agg(jsonb_build_object('method', ma_phuong_thuc, 'year', nam, 'score', diem, 'estimated', la_uoc_tinh) ORDER BY nam DESC, ma_phuong_thuc) FROM trovio.diem_chuan WHERE ma_chuong_trinh = p.ma AND ma_phuong_thuc <> 'thpt'), '[]'),
+    'verifiedFields', COALESCE((SELECT jsonb_object_agg(truong_du_lieu, ngay_xac_minh::text) FROM trovio.xac_minh_truong_du_lieu WHERE ma_chuong_trinh = p.ma), '{}')
+  ) FROM trovio.chuong_trinh_dao_tao p WHERE p.ma = p_ma_chuong_trinh
+$$;
 
-CREATE INDEX IF NOT EXISTS idx_program_methods_cover
-  ON trovio.program_admission_methods (program_id, position)
-  INCLUDE (method_code, name, description, requirement, tag);
+CREATE OR REPLACE FUNCTION trovio.ap_dung_ban_sua_chuong_trinh(p_ma_chuong_trinh text, p_ban_sua jsonb)
+RETURNS void LANGUAGE plpgsql SET search_path TO 'trovio', 'public' AS $$
+DECLARE khoa_la TEXT;
+BEGIN
+  PERFORM 1 FROM trovio.chuong_trinh_dao_tao WHERE ma = p_ma_chuong_trinh FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Chương trình không tồn tại: %', p_ma_chuong_trinh; END IF;
+  IF p_ban_sua IS NULL OR jsonb_typeof(p_ban_sua) <> 'object' THEN RAISE EXCEPTION 'Bản sửa phải là đối tượng JSON'; END IF;
+  SELECT key INTO khoa_la FROM jsonb_object_keys(p_ban_sua) key
+  WHERE key <> ALL(ARRAY['name','admissionCode','trainingType','campus','tuitionMin','tuitionMax','durationYears','quota','source','updatedAt','sourceUrl','sourceCheckedAt','sourceNote','adminVerifiedAt','schoolVerifiedAt','schoolVerifiedNote','hidden','competition','combos','cutoffs','altCutoffs','methods','verifiedFields'])
+  LIMIT 1;
+  IF khoa_la IS NOT NULL THEN RAISE EXCEPTION 'Trường cập nhật không hợp lệ: %', khoa_la; END IF;
 
-CREATE INDEX IF NOT EXISTS idx_schools_public_region_type
-  ON trovio.schools (region_code, type, name)
-  WHERE NOT hidden;
+  UPDATE trovio.chuong_trinh_dao_tao SET
+    ten                     = CASE WHEN p_ban_sua ? 'name' THEN (p_ban_sua->>'name')::text ELSE ten END,
+    ma_xet_tuyen            = CASE WHEN p_ban_sua ? 'admissionCode' THEN (p_ban_sua->>'admissionCode')::text ELSE ma_xet_tuyen END,
+    he_dao_tao              = CASE WHEN p_ban_sua ? 'trainingType' THEN (p_ban_sua->>'trainingType')::text ELSE he_dao_tao END,
+    co_so                   = CASE WHEN p_ban_sua ? 'campus' THEN (p_ban_sua->>'campus')::text ELSE co_so END,
+    hoc_phi_toi_thieu       = CASE WHEN p_ban_sua ? 'tuitionMin' THEN (p_ban_sua->>'tuitionMin')::numeric ELSE hoc_phi_toi_thieu END,
+    hoc_phi_toi_da          = CASE WHEN p_ban_sua ? 'tuitionMax' THEN (p_ban_sua->>'tuitionMax')::numeric ELSE hoc_phi_toi_da END,
+    so_nam_dao_tao          = CASE WHEN p_ban_sua ? 'durationYears' THEN (p_ban_sua->>'durationYears')::numeric ELSE so_nam_dao_tao END,
+    chi_tieu                = CASE WHEN p_ban_sua ? 'quota' THEN (p_ban_sua->>'quota')::integer ELSE chi_tieu END,
+    nguon_du_lieu           = CASE WHEN p_ban_sua ? 'source' THEN (p_ban_sua->>'source')::text ELSE nguon_du_lieu END,
+    ky_cap_nhat             = CASE WHEN p_ban_sua ? 'updatedAt' THEN (p_ban_sua->>'updatedAt')::text ELSE ky_cap_nhat END,
+    duong_dan_nguon         = CASE WHEN p_ban_sua ? 'sourceUrl' THEN (p_ban_sua->>'sourceUrl')::text ELSE duong_dan_nguon END,
+    ngay_kiem_tra_nguon     = CASE WHEN p_ban_sua ? 'sourceCheckedAt' THEN (p_ban_sua->>'sourceCheckedAt')::date ELSE ngay_kiem_tra_nguon END,
+    ghi_chu_nguon           = CASE WHEN p_ban_sua ? 'sourceNote' THEN (p_ban_sua->>'sourceNote')::text ELSE ghi_chu_nguon END,
+    ngay_admin_xac_minh     = CASE WHEN p_ban_sua ? 'adminVerifiedAt' THEN (p_ban_sua->>'adminVerifiedAt')::date ELSE ngay_admin_xac_minh END,
+    ngay_truong_xac_minh    = CASE WHEN p_ban_sua ? 'schoolVerifiedAt' THEN (p_ban_sua->>'schoolVerifiedAt')::date ELSE ngay_truong_xac_minh END,
+    ghi_chu_truong_xac_minh = CASE WHEN p_ban_sua ? 'schoolVerifiedNote' THEN (p_ban_sua->>'schoolVerifiedNote')::text ELSE ghi_chu_truong_xac_minh END,
+    da_an                   = CASE WHEN p_ban_sua ? 'hidden' THEN (p_ban_sua->>'hidden')::boolean ELSE da_an END,
+    muc_do_canh_tranh       = CASE WHEN p_ban_sua ? 'competition' THEN (p_ban_sua->>'competition')::text ELSE muc_do_canh_tranh END
+  WHERE ma = p_ma_chuong_trinh;
 
-CREATE INDEX IF NOT EXISTS idx_majors_public_group_name
-  ON trovio.majors (group_id, name)
-  WHERE NOT hidden;
+  IF p_ban_sua ? 'combos' THEN
+    DELETE FROM trovio.chuong_trinh_to_hop WHERE ma_chuong_trinh = p_ma_chuong_trinh;
+    INSERT INTO trovio.chuong_trinh_to_hop (ma_chuong_trinh, ma_to_hop)
+    SELECT p_ma_chuong_trinh, value FROM jsonb_array_elements_text(p_ban_sua->'combos');
+  END IF;
 
-CREATE INDEX IF NOT EXISTS idx_schools_name_trgm
-  ON trovio.schools USING GIN (trovio.normalize_vi(name) gin_trgm_ops);
+  IF p_ban_sua ? 'methods' THEN
+    DELETE FROM trovio.chuong_trinh_phuong_thuc WHERE ma_chuong_trinh = p_ma_chuong_trinh;
+    INSERT INTO trovio.chuong_trinh_phuong_thuc (ma_chuong_trinh, ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan, vi_tri)
+    SELECT p_ma_chuong_trinh, NULLIF(item->>'key',''), item->>'name', COALESCE(item->>'desc',''), COALESCE(item->>'requirement',''), COALESCE(item->>'tag',''), (pos - 1)::smallint
+    FROM jsonb_array_elements(p_ban_sua->'methods') WITH ORDINALITY items(item, pos);
+  END IF;
 
-CREATE INDEX IF NOT EXISTS idx_majors_name_trgm
-  ON trovio.majors USING GIN (trovio.normalize_vi(name) gin_trgm_ops);
+  IF p_ban_sua ? 'cutoffs' THEN
+    DELETE FROM trovio.diem_chuan WHERE ma_chuong_trinh = p_ma_chuong_trinh AND ma_phuong_thuc = 'thpt';
+    INSERT INTO trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh)
+    SELECT p_ma_chuong_trinh, 'thpt', (item->>'year')::smallint, (item->>'score')::numeric, COALESCE((item->>'estimated')::boolean, false)
+    FROM jsonb_array_elements(p_ban_sua->'cutoffs') items(item);
+  END IF;
 
-CREATE INDEX IF NOT EXISTS idx_programs_name_trgm
-  ON trovio.programs USING GIN (trovio.normalize_vi(name) gin_trgm_ops);
+  IF p_ban_sua ? 'altCutoffs' THEN
+    IF EXISTS (SELECT 1 FROM jsonb_array_elements(p_ban_sua->'altCutoffs') items(item) WHERE item->>'method' = 'thpt') THEN
+      RAISE EXCEPTION 'Điểm THPT phải nằm trong cutoffs';
+    END IF;
+    DELETE FROM trovio.diem_chuan WHERE ma_chuong_trinh = p_ma_chuong_trinh AND ma_phuong_thuc <> 'thpt';
+    INSERT INTO trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh)
+    SELECT p_ma_chuong_trinh, item->>'method', (item->>'year')::smallint, (item->>'score')::numeric, COALESCE((item->>'estimated')::boolean, false)
+    FROM jsonb_array_elements(p_ban_sua->'altCutoffs') items(item);
+  END IF;
 
-CREATE INDEX IF NOT EXISTS idx_expired_donations_txn_ref
-  ON trovio.expired_donations (vnp_txn_ref);
+  IF p_ban_sua ? 'verifiedFields' THEN
+    DELETE FROM trovio.xac_minh_truong_du_lieu WHERE ma_chuong_trinh = p_ma_chuong_trinh;
+    INSERT INTO trovio.xac_minh_truong_du_lieu (ma_chuong_trinh, truong_du_lieu, ngay_xac_minh)
+    SELECT p_ma_chuong_trinh, key, value::date FROM jsonb_each_text(p_ban_sua->'verifiedFields');
+  END IF;
+
+  IF NOT (p_ban_sua ? 'competition') AND (p_ban_sua ? 'cutoffs' OR p_ban_sua ? 'quota') THEN
+    UPDATE trovio.chuong_trinh_dao_tao SET muc_do_canh_tranh = CASE
+      WHEN (SELECT diem FROM trovio.diem_chuan WHERE ma_chuong_trinh = p_ma_chuong_trinh AND ma_phuong_thuc = 'thpt' AND NOT la_uoc_tinh ORDER BY nam DESC LIMIT 1) >= 25 THEN 'Cao'
+      WHEN (SELECT diem FROM trovio.diem_chuan WHERE ma_chuong_trinh = p_ma_chuong_trinh AND ma_phuong_thuc = 'thpt' AND NOT la_uoc_tinh ORDER BY nam DESC LIMIT 1) >= 20 THEN 'Trung bình'
+      WHEN chi_tieu > 0 AND chi_tieu <= 50 THEN 'Cao'
+      ELSE 'Thấp'
+    END
+    WHERE ma = p_ma_chuong_trinh;
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION trovio.luu_ban_sua_chuong_trinh(p_ma_chuong_trinh text, p_ban_sua jsonb)
+RETURNS void LANGUAGE plpgsql SET search_path TO 'trovio', 'public' AS $$
+DECLARE ban_goc JSONB;
+BEGIN
+  PERFORM 1 FROM trovio.chuong_trinh_dao_tao WHERE ma = p_ma_chuong_trinh FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Chương trình không tồn tại: %', p_ma_chuong_trinh; END IF;
+  IF p_ban_sua IS NULL THEN
+    SELECT du_lieu_goc INTO ban_goc FROM trovio.ban_goc_chuong_trinh WHERE ma_chuong_trinh = p_ma_chuong_trinh;
+    IF ban_goc IS NOT NULL THEN
+      PERFORM trovio.ap_dung_ban_sua_chuong_trinh(p_ma_chuong_trinh, ban_goc);
+      DELETE FROM trovio.ban_goc_chuong_trinh WHERE ma_chuong_trinh = p_ma_chuong_trinh;
+    END IF;
+  ELSE
+    INSERT INTO trovio.ban_goc_chuong_trinh (ma_chuong_trinh, du_lieu_goc)
+    VALUES (p_ma_chuong_trinh, trovio.chup_anh_chuong_trinh(p_ma_chuong_trinh))
+    ON CONFLICT DO NOTHING;
+    PERFORM trovio.ap_dung_ban_sua_chuong_trinh(p_ma_chuong_trinh, p_ban_sua);
+  END IF;
+END $$;
+
+-- ==========================================================================
+-- 7. CHÚ THÍCH TIẾNG VIỆT CHO TOÀN BỘ BẢNG (HIỂN THỊ TRONG PGADMIN / DBEAVER)
+-- ==========================================================================
+COMMENT ON TABLE trovio.khu_vuc IS 'Danh mục khu vực địa lý (Bắc, Trung, Nam).';
+COMMENT ON TABLE trovio.khu_vuc_uu_tien IS 'Danh mục khu vực ưu tiên tuyển sinh (KV1, KV2-NT, KV2, KV3).';
+COMMENT ON TABLE trovio.doi_tuong_uu_tien IS 'Danh mục nhóm đối tượng ưu tiên tuyển sinh (UT1, UT2, none).';
+COMMENT ON TABLE trovio.phuong_thuc_xet_tuyen IS 'Danh mục phương thức xét tuyển và hệ số thang điểm quy đổi.';
+COMMENT ON TABLE trovio.mon_hoc IS 'Danh mục môn học thi tốt nghiệp THPT & xét tuyển đại học.';
+COMMENT ON TABLE trovio.to_hop_mon IS 'Danh mục tổ hợp xét tuyển (A00, A01, D01, B00...).';
+COMMENT ON TABLE trovio.to_hop_mon_chi_tiet IS 'Chi tiết 3 môn học cấu thành từng tổ hợp xét tuyển.';
+COMMENT ON TABLE trovio.nhom_nganh IS 'Nhóm ngành đào tạo bậc đại học.';
+COMMENT ON TABLE trovio.truong_dai_hoc IS 'Danh mục trường đại học / học viện tại Việt Nam.';
+COMMENT ON TABLE trovio.co_so_dao_tao IS 'Danh sách cơ sở đào tạo / phân hiệu của từng trường đại học.';
+COMMENT ON TABLE trovio.nganh_dao_tao IS 'Danh mục ngành đào tạo đại học kèm mã ngành 7 chữ số Bộ GD&ĐT.';
+COMMENT ON TABLE trovio.chuong_trinh_dao_tao IS 'Chương trình đào tạo cụ thể của một ngành tại một trường đại học.';
+COMMENT ON TABLE trovio.diem_chuan IS 'Lịch sử điểm chuẩn theo chương trình × phương thức × năm.';
+COMMENT ON TABLE trovio.nguoi_dung IS 'Tài khoản người dùng và quản trị viên trên hệ thống Trovio.';
+COMMENT ON TABLE trovio.tai_lieu_ung_dung IS 'Kho tài liệu JSONB đồng bộ đa thiết bị (hồ sơ cá nhân, hỏi đáp, nhật ký, lịch sử chat...).';
+COMMENT ON TABLE trovio.ung_ho IS 'Giao dịch ủng hộ (donate) duy trì hệ thống Trovio.';
+COMMENT ON TABLE trovio.ung_ho_het_han IS 'Lưu trữ đơn ủng hộ quá hạn chờ xử lý khôi phục khi nhận chuyển khoản muộn.';
+COMMENT ON TABLE trovio.thong_tin_nghe_nghiep_nganh IS 'Thông tin kiến thức đào tạo, định hướng và vị trí việc làm cấp ngành.';
+COMMENT ON TABLE trovio.su_kien_phan_tich IS 'Phễu thống kê hành vi ẩn danh theo ngày.';
+COMMENT ON TABLE trovio.su_kien_su_dung IS 'Lượt xem, tìm kiếm và lưu quan tâm ẩn danh theo đối tượng.';
+
+
+-- ==========================================================================
+-- FILE 7: CHUẨN HÓA HOLLAND RIASEC 60 CÂU, NGHỀ NGHIỆP O*NET 31.0 & MAPPING NGÀNH
+-- Toàn bộ 923 nghề nghiệp O*NET 31.0 (Scale ID = OI) và tên tiếng Việt được lưu
+-- trực tiếp bằng SQL chuẩn trong PostgreSQL (không dùng file JSON ngoài).
+-- ==========================================================================
+
+CREATE SCHEMA IF NOT EXISTS trovio;
+
+-- 1. Dữ liệu nghề nghiệp chính thức O*NET Database (Scale ID = OI, thang 1..7)
+CREATE TABLE IF NOT EXISTS trovio.nghe_nghiep_onet (
+  ma_onet_soc           TEXT PRIMARY KEY CHECK (ma_onet_soc ~ '^[0-9]{2}-[0-9]{4}\.[0-9]{2}$'),
+  ten_tieng_anh         TEXT NOT NULL CHECK (btrim(ten_tieng_anh) <> ''),
+  ten_tieng_viet        TEXT,
+  mo_ta_tieng_anh       TEXT NOT NULL DEFAULT '',
+  mo_ta_tieng_viet      TEXT,
+  cong_viec_thuong_lam  TEXT[] NOT NULL DEFAULT '{}',
+  diem_r                NUMERIC(4, 2) NOT NULL CHECK (diem_r BETWEEN 1 AND 7),
+  diem_i                NUMERIC(4, 2) NOT NULL CHECK (diem_i BETWEEN 1 AND 7),
+  diem_a                NUMERIC(4, 2) NOT NULL CHECK (diem_a BETWEEN 1 AND 7),
+  diem_s                NUMERIC(4, 2) NOT NULL CHECK (diem_s BETWEEN 1 AND 7),
+  diem_e                NUMERIC(4, 2) NOT NULL CHECK (diem_e BETWEEN 1 AND 7),
+  diem_c                NUMERIC(4, 2) NOT NULL CHECK (diem_c BETWEEN 1 AND 7),
+  job_zone              SMALLINT CHECK (job_zone IS NULL OR job_zone BETWEEN 1 AND 5),
+  high_point_codes      TEXT[] NOT NULL DEFAULT '{}',
+  phien_ban_du_lieu     TEXT NOT NULL CHECK (btrim(phien_ban_du_lieu) <> ''),
+  ngay_cap_nhat_goc     TEXT,
+  ngay_cap_nhat         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE trovio.nghe_nghiep_onet
+  ADD COLUMN IF NOT EXISTS cong_viec_thuong_lam TEXT[] NOT NULL DEFAULT '{}';
+
+CREATE INDEX IF NOT EXISTS idx_nghe_nghiep_onet_job_zone
+  ON trovio.nghe_nghiep_onet (job_zone);
+
+CREATE INDEX IF NOT EXISTS idx_nghe_nghiep_onet_phien_ban
+  ON trovio.nghe_nghiep_onet (phien_ban_du_lieu);
+
+-- 2. Quan hệ nhiều-nhiều Ngành đào tạo Việt Nam <-> Nghề nghiệp O*NET-SOC
+CREATE TABLE IF NOT EXISTS trovio.lien_ket_nganh_nghe (
+  ma_nganh_id          TEXT NOT NULL REFERENCES trovio.nganh_dao_tao (ma) ON DELETE CASCADE,
+  ma_onet_soc          TEXT NOT NULL REFERENCES trovio.nghe_nghiep_onet (ma_onet_soc) ON DELETE CASCADE,
+  loai_lien_ket        TEXT NOT NULL CHECK (loai_lien_ket IN ('direct', 'extended')),
+  nguon_chung_minh     TEXT NOT NULL CHECK (btrim(nguon_chung_minh) <> ''),
+  ma_cip_tham_khao     TEXT[] NOT NULL DEFAULT '{}',
+  trang_thai_xac_minh  TEXT NOT NULL DEFAULT 'draft'
+    CHECK (trang_thai_xac_minh IN ('verified', 'draft', 'rejected')),
+  phien_ban_mapping    TEXT NOT NULL CHECK (btrim(phien_ban_mapping) <> ''),
+  ghi_chu              TEXT NOT NULL DEFAULT '',
+  ngay_cap_nhat        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (ma_nganh_id, ma_onet_soc)
+);
+
+CREATE INDEX IF NOT EXISTS idx_lien_ket_nganh_nghe_xac_minh
+  ON trovio.lien_ket_nganh_nghe (trang_thai_xac_minh, loai_lien_ket, ma_onet_soc);
+
+CREATE INDEX IF NOT EXISTS idx_lien_ket_nganh_nghe_nganh
+  ON trovio.lien_ket_nganh_nghe (ma_nganh_id)
+  WHERE trang_thai_xac_minh = 'verified';
+
+-- 3. Lịch sử kết quả trắc nghiệm Holland cá nhân
+CREATE TABLE IF NOT EXISTS trovio.ket_qua_trac_nghiem (
+  ma                       TEXT PRIMARY KEY,
+  ma_nguoi_dung            TEXT REFERENCES trovio.nguoi_dung (ma) ON DELETE CASCADE,
+  ma_chu_the               TEXT NOT NULL CHECK (btrim(ma_chu_the) <> ''),
+  diem_r                   SMALLINT CHECK (diem_r BETWEEN 0 AND 40),
+  diem_i                   SMALLINT CHECK (diem_i BETWEEN 0 AND 40),
+  diem_a                   SMALLINT CHECK (diem_a BETWEEN 0 AND 40),
+  diem_s                   SMALLINT CHECK (diem_s BETWEEN 0 AND 40),
+  diem_e                   SMALLINT CHECK (diem_e BETWEEN 0 AND 40),
+  diem_c                   SMALLINT CHECK (diem_c BETWEEN 0 AND 40),
+  diem_toi_da              SMALLINT NOT NULL DEFAULT 40 CHECK (diem_toi_da IN (20, 40, 50)),
+  so_cau_tra_loi           SMALLINT NOT NULL DEFAULT 60 CHECK (so_cau_tra_loi IN (30, 50, 60)),
+  trang_thai               TEXT NOT NULL CHECK (trang_thai IN ('VALID', 'INVALID_PROFILE', 'REVIEW_RECOMMENDED')),
+  ly_do_trang_thai         TEXT,
+  cau_tra_loi              JSONB,
+  phien_ban_cau_hoi        TEXT NOT NULL,
+  phien_ban_thuat_toan     TEXT NOT NULL,
+  phien_ban_du_lieu_onet   TEXT,
+  phien_ban_mapping        TEXT,
+  tom_tat_ket_qua          JSONB,
+  ngay_hoan_thanh          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ket_qua_trac_nghiem_nguoi_dung
+  ON trovio.ket_qua_trac_nghiem (ma_nguoi_dung, ngay_hoan_thanh DESC)
+  WHERE ma_nguoi_dung IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_ket_qua_trac_nghiem_chu_the
+  ON trovio.ket_qua_trac_nghiem (ma_chu_the, ngay_hoan_thanh DESC);
+
+COMMENT ON TABLE trovio.nghe_nghiep_onet IS
+  'Dữ liệu nghề nghiệp chính thức O*NET Database 31.0 (Scale ID = OI thang 1..7; Scale ID = IH lưu trong high_point_codes).';
+COMMENT ON TABLE trovio.lien_ket_nganh_nghe IS
+  'Quan hệ nhiều-nhiều giữa ngành đào tạo Việt Nam (trovio.nganh_dao_tao) và nghề O*NET-SOC.';
+COMMENT ON TABLE trovio.ket_qua_trac_nghiem IS
+  'Lịch sử kết quả trắc nghiệm cá nhân, bảo toàn từng lần hoàn thành.';
+
+
+
+-- ============================================================================
+-- CƠ SỞ DỮ LIỆU TRI THỨC CHATBOT CHUYÊN BIỆT TRIOVO (SCHEMA: trovio_chatbot)
+-- Thiết kế 100% tiếng Việt không dấu:
+--   1. trovio_chatbot.kho_tri_thuc        — Kho bách khoa tri thức trường, ngành, tổ hợp, quy chế, so sánh cặp ngành & lộ trình nghề nghiệp
+--   2. trovio_chatbot.tu_dien_thuc_the    — Từ điển nhận diện thực thể (mã trường, tên viết tắt, mã ngành 7 chữ số, từ đồng nghĩa)
+--   3. trovio_chatbot.quy_tac_chuyen_mon  — Bộ quy tắc chuyên môn & ranh giới định tuyến (Hệ thống vs AI ngoài)
+--   4. trovio_chatbot.bo_nho_dem_ai       — Bộ nhớ đệm câu trả lời tư vấn chuyên sâu đã qua kiểm định
+-- ============================================================================
+
+CREATE SCHEMA IF NOT EXISTS trovio_chatbot;
+
+CREATE TABLE IF NOT EXISTS trovio_chatbot.kho_tri_thuc (
+  ma               TEXT PRIMARY KEY,
+  danh_muc         TEXT NOT NULL CHECK (
+    danh_muc IN (
+      'school_profile',
+      'major_profile',
+      'major_comparison',
+      'admission_policy',
+      'exam_combo',
+      'group_overview',
+      'career_roadmap',
+      'study_skills',
+      'tuition_scholarship',
+      'riasec_guide'
+    )
+  ),
+  loai_thuc_the    TEXT CHECK (loai_thuc_the IN ('school', 'major', 'combo', 'group', 'policy')),
+  ma_thuc_the      TEXT,
+  tieu_de          TEXT NOT NULL,
+  mau_cau_hoi      TEXT[] NOT NULL DEFAULT '{}',
+  tu_khoa          TEXT[] NOT NULL DEFAULT '{}',
+  noi_dung_tra_loi TEXT NOT NULL,
+  du_lieu_cau_truc JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ten_nguon        TEXT,
+  duong_dan_nguon  TEXT,
+  do_uu_tien       SMALLINT NOT NULL DEFAULT 5,
+  kich_hoat        BOOLEAN NOT NULL DEFAULT TRUE,
+  luot_truy_cap    INTEGER NOT NULL DEFAULT 0,
+  ngay_cap_nhat    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_kho_tri_thuc_danh_muc
+  ON trovio_chatbot.kho_tri_thuc (danh_muc) WHERE kich_hoat = TRUE;
+
+CREATE INDEX IF NOT EXISTS idx_kho_tri_thuc_thuc_the
+  ON trovio_chatbot.kho_tri_thuc (loai_thuc_the, ma_thuc_the) WHERE kich_hoat = TRUE;
+
+CREATE INDEX IF NOT EXISTS idx_kho_tri_thuc_tu_khoa_gin
+  ON trovio_chatbot.kho_tri_thuc USING GIN (tu_khoa);
+
+CREATE INDEX IF NOT EXISTS idx_kho_tri_thuc_mau_cau_hoi_gin
+  ON trovio_chatbot.kho_tri_thuc USING GIN (mau_cau_hoi);
+
+CREATE TABLE IF NOT EXISTS trovio_chatbot.tu_dien_thuc_the (
+  ten_goi_chuan_hoa TEXT NOT NULL,
+  ten_goi_goc       TEXT NOT NULL,
+  loai_thuc_the     TEXT NOT NULL CHECK (loai_thuc_the IN ('school', 'major', 'combo', 'group')),
+  ma_thuc_the       TEXT NOT NULL,
+  trong_so          SMALLINT NOT NULL DEFAULT 5,
+  PRIMARY KEY (ten_goi_chuan_hoa, loai_thuc_the, ma_thuc_the)
+);
+
+CREATE INDEX IF NOT EXISTS idx_tu_dien_ten_goi
+  ON trovio_chatbot.tu_dien_thuc_the (ten_goi_chuan_hoa);
+
+CREATE TABLE IF NOT EXISTS trovio_chatbot.quy_tac_chuyen_mon (
+  ma_quy_tac        TEXT PRIMARY KEY,
+  cap_do            TEXT NOT NULL CHECK (
+    cap_do IN ('safety_refusal', 'system_strict', 'deep_domain_ai', 'scope_boundary')
+  ),
+  tieu_de           TEXT NOT NULL,
+  tu_khoa_kich_hoat TEXT[] NOT NULL DEFAULT '{}',
+  chi_dan_he_thong  TEXT NOT NULL,
+  do_uu_tien        SMALLINT NOT NULL DEFAULT 5,
+  kich_hoat         BOOLEAN NOT NULL DEFAULT TRUE,
+  ngay_cap_nhat     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS trovio_chatbot.bo_nho_dem_ai (
+  khoa_dem          TEXT PRIMARY KEY,
+  cau_hoi_chuan_hoa TEXT NOT NULL,
+  ma_nganh_id       TEXT,
+  ma_truong_id      TEXT,
+  noi_dung_tra_loi  TEXT NOT NULL,
+  nguon_tham_khao   JSONB NOT NULL DEFAULT '[]'::jsonb,
+  luot_truy_cap     INTEGER NOT NULL DEFAULT 1,
+  ngay_tao          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ngay_het_han      TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_bo_nho_dem_ai_het_han
+  ON trovio_chatbot.bo_nho_dem_ai (ngay_het_han);
+
+COMMENT ON TABLE trovio_chatbot.kho_tri_thuc IS 'Kho bách khoa tri thức tuyển sinh & hướng nghiệp của trợ lý Trovio.';
+COMMENT ON TABLE trovio_chatbot.tu_dien_thuc_the IS 'Từ điển nhận diện mã trường, tên viết tắt, mã ngành 7 chữ số và tổ hợp môn.';
+COMMENT ON TABLE trovio_chatbot.quy_tac_chuyen_mon IS 'Bộ 20 quy tắc chuyên môn và phân tầng định tuyến trả lời Chatbot.';
+COMMENT ON TABLE trovio_chatbot.bo_nho_dem_ai IS 'Bộ nhớ đệm câu trả lời AI tư vấn chuyên sâu có thời hạn.';
+
+-- ==========================================================================
+-- FILE 5: HỒ SƠ SO SÁNH CẤP TRƯỜNG ĐẠI HỌC (100% TIẾNG VIỆT KHÔNG DẤU)
+-- Lưu trữ các tiêu chí định lượng & định tính ở CẤP TRƯỜNG theo từng năm
+-- (kiểm định, chính sách học phí, cơ sở vật chất, ký túc xá, việc làm, hoạt động SV)
+-- kèm nguồn tham chiếu và trạng thái xác minh minh bạch.
+-- ==========================================================================
+
+CREATE SCHEMA IF NOT EXISTS trovio;
+
+CREATE TABLE IF NOT EXISTS trovio.ho_so_so_sanh_truong (
+  ma_truong_id                  TEXT PRIMARY KEY REFERENCES trovio.truong_dai_hoc (ma) ON DELETE CASCADE,
+  nam_du_lieu                   SMALLINT CHECK (nam_du_lieu IS NULL OR nam_du_lieu BETWEEN 2015 AND 2100),
+  dia_chi_tru_so                TEXT,
+  chinh_sach_tang_hoc_phi       TEXT,
+  cac_khoan_phi_khac            TEXT,
+  trang_thai_kiem_dinh          TEXT,
+  hieu_luc_kiem_dinh            TEXT,
+  tom_tat_xep_hang              TEXT,
+  he_thong_xep_hang             TEXT,
+  nam_xep_hang                  SMALLINT CHECK (nam_xep_hang IS NULL OR nam_xep_hang BETWEEN 2015 AND 2100),
+  so_luong_giang_vien           INTEGER CHECK (so_luong_giang_vien IS NULL OR so_luong_giang_vien > 0),
+  ty_le_tien_si_phan_tram       NUMERIC(5, 2) CHECK (ty_le_tien_si_phan_tram IS NULL OR ty_le_tien_si_phan_tram BETWEEN 0 AND 100),
+  nam_bao_cao_giang_vien        SMALLINT CHECK (nam_bao_cao_giang_vien IS NULL OR nam_bao_cao_giang_vien BETWEEN 2015 AND 2100),
+  diem_noi_bat_nghien_cuu       TEXT,
+  hop_tac_quoc_te               TEXT,
+  ty_le_co_viec_lam_phan_tram   NUMERIC(5, 2) CHECK (ty_le_co_viec_lam_phan_tram IS NULL OR ty_le_co_viec_lam_phan_tram BETWEEN 0 AND 100),
+  nam_khao_sat_viec_lam         SMALLINT CHECK (nam_khao_sat_viec_lam IS NULL OR nam_khao_sat_viec_lam BETWEEN 2015 AND 2100),
+  pham_vi_khao_sat_viec_lam     TEXT,
+  doi_tac_doanh_nghiep          TEXT,
+  ho_tro_thuc_tap               TEXT,
+  dien_tich_khuon_vien          TEXT,
+  co_so_vat_chat                TEXT,
+  the_thao_va_lms               TEXT,
+  chi_tiet_hoc_bong             TEXT,
+  ho_tro_tai_chinh              TEXT,
+  co_ky_tuc_xa                  BOOLEAN,
+  chi_phi_ktx_toi_thieu_vnd     INTEGER CHECK (chi_phi_ktx_toi_thieu_vnd IS NULL OR chi_phi_ktx_toi_thieu_vnd >= 0),
+  chi_phi_ktx_toi_da_vnd        INTEGER CHECK (chi_phi_ktx_toi_da_vnd IS NULL OR chi_phi_ktx_toi_da_vnd >= 0),
+  suc_chua_ktx                  INTEGER CHECK (suc_chua_ktx IS NULL OR suc_chua_ktx > 0),
+  chi_tiet_ktx                  TEXT,
+  tien_ich_khuon_vien           TEXT,
+  cau_lac_bo_sinh_vien          TEXT,
+  khoi_nghiep_va_trao_doi       TEXT,
+  muc_do_hai_long_sinh_vien     TEXT,
+  giao_thong_cong_cong          TEXT,
+  cong_tuyen_sinh_url           TEXT CHECK (cong_tuyen_sinh_url IS NULL OR cong_tuyen_sinh_url ~ '^https?://'),
+  ten_nguon                     TEXT,
+  duong_dan_nguon               TEXT CHECK (duong_dan_nguon IS NULL OR duong_dan_nguon ~ '^https?://'),
+  trang_thai_xac_minh           TEXT NOT NULL DEFAULT 'unverified'
+    CHECK (trang_thai_xac_minh IN ('verified','unverified','estimated','projected','needs_update','unpublished','no_data','not_applicable')),
+  ngay_cap_nhat                 TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ho_so_so_sanh_truong_nam
+  ON trovio.ho_so_so_sanh_truong (nam_du_lieu);
+
+CREATE INDEX IF NOT EXISTS idx_ho_so_so_sanh_truong_xac_minh
+  ON trovio.ho_so_so_sanh_truong (trang_thai_xac_minh);
+
+COMMENT ON TABLE trovio.ho_so_so_sanh_truong IS 'Hồ sơ dữ liệu mở rộng phục vụ so sánh cấp trường đại học trên 10 nhóm tiêu chí chuẩn.';
+
+-- ==========================================================================
+-- FILE 6: HỒ SƠ SO SÁNH CẤP NGÀNH HỌC (100% TIẾNG VIỆT KHÔNG DẤU)
+-- Lưu trữ thông tin chuyên sâu có kiểm chứng ở CẤP NGÀNH (tên tiếng Anh,
+-- mục tiêu đào tạo, môn học tiêu biểu, kỹ năng, tố chất, khó khăn khi học,
+-- mức lương khảo sát kèm năm/khu vực, nhu cầu thị trường, ưu điểm & hạn chế).
+-- Không tự bịa số liệu: trường chưa có khảo sát giữ NULL và hiển thị "Chưa có dữ liệu".
+-- ==========================================================================
+
+CREATE SCHEMA IF NOT EXISTS trovio;
+
+CREATE TABLE IF NOT EXISTS trovio.ho_so_so_sanh_nganh (
+  ma_nganh_id                      TEXT PRIMARY KEY REFERENCES trovio.nganh_dao_tao (ma) ON DELETE CASCADE,
+  ten_tieng_anh                    TEXT,
+  muc_tieu_dao_tao                 TEXT,
+  mon_hoc_tieu_bieu                TEXT[] NOT NULL DEFAULT '{}',
+  ky_nang_dao_tao                  TEXT[] NOT NULL DEFAULT '{}',
+  ty_trong_ly_thuyet_thuc_hanh     TEXT,
+  to_chat_phu_hop                  TEXT[] NOT NULL DEFAULT '{}',
+  kien_thuc_nen_can_thiet          TEXT,
+  mon_hoc_thu_thach                TEXT,
+  yeu_cau_tu_hoc_thuc_hanh         TEXT,
+  yeu_to_anh_huong_hoc_phi         TEXT,
+  luu_y_xet_tuyen_dac_thu          TEXT,
+  linh_vuc_lam_viec                TEXT,
+  moi_truong_lam_viec              TEXT,
+  loai_hinh_nha_tuyen_dung         TEXT,
+  luong_khoi_diem_toi_thieu_vnd    INTEGER CHECK (luong_khoi_diem_toi_thieu_vnd IS NULL OR luong_khoi_diem_toi_thieu_vnd > 0),
+  luong_khoi_diem_toi_da_vnd       INTEGER CHECK (luong_khoi_diem_toi_da_vnd IS NULL OR luong_khoi_diem_toi_da_vnd >= COALESCE(luong_khoi_diem_toi_thieu_vnd, 0)),
+  luong_kinh_nghiem_toi_thieu_vnd  INTEGER CHECK (luong_kinh_nghiem_toi_thieu_vnd IS NULL OR luong_kinh_nghiem_toi_thieu_vnd > 0),
+  luong_kinh_nghiem_toi_da_vnd     INTEGER CHECK (luong_kinh_nghiem_toi_da_vnd IS NULL OR luong_kinh_nghiem_toi_da_vnd >= COALESCE(luong_kinh_nghiem_toi_thieu_vnd, 0)),
+  yeu_to_anh_huong_luong           TEXT,
+  khu_vuc_khao_sat_luong           TEXT,
+  nam_khao_sat_luong               SMALLINT CHECK (nam_khao_sat_luong IS NULL OR nam_khao_sat_luong BETWEEN 2018 AND 2100),
+  tom_tat_nhu_cau_nhan_luc         TEXT,
+  xu_huong_nghe_nghiep             TEXT,
+  uu_diem                          TEXT[] NOT NULL DEFAULT '{}',
+  han_che                          TEXT[] NOT NULL DEFAULT '{}',
+  ten_nguon                        TEXT,
+  duong_dan_nguon                  TEXT CHECK (duong_dan_nguon IS NULL OR duong_dan_nguon ~ '^https?://'),
+  trang_thai_xac_minh              TEXT NOT NULL DEFAULT 'unverified'
+    CHECK (trang_thai_xac_minh IN ('verified','unverified','estimated','projected','needs_update','unpublished','no_data','not_applicable')),
+  ngay_cap_nhat                    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ho_so_so_sanh_nganh_xac_minh
+  ON trovio.ho_so_so_sanh_nganh (trang_thai_xac_minh);
+
+COMMENT ON TABLE trovio.ho_so_so_sanh_nganh IS 'Hồ sơ dữ liệu mở rộng phục vụ so sánh cấp ngành học trên 11 nhóm tiêu chí chuẩn.';
+
+-- ==========================================================================
+-- FILE 8: MỞ RỘNG BẢNG `trovio.ket_qua_trac_nghiem` CHO BIG FIVE OCEAN (IPIP-BFM-50)
+-- Tái sử dụng chung bảng `trovio.ket_qua_trac_nghiem` với Holland (không tạo bảng dư thừa,
+-- không tạo bảng tính cách ngành học giả lập, không phá hủy lịch sử kết quả cũ).
+--
+-- Lưu trữ tối giản cho Big Five:
+--   - `loai_trac_nghiem = 'bigfive'`
+--   - `diem_goc_json`: chỉ lưu 5 điểm gốc IPIP (E, A, C, ES, O = Intellect/Imagination, thang 10..50).
+--   - KHÔNG lưu thừa điểm N (tính lại bằng N = 60 - ES) và KHÔNG lưu thừa điểm chuẩn hóa 0-100.
+-- ==========================================================================
+
+CREATE SCHEMA IF NOT EXISTS trovio;
+
+-- 1. Thêm cột phân loại bài trắc nghiệm và cột JSON lưu 5 điểm gốc IPIP (không ảnh hưởng bản ghi Holland cũ)
+ALTER TABLE trovio.ket_qua_trac_nghiem
+  ADD COLUMN IF NOT EXISTS loai_trac_nghiem TEXT NOT NULL DEFAULT 'riasec';
+
+ALTER TABLE trovio.ket_qua_trac_nghiem
+  ADD COLUMN IF NOT EXISTS diem_goc_json JSONB;
+
+-- 2. Cho phép các cột riêng của Holland nhận NULL đối với bản ghi Big Five
+ALTER TABLE trovio.ket_qua_trac_nghiem
+  ALTER COLUMN diem_r DROP NOT NULL,
+  ALTER COLUMN diem_i DROP NOT NULL,
+  ALTER COLUMN diem_a DROP NOT NULL,
+  ALTER COLUMN diem_s DROP NOT NULL,
+  ALTER COLUMN diem_e DROP NOT NULL,
+  ALTER COLUMN diem_c DROP NOT NULL,
+  ALTER COLUMN phien_ban_du_lieu_onet DROP NOT NULL,
+  ALTER COLUMN phien_ban_mapping DROP NOT NULL;
+
+-- 3. Cập nhật ràng buộc CHECK an toàn cho cả hai loại bài trắc nghiệm (idempotent)
+ALTER TABLE trovio.ket_qua_trac_nghiem
+  DROP CONSTRAINT IF EXISTS ket_qua_trac_nghiem_diem_toi_da_check,
+  DROP CONSTRAINT IF EXISTS ket_qua_trac_nghiem_so_cau_tra_loi_check,
+  DROP CONSTRAINT IF EXISTS ket_qua_trac_nghiem_trang_thai_check,
+  DROP CONSTRAINT IF EXISTS chk_ket_qua_loai_trac_nghiem,
+  DROP CONSTRAINT IF EXISTS chk_ket_qua_cau_truc_theo_loai;
+
+ALTER TABLE trovio.ket_qua_trac_nghiem
+  ADD CONSTRAINT chk_ket_qua_loai_trac_nghiem
+    CHECK (loai_trac_nghiem IN ('riasec', 'bigfive')),
+  ADD CONSTRAINT ket_qua_trac_nghiem_diem_toi_da_check
+    CHECK (diem_toi_da IN (20, 40, 50)),
+  ADD CONSTRAINT ket_qua_trac_nghiem_so_cau_tra_loi_check
+    CHECK (so_cau_tra_loi IN (30, 50, 60)),
+  ADD CONSTRAINT ket_qua_trac_nghiem_trang_thai_check
+    CHECK (trang_thai IN ('VALID', 'INVALID_PROFILE', 'REVIEW_RECOMMENDED')),
+  ADD CONSTRAINT chk_ket_qua_cau_truc_theo_loai
+    CHECK (
+      (
+        loai_trac_nghiem = 'riasec'
+        AND diem_r IS NOT NULL AND diem_i IS NOT NULL AND diem_a IS NOT NULL
+        AND diem_s IS NOT NULL AND diem_e IS NOT NULL AND diem_c IS NOT NULL
+        AND diem_toi_da IN (20, 40)
+        AND so_cau_tra_loi IN (30, 60)
+      )
+      OR (
+        loai_trac_nghiem = 'bigfive'
+        AND diem_goc_json IS NOT NULL
+        AND diem_toi_da = 50
+        AND so_cau_tra_loi = 50
+      )
+    );
+
+-- 4. Chỉ mục tối ưu truy vấn lịch sử theo loại bài trắc nghiệm
+CREATE INDEX IF NOT EXISTS idx_ket_qua_trac_nghiem_user_kind
+  ON trovio.ket_qua_trac_nghiem (ma_nguoi_dung, loai_trac_nghiem, ngay_hoan_thanh DESC)
+  WHERE ma_nguoi_dung IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_ket_qua_trac_nghiem_subject_kind
+  ON trovio.ket_qua_trac_nghiem (ma_chu_the, loai_trac_nghiem, ngay_hoan_thanh DESC);
+
+COMMENT ON COLUMN trovio.ket_qua_trac_nghiem.loai_trac_nghiem IS
+  'Phân loại bài trắc nghiệm dùng chung bảng: riasec (O*NET Mini-IP 30 câu) hoặc bigfive (IPIP-BFM-50 50 câu).';
+COMMENT ON COLUMN trovio.ket_qua_trac_nghiem.diem_goc_json IS
+  'Điểm gốc 5 chiều IPIP-BFM-50 (E, A, C, ES, O — thang 10..50). Không lưu thừa N hay điểm chuẩn hóa 0-100.';
+
+
+
+-- ==========================================================================
+-- PHẦN BỔ SUNG: THUẬT TOÁN SQL & HIGH-SPEED COVERING / GIN TRIGRAM INDEXES
+-- ==========================================================================
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE INDEX IF NOT EXISTS idx_ctdt_cong_khai_cover
+  ON trovio.chuong_trinh_dao_tao (ma_truong_id, ma_nganh_id, ma)
+  INCLUDE (duong_dan_tinh, ten, ma_xet_tuyen, he_dao_tao, hoc_phi_toi_thieu, hoc_phi_toi_da)
+  WHERE NOT da_an;
+
+CREATE INDEX IF NOT EXISTS idx_ct_to_hop_cover
+  ON trovio.chuong_trinh_to_hop (ma_chuong_trinh)
+  INCLUDE (ma_to_hop);
+
+CREATE INDEX IF NOT EXISTS idx_diem_chuan_cover
+  ON trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam DESC)
+  INCLUDE (diem, la_uoc_tinh);
+
+CREATE INDEX IF NOT EXISTS idx_ct_phuong_thuc_cover
+  ON trovio.chuong_trinh_phuong_thuc (ma_chuong_trinh, vi_tri)
+  INCLUDE (ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan);
+
+CREATE INDEX IF NOT EXISTS idx_truong_cong_khai_khu_vuc_loai
+  ON trovio.truong_dai_hoc (ma_khu_vuc, loai_hinh, ten)
+  WHERE NOT da_an;
+
+CREATE INDEX IF NOT EXISTS idx_nganh_cong_khai_nhom_ten
+  ON trovio.nganh_dao_tao (ma_nhom_nganh, ten)
+  WHERE NOT da_an;
+
+CREATE INDEX IF NOT EXISTS idx_truong_ten_trgm
+  ON trovio.truong_dai_hoc USING GIN (trovio.chuan_hoa_tieng_viet(ten) gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS idx_nganh_ten_trgm
+  ON trovio.nganh_dao_tao USING GIN (trovio.chuan_hoa_tieng_viet(ten) gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS idx_ctdt_ten_trgm
+  ON trovio.chuong_trinh_dao_tao USING GIN (trovio.chuan_hoa_tieng_viet(ten) gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS idx_ung_ho_het_han_tham_chieu
+  ON trovio.ung_ho_het_han (ma_giao_dich_tham_chieu);
 
