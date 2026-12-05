@@ -6,9 +6,10 @@
  */
 import { inflateRawSync } from "node:zlib";
 import ExcelJS from "exceljs";
+import { MAX_SHEET_ROWS } from "@/domain/import-columns";
 
-export const MAX_SHEET_ROWS = 20000;
-const MAX_UNZIPPED = 8 * 1024 * 1024;
+export { MAX_SHEET_ROWS };
+const MAX_UNZIPPED = 64 * 1024 * 1024;
 
 export function parseCsv(text: string): string[][] {
   const src = text.replace(/^[\uFEFF\uFFFE]/, "").replace(/\0/g, "");

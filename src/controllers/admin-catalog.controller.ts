@@ -29,7 +29,7 @@ export class AdminCatalogController {
       scope?: unknown;
       confirm?: unknown;
       data?: Record<string, unknown>;
-    }>(req, 128 * 1024);
+    }>(req, 4 * 1024 * 1024);
     if (parsed.error) return parsed.error;
 
     const { entity, action, id, ids, scope, data } = parsed.body ?? {};
@@ -117,7 +117,7 @@ export class AdminCatalogController {
     try {
       const { user, error } = await requireAdmin();
       if (error) return error;
-      const wait = await rateLimit(`import:${user.id}`, 40, 600);
+      const wait = await rateLimit(`import:${user.id}`, 600, 600);
       if (wait) return tooMany(wait);
       const parsed = await jsonBody<Record<string, unknown>>(req, 10 * 1024 * 1024);
       if (parsed.error) return parsed.error;
@@ -126,10 +126,17 @@ export class AdminCatalogController {
         b.step === "preview"
           ? await importService.previewFile(b.fileName, b.content)
           : b.step === "revalidate"
-            ? await importService.revalidate(b.fileName, b.rows)
+            ? await importService.revalidate(b.fileName, b.rows, b.lineOffset)
             : b.step === "publish"
               ? await importService.publish(user, b.fileName, b.rows)
               : ({ ok: false, status: 400, message: "Thao tác không hợp lệ." } as const);
+      if (res.ok && b.step === "publish") {
+        try {
+          revalidatePath("/", "layout");
+        } catch {
+          // Bỏ qua trong môi trường unit test
+        }
+      }
       return NextResponse.json(res, { status: res.ok ? 200 : res.status });
     } catch (err: unknown) {
       console.error("[api/admin/import] Error:", err);
@@ -210,7 +217,7 @@ export class AdminCatalogController {
   static async manageScores(req: Request): Promise<Response> {
     const { user, error } = await requireAdmin();
     if (error) return error;
-    const parsed = await jsonBody<Record<string, unknown>>(req, 32 * 1024);
+    const parsed = await jsonBody<Record<string, unknown>>(req, 2 * 1024 * 1024);
     if (parsed.error) return parsed.error;
     const b = parsed.body ?? {};
     const id = typeof b.id === "string" ? b.id : "";
@@ -229,7 +236,7 @@ export class AdminCatalogController {
   static async manageSuggestions(req: Request): Promise<Response> {
     const { user, error } = await requireAdmin();
     if (error) return error;
-    const parsed = await jsonBody<Record<string, unknown>>(req, 32 * 1024);
+    const parsed = await jsonBody<Record<string, unknown>>(req, 2 * 1024 * 1024);
     if (parsed.error) return parsed.error;
     const body = parsed.body ?? {};
 

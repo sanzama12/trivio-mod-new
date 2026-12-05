@@ -34,7 +34,8 @@ import { Dialog, Drawer, Pager, paginate } from "./overlay";
 import { useAdminPost } from "./use-admin-post";
 import { inputCls, Panel, selectCls, td, th } from "./ui";
 import type { UnifiedRowItem } from "@/services/unified-entry.service";
-import type { ImportPreview, ImportRowData } from "@/services/import.service";
+import type { ImportPreview, ImportRow, ImportRowData } from "@/services/import.service";
+import { parseSpreadsheetFileInBrowser } from "@/lib/client-sheet";
 
 interface Props {
   userName: string;
@@ -43,14 +44,16 @@ interface Props {
   initialRows: UnifiedRowItem[];
 }
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 50 * 1024 * 1024;
+const PREVIEW_CHUNK_SIZE = 800;
+const PUBLISH_CHUNK_SIZE = 350;
 const fileSize = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 type ImportPhase = "reading" | "checking" | "publishing";
 
 const IMPORT_PHASE_LABEL: Record<ImportPhase, string> = {
-  reading: "Đang đọc tệp dữ liệu…",
+  reading: "Đang giải mã bảng tính trên trình duyệt…",
   checking: "Đang kiểm tra trường, ngành và phương thức…",
-  publishing: "Đang nạp dữ liệu vào hệ thống…",
+  publishing: "Đang nạp dữ liệu vào PostgreSQL…",
 };
 
 const IMPORT_PHASES: ImportPhase[] = ["reading", "checking", "publishing"];
@@ -60,7 +63,7 @@ const IMPORT_PHASE_SHORT: Record<ImportPhase, string> = {
   publishing: "Lưu dữ liệu",
 };
 
-function ImportProgress({ phase }: { phase: ImportPhase }) {
+function ImportProgress({ phase, detail }: { phase: ImportPhase; detail?: string | null }) {
   const activeIndex = IMPORT_PHASES.indexOf(phase);
 
   return (
@@ -68,7 +71,7 @@ function ImportProgress({ phase }: { phase: ImportPhase }) {
       className="mx-auto flex w-full max-w-xl flex-col items-center py-1"
       role="status"
       aria-live="polite"
-      aria-label={IMPORT_PHASE_LABEL[phase]}
+      aria-label={detail || IMPORT_PHASE_LABEL[phase]}
     >
       <div className="import-loader-scene" aria-hidden>
         <span className="import-loader-glow" />
@@ -86,7 +89,11 @@ function ImportProgress({ phase }: { phase: ImportPhase }) {
         <LuSparkles className="size-4 animate-pulse text-primary-600" aria-hidden />
         {IMPORT_PHASE_LABEL[phase]}
       </div>
-      <p className="mt-1 text-xs text-slate-500">Vui lòng giữ trang này mở, hệ thống đang xử lý tự động.</p>
+      {detail ? (
+        <p className="mt-1 text-xs font-semibold text-primary-700">{detail}</p>
+      ) : (
+        <p className="mt-1 text-xs text-slate-500">Vui lòng giữ trang này mở, hệ thống đang xử lý tự động theo từng lô an toàn.</p>
+      )}
 
       <div className="import-progress-track mt-5 h-2 w-full overflow-hidden rounded-full bg-primary-100 shadow-inner" aria-hidden />
       <div className="mt-3 grid w-full grid-cols-3 gap-2" aria-hidden>
@@ -180,37 +187,86 @@ const BULK_IMPORT_EXAMPLES: ImportRowData[] = [
   },
 ];
 
-function readFile(f: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onerror = () => reject(new Error("read"));
-    if (/\.xlsx$/i.test(f.name)) {
-      r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
-      r.readAsDataURL(f);
-    } else {
-      // Tự động phát hiện bảng mã UTF-16 LE/BE khi xuất file từ Excel trên Windows
-      const sliceReader = new FileReader();
-      sliceReader.onload = () => {
-        const arr = new Uint8Array(sliceReader.result as ArrayBuffer);
-        let encoding = "utf-8";
-        if (arr.length >= 2) {
-          if (arr[0] === 0xff && arr[1] === 0xfe) encoding = "utf-16le";
-          else if (arr[0] === 0xfe && arr[1] === 0xff) encoding = "utf-16be";
-        }
-        r.onload = () => resolve(String(r.result));
-        r.readAsText(f, encoding);
-      };
-      sliceReader.onerror = () => {
-        r.onload = () => resolve(String(r.result));
-        r.readAsText(f, "utf-8");
-      };
-      sliceReader.readAsArrayBuffer(f.slice(0, 4));
+function computeClientPreviewSummary(fileName: string, rows: ImportRow[]): ImportPreview {
+  const seenTriplet = new Map<string, number>();
+  const dedupedRows: ImportRow[] = rows.map((row) => {
+    const code = row.data.ma_xet_tuyen.trim().toUpperCase();
+    const schoolKey = row.data.ma_truong.trim().toUpperCase();
+    const methodKey = normalizeVi(row.data.phuong_thuc || "Điểm thi THPT")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    const triplet = `${schoolKey}::${code}::${methodKey}`;
+    if (code && !row.errors.length && row.action !== null) {
+      const prevLine = seenTriplet.get(triplet);
+      if (prevLine !== undefined) {
+        return {
+          ...row,
+          action: null,
+          warnings: [
+            ...row.warnings,
+            {
+              field: "row",
+              message: `Bỏ qua: trường "${schoolKey}", ID ngành "${code}" và phương thức "${row.data.phuong_thuc || "Điểm thi THPT"}" đã có ở dòng ${prevLine}`,
+            },
+          ],
+        };
+      }
+      seenTriplet.set(triplet, row.line);
     }
+    return row;
   });
+
+  const identityOf = (row: ImportRow) =>
+    row.programId ?? `${row.data.ma_truong.trim().toUpperCase()}::${row.data.ma_xet_tuyen.trim().toUpperCase()}`;
+
+  const uniqueActionCount = (action: ImportRow["action"], warningsOnly = false) =>
+    new Set(
+      dedupedRows
+        .filter((row) => row.action === action && (!warningsOnly || row.warnings.length > 0))
+        .map(identityOf),
+    ).size;
+
+  return {
+    fileName,
+    rows: dedupedRows,
+    summary: {
+      total: dedupedRows.length,
+      valid: dedupedRows.filter((r) => !r.errors.length && r.action !== null).length,
+      errors: dedupedRows.filter((r) => r.errors.length > 0).length,
+      warnings: uniqueActionCount("create", true) + uniqueActionCount("update", true),
+      create: uniqueActionCount("create"),
+      update: uniqueActionCount("update"),
+      skipped: dedupedRows.filter((r) => !r.errors.length && r.action === null).length,
+    },
+  };
+}
+
+function buildPublishChunks(rows: ImportRow[], maxRowsPerChunk: number): ImportRowData[][] {
+  const byProgram = new Map<string, ImportRowData[]>();
+  for (const r of rows) {
+    if (r.errors.length > 0 || r.action === null) continue;
+    const key = r.programId ?? `${r.data.ma_truong.trim().toUpperCase()}::${r.data.ma_xet_tuyen.trim().toUpperCase()}`;
+    const group = byProgram.get(key);
+    if (group) group.push(r.data);
+    else byProgram.set(key, [r.data]);
+  }
+
+  const chunks: ImportRowData[][] = [];
+  let current: ImportRowData[] = [];
+  for (const group of byProgram.values()) {
+    if (current.length > 0 && current.length + group.length > maxRowsPerChunk) {
+      chunks.push(current);
+      current = [];
+    }
+    current.push(...group);
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks;
 }
 
 export function UnifiedEntryHub({ userName, schools: initialSchools, majors: initialMajors, initialRows }: Props) {
-  const { post, busy, toast } = useAdminPost();
+  const { post, busy, refresh, toast } = useAdminPost();
 
   // Tab chính
   const [activeTab, setActiveTab] = useState<"quick" | "import" | "list">("quick");
@@ -251,6 +307,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [importPhase, setImportPhase] = useState<ImportPhase | null>(null);
+  const [importDetail, setImportDetail] = useState<string | null>(null);
 
   // Thông báo cập nhật bản ghi trùng hoặc thêm mới
   const [updateNotice, setUpdateNotice] = useState<{
@@ -490,7 +547,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
     setDrawerOpen(true);
   };
 
-  // Chọn file Excel / CSV
+  // Chọn file Excel / CSV (đọc ngay trên trình duyệt & kiểm tra theo từng lô 800 dòng — không bao giờ bị lỗi HTTP 413)
   const pickFile = async (f: File | undefined) => {
     if (!f) return;
     setFileErr(null);
@@ -499,64 +556,142 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       return setFileErr("Tệp .xls (Excel 97-2003 cũ) không được hỗ trợ trực tiếp. Vui lòng mở tệp trong Excel và chọn 'Save As' dạng .xlsx hoặc .csv rồi tải lại.");
     }
     if (!/\.(csv|xlsx|tsv|txt)$/i.test(f.name)) return setFileErr("Chỉ hỗ trợ tệp Excel (.xlsx) hoặc CSV (.csv / .tsv / .txt).");
-    if (f.size > MAX_BYTES) return setFileErr("Tệp lớn hơn 10 MB.");
+    if (f.size > MAX_BYTES) return setFileErr("Tệp lớn hơn 50 MB.");
 
     setFile({ name: f.name, size: f.size });
     setImportPhase("reading");
+    setImportDetail(`Đang đọc tệp ${f.name} (${fileSize(f.size)})…`);
     try {
-      const content = await readFile(f);
-      setImportPhase("checking");
-      const res = await post("/api/admin/import", { step: "preview", fileName: f.name, content }, { refresh: false });
-      if (!res.ok) {
+      const parsed = await parseSpreadsheetFileInBrowser(f);
+      if (!parsed.ok) {
         setFile(null);
-        return setFileErr(res.message ?? "Tệp không hợp lệ.");
+        return setFileErr(parsed.message);
       }
-      setPreview(res.preview as ImportPreview);
+
+      const totalRows = parsed.rows.length;
+      setImportPhase("checking");
+      const validatedRows: ImportRow[] = [];
+
+      for (let offset = 0; offset < totalRows; offset += PREVIEW_CHUNK_SIZE) {
+        const chunk = parsed.rows.slice(offset, offset + PREVIEW_CHUNK_SIZE);
+        const doneSoFar = Math.min(totalRows, offset + chunk.length);
+        const pct = Math.round((doneSoFar / totalRows) * 100);
+        setImportDetail(
+          totalRows > PREVIEW_CHUNK_SIZE
+            ? `Đang kiểm tra ${doneSoFar.toLocaleString("vi-VN")} / ${totalRows.toLocaleString("vi-VN")} dòng (${pct}%)…`
+            : `Đang kiểm tra ${totalRows.toLocaleString("vi-VN")} dòng dữ liệu…`,
+        );
+
+        const res = await post(
+          "/api/admin/import",
+          {
+            step: "revalidate",
+            fileName: f.name,
+            rows: chunk,
+            lineOffset: parsed.headerLineOffset + offset,
+          },
+          { refresh: false },
+        );
+
+        if (!res.ok || !res.preview) {
+          setFile(null);
+          return setFileErr(res.message ?? "Không thể kiểm tra tệp dữ liệu.");
+        }
+        validatedRows.push(...(res.preview as ImportPreview).rows);
+      }
+
+      setPreview(computeClientPreviewSummary(f.name, validatedRows));
     } catch {
       setFile(null);
-      setFileErr("Không đọc được tệp.");
+      setFileErr("Không đọc được tệp. Vui lòng kiểm tra lại định dạng .xlsx hoặc .csv.");
     } finally {
       setImportPhase(null);
+      setImportDetail(null);
     }
   };
 
-  // Công bố file
+  // Công bố file theo từng lô an toàn (~350 dòng/lô < 100 KB) lên PostgreSQL
   const handlePublishFile = async () => {
     if (!preview) return;
-    setImportPhase("publishing");
-    const res = await post(
-      "/api/admin/import",
-      { step: "publish", fileName: preview.fileName, rows: preview.rows.map((r) => r.data) },
-      { refresh: true },
-    );
-    setImportPhase(null);
-    setConfirmPublish(false);
-    if (res.ok) {
-      const updatedCount = Number(res.updated) || 0;
-      const createdCount = Number(res.created) || 0;
-      const updatedPrograms = (res.updatedPrograms as string[]) || [];
+    const chunks = buildPublishChunks(preview.rows, PUBLISH_CHUNK_SIZE);
+    if (chunks.length === 0) return;
 
-      if (updatedCount > 0) {
-        toast(`🔔 ĐÃ CẬP NHẬT: ${updatedCount} bản ghi khớp ID đã được cập nhật thành công! (Tạo mới: ${createdCount})`, "info");
+    setConfirmPublish(false);
+    setImportPhase("publishing");
+    const totalValidRows = chunks.reduce((sum, c) => sum + c.length, 0);
+    let processedRows = 0;
+    let totalCreated = 0;
+    let totalUpdated = 0;
+    const allUpdatedPrograms: string[] = [];
+
+    try {
+      for (let idx = 0; idx < chunks.length; idx++) {
+        const chunk = chunks[idx];
+        const nextDone = processedRows + chunk.length;
+        const pct = Math.round((nextDone / totalValidRows) * 100);
+        setImportDetail(
+          chunks.length > 1
+            ? `Đang lưu lô ${idx + 1}/${chunks.length} (${nextDone.toLocaleString("vi-VN")}/${totalValidRows.toLocaleString("vi-VN")} dòng · ${pct}%)…`
+            : `Đang lưu ${totalValidRows.toLocaleString("vi-VN")} dòng vào PostgreSQL…`,
+        );
+
+        const res = await post(
+          "/api/admin/import",
+          {
+            step: "publish",
+            fileName: preview.fileName,
+            rows: chunk,
+          },
+          { refresh: false },
+        );
+
+        if (!res.ok) {
+          toast(
+            chunks.length > 1 && idx > 0
+              ? `Dừng ở lô ${idx + 1}/${chunks.length} (đã lưu ${totalCreated + totalUpdated} ngành trước đó): ${res.message ?? "Lỗi dữ liệu"}`
+              : (res.message ?? "Không thể công bố dữ liệu."),
+            "error",
+          );
+          if (totalCreated + totalUpdated > 0) {
+            await reloadData();
+            refresh();
+          }
+          return;
+        }
+
+        processedRows = nextDone;
+        totalCreated += Number(res.created) || 0;
+        totalUpdated += Number(res.updated) || 0;
+        if (Array.isArray(res.updatedPrograms)) {
+          allUpdatedPrograms.push(...(res.updatedPrograms as string[]));
+        }
+      }
+
+      if (totalUpdated > 0) {
+        toast(`🔔 ĐÃ CẬP NHẬT: ${totalUpdated} bản ghi khớp ID đã được cập nhật thành công! (Tạo mới: ${totalCreated})`, "info");
         setUpdateNotice({
           type: "update",
           title: "Thông báo cập nhật theo ID từ file",
-          message: `Hệ thống đã cập nhật dữ liệu cho ${updatedCount} bản ghi khớp mã trường + mã xét tuyển, đồng thời tạo mới ${createdCount} bản ghi.`,
-          details: updatedPrograms,
+          message: `Hệ thống đã cập nhật dữ liệu cho ${totalUpdated} bản ghi khớp mã trường + mã xét tuyển, đồng thời tạo mới ${totalCreated} bản ghi.`,
+          details: allUpdatedPrograms.slice(0, 200),
         });
       } else {
-        toast(`Công bố thành công: ${createdCount} chương trình mới.`, "success");
+        toast(`Công bố thành công: ${totalCreated} chương trình mới.`, "success");
         setUpdateNotice({
           type: "create",
           title: "Công bố dữ liệu thành công",
-          message: `Đã nạp thành công ${createdCount} chương trình đào tạo mới vào hệ thống.`,
+          message: `Đã nạp thành công ${totalCreated} chương trình đào tạo mới vào PostgreSQL.`,
         });
       }
 
       setFile(null);
       setPreview(null);
       await reloadData();
+      refresh();
       setActiveTab("list");
+    } finally {
+      setImportPhase(null);
+      setImportDetail(null);
     }
   };
 
@@ -1134,17 +1269,21 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                 accept=".csv,.xlsx,.tsv,.txt,text/csv,text/tab-separated-values,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="sr-only"
                 disabled={Boolean(importPhase) || busy}
-                onChange={(e) => pickFile(e.target.files?.[0])}
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0];
+                  e.target.value = "";
+                  void pickFile(chosen);
+                }}
               />
               {importPhase ? (
-                <ImportProgress phase={importPhase} />
+                <ImportProgress phase={importPhase} detail={importDetail} />
               ) : (
                 <>
                   <span className="flex size-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
                     <LuCloudUpload className="size-6" />
                   </span>
                   <p className="mt-3 text-base font-bold text-slate-900">Kéo thả tệp Excel/CSV vào đây hoặc bấm để chọn</p>
-                  <p className="mt-1 text-xs text-slate-500">Hỗ trợ .xlsx, .csv (tối đa 20.000 dòng)</p>
+                  <p className="mt-1 text-xs text-slate-500">Hỗ trợ .xlsx, .csv, .tsv (tối đa 60.000 dòng · tới 50 MB, tự động chia lô tốc độ cao)</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-3">
                     <Button size="sm" onClick={() => document.getElementById("file-upload")?.click()} disabled={busy}>
                       Chọn file từ máy

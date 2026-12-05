@@ -16,7 +16,15 @@ export function useAdminPost() {
       setBusy(true);
       try {
         const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        const data = (await res.json().catch(() => ({ ok: false, message: `Máy chủ trả về mã lỗi HTTP ${res.status}.` }))) as PostResult;
+        const data = (await res.json().catch(() => ({
+          ok: false,
+          message:
+            res.status === 413
+              ? "Dữ liệu gửi lên vượt quá giới hạn gói tin máy chủ (HTTP 413). Hệ thống khuyến nghị chia nhỏ hoặc tải lại trang để dùng cơ chế chia lô tự động."
+              : res.status === 504
+                ? "Máy chủ xử lý quá thời gian chờ (HTTP 504). Vui lòng thử lại."
+                : `Máy chủ trả về mã lỗi HTTP ${res.status}.`,
+        }))) as PostResult;
         if (res.status === 401) {
           toast("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.", "warning");
           return { ok: false, message: "Phiên đã hết." };
