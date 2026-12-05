@@ -3,6 +3,7 @@
  * Điều phối quản trị danh mục trường/ngành/chương trình, import dữ liệu,
  * điểm chuẩn/học phí, gợi ý ngành và nhập liệu hợp nhất.
  */
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { jsonBody, tooMany } from "@/lib/http";
@@ -24,12 +25,14 @@ export class AdminCatalogController {
       entity?: unknown;
       action?: unknown;
       id?: unknown;
+      ids?: unknown;
+      scope?: unknown;
       confirm?: unknown;
       data?: Record<string, unknown>;
-    }>(req, 16 * 1024);
+    }>(req, 128 * 1024);
     if (parsed.error) return parsed.error;
 
-    const { entity, action, id, data } = parsed.body ?? {};
+    const { entity, action, id, ids, scope, data } = parsed.body ?? {};
     const sid = typeof id === "string" ? id : "";
     let res: { ok: boolean; status?: number } & Record<string, unknown>;
 
@@ -40,13 +43,27 @@ export class AdminCatalogController {
       else if (entity === "program") res = await catalogAdminService.setProgramHidden(user, sid, hidden);
       else return NextResponse.json({ ok: false, message: "Đối tượng không hợp lệ." }, { status: 400 });
     } else if (action === "delete") {
-      if (entity !== "school") {
-        return NextResponse.json(
-          { ok: false, message: "Chỉ xoá hẳn được trường; ngành và chương trình dùng tạm ẩn." },
-          { status: 400 },
-        );
-      }
-      res = await catalogAdminService.deleteSchool(user, sid, parsed.body?.confirm);
+      if (entity === "school") res = await catalogAdminService.deleteSchool(user, sid, parsed.body?.confirm);
+      else if (entity === "major") res = await catalogAdminService.deleteMajor(user, sid);
+      else if (entity === "program") res = await catalogAdminService.deleteProgram(user, sid);
+      else return NextResponse.json({ ok: false, message: "Đối tượng không hợp lệ." }, { status: 400 });
+    } else if (action === "delete-many") {
+      if (entity === "school") res = await catalogAdminService.deleteSchoolsMany(user, ids);
+      else if (entity === "major") res = await catalogAdminService.deleteMajorsMany(user, ids);
+      else if (entity === "program") res = await catalogAdminService.deleteProgramsMany(user, ids);
+      else return NextResponse.json({ ok: false, message: "Đối tượng không hợp lệ." }, { status: 400 });
+    } else if (action === "clear-all") {
+      const targetScope =
+        scope === "schools" || scope === "majors" || scope === "programs" || scope === "all"
+          ? scope
+          : entity === "school"
+            ? "schools"
+            : entity === "major"
+              ? "majors"
+              : entity === "program"
+                ? "programs"
+                : "all";
+      res = await catalogAdminService.clearCatalog(user, targetScope, parsed.body?.confirm);
     } else if (action === "save") {
       const input = data && typeof data === "object" ? data : {};
       if (entity === "school") res = await catalogAdminService.saveSchool(user, input);
@@ -55,6 +72,14 @@ export class AdminCatalogController {
       else return NextResponse.json({ ok: false, message: "Đối tượng không hợp lệ." }, { status: 400 });
     } else {
       return NextResponse.json({ ok: false, message: "Thao tác không hợp lệ." }, { status: 400 });
+    }
+
+    if (res.ok) {
+      try {
+        revalidatePath("/", "layout");
+      } catch {
+        // Bỏ qua khi gọi trong môi trường unit test không có Next Router context
+      }
     }
 
     return NextResponse.json(res, { status: res.ok ? 200 : (res.status ?? 400) });

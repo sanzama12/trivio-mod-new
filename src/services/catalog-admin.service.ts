@@ -7,6 +7,9 @@ import { randomUUID } from "node:crypto";
 import type { AdmissionMethod, AuditEntry, Major, MajorGroup, PublicUser, Program, School, SchoolType } from "../domain/types";
 import { PROVINCES, PROVINCE_REGION } from "../domain/provinces";
 import { repositories } from "@database/repositories";
+import type { ClearCatalogScope } from "@database/repositories/types";
+import { invalidateMajorComparisonCache } from "./major-comparison.service";
+import { invalidateSchoolComparisonCache } from "./school-comparison.service";
 import { normalizeVi } from "../lib/text";
 import { SCHOOL_TYPE_LABELS } from "./program.filters";
 import { defaultRiasecForGroup } from "./major-mapping.service";
@@ -177,25 +180,28 @@ export const catalogAdminService = {
     return { ok: true };
   },
 
-  /** Xoá hẳn trường. Chỉ được phép khi trường không còn chương trình nào (kể cả đang ẩn) và không có cán bộ gắn với trường. */
-  async deleteSchool(actor: PublicUser, id: string, confirmCode: unknown): Promise<{ ok: true } | Fail> {
+  /** Xoá hẳn trường cùng toàn bộ chương trình & điểm chuẩn thuộc trường đó. */
+  async deleteSchool(actor: PublicUser, id: string, confirmCode?: unknown): Promise<{ ok: true; deletedPrograms: number } | Fail> {
     const s = (await repositories.catalogAdmin.listSchools()).find((x) => x.id === id);
     if (!s) return { ok: false, status: 404, message: "Không tìm thấy trường." };
-    if (typeof confirmCode !== "string" || confirmCode.trim().toUpperCase() !== s.code.toUpperCase()) {
-      return { ok: false, status: 400, field: "confirm", message: "Nhập đúng mã trường để xác nhận xoá." };
+    if (confirmCode !== undefined && confirmCode !== null && confirmCode !== "__FORCE__") {
+      if (typeof confirmCode !== "string" || confirmCode.trim().toUpperCase() !== s.code.toUpperCase()) {
+        return { ok: false, status: 400, field: "confirm", message: "Nhập đúng mã trường để xác nhận xoá." };
+      }
     }
-    const res = await repositories.catalogAdmin.deleteSchool(id);
-    if (!res.ok) {
-      return {
-        ok: false,
-        status: 409,
-        message: res.programs
-          ? `Trường còn ${res.programs} chương trình. Hãy xoá hoặc chuyển chúng trước, hoặc chỉ tạm ẩn trường.`
-          : "Trường còn dữ liệu khác tham chiếu tới. Hãy chỉ tạm ẩn trường.",
-      };
-    }
-    await audit(actor, "school", id, "delete", [{ field: "Trường", before: `${s.name} (${s.code})`, after: "đã xoá" }]);
-    return { ok: true };
+    const res = await repositories.catalogAdmin.deleteSchoolsCascade([id]);
+    invalidateSchoolComparisonCache();
+    await audit(actor, "school", id, "delete", [{ field: "Trường", before: `${s.name} (${s.code})`, after: `đã xoá (${res.deletedPrograms} CTĐT)` }]);
+    return { ok: true, deletedPrograms: res.deletedPrograms };
+  },
+
+  async deleteSchoolsMany(actor: PublicUser, ids: unknown): Promise<{ ok: true; deletedSchools: number; deletedPrograms: number } | Fail> {
+    const list = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string" && x.trim().length > 0) : [];
+    if (!list.length) return { ok: false, status: 400, message: "Chưa chọn trường nào để xoá." };
+    const res = await repositories.catalogAdmin.deleteSchoolsCascade(list);
+    invalidateSchoolComparisonCache();
+    await audit(actor, "school", list[0], "delete", [{ field: "Xoá hàng loạt trường", before: `${list.length} trường`, after: `đã xoá ${res.deletedSchools} trường, ${res.deletedPrograms} CTĐT` }]);
+    return { ok: true, ...res };
   },
 
   async majors(): Promise<MajorRow[]> {
@@ -333,5 +339,60 @@ export const catalogAdminService = {
       changes: [{ field: "Trạng thái", before: p.hidden ? "Tạm ẩn" : "Tuyển sinh", after: hidden ? "Tạm ẩn" : "Tuyển sinh" }],
     });
     return { ok: true };
+  },
+
+  async deleteMajor(actor: PublicUser, id: string): Promise<{ ok: true; deletedPrograms: number } | Fail> {
+    const m = (await repositories.catalogAdmin.listMajors()).find((x) => x.id === id);
+    if (!m) return { ok: false, status: 404, message: "Không tìm thấy ngành." };
+    const res = await repositories.catalogAdmin.deleteMajorsCascade([id]);
+    invalidateMajorComparisonCache();
+    await audit(actor, "major", id, "delete", [{ field: "Ngành", before: `${m.name} (${m.code || m.id})`, after: `đã xoá (${res.deletedPrograms} CTĐT)` }]);
+    return { ok: true, deletedPrograms: res.deletedPrograms };
+  },
+
+  async deleteMajorsMany(actor: PublicUser, ids: unknown): Promise<{ ok: true; deletedMajors: number; deletedPrograms: number } | Fail> {
+    const list = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string" && x.trim().length > 0) : [];
+    if (!list.length) return { ok: false, status: 400, message: "Chưa chọn ngành nào để xoá." };
+    const res = await repositories.catalogAdmin.deleteMajorsCascade(list);
+    invalidateMajorComparisonCache();
+    await audit(actor, "major", list[0], "delete", [{ field: "Xoá hàng loạt ngành", before: `${list.length} ngành`, after: `đã xoá ${res.deletedMajors} ngành, ${res.deletedPrograms} CTĐT` }]);
+    return { ok: true, ...res };
+  },
+
+  async deleteProgram(actor: PublicUser, id: string): Promise<{ ok: true } | Fail> {
+    const p = await repositories.catalogAdmin.getProgram(id);
+    if (!p) return { ok: false, status: 404, message: "Không tìm thấy chương trình." };
+    await repositories.catalogAdmin.deleteProgramsCascade([id]);
+    await audit(actor, "program", id, "delete", [{ field: "Chương trình", before: `${p.admissionCode} · ${p.name}`, after: "đã xoá" }]);
+    return { ok: true };
+  },
+
+  async deleteProgramsMany(actor: PublicUser, ids: unknown): Promise<{ ok: true; deletedPrograms: number } | Fail> {
+    const list = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string" && x.trim().length > 0) : [];
+    if (!list.length) return { ok: false, status: 400, message: "Chưa chọn chương trình nào để xoá." };
+    const res = await repositories.catalogAdmin.deleteProgramsCascade(list);
+    await audit(actor, "program", list[0], "delete", [{ field: "Xoá hàng loạt chương trình", before: `${list.length} chương trình`, after: `đã xoá ${res.deletedPrograms} CTĐT` }]);
+    return { ok: true, ...res };
+  },
+
+  async clearCatalog(
+    actor: PublicUser,
+    scope: ClearCatalogScope,
+    confirm: unknown,
+  ): Promise<{ ok: true; deletedSchools: number; deletedMajors: number; deletedPrograms: number } | Fail> {
+    if (typeof confirm !== "string" || confirm.trim().toUpperCase() !== "XOA") {
+      return { ok: false, status: 400, field: "confirm", message: "Vui lòng gõ chữ XOA để xác nhận làm sạch dữ liệu." };
+    }
+    const res = await repositories.catalogAdmin.clearCatalog(scope);
+    invalidateSchoolComparisonCache();
+    invalidateMajorComparisonCache();
+    await audit(actor, scope === "schools" ? "school" : scope === "majors" ? "major" : "program", `clear-${scope}`, "delete", [
+      {
+        field: `Xoá toàn bộ (${scope})`,
+        before: "Danh mục hiện hành",
+        after: `Đã xoá ${res.deletedSchools} trường, ${res.deletedMajors} ngành, ${res.deletedPrograms} chương trình`,
+      },
+    ]);
+    return { ok: true, ...res };
   },
 };

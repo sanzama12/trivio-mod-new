@@ -261,19 +261,29 @@ export interface QaRepository {
 
 /** Xác minh danh tính giáo viên (quy trình kiểm duyệt). */
 /** Quản trị danh mục (A02–A04): đọc cả bản ghi đang ẩn, thêm/sửa trường-ngành-chương trình. */
+export type ClearCatalogScope = "programs" | "majors" | "schools" | "all";
+
 export interface CatalogAdminRepository {
   listSchools(): Promise<School[]>;
   saveSchool(school: School): Promise<void>;
   deleteSchool(id: string): Promise<{ ok: true } | { ok: false; programs: number; referenced: boolean }>;
+  deleteSchoolsCascade(ids: string[]): Promise<{ deletedSchools: number; deletedPrograms: number }>;
   saveSchoolsBatch(schools: School[]): Promise<void>;
   listMajors(): Promise<Major[]>;
   saveMajor(major: Major): Promise<void>;
+  deleteMajorsCascade(ids: string[]): Promise<{ deletedMajors: number; deletedPrograms: number }>;
   saveMajorsBatch(majors: Major[]): Promise<void>;
   /** Toàn bộ chương trình (kể cả đang ẩn), đã áp phần ghi đè. */
   listPrograms(): Promise<Program[]>;
   getProgram(id: string): Promise<Program | null>;
   createProgram(program: Program): Promise<void>;
+  deleteProgramsCascade(ids: string[]): Promise<{ deletedPrograms: number }>;
   createProgramsBatch(programs: Program[]): Promise<void>;
+  clearCatalog(scope: ClearCatalogScope): Promise<{
+    deletedSchools: number;
+    deletedMajors: number;
+    deletedPrograms: number;
+  }>;
 }
 
 export interface RiasecDraftDocument {

@@ -88,6 +88,10 @@ export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
   const [removing, setRemoving] = useState<SchoolItem | null>(null);
   const [removeCode, setRemoveCode] = useState("");
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [clearAllOpen, setClearAllOpen] = useState(false);
+  const [clearConfirmText, setClearConfirmText] = useState("");
+  const [clearError, setClearError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const nq = normalizeVi(q.trim());
@@ -169,6 +173,18 @@ export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
           <option value="active">Hoạt động</option>
           <option value="hidden">Tạm ẩn</option>
         </select>
+        {rows.length > 0 && (
+          <Button
+            variant="danger"
+            onClick={() => {
+              setClearAllOpen(true);
+              setClearConfirmText("");
+              setClearError(null);
+            }}
+          >
+            <LuTrash2 className="size-4" aria-hidden /> Xoá toàn bộ trường
+          </Button>
+        )}
         <Button onClick={() => open()}>
           <LuPlus className="size-4" aria-hidden /> Thêm trường mới
         </Button>
@@ -182,6 +198,9 @@ export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
           </Button>
           <Button size="sm" variant="outline" disabled={busy} onClick={() => bulk(false)}>
             Hiển thị lại
+          </Button>
+          <Button size="sm" variant="danger" disabled={busy} onClick={() => setConfirmBulkDelete(true)}>
+            <LuTrash2 className="size-3.5" aria-hidden /> Xoá đã chọn
           </Button>
           <button type="button" className="text-sm text-slate-600 hover:underline" onClick={() => setSelected(new Set())}>
             Bỏ chọn
@@ -435,11 +454,93 @@ export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
         }
       >
         <p className="text-sm text-slate-600">
-          Thao tác này <strong>không hoàn tác được</strong>. Chỉ xoá được trường không còn chương trình nào (kể cả chương trình đang ẩn). Nếu chỉ muốn học sinh không thấy trường, hãy chọn “Tạm ẩn”.
+          Thao tác này <strong>không hoàn tác được</strong>. Trường và toàn bộ <strong>{removing?.programs ?? 0} chương trình đào tạo</strong>, điểm chuẩn và cơ sở của trường này sẽ bị xoá vĩnh viễn khỏi hệ thống.
         </p>
         <label htmlFor="school-delete-code" className="mt-4 block text-sm font-semibold text-slate-700">Nhập mã trường <span className="font-mono">{removing?.code}</span> để xác nhận</label>
         <input id="school-delete-code" value={removeCode} onChange={(e) => setRemoveCode(e.target.value)} autoComplete="off" className={`${inputCls} mt-1.5`} />
         {removeError && <p role="alert" className="mt-2 text-sm font-medium text-danger-700">{removeError}</p>}
+      </Dialog>
+
+      <Dialog
+        open={confirmBulkDelete}
+        onClose={() => setConfirmBulkDelete(false)}
+        title={`Xoá vĩnh viễn ${selected.size} trường đã chọn?`}
+        subtitle="Bao gồm tất cả chương trình và điểm chuẩn thuộc các trường này"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setConfirmBulkDelete(false)}>
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={async () => {
+                const ids = [...selected];
+                const res = await post("/api/admin/catalog", { entity: "school", action: "delete-many", ids }, { success: `Đã xoá ${ids.length} trường.` });
+                if (res.ok) {
+                  setSelected(new Set());
+                  setConfirmBulkDelete(false);
+                }
+              }}
+            >
+              Xoá {selected.size} trường
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Các trường đã chọn cùng toàn bộ chương trình đào tạo và điểm chuẩn đi kèm sẽ bị xoá hẳn khỏi cơ sở dữ liệu.
+        </p>
+      </Dialog>
+
+      <Dialog
+        open={clearAllOpen}
+        onClose={() => setClearAllOpen(false)}
+        title="Xoá toàn bộ danh mục Trường & Chương trình?"
+        subtitle={`Hiện có ${rows.length} trường trong hệ thống`}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setClearAllOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy || clearConfirmText.trim().toUpperCase() !== "XOA"}
+              onClick={async () => {
+                setClearError(null);
+                const res = await post(
+                  "/api/admin/catalog",
+                  { entity: "school", action: "clear-all", scope: "schools", confirm: clearConfirmText },
+                  { success: "Đã xoá toàn bộ trường và chương trình đào tạo." },
+                );
+                if (res.ok) {
+                  setSelected(new Set());
+                  setClearAllOpen(false);
+                } else {
+                  setClearError(res.message ?? "Không thể xoá toàn bộ trường.");
+                }
+              }}
+            >
+              Xoá sạch toàn bộ trường
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Thao tác này sẽ xoá sạch toàn bộ <strong>{rows.length} trường</strong>, cơ sở đào tạo, chương trình và điểm chuẩn hiện có để bạn cập nhật bộ dữ liệu mới từ đầu.
+        </p>
+        <label htmlFor="school-clear-all-confirm" className="mt-4 block text-sm font-semibold text-slate-700">
+          Nhập chữ <span className="font-mono font-extrabold text-danger-700">XOA</span> để xác nhận
+        </label>
+        <input
+          id="school-clear-all-confirm"
+          value={clearConfirmText}
+          onChange={(e) => setClearConfirmText(e.target.value)}
+          placeholder="Gõ XOA"
+          autoComplete="off"
+          className={`${inputCls} mt-1.5 uppercase`}
+        />
+        {clearError && <p role="alert" className="mt-2 text-sm font-medium text-danger-700">{clearError}</p>}
       </Dialog>
 
       <Dialog

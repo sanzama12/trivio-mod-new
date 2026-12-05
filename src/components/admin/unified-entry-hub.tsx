@@ -292,6 +292,9 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
   const [filterStatus, setFilterStatus] = useState<"all" | "missing_score" | "missing_tuition" | "complete">("all");
   const [searchQ, setSearchQ] = useState("");
   const [page, setPage] = useState(1);
+  const [removingRow, setRemovingRow] = useState<UnifiedRowItem | null>(null);
+  const [clearAllCatalogOpen, setClearAllCatalogOpen] = useState(false);
+  const [clearAllConfirmText, setClearAllConfirmText] = useState("");
 
   // Thống kê nhanh
   const stats = useMemo(() => {
@@ -741,6 +744,18 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             <span>Danh sách &amp; Bổ sung</span>
           </button>
         </div>
+
+        <Button
+          size="sm"
+          variant="danger"
+          onClick={() => {
+            setClearAllCatalogOpen(true);
+            setClearAllConfirmText("");
+          }}
+          className="gap-1.5"
+        >
+          <LuTrash2 className="size-4" aria-hidden /> Xoá toàn bộ Trường &amp; Ngành
+        </Button>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -1381,9 +1396,22 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                 Bạn có thể sửa nhanh điểm và học phí trực tiếp bằng cách gõ vào ô và bấm Enter.
               </p>
             </div>
-            <Button size="sm" onClick={() => setActiveTab("quick")} className="gap-1.5">
-              <LuPlus className="size-4" /> Thêm bản ghi mới
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => {
+                  setClearAllCatalogOpen(true);
+                  setClearAllConfirmText("");
+                }}
+                className="gap-1.5"
+              >
+                <LuTrash2 className="size-4" /> Xoá toàn bộ Trường &amp; Ngành
+              </Button>
+              <Button size="sm" onClick={() => setActiveTab("quick")} className="gap-1.5">
+                <LuPlus className="size-4" /> Thêm bản ghi mới
+              </Button>
+            </div>
           </div>
 
           {/* Bộ lọc và tìm kiếm */}
@@ -1547,14 +1575,23 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                           <Badge tone="accent">Chờ bổ sung</Badge>
                         )}
                       </td>
-                      <td className={`${td} text-right`}>
-                        <button
-                          type="button"
-                          onClick={() => openEditDrawer(r)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                        >
-                          <LuPencil className="size-3" /> Sửa
-                        </button>
+                      <td className={`${td} text-right whitespace-nowrap`}>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditDrawer(r)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            <LuPencil className="size-3" /> Sửa
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRemovingRow(r)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-danger-200 bg-danger-50/50 px-2.5 py-1 text-xs font-semibold text-danger-700 hover:bg-danger-100"
+                          >
+                            <LuTrash2 className="size-3" /> Xoá
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -1578,6 +1615,91 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       )}
 
       {/* ── Drawer chỉnh sửa chi tiết ────────────────────────────────────── */}
+      <Dialog
+        open={!!removingRow}
+        onClose={() => setRemovingRow(null)}
+        title="Xoá bản ghi chương trình này?"
+        subtitle={removingRow ? `${removingRow.majorName} — ${removingRow.schoolName}` : undefined}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setRemovingRow(null)}>
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={async () => {
+                if (!removingRow) return;
+                const res = await post(
+                  "/api/admin/catalog",
+                  { entity: "program", action: "delete", id: removingRow.id },
+                  { success: "Đã xoá bản ghi.", refresh: false },
+                );
+                if (res.ok) {
+                  setRows((prev) => prev.filter((item) => item.id !== removingRow.id));
+                  setRemovingRow(null);
+                }
+              }}
+            >
+              Xoá hẳn
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Chương trình <strong>{removingRow?.majorName}</strong> ({removingRow?.admissionCode}) tại{" "}
+          <strong>{removingRow?.schoolName}</strong> sẽ bị xoá vĩnh viễn.
+        </p>
+      </Dialog>
+
+      <Dialog
+        open={clearAllCatalogOpen}
+        onClose={() => setClearAllCatalogOpen(false)}
+        title="Xoá toàn bộ dữ liệu Trường, Ngành & Chương trình?"
+        subtitle="Làm sạch hoàn toàn danh mục tuyển sinh hiện tại để nhập lại từ đầu"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setClearAllCatalogOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy || clearAllConfirmText.trim().toUpperCase() !== "XOA"}
+              onClick={async () => {
+                const res = await post(
+                  "/api/admin/catalog",
+                  { entity: "catalog", action: "clear-all", scope: "all", confirm: clearAllConfirmText },
+                  { success: "Đã xoá sạch toàn bộ dữ liệu Trường, Ngành và Chương trình." },
+                );
+                if (res.ok) {
+                  setRows([]);
+                  setClearAllCatalogOpen(false);
+                }
+              }}
+            >
+              Xoá sạch toàn bộ
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Thao tác này sẽ xoá sạch toàn bộ <strong>Trường đại học</strong>, <strong>Ngành đào tạo</strong>,{" "}
+          <strong>Chương trình xét tuyển</strong> và <strong>Điểm chuẩn</strong> hiện có để bạn tải lên hoặc nhập mới từ
+          đầu (vẫn giữ nguyên tài khoản người dùng, lịch sử ủng hộ và 923 nghề trắc nghiệm O*NET).
+        </p>
+        <label htmlFor="unified-clear-all-confirm" className="mt-4 block text-sm font-semibold text-slate-700">
+          Nhập chữ <span className="font-mono font-extrabold text-danger-700">XOA</span> để xác nhận
+        </label>
+        <input
+          id="unified-clear-all-confirm"
+          value={clearAllConfirmText}
+          onChange={(e) => setClearAllConfirmText(e.target.value)}
+          placeholder="Gõ XOA"
+          autoComplete="off"
+          className={`${inputCls} mt-1.5 uppercase`}
+        />
+      </Dialog>
+
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}

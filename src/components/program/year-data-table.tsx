@@ -1,3 +1,4 @@
+
 import { ADMISSION_STATUS_LABELS, type AdmissionStatus, type ProgramYearData } from "@/domain/types";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 

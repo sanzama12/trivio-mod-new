@@ -1,7 +1,8 @@
 import { query, withTransaction, afterCommit } from "@database/client";
 import { normalizeVi } from "@/lib/text";
 import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresProgramRepository, postgresSchoolRepository } from "./postgres";
-import type { CatalogAdminRepository, CatalogRepository } from "./types";
+import { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
+import type { CatalogAdminRepository, CatalogRepository, ClearCatalogScope } from "./types";
 import type { Combo, FaqGroup, FinancialAidConfig, GuidanceProgram, Major, MajorGroup, PlanningProgram, Program, School, Subject } from "@/domain/types";
 
 type DiscoveryStats = Awaited<ReturnType<CatalogRepository["findDiscoveryStats"]>>;
@@ -685,16 +686,132 @@ async function listAllMajorsAdmin(): Promise<Major[]> {
   return rows.map((r: any) => ({ ...r, riasec: r.riasec }));
 }
 
+async function deleteProgramIdsInternal(
+  client: { query: <T = unknown>(sql: string, params?: unknown[]) => Promise<{ rows: T[]; rowCount: number | null }> },
+  ids: string[],
+): Promise<number> {
+  if (ids.length === 0) return 0;
+  await client.query(`DELETE FROM trovio.diem_chuan WHERE ma_chuong_trinh = ANY($1::text[])`, [ids]);
+  await client.query(`DELETE FROM trovio.chuong_trinh_to_hop WHERE ma_chuong_trinh = ANY($1::text[])`, [ids]);
+  await client.query(`DELETE FROM trovio.chuong_trinh_phuong_thuc WHERE ma_chuong_trinh = ANY($1::text[])`, [ids]);
+  await client.query(`DELETE FROM trovio.ban_goc_chuong_trinh WHERE ma_chuong_trinh = ANY($1::text[])`, [ids]);
+  await client.query(`DELETE FROM trovio.du_lieu_tuyen_sinh_theo_nam WHERE ma_chuong_trinh = ANY($1::text[])`, [ids]);
+  await client.query(`DELETE FROM trovio.xac_minh_truong_du_lieu WHERE ma_chuong_trinh = ANY($1::text[])`, [ids]);
+  const res = await client.query(`DELETE FROM trovio.chuong_trinh_dao_tao WHERE ma = ANY($1::text[])`, [ids]);
+  return res.rowCount ?? 0;
+}
+
+async function deleteProgramsCascade(ids: string[]): Promise<{ deletedPrograms: number }> {
+  const cleanIds = [...new Set(ids.map((s) => s.trim()).filter(Boolean))];
+  if (cleanIds.length === 0) return { deletedPrograms: 0 };
+  const deletedPrograms = await withTransaction(async (client) => deleteProgramIdsInternal(client, cleanIds));
+  afterCommit(invalidatePostgresCache);
+  afterCommit(invalidateDiscoveryStats);
+  return { deletedPrograms };
+}
+
+async function deleteMajorsCascade(ids: string[]): Promise<{ deletedMajors: number; deletedPrograms: number }> {
+  const cleanIds = [...new Set(ids.map((s) => s.trim()).filter(Boolean))];
+  if (cleanIds.length === 0) return { deletedMajors: 0, deletedPrograms: 0 };
+  const out = await withTransaction(async (client) => {
+    const progRows = await client.query<{ ma: string }>(
+      `SELECT ma FROM trovio.chuong_trinh_dao_tao WHERE ma_nganh_id = ANY($1::text[])`,
+      [cleanIds],
+    );
+    const progIds = progRows.rows.map((r) => r.ma);
+    const deletedPrograms = await deleteProgramIdsInternal(client, progIds);
+    await client.query(`DELETE FROM trovio.lien_ket_nganh_nghe WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.ho_so_so_sanh_nganh WHERE ma_nganh = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.thong_tin_nghe_nghiep_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.mon_hoc_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.so_thich_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.ra_soat_ma_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
+    const majRes = await client.query(`DELETE FROM trovio.nganh_dao_tao WHERE ma = ANY($1::text[])`, [cleanIds]);
+    return { deletedMajors: majRes.rowCount ?? 0, deletedPrograms };
+  });
+  afterCommit(invalidatePostgresCache);
+  afterCommit(invalidateDiscoveryStats);
+  afterCommit(invalidateOnetRiasecCache);
+  return out;
+}
+
+async function deleteSchoolsCascade(ids: string[]): Promise<{ deletedSchools: number; deletedPrograms: number }> {
+  const cleanIds = [...new Set(ids.map((s) => s.trim()).filter(Boolean))];
+  if (cleanIds.length === 0) return { deletedSchools: 0, deletedPrograms: 0 };
+  const out = await withTransaction(async (client) => {
+    const progRows = await client.query<{ ma: string }>(
+      `SELECT ma FROM trovio.chuong_trinh_dao_tao WHERE ma_truong_id = ANY($1::text[])`,
+      [cleanIds],
+    );
+    const progIds = progRows.rows.map((r) => r.ma);
+    const deletedPrograms = await deleteProgramIdsInternal(client, progIds);
+    await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.ho_so_so_sanh_truong WHERE ma_truong = ANY($1::text[])`, [cleanIds]);
+    const schRes = await client.query(`DELETE FROM trovio.truong_dai_hoc WHERE ma = ANY($1::text[])`, [cleanIds]);
+    return { deletedSchools: schRes.rowCount ?? 0, deletedPrograms };
+  });
+  afterCommit(invalidatePostgresCache);
+  afterCommit(invalidateDiscoveryStats);
+  return out;
+}
+
+async function clearCatalog(scope: ClearCatalogScope): Promise<{
+  deletedSchools: number;
+  deletedMajors: number;
+  deletedPrograms: number;
+}> {
+  const out = await withTransaction(async (client) => {
+    await client.query(`DELETE FROM trovio.diem_chuan`);
+    await client.query(`DELETE FROM trovio.chuong_trinh_to_hop`);
+    await client.query(`DELETE FROM trovio.chuong_trinh_phuong_thuc`);
+    await client.query(`DELETE FROM trovio.ban_goc_chuong_trinh`);
+    await client.query(`DELETE FROM trovio.du_lieu_tuyen_sinh_theo_nam`);
+    await client.query(`DELETE FROM trovio.xac_minh_truong_du_lieu`);
+    const progRes = await client.query(`DELETE FROM trovio.chuong_trinh_dao_tao`);
+    const deletedPrograms = progRes.rowCount ?? 0;
+
+    let deletedMajors = 0;
+    if (scope === "majors" || scope === "all") {
+      await client.query(`DELETE FROM trovio.lien_ket_nganh_nghe`);
+      await client.query(`DELETE FROM trovio.ho_so_so_sanh_nganh`);
+      await client.query(`DELETE FROM trovio.thong_tin_nghe_nghiep_nganh`);
+      await client.query(`DELETE FROM trovio.mon_hoc_nganh`);
+      await client.query(`DELETE FROM trovio.so_thich_nganh`);
+      await client.query(`DELETE FROM trovio.ra_soat_ma_nganh`);
+      const majRes = await client.query(`DELETE FROM trovio.nganh_dao_tao`);
+      deletedMajors = majRes.rowCount ?? 0;
+    }
+
+    let deletedSchools = 0;
+    if (scope === "schools" || scope === "all") {
+      await client.query(`DELETE FROM trovio.co_so_dao_tao`);
+      await client.query(`DELETE FROM trovio.ho_so_so_sanh_truong`);
+      const schRes = await client.query(`DELETE FROM trovio.truong_dai_hoc`);
+      deletedSchools = schRes.rowCount ?? 0;
+    }
+
+    return { deletedSchools, deletedMajors, deletedPrograms };
+  });
+  afterCommit(invalidatePostgresCache);
+  afterCommit(invalidateDiscoveryStats);
+  afterCommit(invalidateOnetRiasecCache);
+  return out;
+}
+
 export const postgresCatalogAdminRepository: CatalogAdminRepository = {
   listSchools: listAllSchoolsAdmin,
   saveSchool,
   deleteSchool,
+  deleteSchoolsCascade,
   saveSchoolsBatch,
   listMajors: listAllMajorsAdmin,
   saveMajor,
+  deleteMajorsCascade,
   saveMajorsBatch,
   listPrograms: () => loadProgramsBatched({ kind: "all" }, true),
   getProgram: async (id) => (await loadProgramsBatched({ kind: "id", value: id }, true))[0] ?? null,
   createProgram,
+  deleteProgramsCascade,
   createProgramsBatch,
+  clearCatalog,
 };

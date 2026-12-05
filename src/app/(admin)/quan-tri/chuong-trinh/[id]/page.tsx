@@ -8,7 +8,7 @@ import { ProgramEditor } from "@/components/admin/program-editor";
 import { ProgramYearEditor } from "@/components/admin/program-year-editor";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminBody } from "@/components/admin/ui";
-import { ProgramVisibility } from "@/components/admin/catalog-actions";
+import { ProgramDeleteButton, ProgramVisibility } from "@/components/admin/catalog-actions";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Sửa dữ liệu chương trình", robots: { index: false, follow: false } };
@@ -41,6 +41,7 @@ export default async function AdminProgramPage({ params }: Props) {
           </p>
           <div className="flex items-center gap-4">
             <ProgramVisibility id={p.id} hidden={!!p.hidden} />
+            <ProgramDeleteButton id={p.id} name={p.name} />
             {!p.hidden && (
               <Link href={`/chuong-trinh/${p.slug}`} className="text-sm font-semibold text-primary-600 hover:underline">
                 Xem trang công khai →
