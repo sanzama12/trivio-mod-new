@@ -6,7 +6,7 @@ import { LuArrowUpRight, LuPause, LuPlay } from "react-icons/lu";
 import { SchoolLogo } from "@/components/school/school-logo";
 import styles from "./school-marquee.module.css";
 
-type School = { id: string; name: string; code: string; slug: string; logoUrl: string | null; website?: string | null };
+type School = { id: string; name: string; code: string; slug: string; logoUrl: string | null };
 
 const SCROLL_SPEED_PX_PER_SEC = 72;
 
