@@ -1,8 +1,13 @@
 import "server-only";
 import { repositories } from "@database/repositories";
-import type { Major, MajorGroup } from "@/domain/types";
+import type { Major, MajorGroup, RiasecType } from "@/domain/types";
 import type { MajorComparisonReport } from "@/domain/major-comparison";
 import { buildMajorComparisonReport, type MajorComparisonRawInput } from "./major-comparison.engine";
+import {
+  buildMajorQuizFitHighlight,
+  evaluateComparedMajorsQuizFit,
+  type MajorQuizFitEvaluation,
+} from "./comparison-quiz-fit";
 
 const MAX_COMPARE_MAJORS = 3;
 const REPORT_CACHE_TTL_MS = 120_000;
@@ -40,14 +45,22 @@ const FALLBACK_GROUP: MajorGroup = {
   tone: "slate",
 };
 
+export interface MajorCompareOptions {
+  riasecScores?: Record<RiasecType, number> | null;
+}
+
 export const majorComparisonService = {
-  async compare(rawIds: string[]): Promise<MajorComparisonReport> {
+  async compare(rawIds: string[], options?: MajorCompareOptions): Promise<MajorComparisonReport> {
     const requestedIds = sanitizeMajorCompareIds(rawIds);
     if (requestedIds.length === 0) {
       return buildMajorComparisonReport({ requestedIds: [], missingIds: [], inputs: [] });
     }
 
-    const cacheKey = requestedIds.join(",");
+    const riasecScores = options?.riasecScores ?? null;
+    const scoreSig = riasecScores
+      ? `::${riasecScores.R},${riasecScores.I},${riasecScores.A},${riasecScores.S},${riasecScores.E},${riasecScores.C}`
+      : "";
+    const cacheKey = `${requestedIds.join(",")}${scoreSig}`;
     const cached = reportCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.report;
@@ -63,7 +76,20 @@ export const majorComparisonService = {
 
     const byId = new Map(allMajors.map((m) => [m.id, m]));
     const bySlug = new Map(allMajors.map((m) => [m.slug, m]));
-    const byCode = new Map(allMajors.map((m) => [m.code, m]));
+    const byCode = new Map<string, Major>();
+    for (const m of allMajors) {
+      if (!m.code) continue;
+      const prev = byCode.get(m.code);
+      if (!prev) {
+        byCode.set(m.code, m);
+        continue;
+      }
+      const prevHasParen = /[()]/.test(prev.name);
+      const curHasParen = /[()]/.test(m.name);
+      if ((prevHasParen && !curHasParen) || (prevHasParen === curHasParen && m.name.length < prev.name.length)) {
+        byCode.set(m.code, m);
+      }
+    }
 
     const resolvedMajors: Major[] = [];
     const seenIds = new Set<string>();
@@ -110,9 +136,46 @@ export const majorComparisonService = {
       profile: profilesMap.get(major.id) ?? null,
     }));
 
-    const report = buildMajorComparisonReport({ requestedIds, missingIds, inputs });
+    let quizHighlight = null;
+    if (riasecScores && resolvedMajors.length >= 2) {
+      const [occupations, mappings] = await Promise.all([
+        repositories.onetOccupations.findAll().catch(() => []),
+        repositories.majorOccupations.findAll().catch(() => []),
+      ]);
+      if (occupations.length > 0 && mappings.length > 0) {
+        const evals = evaluateComparedMajorsQuizFit({
+          majors: resolvedMajors,
+          userScores: riasecScores,
+          occupations,
+          mappings,
+        });
+        quizHighlight = buildMajorQuizFitHighlight(riasecScores, evals);
+      }
+    }
+
+    const report = buildMajorComparisonReport({ requestedIds, missingIds, inputs, quizHighlight });
     if (reportCache.size > 150) reportCache.clear();
     reportCache.set(cacheKey, { report, expiresAt: Date.now() + REPORT_CACHE_TTL_MS });
     return report;
+  },
+
+  async evaluateQuizFitForMajors(
+    majorIds: string[],
+    riasecScores: Record<RiasecType, number>,
+  ): Promise<MajorQuizFitEvaluation[]> {
+    const [allMajors, occupations, mappings] = await Promise.all([
+      repositories.majors.findAll(),
+      repositories.onetOccupations.findAll().catch(() => []),
+      repositories.majorOccupations.findAll().catch(() => []),
+    ]);
+    if (occupations.length === 0 || mappings.length === 0) return [];
+    const byId = new Map(allMajors.map((m) => [m.id, m]));
+    const resolved = majorIds.map((id) => byId.get(id)).filter((m): m is Major => Boolean(m));
+    return evaluateComparedMajorsQuizFit({
+      majors: resolved,
+      userScores: riasecScores,
+      occupations,
+      mappings,
+    });
   },
 };

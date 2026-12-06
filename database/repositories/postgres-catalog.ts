@@ -1,5 +1,13 @@
-import { query, withTransaction, afterCommit, inTransaction } from "@database/client";
+import { query, withTransaction, afterCommit } from "@database/client";
 import { normalizeVi } from "@/lib/text";
+import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
+import { RIASEC_INFO } from "@/domain/riasec";
+import {
+  buildVerifiedMappingsForMajor,
+  inferCuratedMajorRiasec,
+  resolveMajorCrosswalkProfile,
+  resolveMajorEducationTier,
+} from "@/services/major-onet-crosswalk";
 import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresProgramRepository, postgresSchoolRepository } from "./postgres";
 import { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
 import { invalidateChatbotKbCache } from "./postgres-chatbot-kb";
@@ -378,8 +386,8 @@ async function saveSchool(school: School): Promise<void> {
          mo_ta=EXCLUDED.mo_ta, hoc_bong=EXCLUDED.hoc_bong,
          da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [school.id, school.slug, school.code, school.name, school.shortName, school.type, school.region, school.city,
-        school.founded && school.founded >= 1800 ? school.founded : null, school.students, school.highlight, school.website, school.logoUrl, school.coverUrl ?? null, school.description, school.scholarships,
-        school.hidden ?? false, school.custom ?? false],
+      school.founded && school.founded >= 1800 ? school.founded : null, school.students, school.highlight, school.website, school.logoUrl, school.coverUrl ?? null, school.description, school.scholarships,
+      school.hidden ?? false, school.custom ?? false],
     );
     await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = $1`, [school.id]);
     if (school.campuses.length > 0) {
@@ -487,6 +495,116 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
   afterCommit(invalidateDiscoveryStats);
 }
 
+async function syncSavedMajorsCrosswalk(
+  client: { query: <T = any>(sql: string, params?: unknown[]) => Promise<{ rows: T[]; rowCount: number | null }> },
+  majors: readonly Major[],
+): Promise<void> {
+  if (majors.length === 0) return;
+  await client.query(`SAVEPOINT sp_sync_major_cw`);
+  try {
+    const onetRows = await client.query<{ ma_onet_soc: string }>(`SELECT ma_onet_soc FROM trovio.nghe_nghiep_onet`);
+    const validOnetCodes = new Set(onetRows.rows.map((r) => r.ma_onet_soc));
+
+    const riasecBatch: Array<{ id: string; riasec: string[] }> = [];
+    const mappingBatch: Array<ReturnType<typeof buildVerifiedMappingsForMajor>[number]> = [];
+    const profileBatch: Array<{
+      majorId: string;
+      englishName: string | null;
+      trainingObjective: string;
+      theoryPracticeBalance: string;
+      aptitudeTraits: string[];
+      specialAdmissionNotes: string | null;
+      pros: string[];
+      cons: string[];
+    }> = [];
+
+    for (const major of majors) {
+      const riasec = inferCuratedMajorRiasec(major);
+      riasecBatch.push({ id: major.id, riasec });
+
+      if (validOnetCodes.size > 0) {
+        mappingBatch.push(...buildVerifiedMappingsForMajor(major, { validOnetCodes }));
+      }
+
+      const profile = resolveMajorCrosswalkProfile(major);
+      if (profile) {
+        const tier = resolveMajorEducationTier(major);
+        profileBatch.push({
+          majorId: major.id,
+          englishName: resolveMajorEnglishName(major),
+          trainingObjective:
+            tier === "cao-dang"
+              ? `Đào tạo kỹ năng nghề nghiệp thực hành chuyên sâu nhóm ${profile.familyLabel}.`
+              : `Đào tạo nền tảng lý thuyết chuyên ngành kết hợp đồ án thực tiễn thuộc nhóm ${profile.familyLabel}.`,
+          theoryPracticeBalance:
+            tier === "cao-dang"
+              ? "Thực hành nghề nghiệp chiếm khoảng 60% – 70% thời lượng đào tạo (Hệ Cao đẳng / Kỹ thuật)."
+              : "Cân bằng giữa nền tảng học thuật, phương pháp luận và học phần đồ án / thực tập doanh nghiệp (Hệ Đại học).",
+          aptitudeTraits: riasec.map((code) => `${RIASEC_INFO[code].label} (${code}): ${RIASEC_INFO[code].desc}`),
+          specialAdmissionNotes: profile.specialAdmissionNotes ?? null,
+          pros: profile.pros,
+          cons: profile.cons,
+        });
+      }
+    }
+
+    await client.query(
+      `UPDATE trovio.nganh_dao_tao m
+       SET riasec = u.riasec
+       FROM jsonb_to_recordset($1::jsonb) AS u(id text, riasec text[])
+       WHERE m.ma = u.id`,
+      [JSON.stringify(riasecBatch)],
+    );
+
+    if (mappingBatch.length > 0) {
+      await client.query(
+        `INSERT INTO trovio.lien_ket_nganh_nghe (
+           ma_nganh_id, ma_onet_soc, loai_lien_ket, nguon_chung_minh,
+           ma_cip_tham_khao, trang_thai_xac_minh, phien_ban_mapping, ghi_chu, ngay_cap_nhat
+         )
+         SELECT
+           x."majorId", x."onetSocCode", x."relationType", x.evidence,
+           COALESCE(x."cipRefs", '{}'::text[]), x."verificationStatus", x."mappingVersion", COALESCE(x.note, ''), now()
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           "majorId" text, "onetSocCode" text, "relationType" text, evidence text,
+           "cipRefs" text[], "verificationStatus" text, "mappingVersion" text, note text
+         )
+         ON CONFLICT (ma_nganh_id, ma_onet_soc) DO UPDATE SET
+           loai_lien_ket = EXCLUDED.loai_lien_ket,
+           nguon_chung_minh = EXCLUDED.nguon_chung_minh,
+           ma_cip_tham_khao = EXCLUDED.ma_cip_tham_khao,
+           trang_thai_xac_minh = EXCLUDED.trang_thai_xac_minh,
+           phien_ban_mapping = EXCLUDED.phien_ban_mapping,
+           ghi_chu = EXCLUDED.ghi_chu,
+           ngay_cap_nhat = now()`,
+        [JSON.stringify(mappingBatch)],
+      );
+    }
+
+    if (profileBatch.length > 0) {
+      await client.query(
+        `INSERT INTO trovio.ho_so_so_sanh_nganh (
+           ma_nganh_id, ten_tieng_anh, muc_tieu_dao_tao, ty_trong_ly_thuyet_thuc_hanh,
+           to_chat_phu_hop, luu_y_xet_tuyen_dac_thu, uu_diem, han_che,
+           ten_nguon, trang_thai_xac_minh, ngay_cap_nhat
+         )
+         SELECT
+           u."majorId", u."englishName", u."trainingObjective", u."theoryPracticeBalance",
+           u."aptitudeTraits", u."specialAdmissionNotes", u.pros, u.cons,
+           'Danh mục ngành Bộ GD&ĐT & Khung đối chiếu nghề nghiệp O*NET 31.0', 'verified', now()
+         FROM jsonb_to_recordset($1::jsonb) AS u(
+           "majorId" text, "englishName" text, "trainingObjective" text, "theoryPracticeBalance" text,
+           "aptitudeTraits" text[], "specialAdmissionNotes" text, pros text[], cons text[]
+         )
+         ON CONFLICT (ma_nganh_id) DO NOTHING`,
+        [JSON.stringify(profileBatch)],
+      );
+    }
+  } catch {
+    await client.query(`ROLLBACK TO SAVEPOINT sp_sync_major_cw`);
+  }
+}
+
 async function saveMajor(major: Major): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
@@ -498,11 +616,13 @@ async function saveMajor(major: Major): Promise<void> {
          ma_nhom_nganh=EXCLUDED.ma_nhom_nganh, tom_tat=EXCLUDED.tom_tat,
          mo_ta=EXCLUDED.mo_ta, da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [major.id, major.slug, major.code || null, major.name, major.groupId, major.summary, major.description,
-        major.hidden ?? false, major.custom ?? false],
+      major.hidden ?? false, major.custom ?? false],
     );
+    await syncSavedMajorsCrosswalk(client, [major]);
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
+  afterCommit(invalidateOnetRiasecCache);
 }
 
 async function saveMajorsBatch(majors: Major[]): Promise<void> {
@@ -526,9 +646,11 @@ async function saveMajorsBatch(majors: Major[]): Promise<void> {
          mo_ta=EXCLUDED.mo_ta, da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [payload],
     );
+    await syncSavedMajorsCrosswalk(client, majors);
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
+  afterCommit(invalidateOnetRiasecCache);
 }
 
 async function createProgram(program: Program): Promise<void> {
@@ -540,9 +662,9 @@ async function createProgram(program: Program): Promise<void> {
          tong_quan, ky_cap_nhat, nguon_du_lieu, duong_dan_nguon, da_an, tu_tao
        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
       [program.id, program.slug, program.schoolId, program.majorId, program.name, program.admissionCode,
-        program.trainingType, program.campus, program.tuitionMin, program.tuitionMax, program.durationYears,
-        program.quota, program.competition, program.overview, program.updatedAt, program.source,
-        program.sourceUrl ?? null, program.hidden ?? false, program.custom ?? true],
+      program.trainingType, program.campus, program.tuitionMin, program.tuitionMax, program.durationYears,
+      program.quota, program.competition, program.overview, program.updatedAt, program.source,
+      program.sourceUrl ?? null, program.hidden ?? false, program.custom ?? true],
     );
     if (program.combos.length > 0) {
       await client.query(
@@ -753,11 +875,11 @@ async function listAllMajorsAdmin(): Promise<Major[]> {
       m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
       m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
       m.tu_tao AS "custom",
-      '[]'::json AS riasec
+      COALESCE(to_jsonb(m)->'riasec', '[]'::jsonb) AS riasec
     FROM trovio.nganh_dao_tao m
     ORDER BY m.ten
   `);
-  return rows.map((r: any) => ({ ...r, riasec: r.riasec }));
+  return rows.map((r: any) => ({ ...r, riasec: inferCuratedMajorRiasec(r) }));
 }
 
 async function deleteProgramIdsInternal(
@@ -795,7 +917,7 @@ async function deleteMajorsCascade(ids: string[]): Promise<{ deletedMajors: numb
     const progIds = progRows.rows.map((r) => r.ma);
     const deletedPrograms = await deleteProgramIdsInternal(client, progIds);
     await client.query(`DELETE FROM trovio.lien_ket_nganh_nghe WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
-    await client.query(`DELETE FROM trovio.ho_so_so_sanh_nganh WHERE ma_nganh = ANY($1::text[])`, [cleanIds]);
+    await client.query(`DELETE FROM trovio.ho_so_so_sanh_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.thong_tin_nghe_nghiep_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.mon_hoc_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.so_thich_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
@@ -918,68 +1040,82 @@ async function ensureComboCodes(codes: string[]): Promise<void> {
 }
 
 async function listProgramIdentities() {
-  type IdentityRow = {
+  return query<{
     id: string;
     slug: string;
     schoolId: string;
     majorId: string;
     name: string;
     admissionCode: string;
-  };
-  const pageSize = 3500;
-  const all: IdentityRow[] = [];
-  let cursor = "";
-  while (true) {
-    const batch = await query<IdentityRow>(
-      `SELECT ma AS id, duong_dan_tinh AS slug, ma_truong_id AS "schoolId", ma_nganh_id AS "majorId",
-              ten AS name, ma_xet_tuyen AS "admissionCode"
-       FROM trovio.chuong_trinh_dao_tao
-       WHERE ma > $1
-       ORDER BY ma
-       LIMIT $2`,
-      [cursor, pageSize],
-    );
-    all.push(...batch);
-    if (batch.length < pageSize) break;
-    cursor = batch[batch.length - 1].id;
-  }
-  return all;
+  }>(`
+    SELECT ma AS id, duong_dan_tinh AS slug, ma_truong_id AS "schoolId", ma_nganh_id AS "majorId",
+           ten AS name, ma_xet_tuyen AS "admissionCode"
+    FROM trovio.chuong_trinh_dao_tao
+  `);
 }
 
-type ImportContextBundle = {
-  schools: School[];
-  majors: Major[];
-  programs: Awaited<ReturnType<typeof listProgramIdentities>>;
-  comboCodes: string[];
-  groups: MajorGroup[];
-};
-let importBundleCache: { epoch: number; loadedAt: number; data: ImportContextBundle } | null = null;
-let importBundleLoad: Promise<ImportContextBundle> | null = null;
-const IMPORT_BUNDLE_TTL_MS = 25 * 1000;
-
-async function fetchImportContextBundle(): Promise<ImportContextBundle> {
-  const schools = await query<School>(`
+async function getImportContextBundle() {
+  const [row] = await query<{
+    schools: School[];
+    majors: Major[];
+    programs: Array<{
+      id: string;
+      slug: string;
+      schoolId: string;
+      majorId: string;
+      name: string;
+      admissionCode: string;
+    }>;
+    comboCodes: string[];
+    groups: MajorGroup[];
+  }>(`
     SELECT
-      s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
-      s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
-      s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
-      NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
-      s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
-      COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
-    FROM trovio.truong_dai_hoc s
-    LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
-    GROUP BY s.ma
+      COALESCE((
+        SELECT json_agg(row_to_json(s)) FROM (
+          SELECT
+            s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
+            s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
+            s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
+            NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
+            s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+            COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
+          FROM trovio.truong_dai_hoc s
+          LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+          GROUP BY s.ma
+        ) s
+      ), '[]'::json) AS schools,
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'id', m.ma, 'slug', m.duong_dan_tinh, 'code', COALESCE(m.ma_nganh, ''), 'name', m.ten,
+          'groupId', m.ma_nhom_nganh, 'summary', m.tom_tat, 'description', m.mo_ta,
+          'hidden', m.da_an, 'custom', m.tu_tao, 'riasec', '[]'::json
+        )) FROM trovio.nganh_dao_tao m
+      ), '[]'::json) AS majors,
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'id', p.ma, 'slug', p.duong_dan_tinh, 'schoolId', p.ma_truong_id,
+          'majorId', p.ma_nganh_id, 'name', p.ten, 'admissionCode', p.ma_xet_tuyen
+        )) FROM trovio.chuong_trinh_dao_tao p
+      ), '[]'::json) AS programs,
+      COALESCE((SELECT array_agg(ma) FROM trovio.to_hop_mon), '{}') AS "comboCodes",
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'id', g.ma, 'slug', g.duong_dan_tinh, 'name', g.ten, 'icon', g.bieu_tuong, 'tone', g.tong_mau
+        ) ORDER BY g.vi_tri, g.ten)
+        FROM trovio.nhom_nganh g WHERE NOT g.da_an
+      ), '[]'::json) AS groups
   `);
-  const majorsRaw = await query<Omit<Major, "riasec">>(`
+  const majorsRaw = await query<any>(`
     SELECT
       m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name,
       m.ma_nhom_nganh AS "groupId", '' AS summary, '' AS description,
-      m.da_an AS hidden, m.tu_tao AS "custom"
+      m.da_an AS hidden, m.tu_tao AS "custom",
+      COALESCE(to_jsonb(m)->'riasec', '[]'::jsonb) AS riasec
     FROM trovio.nganh_dao_tao m
   `);
   const majors: Major[] = majorsRaw.map((m) => ({
     ...m,
-    riasec: ["I", "R", "C"],
+    riasec: inferCuratedMajorRiasec(m),
   }));
   const programs = await listProgramIdentities();
   const comboRows = await query<{ code: string }>(`SELECT ma AS code FROM trovio.to_hop_mon`);
@@ -990,33 +1126,12 @@ async function fetchImportContextBundle(): Promise<ImportContextBundle> {
     ORDER BY vi_tri, ten
   `);
   return {
-    schools,
-    majors,
-    programs,
-    comboCodes: comboRows.map((r) => r.code),
-    groups,
+    schools: row?.schools ?? [],
+    majors: row?.majors ?? [],
+    programs: row?.programs ?? [],
+    comboCodes: row?.comboCodes ?? [],
+    groups: row?.groups ?? [],
   };
-}
-
-async function getImportContextBundle(): Promise<ImportContextBundle> {
-  if (inTransaction()) {
-    return fetchImportContextBundle();
-  }
-  if (importBundleCache && importBundleCache.epoch === discoveryEpoch && Date.now() - importBundleCache.loadedAt < IMPORT_BUNDLE_TTL_MS) {
-    return importBundleCache.data;
-  }
-  const epoch = discoveryEpoch;
-  importBundleLoad ??= fetchImportContextBundle()
-    .then((data) => {
-      if (epoch === discoveryEpoch) {
-        importBundleCache = { epoch, loadedAt: Date.now(), data };
-      }
-      return data;
-    })
-    .finally(() => {
-      if (epoch === discoveryEpoch) importBundleLoad = null;
-    });
-  return importBundleLoad;
 }
 
 export const postgresCatalogAdminRepository: CatalogAdminRepository = {

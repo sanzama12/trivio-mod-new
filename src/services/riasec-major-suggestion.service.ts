@@ -10,7 +10,7 @@
  * Hoạt động hoàn toàn nội bộ, không cần O*NET API Key và không phụ thuộc AI.
  */
 import "server-only";
-import type { RiasecResult, RiasecType } from "@/domain/types";
+import type { Major, Region, RiasecResult, RiasecType, School } from "@/domain/types";
 import type {
   MatchedFitTier,
   RiasecRecommendationReport,
@@ -23,6 +23,13 @@ import {
   VN_MAJOR_MAPPING_VERSION,
 } from "@/domain/riasec-questions";
 import { repositories } from "@database/repositories";
+import { isCollegeInstitution } from "@/lib/school-compare-utils";
+import { normalizeVi } from "@/lib/text";
+import {
+  isAuthenticMajorRecord,
+  resolveMajorEducationTier,
+  type MajorEducationTier,
+} from "./major-onet-crosswalk";
 import { extractSixScoreVector } from "./riasec.service";
 import {
   exploreOccupationsByTopInterest,
@@ -48,6 +55,66 @@ function normalizeFitTiers(raw?: MatchedFitTier[]): MatchedFitTier[] {
   if (!Array.isArray(raw)) return [];
   const valid: MatchedFitTier[] = ["BEST", "GOOD", "OKAY"];
   return Array.from(new Set(raw.filter((t): t is MatchedFitTier => valid.includes(t))));
+}
+
+function resolveTargetTierFromJobZones(jobZones: readonly number[]): MajorEducationTier | "all" {
+  if (jobZones.length === 0) return "all";
+  if (jobZones.every((z) => z <= 3)) return "cao-dang";
+  if (jobZones.every((z) => z >= 4)) return "dai-hoc";
+  return "all";
+}
+
+function pickDiverseRepresentativeSchools(
+  candidates: ReadonlyArray<{ school: School; programCount: number }>,
+  limit = 4,
+): SuggestedMajorSchoolBrief[] {
+  const sorted = [...candidates].sort(
+    (a, b) =>
+      Number(Boolean(b.school.logoUrl)) - Number(Boolean(a.school.logoUrl)) ||
+      b.programCount - a.programCount ||
+      a.school.code.localeCompare(b.school.code, "vi") ||
+      a.school.name.localeCompare(b.school.name, "vi"),
+  );
+  if (sorted.length <= limit) {
+    return sorted.map(({ school: s }) => ({
+      id: s.id,
+      slug: s.slug,
+      code: s.code,
+      name: s.name,
+      shortName: s.shortName,
+      region: s.region,
+      type: s.type,
+    }));
+  }
+
+  const picked: School[] = [];
+  const pickedIds = new Set<string>();
+  const regionOrder: readonly Region[] = ["bac", "nam", "trung"];
+  for (const reg of regionOrder) {
+    const match = sorted.find((c) => c.school.region === reg && !pickedIds.has(c.school.id));
+    if (match) {
+      picked.push(match.school);
+      pickedIds.add(match.school.id);
+      if (picked.length >= limit) break;
+    }
+  }
+  for (const cand of sorted) {
+    if (picked.length >= limit) break;
+    if (!pickedIds.has(cand.school.id)) {
+      picked.push(cand.school);
+      pickedIds.add(cand.school.id);
+    }
+  }
+
+  return picked.map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    code: s.code,
+    name: s.name,
+    shortName: s.shortName,
+    region: s.region,
+    type: s.type,
+  }));
 }
 
 function emptyInvalidReport(
@@ -119,57 +186,166 @@ export async function getRiasecRecommendationReport(
   }
 
   const { groups, majors, schools, stats } = catalog;
+  const targetTier = resolveTargetTierFromJobZones(jobZones);
   const schoolsByMajor = new Map<string, SuggestedMajorSchoolBrief[]>();
+  const uniProgramsByMajor = new Map<string, number>();
+  const colProgramsByMajor = new Map<string, number>();
+  const uniSchoolsByMajor = new Map<string, Map<string, number>>();
+  const colSchoolsByMajor = new Map<string, Map<string, number>>();
+  const allSchoolsByMajor = new Map<string, Map<string, number>>();
+  let hasSearchRows = false;
 
   if (schools.length > 0 && typeof repositories.catalog.findSchoolSearchRows === "function") {
     try {
       const searchRows = await repositories.catalog.findSchoolSearchRows();
+      hasSearchRows = searchRows.length > 0;
       const schoolById = new Map(schools.map((s) => [s.id, s]));
-      const schoolIdsByMajor = new Map<string, Set<string>>();
 
       for (const row of searchRows) {
         if (!row.majorId || !row.schoolId) continue;
-        let set = schoolIdsByMajor.get(row.majorId);
-        if (!set) {
-          set = new Set<string>();
-          schoolIdsByMajor.set(row.majorId, set);
+        const school = schoolById.get(row.schoolId);
+        if (!school) continue;
+
+        let allMap = allSchoolsByMajor.get(row.majorId);
+        if (!allMap) {
+          allMap = new Map();
+          allSchoolsByMajor.set(row.majorId, allMap);
         }
-        set.add(row.schoolId);
+        allMap.set(row.schoolId, (allMap.get(row.schoolId) ?? 0) + 1);
+
+        if (isCollegeInstitution(school)) {
+          colProgramsByMajor.set(row.majorId, (colProgramsByMajor.get(row.majorId) ?? 0) + 1);
+          let colMap = colSchoolsByMajor.get(row.majorId);
+          if (!colMap) {
+            colMap = new Map();
+            colSchoolsByMajor.set(row.majorId, colMap);
+          }
+          colMap.set(row.schoolId, (colMap.get(row.schoolId) ?? 0) + 1);
+        } else {
+          uniProgramsByMajor.set(row.majorId, (uniProgramsByMajor.get(row.majorId) ?? 0) + 1);
+          let uniMap = uniSchoolsByMajor.get(row.majorId);
+          if (!uniMap) {
+            uniMap = new Map();
+            uniSchoolsByMajor.set(row.majorId, uniMap);
+          }
+          uniMap.set(row.schoolId, (uniMap.get(row.schoolId) ?? 0) + 1);
+        }
       }
 
-      for (const [majorId, ids] of schoolIdsByMajor.entries()) {
-        const list: SuggestedMajorSchoolBrief[] = [...ids]
-          .map((id) => schoolById.get(id))
-          .filter((s): s is NonNullable<typeof s> => Boolean(s))
-          .sort((a, b) => a.code.localeCompare(b.code, "vi") || a.name.localeCompare(b.name, "vi"))
-          .slice(0, 4)
-          .map((s) => ({
-            id: s.id,
-            slug: s.slug,
-            code: s.code,
-            name: s.name,
-            shortName: s.shortName,
-            region: s.region,
-            type: s.type,
-          }));
-        schoolsByMajor.set(majorId, list);
+      for (const major of majors) {
+        const uniMap = uniSchoolsByMajor.get(major.id);
+        const colMap = colSchoolsByMajor.get(major.id);
+        const allMap = allSchoolsByMajor.get(major.id);
+        if (!allMap) continue;
+
+        const chosenMap =
+          targetTier === "cao-dang"
+            ? colMap ?? allMap
+            : targetTier === "dai-hoc"
+              ? uniMap ?? allMap
+              : allMap;
+
+        const candidates = [...chosenMap.entries()]
+          .map(([id, programCount]) => {
+            const school = schoolById.get(id);
+            return school ? { school, programCount } : null;
+          })
+          .filter((c): c is NonNullable<typeof c> => c !== null);
+
+        schoolsByMajor.set(major.id, pickDiverseRepresentativeSchools(candidates, 4));
       }
     } catch {
       // Bỏ qua lỗi phụ tải danh sách trường đại diện; vẫn giữ đầy đủ kết quả ngành & nghề.
     }
   }
 
+  const authenticMajors = majors.filter((m) => !m.hidden && isAuthenticMajorRecord(m));
+  const tierByMajorId = new Map<string, MajorEducationTier>();
+  const uniNameSet = new Set<string>();
+
+  for (const m of authenticMajors) {
+    const uniCount = uniProgramsByMajor.get(m.id) ?? 0;
+    const colCount = colProgramsByMajor.get(m.id) ?? 0;
+    const onlyCollegeSchools = uniCount === 0 && colCount > 0;
+    const mTier = resolveMajorEducationTier(m, { onlyCollegeSchools });
+    tierByMajorId.set(m.id, mTier);
+    if (mTier === "dai-hoc") {
+      uniNameSet.add(normalizeVi(m.name).toLowerCase().trim());
+    }
+  }
+
+  let candidateMajors: Major[] = authenticMajors;
+  if (targetTier === "cao-dang") {
+    const colFiltered = authenticMajors.filter(
+      (m) => tierByMajorId.get(m.id) === "cao-dang" || (colProgramsByMajor.get(m.id) ?? 0) > 0,
+    );
+    if (colFiltered.length > 0) candidateMajors = colFiltered;
+  } else if (targetTier === "dai-hoc") {
+    const uniFiltered = authenticMajors.filter(
+      (m) => tierByMajorId.get(m.id) === "dai-hoc" || (uniProgramsByMajor.get(m.id) ?? 0) > 0,
+    );
+    if (uniFiltered.length > 0) candidateMajors = uniFiltered;
+  }
+
+  const formattedCandidateMajors: Major[] = candidateMajors.map((m) => {
+    if (
+      targetTier === "all" &&
+      tierByMajorId.get(m.id) === "cao-dang" &&
+      uniNameSet.has(normalizeVi(m.name).toLowerCase().trim()) &&
+      !/cao đẳng/i.test(m.name)
+    ) {
+      return { ...m, name: `${m.name} (Hệ Cao đẳng)` };
+    }
+    return m;
+  });
+
+  const scopedProgramCounts: Record<string, number> = { ...stats.programCountByMajor };
+  const scopedSchoolCounts: Record<string, number> = { ...(stats.schoolCountByMajor ?? {}) };
+  if (hasSearchRows && targetTier !== "all") {
+    for (const m of formattedCandidateMajors) {
+      if (targetTier === "cao-dang" && colSchoolsByMajor.has(m.id)) {
+        scopedProgramCounts[m.id] = colProgramsByMajor.get(m.id) ?? 0;
+        scopedSchoolCounts[m.id] = colSchoolsByMajor.get(m.id)?.size ?? 0;
+      } else if (targetTier === "dai-hoc" && uniSchoolsByMajor.has(m.id)) {
+        scopedProgramCounts[m.id] = uniProgramsByMajor.get(m.id) ?? 0;
+        scopedSchoolCounts[m.id] = uniSchoolsByMajor.get(m.id)?.size ?? 0;
+      }
+    }
+  }
+
   const built = buildVerifiedMajorRecommendations({
     matchedOccupations: matchResult.displayed,
     mappings,
-    majors,
+    majors: formattedCandidateMajors,
     groups,
-    programCountByMajor: stats.programCountByMajor,
-    schoolCountByMajor: stats.schoolCountByMajor,
+    programCountByMajor: scopedProgramCounts,
+    schoolCountByMajor: scopedSchoolCounts,
     schoolsByMajor,
   });
 
-  const visibleMajors = majors.filter((m) => !m.hidden);
+  let recommendedMajors = built.majors;
+  if (recommendedMajors.length === 0 && matchResult.allMatched.length > matchResult.displayed.length) {
+    recommendedMajors = buildVerifiedMajorRecommendations({
+      matchedOccupations: matchResult.allMatched,
+      mappings,
+      majors: formattedCandidateMajors,
+      groups,
+      programCountByMajor: scopedProgramCounts,
+      schoolCountByMajor: scopedSchoolCounts,
+      schoolsByMajor,
+    }).majors;
+  }
+
+  // Khử trùng lặp các bản ghi trùng hệt tên hiển thị (ví dụ mã ngành cũ/mới cùng tên hoặc biến thể tuyển sinh riêng)
+  const seenDisplayNames = new Set<string>();
+  recommendedMajors = recommendedMajors.filter((item) => {
+    const normDisplay = normalizeVi(item.major.name).toLowerCase().replace(/\s+/g, " ").trim();
+    if (seenDisplayNames.has(normDisplay)) return false;
+    seenDisplayNames.add(normDisplay);
+    return true;
+  });
+
+  const visibleMajors = authenticMajors;
   const visibleMajorIds = new Set(visibleMajors.map((m) => m.id));
   const verifiedMajorIds = new Set(
     mappings
@@ -185,7 +361,7 @@ export async function getRiasecRecommendationReport(
     totalMatchedOccupations: matchResult.totalMatchedBeforeCap,
     autoHiddenTiers: matchResult.autoHiddenTiers,
     unmappedOccupations: built.unmappedOccupations,
-    majors: built.majors,
+    majors: recommendedMajors,
     coverage: {
       totalOnetOccupations: occupations.length,
       verifiedMajorCount: verifiedMajorIds.size,

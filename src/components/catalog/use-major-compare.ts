@@ -11,6 +11,7 @@ import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { scoreMajorSearchMatch } from "@/lib/major-compare-utils";
+import { serializeRiasecScoresParam } from "@/services/comparison-quiz-fit";
 import { trackUsage } from "@/lib/track";
 
 export interface UseMajorCompareOptions {
@@ -35,9 +36,12 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
     deleteSavedMajorComparison,
     isInterestedMajor,
     toggleInterestedMajor,
+    riasec,
     user,
     hydrated,
   } = useTrovio();
+
+  const riasecParam = useMemo(() => serializeRiasecScoresParam(riasec), [riasec]);
 
   const searchParams = useSearchParams();
   const { requireLogin } = useLoginGate();
@@ -138,7 +142,10 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
     setLoading(true);
     setError(null);
 
-    fetch(`/api/majors/compare?ids=${selectedIds.map(encodeURIComponent).join(",")}`, {
+    const qs = `ids=${selectedIds.map(encodeURIComponent).join(",")}${
+      riasecParam ? `&riasec=${encodeURIComponent(riasecParam)}` : ""
+    }`;
+    fetch(`/api/majors/compare?${qs}`, {
       signal: controller.signal,
     })
       .then((res) => {
@@ -169,7 +176,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
       });
 
     return () => controller.abort();
-  }, [hydrated, selectedIds, reloadTick]);
+  }, [hydrated, selectedIds, riasecParam, reloadTick]);
 
   // 5. Gọi AI Insight độc lập (chỉ chạy khi có >= 2 ngành hợp lệ; lỗi AI KHÔNG ảnh hưởng bảng so sánh & biểu đồ)
   const validMajorIdsKey = useMemo(
@@ -193,7 +200,10 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
     fetch("/api/majors/compare/ai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids: validMajorIdsKey.split(",") }),
+      body: JSON.stringify({
+        ids: validMajorIdsKey.split(","),
+        ...(riasecParam ? { riasecScores: riasecParam } : {}),
+      }),
       signal: controller.signal,
     })
       .then(async (res) => {
@@ -227,7 +237,7 @@ export function useMajorCompare({ initialMajors = [] }: UseMajorCompareOptions =
       });
 
     return () => controller.abort();
-  }, [validMajorIdsKey, aiTick]);
+  }, [validMajorIdsKey, riasecParam, aiTick]);
 
   // 6. Danh sách ngành gợi ý trong modal (tên tiếng Việt, tiếng Anh, mã 7 chữ số, không dấu + lọc nhóm ngành)
   const searchResults = useMemo(() => {

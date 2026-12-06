@@ -184,6 +184,7 @@ export function matchOccupations(
       titleVi: occ.titleVi,
       descriptionEn: occ.descriptionEn,
       descriptionVi: occ.descriptionVi,
+      ...(occ.tasksVi && occ.tasksVi.length > 0 ? { tasksVi: [...occ.tasksVi] } : {}),
       jobZone: occ.jobZone,
       scores: { ...occ.scores },
       highPointCodes: [...occ.highPointCodes],

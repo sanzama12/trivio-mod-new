@@ -1,8 +1,9 @@
 import "server-only";
 import { repositories } from "@database/repositories";
-import type { School } from "@/domain/types";
+import type { Program, RiasecType, School } from "@/domain/types";
 import type { UniversityComparisonReport } from "@/domain/school-comparison";
 import { buildUniversityComparisonReport, type SchoolComparisonRawInput } from "./school-comparison.engine";
+import { evaluateComparedSchoolsQuizFit } from "./comparison-quiz-fit";
 
 const MAX_COMPARE_SCHOOLS = 3;
 const REPORT_CACHE_TTL_MS = 120_000;
@@ -36,14 +37,22 @@ export function sanitizeSchoolCompareIds(rawIds: string[]): string[] {
   return out;
 }
 
+export interface SchoolCompareOptions {
+  riasecScores?: Record<RiasecType, number> | null;
+}
+
 export const schoolComparisonService = {
-  async compare(rawIds: string[]): Promise<UniversityComparisonReport> {
+  async compare(rawIds: string[], options?: SchoolCompareOptions): Promise<UniversityComparisonReport> {
     const requestedIds = sanitizeSchoolCompareIds(rawIds);
     if (requestedIds.length === 0) {
       return buildUniversityComparisonReport({ requestedIds: [], missingIds: [], inputs: [] });
     }
 
-    const cacheKey = requestedIds.join(",");
+    const riasecScores = options?.riasecScores ?? null;
+    const scoreSig = riasecScores
+      ? `::${riasecScores.R},${riasecScores.I},${riasecScores.A},${riasecScores.S},${riasecScores.E},${riasecScores.C}`
+      : "";
+    const cacheKey = `${requestedIds.join(",")}${scoreSig}`;
     const cached = reportCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.report;
@@ -85,10 +94,33 @@ export const schoolComparisonService = {
       profile: profilesMap.get(school.id) ?? null,
     }));
 
+    let quizHighlight = null;
+    if (riasecScores && resolvedSchools.length >= 2) {
+      const [allMajors, occupations, mappings] = await Promise.all([
+        repositories.majors.findAll().catch(() => []),
+        repositories.onetOccupations.findAll().catch(() => []),
+        repositories.majorOccupations.findAll().catch(() => []),
+      ]);
+      if (allMajors.length > 0 && occupations.length > 0 && mappings.length > 0) {
+        const programsBySchool = new Map<string, readonly Program[]>(
+          resolvedSchools.map((s, idx) => [s.id, programsList[idx] ?? []]),
+        );
+        quizHighlight = evaluateComparedSchoolsQuizFit({
+          schools: resolvedSchools,
+          programsBySchool,
+          allMajors,
+          userScores: riasecScores,
+          occupations,
+          mappings,
+        }).highlight;
+      }
+    }
+
     const report = buildUniversityComparisonReport({
       requestedIds,
       missingIds,
       inputs,
+      quizHighlight,
     });
 
     if (reportCache.size > 150) {

@@ -129,6 +129,7 @@ export interface MatchedOccupation {
   titleVi: string | null;
   descriptionEn: string;
   descriptionVi: string | null;
+  tasksVi?: string[];
   jobZone: number | null;
   /** Điểm 6 chiều RIASEC chính thức của nghề từ O*NET (thang 1..7) để vẽ biểu đồ so sánh. */
   scores?: Record<RiasecType, number>;

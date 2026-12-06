@@ -19,7 +19,7 @@ import {
   type MatchedOccupation,
   type RiasecRecommendationReport,
 } from "@/domain/onet-riasec";
-import { RIASEC_ORDER } from "@/domain/riasec";
+import { RIASEC_INFO, RIASEC_ORDER } from "@/domain/riasec";
 import type { RiasecResult, RiasecType } from "@/domain/types";
 import { extractSixScoreVector } from "@/services/riasec.service";
 import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
@@ -75,8 +75,14 @@ function correlationToBarPercent(r: number): number {
   return Math.round(54 + ((clamped - 0.42) / 0.58) * 44);
 }
 
-/** Chuẩn hóa tuyến tính min–max vector 6 chiều về [0, 1] để đối chiếu trực quan hình dạng Pearson. */
-function normalizeVectorMinMax(scores: Record<RiasecType, number>): Record<RiasecType, number> {
+/**
+ * Chuẩn hóa tuyến tính vector 6 chiều về [0, 1] để đối chiếu trực quan hình dạng Pearson.
+ * Khi biên độ điểm quá hẹp so với thang đo (gần phẳng), làm mượt tỷ lệ để không phóng đại nhiễu nhỏ.
+ */
+function normalizeVectorMinMax(
+  scores: Record<RiasecType, number>,
+  scaleMax = 40,
+): Record<RiasecType, number> {
   const vals = RIASEC_ORDER.map((t) => scores[t] ?? 0);
   const min = Math.min(...vals);
   const max = Math.max(...vals);
@@ -84,8 +90,15 @@ function normalizeVectorMinMax(scores: Record<RiasecType, number>): Record<Riase
   if (span <= 1e-9) {
     return { R: 0.5, I: 0.5, A: 0.5, S: 0.5, E: 0.5, C: 0.5 };
   }
+  const safeMax = Math.max(scaleMax, max, 1);
+  const spreadWeight = Math.min(1, span / (safeMax * 0.18));
   return Object.fromEntries(
-    RIASEC_ORDER.map((t) => [t, ((scores[t] ?? 0) - min) / span]),
+    RIASEC_ORDER.map((t) => {
+      const v = scores[t] ?? 0;
+      const minMaxVal = (v - min) / span;
+      const absVal = Math.max(0, Math.min(1, v / safeMax));
+      return [t, minMaxVal * spreadWeight + absVal * (1 - spreadWeight)];
+    }),
   ) as Record<RiasecType, number>;
 }
 
@@ -122,8 +135,8 @@ function OccupationProfileComparisonChart({
   userScores: Record<RiasecType, number>;
   occupationScores?: Record<RiasecType, number>;
 }) {
-  const normUser = normalizeVectorMinMax(userScores);
-  const normOcc = occupationScores ? normalizeVectorMinMax(occupationScores) : normUser;
+  const normUser = normalizeVectorMinMax(userScores, 40);
+  const normOcc = occupationScores ? normalizeVectorMinMax(occupationScores, 7) : normUser;
 
   const startX = 76;
   const stepX = 98;
@@ -292,9 +305,18 @@ export function RiasecMajorSuggestions({
     return () => controller.abort();
   }, [result, isInvalid, jobZones, attempt, hasInitialMatchingDefault, initialReport]);
 
-  // Khi bấm mở rộng 1 nghề, tải Mô tả nghề & Công việc thường làm tiếng Việt
+  // Khi bấm mở rộng 1 nghề, chỉ gọi API bổ sung nếu trong báo cáo chưa có sẵn mô tả & công việc tiếng Việt
   useEffect(() => {
     if (!expandedOccCode || detailByCode[expandedOccCode]) return;
+    const inlineOcc = report?.occupations.find((o) => o.code === expandedOccCode);
+    if (
+      inlineOcc?.descriptionVi &&
+      inlineOcc.descriptionVi.trim().length >= 20 &&
+      inlineOcc.tasksVi &&
+      inlineOcc.tasksVi.length >= 3
+    ) {
+      return;
+    }
     const code = expandedOccCode;
     const controller = new AbortController();
     setLoadingDetailCode(code);
@@ -447,8 +469,26 @@ export function RiasecMajorSuggestions({
                   const sectorVi = getOnetSectorVi(occ.code);
                   const relatedMajors = majorsByOccCode.get(occ.code) ?? [];
                   const loadedDetail = detailByCode[occ.code];
-                  const isDetailLoading = loadingDetailCode === occ.code && !loadedDetail;
+                  const hasInlineDetail = Boolean(
+                    occ.descriptionVi &&
+                      occ.descriptionVi.trim().length >= 20 &&
+                      occ.tasksVi &&
+                      occ.tasksVi.length >= 3,
+                  );
+                  const isDetailLoading = loadingDetailCode === occ.code && !loadedDetail && !hasInlineDetail;
                   const displayTitle = loadedDetail?.titleVi || occ.titleVi || occ.titleEn;
+
+                  const occRankedDims = occ.scores
+                    ? [...RIASEC_ORDER].sort((a, b) => (occ.scores?.[b] ?? 0) - (occ.scores?.[a] ?? 0))
+                    : [];
+                  const occTopDims =
+                    occ.highPointCodes && occ.highPointCodes.length > 0
+                      ? occ.highPointCodes
+                      : occRankedDims.slice(0, 3);
+                  const sharedStrongDims = userStrongTop3.filter((d) => occTopDims.includes(d));
+                  const highlightDims = (sharedStrongDims.length > 0 ? sharedStrongDims : occTopDims.slice(0, 2)).map(
+                    (d) => `${d} (${RIASEC_INFO[d].label})`,
+                  );
 
                   return (
                     <li key={occ.code} className="overflow-hidden">
@@ -551,10 +591,13 @@ export function RiasecMajorSuggestions({
                               <h4 className="mt-5 text-[13.5px] font-extrabold text-[#0B7A53]">Vì sao phù hợp</h4>
                               <p className="mt-2 text-[14px] leading-[1.75] text-slate-700">
                                 <strong className="font-extrabold text-[#073A3B]">O*NET</strong> xếp nghề này ở mức{" "}
-                                <span className="lowercase">{fitMeta.label}</span> vì hồ sơ sở thích của nghề gần với
-                                các vùng mạnh của bạn:{" "}
+                                <span className="lowercase">{fitMeta.label}</span> (tương quan hình dạng{" "}
+                                <strong className="font-mono font-bold text-[#073A3B]">
+                                  r = {occ.correlation.toFixed(2)}
+                                </strong>
+                                ) vì hồ sơ sở thích của nghề đồng điệu rõ ở các chiều nổi trội:{" "}
                                 <strong className="font-extrabold text-[#0B7A53]">
-                                  {userStrongTop3.join(", ")}
+                                  {highlightDims.join(", ")}
                                 </strong>
                                 .
                               </p>
@@ -562,7 +605,9 @@ export function RiasecMajorSuggestions({
                               {relatedMajors.length > 0 && (
                                 <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-1">
                                   <span className="text-xs font-bold text-[#073A3B]">
-                                    Ngành đại học liên quan:
+                                    {filterValue === "3" || filterValue === "2"
+                                      ? "Ngành đào tạo liên quan:"
+                                      : "Ngành đại học liên quan:"}
                                   </span>
                                   {relatedMajors.map((m) => (
                                     <Link
@@ -591,7 +636,8 @@ export function RiasecMajorSuggestions({
                               ) : (
                                 <ul className="mt-2 space-y-2.5 text-[14px] leading-[1.7] text-slate-700">
                                   {(
-                                    loadedDetail?.tasksVi ?? [
+                                    loadedDetail?.tasksVi ??
+                                    (occ.tasksVi && occ.tasksVi.length >= 3 ? occ.tasksVi : null) ?? [
                                       `Thực hiện các nghiệp vụ chuyên môn cốt lõi của vị trí ${displayTitle.toLowerCase()} theo quy chuẩn kỹ thuật.`,
                                       `Theo dõi, kiểm tra thông số vận hành và xử lý kịp thời các tình huống phát sinh trong phạm vi phụ trách.`,
                                       `Phối hợp thông tin chặt chẽ với các bộ phận liên quan trong lĩnh vực ${sectorVi.toLowerCase()}.`,
@@ -775,7 +821,7 @@ export function RiasecMajorSuggestions({
                               : `${item.programCount.toLocaleString("vi-VN")} chương trình`}
                           </span>
                           <Link
-                            href={`/truong?major=${encodeURIComponent(item.major.id)}`}
+                            href={`/nganh/${item.major.slug}`}
                             className="font-bold text-[#0B7A53] hover:underline"
                           >
                             Xem trường đào tạo

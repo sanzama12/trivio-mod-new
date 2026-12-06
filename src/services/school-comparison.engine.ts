@@ -1453,6 +1453,7 @@ export function buildUniversityComparisonReport(params: {
   requestedIds: string[];
   missingIds: string[];
   inputs: SchoolComparisonRawInput[];
+  quizHighlight?: ComparisonSummaryFact | null;
 }): UniversityComparisonReport {
   const metricsList = params.inputs.map(normalizeSchoolInput);
   const rows = COMPARISON_CRITERIA_REGISTRY.map((cfg) => buildRowForCriterion(cfg, metricsList));
@@ -1577,6 +1578,9 @@ export function buildUniversityComparisonReport(params: {
   // 4. Các điểm nổi bật khách quan (KHÔNG chấm điểm tổng thể, KHÔNG nói 'dễ đỗ hơn', KHÔNG so ngành!)
   const highlights: ComparisonSummaryFact[] = [];
   if (schools.length >= 2) {
+    if (params.quizHighlight) {
+      highlights.push(params.quizHighlight);
+    }
     const strictTuitionWinner = tuitionRanges.find((t) => t.hasStrictAdvantage);
     if (strictTuitionWinner) {
       highlights.push({

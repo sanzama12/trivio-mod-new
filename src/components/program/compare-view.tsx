@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { LuArrowLeftRight, LuArrowRight, LuPlus, LuSearch, LuSparkles, LuX } from "react-icons/lu";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileScore } from "@/services/scoring.service";
+import { matchMajor } from "@/services/riasec.service";
 import { ADMISSION_STATUS_LABELS, type AltMethodKey, type ProgramYearData } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
 import { formatScore, formatTuition } from "@/lib/format";
@@ -20,7 +21,7 @@ import { safeChatHref } from "@/domain/chat";
 type Row = { label: string; value: (v: ProgramView) => ReactNode; raw: (v: ProgramView) => string };
 
 export function CompareView() {
-  const { compare, toggleCompare, profile, hydrated } = useTrovio();
+  const { compare, toggleCompare, profile, riasec, hydrated } = useTrovio();
   const items = useProgramViews(compare, hydrated);
   const [diffOnly, setDiffOnly] = useState(false);
   const yearData = useProgramYears(compare);
@@ -88,6 +89,8 @@ export function CompareView() {
   }
 
   const mine = profile ? profileScore(profile) : null;
+  const validRiasec = riasec && !riasec.isFlatProfile && riasec.status !== "INVALID_PROFILE" ? riasec : null;
+  const maxRiasecPct = validRiasec ? Math.max(...items.map((v) => matchMajor(validRiasec, v.major))) : 0;
   const altKeys = (["hocba"] as AltMethodKey[]).filter((k) => items.some((v) => cutoffFor(v.program, k)));
   const cutoffYears = [...new Set(items.flatMap((v) => v.program.cutoffs.filter((c) => !c.estimated).map((c) => c.year)))].sort((a, b) => b - a).slice(0, 3);
   const cut = (v: ProgramView, year: number) => v.program.cutoffs.find((c) => c.year === year && !c.estimated);
@@ -131,6 +134,31 @@ export function CompareView() {
             );
           },
           raw: (v: ProgramView) => String(fitForProfile(profile, v.program).fit?.diff ?? "-"),
+        },
+      ]
+      : []),
+    ...(validRiasec
+      ? [
+        {
+          label: `So với trắc nghiệm Holland (${validRiasec.code.join("")})`,
+          value: (v: ProgramView) => {
+            const pct = matchMajor(validRiasec, v.major);
+            const isTop = items.length >= 2 && pct === maxRiasecPct && pct >= 60;
+            const tierLabel =
+              pct >= 84 ? "Rất phù hợp" : pct >= 68 ? "Phù hợp cao" : pct >= 52 ? "Phù hợp" : "Ít tương đồng";
+            return (
+              <span
+                className={cn(
+                  "font-semibold",
+                  pct >= 68 ? "text-success-700" : pct >= 52 ? "text-primary-700" : "text-slate-600",
+                )}
+              >
+                {tierLabel} ({pct}%)
+                {isTop ? " · Hợp nhất" : ""}
+              </span>
+            );
+          },
+          raw: (v: ProgramView) => String(matchMajor(validRiasec, v.major)),
         },
       ]
       : []),

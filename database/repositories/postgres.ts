@@ -5,6 +5,7 @@
  */
 import { query, withTransaction } from "@database/client";
 import { buildCatalogIndex, type CatalogIndex } from "@/lib/catalog-index";
+import { inferCuratedMajorRiasec } from "@/services/major-onet-crosswalk";
 
 import type {
   School,
@@ -287,7 +288,7 @@ async function refreshCoreCatalogCache(): Promise<void> {
           m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
           m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
           m.tu_tao AS "custom",
-          '[]'::json AS riasec
+          COALESCE(to_jsonb(m)->'riasec', '[]'::jsonb) AS riasec
         FROM trovio.nganh_dao_tao m
         WHERE NOT m.da_an
         ORDER BY m.ten
@@ -311,7 +312,7 @@ async function refreshCoreCatalogCache(): Promise<void> {
   cachedSchools = schools;
   cachedMajors = majors.map((row: any) => ({
     ...row,
-    riasec: row.riasec as [RiasecType, RiasecType, RiasecType],
+    riasec: inferCuratedMajorRiasec(row),
   }));
   cachedGroups = groups;
   coreCatalogHasData = cachedSchools.length > 0 && cachedMajors.length > 0;

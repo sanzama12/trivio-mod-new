@@ -37,6 +37,9 @@ import { authService, toPublicUser } from "./auth.service";
 import { donationService } from "./donation.service";
 import { buildAssessmentRecordFromRiasec, userDataService } from "./user-data.service";
 import { assessmentRecordToRiasecResult } from "./riasec-assessment.service";
+import { getRiasecMajorSuggestions } from "./riasec-major-suggestion.service";
+import { matchMajor } from "./riasec.service";
+import { isAuthenticMajorRecord } from "./major-onet-crosswalk";
 import { bigFiveRecordToResult } from "./bigfive.service";
 
 type ActionFail = { ok: false; field?: string; message: string };
@@ -180,18 +183,53 @@ export const profileHubService = {
       ...legacyAssessments.filter((rec) => !dbIds.has(rec.id) && !dbTimestamps.has(rec.completedAt)),
     ];
 
-    const resolvedRiasecAssessments: ResolvedAssessmentResult[] = mergedRiasecAssessments.map((rec) => {
-      const isDbRecord = dbIds.has(rec.id);
-      const recommendedMajors = (rec.recommendedMajorIds ?? [])
-        .map((id) => majorMap.get(id))
-        .filter((m): m is NonNullable<typeof m> => Boolean(m))
-        .map((m) => ({ id: m.id, slug: m.slug, name: m.name }));
-      return {
-        ...rec,
-        recommendedMajors,
-        detailHref: isDbRecord ? `/trac-nghiem?resultId=${encodeURIComponent(rec.id)}` : "/trac-nghiem",
-      };
-    });
+    const authenticCatalogMajors = majors.filter((m) => !m.hidden && isAuthenticMajorRecord(m));
+    const resolvedRiasecAssessments: ResolvedAssessmentResult[] = await Promise.all(
+      mergedRiasecAssessments.map(async (rec) => {
+        const isDbRecord = dbIds.has(rec.id);
+        let recommendedMajors = (rec.recommendedMajorIds ?? [])
+          .map((id) => majorMap.get(id))
+          .filter((m): m is NonNullable<typeof m> => Boolean(m))
+          .map((m) => ({ id: m.id, slug: m.slug, name: m.name }));
+
+        if (recommendedMajors.length === 0 && rec.status !== "INVALID_PROFILE") {
+          const synthResult = {
+            scores: rec.scores,
+            maxScore: rec.maxScore ?? 40,
+            percents: rec.percents,
+            ranking: rec.ranking,
+            code: rec.code,
+            status: "VALID" as const,
+            isFlatProfile: false,
+            completedAt: rec.completedAt,
+            answered: 60,
+            questionCount: 60,
+            assessmentVersion: rec.assessmentVersion,
+            scoringModelVersion: rec.scoringModelVersion,
+          };
+          const dynamicSuggested = await getRiasecMajorSuggestions(synthResult).catch(() => []);
+          if (dynamicSuggested.length > 0) {
+            recommendedMajors = dynamicSuggested.slice(0, 6).map((s) => ({
+              id: s.major.id,
+              slug: s.major.slug,
+              name: s.major.name,
+            }));
+          } else if (authenticCatalogMajors.length > 0) {
+            recommendedMajors = [...authenticCatalogMajors]
+              .map((m) => ({ m, pct: matchMajor(synthResult, m), prog: schoolSetByMajor.get(m.id)?.size ?? 0 }))
+              .sort((a, b) => b.pct - a.pct || b.prog - a.prog || a.m.name.localeCompare(b.m.name, "vi"))
+              .slice(0, 6)
+              .map(({ m }) => ({ id: m.id, slug: m.slug, name: m.name }));
+          }
+        }
+
+        return {
+          ...rec,
+          recommendedMajors,
+          detailHref: isDbRecord ? `/trac-nghiem?resultId=${encodeURIComponent(rec.id)}` : "/trac-nghiem",
+        };
+      }),
+    );
 
     const assessments: ResolvedAssessmentResult[] = [
       ...resolvedRiasecAssessments,

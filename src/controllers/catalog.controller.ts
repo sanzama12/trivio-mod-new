@@ -11,13 +11,46 @@ import { sanitizeSchoolCompareIds, schoolComparisonService } from "@/services/sc
 import { schoolComparisonAiService } from "@/services/school-comparison-ai.service";
 import { majorComparisonService, sanitizeMajorCompareIds } from "@/services/major-comparison.service";
 import { majorComparisonAiService } from "@/services/major-comparison-ai.service";
+import { parseRiasecScoresInput } from "@/services/comparison-quiz-fit";
+import { riasecAssessmentService } from "@/services/riasec-assessment.service";
+import { getCurrentUser } from "@/lib/auth";
+import { readQuizGuestSubject } from "@/lib/quiz-guest";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import type { Region, SchoolType } from "@/domain/types";
+import type { Region, RiasecType, SchoolType } from "@/domain/types";
 
 const CATALOG_CACHE_HEADERS = {
   "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=600",
 };
+
+const PERSONALIZED_COMPARE_HEADERS = {
+  "Cache-Control": "private, max-age=30",
+};
+
+async function resolveCompareRiasecScores(
+  req: Request,
+  explicitRaw?: unknown,
+): Promise<Record<RiasecType, number> | null> {
+  const fromExplicit = parseRiasecScoresInput(explicitRaw);
+  if (fromExplicit) return fromExplicit;
+
+  const cookieHeader = req.headers.get("cookie") ?? "";
+  if (!cookieHeader.includes("trovio_")) return null;
+
+  try {
+    const [user, guestSubject] = await Promise.all([getCurrentUser(), readQuizGuestSubject()]);
+    const subject = user?.id ? `user:${user.id}` : guestSubject;
+    if (!subject) return null;
+    const history = await riasecAssessmentService.listHistory(
+      { userId: user?.id ?? null, subject, guestSubject },
+      5,
+    );
+    const valid = history.find((item) => item.status === "VALID");
+    return valid ? parseRiasecScoresInput(valid.scores) : null;
+  } catch {
+    return null;
+  }
+}
 
 function jsonWithTiming(data: unknown, headers: Record<string, string>, startedAt: number): Response {
   const dur = (performance.now() - startedAt).toFixed(1);
@@ -59,11 +92,16 @@ export class CatalogController {
       const emptyReport = await schoolComparisonService.compare([]);
       return jsonWithTiming({ items: [], report: emptyReport }, CATALOG_CACHE_HEADERS, startedAt);
     }
+    const riasecScores = await resolveCompareRiasecScores(req, req.nextUrl.searchParams.get("riasec"));
     const [items, report] = await Promise.all([
       catalogService.compareSchools(ids),
-      schoolComparisonService.compare(ids),
+      schoolComparisonService.compare(ids, { riasecScores }),
     ]);
-    return jsonWithTiming({ items, report }, CATALOG_CACHE_HEADERS, startedAt);
+    return jsonWithTiming(
+      { items, report },
+      riasecScores ? PERSONALIZED_COMPARE_HEADERS : CATALOG_CACHE_HEADERS,
+      startedAt,
+    );
   }
 
   static async compareSchoolsAi(req: NextRequest): Promise<Response> {
@@ -114,11 +152,16 @@ export class CatalogController {
       const emptyReport = await majorComparisonService.compare([]);
       return jsonWithTiming({ items: [], report: emptyReport }, CATALOG_CACHE_HEADERS, startedAt);
     }
+    const riasecScores = await resolveCompareRiasecScores(req, req.nextUrl.searchParams.get("riasec"));
     const [items, report] = await Promise.all([
       catalogService.compareMajors(ids),
-      majorComparisonService.compare(ids),
+      majorComparisonService.compare(ids, { riasecScores }),
     ]);
-    return jsonWithTiming({ items, report }, CATALOG_CACHE_HEADERS, startedAt);
+    return jsonWithTiming(
+      { items, report },
+      riasecScores ? PERSONALIZED_COMPARE_HEADERS : CATALOG_CACHE_HEADERS,
+      startedAt,
+    );
   }
 
   static async compareMajorsAi(req: NextRequest): Promise<Response> {
@@ -127,7 +170,7 @@ export class CatalogController {
     const wait = await rateLimit(`major-compare-ai:${ip}`, 12, 60);
     if (wait) return tooMany(wait);
 
-    const parsed = await jsonBody<{ ids?: unknown }>(req, 4 * 1024);
+    const parsed = await jsonBody<{ ids?: unknown; riasecScores?: unknown }>(req, 4 * 1024);
     if (parsed.error) return parsed.error;
 
     const rawIds = Array.isArray(parsed.body?.ids)
@@ -141,7 +184,8 @@ export class CatalogController {
       );
     }
 
-    const report = await majorComparisonService.compare(ids);
+    const riasecScores = await resolveCompareRiasecScores(req, parsed.body?.riasecScores);
+    const report = await majorComparisonService.compare(ids, { riasecScores });
     if (report.majors.length < 2) {
       return NextResponse.json(
         {
@@ -153,7 +197,17 @@ export class CatalogController {
       );
     }
 
-    const insight = await majorComparisonAiService.analyze(report);
+    const quizEvaluations = riasecScores
+      ? await majorComparisonService.evaluateQuizFitForMajors(
+          report.majors.map((m) => m.id),
+          riasecScores,
+        )
+      : [];
+
+    const insight = await majorComparisonAiService.analyze(report, {
+      riasecScores,
+      quizEvaluations,
+    });
     return jsonWithTiming(
       { ok: true, insight },
       { "Cache-Control": "private, max-age=120" },

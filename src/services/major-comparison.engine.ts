@@ -435,6 +435,7 @@ export function buildMajorComparisonReport(params: {
   requestedIds: string[];
   missingIds: string[];
   inputs: MajorComparisonRawInput[];
+  quizHighlight?: MajorComparisonHighlight | null;
 }): MajorComparisonReport {
   const normalizedList = params.inputs.map(normalizeMajorInput);
   const rows = MAJOR_CRITERIA_REGISTRY.map((cfg) => buildMajorCriterionRow(cfg, normalizedList));
@@ -533,6 +534,9 @@ export function buildMajorComparisonReport(params: {
   // Điểm tóm tắt trung lập (KHÔNG khẳng định ngành nào tốt hơn / dễ hơn)
   const highlights: MajorComparisonHighlight[] = [];
   if (majors.length >= 2) {
+    if (params.quizHighlight) {
+      highlights.push(params.quizHighlight);
+    }
     const distinctGroups = [...new Set(majors.map((m) => m.groupName))];
     highlights.push({
       key: "domain_scope",

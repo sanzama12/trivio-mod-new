@@ -3,7 +3,9 @@ import type {
   MajorComparisonAiInsight,
   MajorComparisonReport,
 } from "@/domain/major-comparison";
+import type { RiasecType } from "@/domain/types";
 import { RIASEC_INFO } from "@/domain/riasec";
+import { topThreeRiasecCode, type MajorQuizFitEvaluation } from "./comparison-quiz-fit";
 import { isWusRouterConfigured, sendWusRouterChat, withAiBudget } from "./wusrouter-llm";
 
 const AI_CACHE_TTL_MS = 10 * 60_000;
@@ -12,11 +14,19 @@ const insightCache = new Map<string, { insight: MajorComparisonAiInsight; expire
 const DISCLAIMER =
   "Phân tích AI chỉ diễn giải dữ liệu ngành học đã được Comparison Engine xác thực — không thiên vị ngành nào, không cam kết mức lương hay dự báo chắc chắn tương lai nghề nghiệp và không so sánh chất lượng giữa các trường.";
 
+export interface MajorComparisonAiContext {
+  riasecScores?: Record<RiasecType, number> | null;
+  quizEvaluations?: readonly MajorQuizFitEvaluation[];
+}
+
 export function buildDeterministicMajorFallbackInsight(
   report: MajorComparisonReport,
+  context?: MajorComparisonAiContext,
 ): MajorComparisonAiInsight {
   const names = report.majors.map((m) => m.name);
   const diffRows = report.rows.filter((r) => r.hasDifference);
+  const quizEvalMap = new Map((context?.quizEvaluations ?? []).map((e) => [e.majorId, e]));
+  const quizHighlight = report.highlights.find((h) => h.key === "quiz_best_fit") ?? null;
 
   const tuitionRow = report.rows.find((r) => r.config.code === "tuition_annual_reference");
   const durationRow = report.rows.find((r) => r.config.code === "training_duration_years");
@@ -60,10 +70,17 @@ export function buildDeterministicMajorFallbackInsight(
     limitations.push("Chương trình đào tạo chi tiết, học phí và điều kiện xét tuyển thay đổi theo từng trường và từng năm.");
 
     const riasecLabels = m.riasec.map((code) => `${RIASEC_INFO[code].label} (${code})`);
+    const quizEv = quizEvalMap.get(m.id);
+    const quizSentence = quizEv
+      ? ` Đối chiếu bài trắc nghiệm của bạn: mức ${quizEv.fitLabelVi}${
+          quizEv.effectiveCorrelation !== null ? ` (r = ${quizEv.effectiveCorrelation.toFixed(2)})` : ""
+        }${quizEv.topOccupationTitle ? `, gắn với nghề ${quizEv.topOccupationTitle}` : ""}.`
+      : "";
     const bestFitProfile =
-      riasecLabels.length > 0
+      (riasecLabels.length > 0
         ? `Phù hợp với học sinh có xu hướng ${riasecLabels.join(", ")} và yêu thích lĩnh vực ${m.groupName}.`
-        : `Phù hợp với học sinh yêu thích nhóm kiến thức ${m.groupName} và sẵn sàng rèn luyện kỹ năng chuyên môn thực tế.`;
+        : `Phù hợp với học sinh yêu thích nhóm kiến thức ${m.groupName} và sẵn sàng rèn luyện kỹ năng chuyên môn thực tế.`) +
+      quizSentence;
 
     return {
       majorId: m.id,
@@ -94,8 +111,13 @@ export function buildDeterministicMajorFallbackInsight(
 
   const missingLabels = [...new Set(report.missingDataSummary.flatMap((x) => x.missingLabels))].slice(0, 6);
 
+  const quizOverviewNote = quizHighlight ? ` ${quizHighlight.headline}.` : "";
+  const quizConclusionNote = quizHighlight
+    ? ` Theo kết quả bài trắc nghiệm Holland của bạn, ${quizHighlight.headline.charAt(0).toLowerCase()}${quizHighlight.headline.slice(1)} — hãy kết hợp thêm điểm chuẩn và ngân sách thực tế để ra quyết định cuối cùng.`
+    : "";
+
   return {
-    overview: `So sánh khách quan ${names.length} ngành học (${names.join(", ")}) trên ${report.groups.length} nhóm tiêu chí trọng tâm. Hệ thống ghi nhận ${diffRows.length}/${report.rows.length} tiêu chí có điểm khác biệt đáng chú ý.`,
+    overview: `So sánh khách quan ${names.length} ngành học (${names.join(", ")}) trên ${report.groups.length} nhóm tiêu chí trọng tâm. Hệ thống ghi nhận ${diffRows.length}/${report.rows.length} tiêu chí có điểm khác biệt đáng chú ý.${quizOverviewNote}`,
     keyDifferences:
       keyDifferences.length > 0
         ? keyDifferences
@@ -114,17 +136,31 @@ export function buildDeterministicMajorFallbackInsight(
       "Tính linh hoạt của lộ trình nghề nghiệp — một ngành có thể dẫn tới nhiều vị trí công việc khác nhau tuỳ kỹ năng bạn tích luỹ.",
     ],
     conclusion:
-      "Không có ngành học nào là tốt nhất cho tất cả mọi người. Lựa chọn phù hợp nhất là ngành cân bằng được giữa sở thích bền vững, năng lực học tập cá nhân và điều kiện thực tế của gia đình.",
+      "Không có ngành học nào là tốt nhất cho tất cả mọi người. Lựa chọn phù hợp nhất là ngành cân bằng được giữa sở thích bền vững, năng lực học tập cá nhân và điều kiện thực tế của gia đình." +
+      quizConclusionNote,
     generatedBy: "deterministic-fallback",
     disclaimer: DISCLAIMER,
   };
 }
 
-function buildCompactMajorFactsForAi(report: MajorComparisonReport): string {
+function buildCompactMajorFactsForAi(
+  report: MajorComparisonReport,
+  context?: MajorComparisonAiContext,
+): string {
   const headers = report.majors.map(
     (m) =>
       `- ${m.id} | ${m.name}${m.englishName ? ` (${m.englishName})` : ""} | Mã ngành: ${m.code} | Nhóm: ${m.groupName} | RIASEC: ${m.riasec.join(",") || "—"} | Số trường đào tạo trên hệ thống: ${m.trainingSchoolCount}`,
   );
+  const quizLines: string[] = [];
+  if (context?.riasecScores && context.quizEvaluations?.length) {
+    const code = topThreeRiasecCode(context.riasecScores).join("");
+    quizLines.push("", `=== KẾT QUẢ TRẮC NGHIỆM HOLLAND CỦA HỌC SINH (Mã nổi trội: ${code}) ===`);
+    for (const ev of context.quizEvaluations) {
+      quizLines.push(
+        `- ${ev.majorName}: ${ev.fitLabelVi} (Pearson r = ${ev.effectiveCorrelation !== null ? ev.effectiveCorrelation.toFixed(2) : "n/a"}, nghề tiêu biểu: ${ev.topOccupationTitle ?? "—"})`,
+      );
+    }
+  }
 
   const missingLabels: string[] = [];
   const rows: string[] = [];
@@ -152,6 +188,7 @@ function buildCompactMajorFactsForAi(report: MajorComparisonReport): string {
   return [
     "=== DANH SÁCH NGÀNH HỌC ĐANG SO SÁNH (CHỈ CẤP NGÀNH) ===",
     ...headers,
+    ...quizLines,
     "",
     "=== DỮ LIỆU ĐÃ CHUẨN HÓA TỪ MAJOR COMPARISON ENGINE (CHỈ DÙNG DỮ LIỆU NÀY) ===",
     ...rows,
@@ -251,24 +288,34 @@ function parseAiMajorJson(
 }
 
 export const majorComparisonAiService = {
-  async analyze(report: MajorComparisonReport): Promise<MajorComparisonAiInsight> {
+  async analyze(
+    report: MajorComparisonReport,
+    context?: MajorComparisonAiContext,
+  ): Promise<MajorComparisonAiInsight> {
     if (report.majors.length < 2) {
-      return buildDeterministicMajorFallbackInsight(report);
+      return buildDeterministicMajorFallbackInsight(report, context);
     }
 
-    const cacheKey = `${report.engineVersion}:${report.majors.map((m) => m.id).join(",")}`;
+    const scoreSig = context?.riasecScores
+      ? `::${context.riasecScores.R},${context.riasecScores.I},${context.riasecScores.A},${context.riasecScores.S},${context.riasecScores.E},${context.riasecScores.C}`
+      : "";
+    const cacheKey = `${report.engineVersion}:${report.majors.map((m) => m.id).join(",")}${scoreSig}`;
     const cached = insightCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.insight;
     }
 
-    const fallback = buildDeterministicMajorFallbackInsight(report);
+    const fallback = buildDeterministicMajorFallbackInsight(report, context);
     if (!isWusRouterConfigured()) {
       return fallback;
     }
 
-    const factsText = buildCompactMajorFactsForAi(report);
-    const systemPrompt = `Cố vấn Hướng nghiệp Đại học Trovio. Diễn giải SÚC TÍCH, KHÁCH QUAN dữ liệu so sánh CẤP NGÀNH từ backend (mỗi mục 1–2 câu/ý ngắn, không URL, không bịa lương/%/điểm/thứ hạng/giới tính, không đánh giá tiêu cực [THIẾU DỮ LIỆU]).
+    const factsText = buildCompactMajorFactsForAi(report, context);
+    const quizInstruction =
+      context?.riasecScores && context.quizEvaluations?.length
+        ? " Nếu có mục KẾT QUẢ TRẮC NGHIỆM HOLLAND CỦA HỌC SINH, hãy nêu rõ ngành nào trong danh sách đang so sánh khớp nhất với hồ sơ trắc nghiệm (dựa đúng hệ số r và mức Rất phù hợp/Phù hợp cao/Phù hợp đã cung cấp) trong bestFitProfile và conclusion."
+        : "";
+    const systemPrompt = `Cố vấn Hướng nghiệp Đại học Trovio. Diễn giải SÚC TÍCH, KHÁCH QUAN dữ liệu so sánh CẤP NGÀNH từ backend (mỗi mục 1–2 câu/ý ngắn, không URL, không bịa lương/%/điểm/thứ hạng/giới tính, không đánh giá tiêu cực [THIẾU DỮ LIỆU]).${quizInstruction}
 Chỉ trả DUY NHẤT JSON hợp lệ theo lược đồ:
 {
   "overview": "2 câu tóm tắt bức tranh so sánh",

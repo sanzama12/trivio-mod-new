@@ -8,6 +8,7 @@ import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useLoginGate } from "@/components/auth/login-gate";
 import { useToast } from "@/components/ui/toast";
 import { scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
+import { serializeRiasecScoresParam } from "@/services/comparison-quiz-fit";
 import { trackUsage } from "@/lib/track";
 
 export interface UseSchoolCompareOptions {
@@ -33,9 +34,12 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     deleteSavedSchoolComparison,
     isFavoriteSchool,
     toggleFavoriteSchool,
+    riasec,
     user,
     hydrated,
   } = useTrovio();
+
+  const riasecParam = useMemo(() => serializeRiasecScoresParam(riasec), [riasec]);
 
   const searchParams = useSearchParams();
   const { requireLogin } = useLoginGate();
@@ -138,7 +142,10 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
     setLoading(true);
     setError(null);
 
-    fetch(`/api/schools/compare?ids=${selectedIds.map(encodeURIComponent).join(",")}`, {
+    const qs = `ids=${selectedIds.map(encodeURIComponent).join(",")}${
+      riasecParam ? `&riasec=${encodeURIComponent(riasecParam)}` : ""
+    }`;
+    fetch(`/api/schools/compare?${qs}`, {
       signal: controller.signal,
     })
       .then((res) => {
@@ -169,7 +176,7 @@ export function useSchoolCompare({ initialSchools = [] }: UseSchoolCompareOption
       });
 
     return () => controller.abort();
-  }, [hydrated, selectedIds, reloadTick]);
+  }, [hydrated, selectedIds, riasecParam, reloadTick]);
 
   // 5. Danh sách trường gợi ý trong modal (tìm không dấu theo tên, viết tắt, mã trường, tỉnh thành, cơ sở)
   const searchResults = useMemo(() => {

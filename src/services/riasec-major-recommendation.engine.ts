@@ -190,7 +190,10 @@ export function buildVerifiedMajorRecommendations(
     const corrA = a.topDirectCorrelation ?? a.topCorrelation;
     const corrB = b.topDirectCorrelation ?? b.topCorrelation;
     if (corrB !== corrA) return corrB - corrA;
-    // 4. Đồng điểm phá hòa ổn định theo mã ngành, sau đó ID ngành
+    // 4. Khi hoàn toàn đồng hạng hệ số tương quan, ưu tiên ngành chính thống có nhiều chương trình tuyển sinh thực tế hơn
+    const progDiff = b.programCount - a.programCount;
+    if (progDiff !== 0) return progDiff;
+    // 5. Đồng điểm phá hòa ổn định theo mã ngành, sau đó ID ngành
     const codeA = a.major.code || "9999999";
     const codeB = b.major.code || "9999999";
     return codeA.localeCompare(codeB) || a.major.id.localeCompare(b.major.id);
