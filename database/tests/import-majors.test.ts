@@ -52,14 +52,14 @@ test('import preview and publish agree for school codes, suffixes, ordinals and 
   assert.equal(saved.length, rows.length);
 });
 
-test('import reports unresolved and ambiguous school codes before publication', async (t) => {
+test('import reports ambiguous catalog major names and unnamed nonstandard codes before publication', async (t) => {
   t.mock.method(repositories.catalogAdmin, 'listSchools', async () => [school]);
   t.mock.method(repositories.catalogAdmin, 'listMajors', async () => [major,{...major,id:'duplicate',code:'',slug:'duplicate'}]);
   t.mock.method(repositories.catalogAdmin, 'listPrograms', async () => []);
   t.mock.method(repositories.catalog, 'findCombos', async () => []);
   const result = await importService.revalidate('test.csv', [
     {ma_truong:'ABC',ma_xet_tuyen:'IT1',ma_nganh:'IT1',ten_chuong_trinh:major.name},
-    {ma_truong:'ABC',ma_xet_tuyen:'OTHER',ma_nganh:'XYZ',ten_chuong_trinh:'Ngành chưa biết'},
+    {ma_truong:'ABC',ma_xet_tuyen:'OTHER',ma_nganh:'XYZ',ten_chuong_trinh:''},
   ]);
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -118,4 +118,117 @@ test('browser client-sheet parser decodes large multi-sheet XLSX and UTF-16 CSV 
   assert.equal(chunkRes.ok, true);
   if (!chunkRes.ok) return;
   assert.deepEqual(chunkRes.preview.rows.map((r) => r.line), [803, 804, 805]);
+});
+
+test('scraped 4-region workbook format imports cleanly into empty catalog with zero errors', async (t) => {
+  global.__pgPool = {
+    connect: async () => ({ query: async () => ({ rows: [] }), release: () => {} }),
+  } as unknown as Pool;
+
+  const savedSchools: School[] = [];
+  const savedMajors: Major[] = [];
+  const savedPrograms: Program[] = [];
+  const ensuredCombos: string[] = [];
+
+  t.mock.method(repositories.catalogAdmin, 'listSchools', async () => []);
+  t.mock.method(repositories.catalogAdmin, 'listMajors', async () => []);
+  t.mock.method(repositories.catalogAdmin, 'listPrograms', async () => []);
+  t.mock.method(repositories.catalog, 'findCombos', async () => [{ code: 'A00', subjects: ['toan', 'ly', 'hoa'] }]);
+  t.mock.method(repositories.majors, 'findGroups', async () => [
+    { id: 'kinh-te', slug: 'kinh-te', name: 'Kinh tế', icon: 'chart', tone: 'accent' },
+    { id: 'xa-hoi', slug: 'xa-hoi', name: 'Xã hội', icon: 'users', tone: 'violet' },
+  ]);
+  t.mock.method(repositories.catalogAdmin, 'ensureComboCodes', async (codes: string[]) => {
+    ensuredCombos.push(...codes);
+  });
+  t.mock.method(repositories.catalogAdmin, 'saveSchoolsBatch', async (items: School[]) => {
+    savedSchools.push(...items);
+  });
+  t.mock.method(repositories.catalogAdmin, 'saveMajorsBatch', async (items: Major[]) => {
+    savedMajors.push(...items);
+  });
+  t.mock.method(repositories.catalogAdmin, 'createProgramsBatch', async (items: Program[]) => {
+    savedPrograms.push(...items);
+  });
+  t.mock.method(repositories.programYears, 'listByPrograms', async () => []);
+  t.mock.method(repositories.programYears, 'upsertMany', async () => {});
+  t.mock.method(repositories.importBatches, 'add', async () => {});
+  t.mock.method(repositories.audit, 'append', async () => {});
+
+  const wb = new ExcelJS.Workbook();
+  const overview = wb.addWorksheet('Tong_Quan_4_Mien');
+  overview.addRow(['BẢNG TỔNG QUAN 4 MIỀN']);
+  const master = wb.addWorksheet('Tat_Ca_Data_4_Mien');
+  master.addRow(['DỮ LIỆU TỔNG HỢP TOÀN QUỐC (4 MIỀN)']);
+  master.addRow([
+    'STT', 'Vùng miền', 'Tỉnh / Thành phố', 'Mã trường', 'Tên trường', 'Hệ đào tạo',
+    'Mã ngành', 'Tên ngành đào tạo', 'Tổ hợp xét tuyển', 'Phương thức xét tuyển',
+    'Năm', 'Điểm chuẩn gốc (Theo PT)', 'Điểm chuẩn (Thang 30)', 'Điểm TB ngành (Thang 30)',
+    'Điểm TB trường (Thang 30)', 'Link Điểm Chuẩn (Click mở trang)', 'Chỉ tiêu ngành',
+    'Ghi chú thang điểm / Xét tuyển', 'Tên viết tắt', 'Loại hình', 'Địa chỉ trường', 'Website trường',
+  ]);
+  // 1. Mã ngành 6 số mất số 7 đầu + gộp nhiều phương thức bằng dấu ";"
+  master.addRow([
+    1, 'Miền Bắc', 'Bắc Ninh', 'DBG', 'Trường Đại học Nông Lâm Bắc Giang', 'Đại học',
+    '220201', 'Ngôn ngữ Anh', 'B03; C00; D01; X01', 'Điểm thi THPT; Điểm học bạ THPT',
+    2027, '', '', '', '16.02', 'https://diemthi.tuyensinh247.com/dbg.html', '',
+    'Ngành tuyển sinh mới', 'BAFU', 'Công lập', 'Phường Việt Yên - Tỉnh Bắc Ninh', 'http://bafu.edu.vn/tuyensinh/',
+  ]);
+  // 2. Tỉnh gộp mới "Bình Thuận (Lâm Đồng mới)" + 3 phương thức (THPT, Học bạ, V-ACT thang 1200)
+  master.addRow([
+    2, 'Miền Trung', 'Bình Thuận (Lâm Đồng mới)', 'DPT', 'Trường Đại Học Phan Thiết', 'Đại học',
+    '7340101', 'Quản trị kinh doanh', 'A00; D01; X26:', 'Điểm thi THPT',
+    2026, 15, 15, 15, 15.81, 'https://diemthi.tuyensinh247.com/dpt.html', 100,
+    'Thang điểm 30', 'UPT', 'Ngoài công lập', '225 Nguyễn Thông, Lâm Đồng', 'upt.edu.vn hoặc ts.upt.edu.vn',
+  ]);
+  master.addRow([
+    3, 'Miền Trung', 'Bình Thuận (Lâm Đồng mới)', 'DPT', 'Trường Đại Học Phan Thiết', 'Đại học',
+    '7340101', 'Quản trị kinh doanh', '', 'Điểm ĐGNL ĐHQG TP.HCM (V-ACT)',
+    2026, 600, '', 15, 15.81, 'https://diemthi.tuyensinh247.com/dpt.html', 100,
+    'Thang 1200 (ĐGNL V-ACT)', 'UPT', 'Ngoài công lập', '225 Nguyễn Thông, Lâm Đồng', 'upt.edu.vn hoặc ts.upt.edu.vn',
+  ]);
+  // 3. Cùng trường NHB dùng chung mã nội bộ BANK02 cho 2 ngành khác tên ("Tài chính" vs "Ngân hàng")
+  master.addRow([
+    4, 'Miền Bắc', 'Bắc Ninh', 'NHB', 'Học viện Ngân hàng - Phân hiệu Bắc Ninh', 'Đại học',
+    'BANK02', 'Tài chính', 'A00; A01', 'Điểm xét tuyển kết hợp',
+    2026, 82.5, 22.08, 22.08, 22, 'https://diemthi.tuyensinh247.com/nhb.html', 50,
+    'Quy đổi thang 30', 'BA-BN', 'Công lập', 'TP Bắc Ninh', 'www.https://hvnh.edu.vn',
+  ]);
+  master.addRow([
+    5, 'Miền Bắc', 'Bắc Ninh', 'NHB', 'Học viện Ngân hàng - Phân hiệu Bắc Ninh', 'Đại học',
+    'BANK02', 'Ngân hàng', 'A00; D01', 'Điểm xét tuyển kết hợp',
+    2026, 84.0, 22.58, 22.58, 22, 'https://diemthi.tuyensinh247.com/nhb.html', 50,
+    'Quy đổi thang 30', 'BA-BN', 'Công lập', 'TP Bắc Ninh', 'www.https://hvnh.edu.vn',
+  ]);
+
+  // Sheet vùng miền con không được làm nhân đôi dữ liệu khi đã có Tat_Ca_Data_4_Mien
+  const mienBac = wb.addWorksheet('Mien_Bac');
+  mienBac.addRow(['DỮ LIỆU MIỀN BẮC']);
+  mienBac.addRow(['Mã trường', 'Mã ngành', 'Tên ngành đào tạo']);
+  mienBac.addRow(['DBG', '220201', 'Ngôn ngữ Anh']);
+
+  const buf = Buffer.from(await wb.xlsx.writeBuffer());
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+  const parsed = await parseSpreadsheetBuffer('Du_Lieu_Tuyen_Sinh_Toan_Quoc_4_Mien_Kem_Link.xlsx', ab);
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.rows.length, 5);
+
+  const previewRes = await importService.revalidate('Du_Lieu_Tuyen_Sinh_Toan_Quoc_4_Mien_Kem_Link.xlsx', parsed.rows, parsed.headerLineOffset);
+  assert.equal(previewRes.ok, true);
+  if (!previewRes.ok) return;
+  assert.equal(previewRes.preview.summary.errors, 0);
+  assert.equal(previewRes.preview.summary.create, 4); // DBG(1) + DPT(1 gộp 2 PT) + NHB(2 tách theo tên ngành)
+
+  const pubRes = await importService.publish(actor, 'Du_Lieu_Tuyen_Sinh_Toan_Quoc_4_Mien_Kem_Link.xlsx', parsed.rows);
+  assert.equal(pubRes.ok, true);
+  assert.equal(savedSchools.length, 3);
+  assert.equal(savedPrograms.length, 4);
+  assert.equal(savedSchools.find((s) => s.code === 'DPT')?.city, 'Lâm Đồng');
+  assert.equal(savedSchools.find((s) => s.code === 'DPT')?.type, 'tu-thuc');
+  assert.equal(savedSchools.find((s) => s.code === 'DPT')?.website, 'https://upt.edu.vn/');
+  assert.equal(savedSchools.find((s) => s.code === 'NHB')?.website, 'https://hvnh.edu.vn/');
+  assert.ok(savedMajors.some((m) => m.code === '7220201')); // Chuẩn hóa 6 số 220201 -> 7220201
+  assert.ok(savedMajors.filter((m) => m.name === 'Tài chính' || m.name === 'Ngân hàng').every((m) => m.code === '')); // Không sinh mã giả
+  assert.ok(ensuredCombos.includes('X26') && ensuredCombos.includes('X01'));
 });

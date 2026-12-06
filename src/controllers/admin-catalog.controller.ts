@@ -95,7 +95,7 @@ export class AdminCatalogController {
       return new NextResponse(new Uint8Array(content), {
         headers: {
           "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "Content-Disposition": "attachment; filename=trovio-mau-nhap-du-lieu-theo-id.xlsx",
+          "Content-Disposition": "attachment; filename=Du_Lieu_Tuyen_Sinh_Mau_Trovio_4_Mien.xlsx",
           "Cache-Control": "no-store",
         },
       });

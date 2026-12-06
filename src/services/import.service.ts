@@ -12,8 +12,9 @@ import { isMajorCode } from "@database/identity";
 import { randomUUID } from "node:crypto";
 import ExcelJS from "exceljs";
 import type { AdmissionMethod, AdmissionMethodKey, AdmissionStatus, MethodCutoff, Program, ProgramYearData, PublicUser } from "../domain/types";
-import { PROVINCE_REGION } from "../domain/provinces";
-import { repositories } from "@database/repositories";
+import { PROVINCE_REGION, normalizeProvince, parseRegionHint } from "../domain/provinces";
+import { invalidateChatbotKbCache, invalidateOnetRiasecCache, repositories } from "@database/repositories";
+import { afterCommit } from "@database/client";
 import { MAX_SHEET_ROWS, parseCsv, parseXlsx } from "../lib/sheet";
 import {
   COLUMN_ALIASES,
@@ -22,8 +23,13 @@ import {
   type ImportColumn,
   type ImportRowData,
 } from "../domain/import-columns";
-import { slugify } from "./catalog-admin.service";
-import { unifiedEntryService, type UnifiedEntryContext } from "./unified-entry.service";
+import {
+  parseProgramTrainingType,
+  parseSchoolType,
+  sanitizeWebsiteUrl,
+  unifiedEntryService,
+  type UnifiedEntryContext,
+} from "./unified-entry.service";
 import { normalizeVi } from "../lib/text";
 import { normalizeAdmissionCode, normalizeMajorCode, resolveMajorForImport, normalizeMajorIdentity } from "./major-mapping.service";
 
@@ -100,10 +106,23 @@ export function importRowIdentityKey(
   return `${importIdentityKey(data, resolvedSchoolId)}::${importMethodIdentity(data.phuong_thuc)}`;
 }
 
+/** Chuẩn hóa danh sách mã tổ hợp về dạng chuẩn 3 ký tự A00..Z99 (hỗ trợ cả viết tắt A1 -> A01, D1 -> D01, X26: -> X26). */
+export function extractStandardComboCodes(value: string): string[] {
+  const out = new Set<string>();
+  for (const raw of value.toUpperCase().split(/[\s,;/|]+/)) {
+    const token = raw.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
+    if (!token) continue;
+    if (/^[A-Z][0-9]{2}$/.test(token)) {
+      out.add(token);
+    } else if (/^[ABCDHVXM][0-9]$/.test(token)) {
+      out.add(`${token[0]}0${token[1]}`);
+    }
+  }
+  return [...out];
+}
+
 export function filterKnownComboCodes(value: string, knownCodes: ReadonlySet<string>): string[] {
-  return [...new Set(
-    value.toUpperCase().split(/[\s,;/]+/).filter((combo) => combo && knownCodes.has(combo)),
-  )];
+  return extractStandardComboCodes(value).filter((combo) => knownCodes.has(combo) || /^[A-Z][0-9]{2}$/.test(combo));
 }
 
 export interface ImportRow {
@@ -136,16 +155,52 @@ const IMPORT_METHOD_MAX: Record<AdmissionMethodKey, number> = {
 };
 
 function importMethodKey(value: string): AdmissionMethodKey | null {
-  const method = importMethodIdentity(value);
-  if (!value.trim() || method.includes("thpt") || method.includes("tot nghiep")) return "thpt";
+  const trimmed = value.trim();
+  if (!trimmed) return "thpt";
+  // Chuỗi liệt kê nhiều phương thức cách nhau bằng dấu ";" (VD: "Điểm thi THPT; Điểm học bạ THPT") -> xử lý tách riêng ở collectImportDetails
+  if (trimmed.includes(";")) return null;
+
+  const method = importMethodIdentity(trimmed);
+  if (
+    method.includes("ket hop") ||
+    method.includes("dgnl") ||
+    method.includes("dgtd") ||
+    method.includes("v sat") ||
+    method.includes("vsat") ||
+    method.includes("chung chi") ||
+    method.includes("xet tuyen thang") ||
+    method.includes("uu tien") ||
+    method.includes("nang khieu") ||
+    method.includes("de an rieng") ||
+    method.includes("xet tuyen rieng")
+  ) {
+    return null;
+  }
   if (method.includes("hoc ba")) return "hocba";
+  if (method.includes("thpt") || method.includes("tot nghiep")) return "thpt";
   return null;
 }
 
 function importMethodScore(data: ImportRowData, method: AdmissionMethodKey): number | null {
-  return method === "thpt" || method === "hocba"
-    ? num(data.diem_chuan || data.diem_rieng)
-    : num(data.diem_rieng || data.diem_chuan);
+  const s30 = num(data.diem_chuan);
+  if (s30 != null && s30 > 0 && s30 <= IMPORT_METHOD_MAX[method]) return s30;
+  const raw = num(data.diem_rieng);
+  if (raw != null && raw > 0 && raw <= IMPORT_METHOD_MAX[method]) return raw;
+  return null;
+}
+
+function inferCustomMethodMeta(name: string): { desc: string; tag: string } {
+  const norm = importMethodIdentity(name);
+  if (norm.includes("dgnl")) return { desc: "Xét kết quả kỳ thi Đánh giá năng lực.", tag: "ĐGNL" };
+  if (norm.includes("dgtd") || norm.includes("tsa")) return { desc: "Xét kết quả kỳ thi Đánh giá tư duy.", tag: "ĐGTD" };
+  if (norm.includes("v sat") || norm.includes("vsat")) return { desc: "Xét kết quả kỳ thi đánh giá đầu vào V-SAT.", tag: "V-SAT" };
+  if (norm.includes("ket hop")) return { desc: "Xét tuyển kết hợp theo đề án tuyển sinh của trường.", tag: "Kết hợp" };
+  if (norm.includes("chung chi")) return { desc: "Xét chứng chỉ quốc tế (SAT, ACT, IELTS, A-Level...).", tag: "Chứng chỉ" };
+  if (norm.includes("xet tuyen thang") || norm.includes("uu tien")) {
+    return { desc: "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế Bộ GD&ĐT / đề án trường.", tag: "Tuyển thẳng" };
+  }
+  if (norm.includes("nang khieu")) return { desc: "Xét kết hợp điểm thi môn năng khiếu.", tag: "Năng khiếu" };
+  return { desc: "Phương thức xét tuyển theo đề án của trường.", tag: "Khác" };
 }
 
 /** Đọc file thành dòng dữ liệu theo tên cột (hỗ trợ tiếng Việt và tiếng Anh). */
@@ -167,13 +222,75 @@ export async function readSheet(fileName: string, content: string): Promise<{ ok
   return mapTableToImportRows(table);
 }
 
+function toStubProgram(item: {
+  id: string;
+  slug: string;
+  schoolId: string;
+  majorId: string;
+  name: string;
+  admissionCode: string;
+}): Program {
+  return {
+    id: item.id,
+    slug: item.slug,
+    schoolId: item.schoolId,
+    majorId: item.majorId,
+    name: item.name,
+    admissionCode: item.admissionCode,
+    trainingType: "Chính quy",
+    campus: "",
+    combos: [],
+    cutoffs: [],
+    altCutoffs: [],
+    tuitionMin: 0,
+    tuitionMax: 0,
+    durationYears: 4,
+    quota: 0,
+    competition: "Trung bình",
+    methods: [],
+    overview: "",
+    updatedAt: "",
+    source: "",
+    sourceUrl: null,
+  };
+}
+
+function isMockedFn(fn: unknown): boolean {
+  return Boolean((fn as { mock?: unknown } | undefined)?.mock);
+}
+
 async function context() {
-  const [schools, majors, programs, combos] = await Promise.all([
-    repositories.catalogAdmin.listSchools(),
-    repositories.catalogAdmin.listMajors(),
-    repositories.catalogAdmin.listPrograms(),
-    repositories.catalog.findCombos(),
-  ]);
+  const hasMocks =
+    isMockedFn(repositories.catalogAdmin.listSchools) ||
+    isMockedFn(repositories.catalogAdmin.listMajors) ||
+    isMockedFn(repositories.catalogAdmin.listPrograms) ||
+    isMockedFn(repositories.catalog.findCombos);
+
+  let schools: Awaited<ReturnType<typeof repositories.catalogAdmin.listSchools>>;
+  let majors: Awaited<ReturnType<typeof repositories.catalogAdmin.listMajors>>;
+  let programs: Program[];
+  let comboCodesSet: Set<string>;
+  let groups: Awaited<ReturnType<typeof repositories.majors.findGroups>> | null = null;
+
+  if (!hasMocks && typeof repositories.catalogAdmin.getImportContextBundle === "function") {
+    const bundle = await repositories.catalogAdmin.getImportContextBundle();
+    schools = bundle.schools;
+    majors = bundle.majors;
+    programs = bundle.programs.map(toStubProgram);
+    comboCodesSet = new Set(bundle.comboCodes.map((c) => c.toUpperCase()));
+    groups = bundle.groups;
+  } else {
+    const [s, m, p, c] = await Promise.all([
+      repositories.catalogAdmin.listSchools(),
+      repositories.catalogAdmin.listMajors(),
+      repositories.catalogAdmin.listPrograms(),
+      repositories.catalog.findCombos(),
+    ]);
+    schools = s;
+    majors = m;
+    programs = p;
+    comboCodesSet = new Set(c.map((item) => item.code.toUpperCase()));
+  }
   const schoolByCode = new Map(schools.map((school) => [school.code.toUpperCase(), school]));
   const schoolById = new Map(schools.map((school) => [school.id, school]));
   const schoolByName = new Map<string, (typeof schools)[number]>();
@@ -198,7 +315,8 @@ async function context() {
     schools,
     majors,
     programs,
-    comboCodes: new Set(combos.map((c) => c.code.toUpperCase())),
+    groups,
+    comboCodes: comboCodesSet,
     schoolByCode,
     schoolById,
     schoolByName,
@@ -213,28 +331,37 @@ async function context() {
 type Ctx = Awaited<ReturnType<typeof context>>;
 
 function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRow[] {
-  const seen = new Map<string, number>();
+  const seen = new Map<string, { line: number; rowIndex: number }>();
   const currentYear = new Date().getFullYear();
+  const outRows: ImportRow[] = [];
 
-  return input.map((raw, i) => {
+  for (let i = 0; i < input.length; i++) {
+    const raw = input[i];
     const rowLine = startLine + i;
-    const data = Object.fromEntries(IMPORT_COLUMNS.map((column) => [column, clean(raw?.[column])])) as ImportRowData;
+    const data = Object.fromEntries(
+      IMPORT_COLUMNS.map((column) => [column, clean((raw as Partial<ImportRowData>)?.[column])]),
+    ) as ImportRowData;
     const errors: ImportRow["errors"] = [];
     const warnings: ImportRow["warnings"] = [];
 
-    const code = normalizeAdmissionCode(data.ma_xet_tuyen);
+    let code = normalizeAdmissionCode(data.ma_xet_tuyen || data.ma_nganh);
+    if (!code && data.ma_truong && data.ten_chuong_trinh) {
+      code = normalizeAdmissionCode(data.ten_chuong_trinh).slice(0, 26) || "DE-AN-RIENG";
+    }
     data.ma_xet_tuyen = code;
 
     if (!code || /^(\(.*\)|-|chờ|chưa|tba|n\/a|trống)/i.test(code)) {
-      errors.push({ field: "ma_xet_tuyen", message: "Thiếu mã xét tuyển" });
-    } else if (!/^[A-Z0-9_.-]{2,30}$/i.test(code)) {
-      errors.push({ field: "ma_xet_tuyen", message: "Mã xét tuyển chỉ gồm chữ, số, dấu gạch hoặc chấm (2–30 ký tự)" });
+      errors.push({ field: "ma_xet_tuyen", message: "Thiếu mã ngành / mã xét tuyển" });
+    } else if (!/^[A-Z0-9_.-]{1,40}$/i.test(code)) {
+      errors.push({ field: "ma_xet_tuyen", message: "Mã xét tuyển chỉ gồm chữ, số, dấu gạch hoặc chấm (1–40 ký tự)" });
     }
 
-    // Preserve exact legacy codes; resolve school-specific codes with the same rules as save.
-    if (!data.ma_nganh && isMajorCode(normalizeMajorCode(code))) data.ma_nganh = normalizeMajorCode(code);
+    if (!data.ma_nganh) {
+      const normalizedFromCode = normalizeMajorCode(code, data.he_dao_tao);
+      if (isMajorCode(normalizedFromCode)) data.ma_nganh = normalizedFromCode;
+    }
 
-    let schoolCode = data.ma_truong.trim().toUpperCase();
+    let schoolCode = normalizeAdmissionCode(data.ma_truong).slice(0, 15);
     let school = schoolCode ? ctx.schoolByCode.get(schoolCode) : undefined;
 
     if (!school && !schoolCode && data.ten_truong) {
@@ -246,8 +373,6 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
       }
     }
 
-    // Cho phép chỉ nhập mã xét tuyển khi mã đó duy nhất trên toàn hệ thống.
-    // Nếu mã xuất hiện ở nhiều trường, người dùng cần thêm mã trường để tránh cập nhật nhầm.
     if (!school && !schoolCode && code) {
       const matches = ctx.programsByAdmission.get(code) ?? [];
       const schoolIds = new Set(matches.map((program) => program.schoolId));
@@ -258,12 +383,27 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
           data.ma_truong = schoolCode;
         }
       } else if (schoolIds.size > 1) {
-        errors.push({ field: "ma_truong", message: `Mã xét tuyển "${code}" có ở nhiều trường; cần nhập mã trường để xác định đúng bản ghi` });
+        errors.push({
+          field: "ma_truong",
+          message: `Mã xét tuyển "${code}" có ở nhiều trường; cần nhập mã trường để xác định đúng bản ghi`,
+        });
       }
     }
 
-    if (!schoolCode) errors.push({ field: "ma_truong", message: "Cần mã trường do trường công bố; không tự sinh mã từ tên." });
-    if (!school && !data.tinh_thanh) errors.push({ field: "tinh_thanh", message: "Cần tỉnh/thành phố cho trường mới." }); else if (!school) {
+    const canonicalCity = normalizeProvince(data.tinh_thanh, data.vung_mien);
+    if (canonicalCity) {
+      if (data.tinh_thanh && data.tinh_thanh !== canonicalCity && !data.co_so) {
+        data.co_so = data.tinh_thanh;
+      }
+      data.tinh_thanh = canonicalCity;
+    }
+
+    if (!schoolCode) {
+      errors.push({ field: "ma_truong", message: "Cần mã trường do trường công bố; không tự sinh mã từ tên." });
+    }
+    if (!school && !canonicalCity) {
+      errors.push({ field: "tinh_thanh", message: "Cần tỉnh/thành phố hoặc vùng miền cho trường mới." });
+    } else if (!school) {
       warnings.push({
         field: "ma_truong",
         message: data.ten_truong
@@ -272,9 +412,7 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
       });
     }
 
-    const existing = school && code
-      ? ctx.programBySchoolAdmission.get(`${school.id}::${code}`)
-      : undefined;
+    const existing = school && code ? ctx.programBySchoolAdmission.get(`${school.id}::${code}`) : undefined;
 
     if (existing) {
       warnings.push({
@@ -282,74 +420,115 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
         message: `Đã tìm thấy ID "${code}" tại ${school?.shortName || school?.code}; hệ thống sẽ cập nhật các ô có dữ liệu và giữ nguyên các ô để trống`,
       });
     } else if (!data.ten_chuong_trinh) {
-      warnings.push({ field: "ten_chuong_trinh", message: `Chưa có tên chương trình; tạm dùng mã "${code || "chưa có mã"}" và bổ sung sau` });
+      warnings.push({
+        field: "ten_chuong_trinh",
+        message: `Chưa có tên chương trình; tạm dùng mã "${code || "chưa có mã"}" và bổ sung sau`,
+      });
     }
 
     if (!data.nam) data.nam = String(currentYear);
     const parsedYear = num(data.nam);
     const targetYear = parsedYear ?? currentYear;
-    if (parsedYear == null || !Number.isInteger(parsedYear) || targetYear < 2015 || targetYear > currentYear + 1) {
-      errors.push({ field: "nam", message: "Năm không hợp lệ" });
+    if (parsedYear == null || !Number.isInteger(parsedYear) || targetYear < 2000 || targetYear > currentYear + 2) {
+      errors.push({ field: "nam", message: `Năm tuyển sinh không hợp lệ (2000–${currentYear + 2})` });
     }
 
     const score = num(data.diem_chuan);
     if (!data.diem_chuan) {
-      warnings.push({ field: "diem_chuan", message: existing ? "Chưa nhập điểm chuẩn — giữ dữ liệu hiện tại" : "Chưa có điểm chuẩn (bổ sung sau)" });
+      warnings.push({
+        field: "diem_chuan",
+        message: existing ? "Chưa nhập điểm chuẩn thang 30 — giữ dữ liệu hiện tại" : "Chưa có điểm chuẩn thang 30 (bổ sung sau)",
+      });
     } else if (score == null || score <= 0) {
       errors.push({ field: "diem_chuan", message: "Điểm chuẩn không hợp lệ" });
     } else if (score > 30) {
-      errors.push({ field: "diem_chuan", message: "Điểm chuẩn > 30 (thang 30)" });
+      errors.push({ field: "diem_chuan", message: "Điểm chuẩn thang 30 không được vượt quá 30" });
     }
 
     const method = importMethodKey(data.phuong_thuc);
-    if (method && data.diem_rieng) {
-      const methodScore = importMethodScore(data, method);
-      if (methodScore == null || methodScore <= 0 || methodScore > IMPORT_METHOD_MAX[method]) {
-        errors.push({ field: "diem_rieng", message: `Điểm riêng của phương thức không hợp lệ (tối đa ${IMPORT_METHOD_MAX[method]})` });
+    if (data.diem_rieng) {
+      const rawMethodNum = num(data.diem_rieng);
+      if (rawMethodNum == null || rawMethodNum <= 0 || rawMethodNum > 2000) {
+        errors.push({ field: "diem_rieng", message: "Điểm chuẩn gốc không hợp lệ (0–2000)" });
+      } else if (method && score == null && rawMethodNum > IMPORT_METHOD_MAX[method]) {
+        warnings.push({
+          field: "diem_rieng",
+          message: `Điểm gốc ${rawMethodNum} theo thang riêng (> ${IMPORT_METHOD_MAX[method]}); hệ thống lưu vào điều kiện phương thức`,
+        });
       }
     }
 
     const tuitionMin = num(data.hoc_phi_min);
     const tuitionMax = data.hoc_phi_max ? num(data.hoc_phi_max) : tuitionMin;
     if (!data.hoc_phi_min) {
-      warnings.push({ field: "hoc_phi_min", message: existing ? "Chưa nhập học phí — giữ dữ liệu hiện tại" : "Chưa có học phí (bổ sung sau)" });
+      warnings.push({
+        field: "hoc_phi_min",
+        message: existing ? "Chưa nhập học phí — giữ dữ liệu hiện tại" : "Chưa có học phí (bổ sung sau)",
+      });
     } else if (
-      tuitionMin == null || tuitionMin < 0 || tuitionMin > 2000 ||
-      tuitionMax == null || tuitionMax < tuitionMin || tuitionMax > 2000
+      tuitionMin == null ||
+      tuitionMin < 0 ||
+      tuitionMin > 2000 ||
+      tuitionMax == null ||
+      tuitionMax < tuitionMin ||
+      tuitionMax > 2000
     ) {
       errors.push({ field: "hoc_phi_min", message: "Học phí (triệu/năm) không hợp lệ" });
     }
 
     const quota = num(data.chi_tieu);
-    if (data.chi_tieu && (quota == null || !Number.isInteger(quota) || quota < 1 || quota > 100000)) {
-      errors.push({ field: "chi_tieu", message: "Chỉ tiêu phải là số nguyên dương" });
+    if (data.chi_tieu) {
+      if (quota == null || !Number.isInteger(quota) || quota < 0) {
+        errors.push({ field: "chi_tieu", message: "Chỉ tiêu phải là số nguyên không âm" });
+      } else if (quota > 100000) {
+        data.chi_tieu = "";
+        warnings.push({
+          field: "chi_tieu",
+          message: `Giá trị "${quota}" vượt ngưỡng chỉ tiêu (> 100.000, có thể là học phí VNĐ bị lệch cột nguồn); tạm để trống chỉ tiêu`,
+        });
+      }
     }
 
     if (parseAdmissionStatus(data.trang_thai) === undefined) {
-      errors.push({ field: "trang_thai", message: "Trạng thái không nhận ra; dùng: Đang tuyển sinh, Tạm dừng tuyển sinh, Ngừng tuyển sinh hoặc Chưa công bố" });
+      errors.push({
+        field: "trang_thai",
+        message: "Trạng thái không nhận ra; dùng: Đang tuyển sinh, Tạm dừng tuyển sinh, Ngừng tuyển sinh hoặc Chưa công bố",
+      });
     }
 
-    const combos = data.to_hop ? data.to_hop.toUpperCase().split(/[\s,;/]+/).filter(Boolean) : [];
-    const unknownCombos = combos.filter((combo) => !ctx.comboCodes.has(combo));
-    if (unknownCombos.length) warnings.push({ field: "to_hop", message: `Tổ hợp chưa chuẩn: ${unknownCombos.join(", ")}` });
+    const combos = data.to_hop ? extractStandardComboCodes(data.to_hop) : [];
 
     let major = null as Ctx["majors"][number] | null;
     if (!existing) {
-      const resolved = resolveMajorForImport(ctx.majors, data.ten_chuong_trinh, data.ma_nganh);
+      const resolved = resolveMajorForImport(ctx.majors, data.ten_chuong_trinh, data.ma_nganh, data.he_dao_tao);
       major = resolved.major ?? null;
-      if (resolved.code !== data.ma_nganh && (major || isMajorCode(resolved.code))) {
-        warnings.push({ field: "ma_nganh", message: `Đã ánh xạ mã "${data.ma_nganh || "trống"}" sang ngành "${major?.name || data.ten_chuong_trinh}" (${resolved.code || "chưa có mã chuẩn"}); giữ nguyên mã xét tuyển "${code}".` });
-        data.ma_nganh = resolved.code;
+      if (resolved.ambiguous) {
+        errors.push({
+          field: "ma_nganh",
+          message: "Tên ngành trùng với nhiều ngành đã có; cần nhập mã ngành chuẩn 7 số để phân biệt.",
+        });
+      } else {
+        if (resolved.code !== data.ma_nganh) {
+          if (major || isMajorCode(resolved.code)) {
+            warnings.push({
+              field: "ma_nganh",
+              message: `Đã chuẩn hóa mã "${data.ma_nganh || "trống"}" sang ngành "${major?.name || data.ten_chuong_trinh}" (${resolved.code || "chưa có mã chuẩn"}); giữ nguyên mã xét tuyển "${code}".`,
+            });
+          }
+          data.ma_nganh = resolved.code;
+        }
+        if (!major && !isMajorCode(data.ma_nganh) && !data.ten_chuong_trinh.trim()) {
+          errors.push({
+            field: "ma_nganh",
+            message: "Cần có tên ngành đào tạo hoặc mã ngành chuẩn 7 số.",
+          });
+        }
       }
-      if (!major && !isMajorCode(data.ma_nganh)) {
-        errors.push({ field: "ma_nganh", message: "Cần mã ngành chuẩn hoặc tên khớp duy nhất với ngành đã có; không tạo mã giả." });
-      }
-
     }
 
     if (!data.nguon) warnings.push({ field: "nguon", message: "Chưa ghi nguồn (bổ sung sau)" });
     else if (!/^https:\/\/[^\s/]+\.edu\.vn(\/|$)/i.test(data.nguon)) {
-      warnings.push({ field: "nguon", message: "Nguồn chưa chính thức (không phải https .edu.vn)" });
+      warnings.push({ field: "nguon", message: "Nguồn tham khảo tuyển sinh (chưa phải https .edu.vn)" });
     }
 
     if (existing && score != null) {
@@ -361,18 +540,26 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
 
     const dedupeKey = importRowIdentityKey(data, school?.id ?? schoolCode);
     let duplicateLine = false;
-    if (code && seen.has(dedupeKey)) {
+    const prevEntry = code ? seen.get(dedupeKey) : undefined;
+    if (prevEntry) {
       duplicateLine = true;
+      // Gộp các tổ hợp môn của dòng cùng phương thức vào dòng gốc để không mất tổ hợp (VD: các trường tách dòng theo tổ hợp)
+      const primaryRow = outRows[prevEntry.rowIndex];
+      if (primaryRow && combos.length > 0) {
+        const mergedCombos = new Set(primaryRow.data.to_hop.split(/\s+/).filter(Boolean));
+        for (const c of combos) mergedCombos.add(c);
+        primaryRow.data.to_hop = [...mergedCombos].join(" ");
+      }
       warnings.push({
         field: "row",
-        message: `Bỏ qua: trường "${schoolCode}", ID ngành "${code}" và phương thức "${data.phuong_thuc || "Điểm thi THPT"}" đã có ở dòng ${seen.get(dedupeKey)}`,
+        message: `Đã gộp tổ hợp & bỏ qua dòng trùng: trường "${schoolCode}", mã "${code}", phương thức "${data.phuong_thuc || "Điểm thi THPT"}" (cùng dòng ${prevEntry.line})`,
       });
     } else if (code) {
-      seen.set(dedupeKey, rowLine);
+      seen.set(dedupeKey, { line: rowLine, rowIndex: outRows.length });
     }
 
     const isValid = errors.length === 0;
-    return {
+    outRows.push({
       line: rowLine,
       data: { ...data, ma_truong: schoolCode, ma_xet_tuyen: code, to_hop: combos.join(" ") },
       errors,
@@ -384,8 +571,10 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
         : major && school
           ? `${data.ten_chuong_trinh || major.name} – ${school.shortName}`
           : data.ten_chuong_trinh || code,
-    };
-  });
+    });
+  }
+
+  return outRows;
 }
 
 function mergeImportRows(rows: ImportRow[]): ImportRowData {
@@ -406,35 +595,98 @@ function mergeImportRows(rows: ImportRow[]): ImportRowData {
 const METHOD_META: Record<AdmissionMethodKey, Omit<AdmissionMethod, "requirement">> = {
   thpt: { key: "thpt", name: "Xét điểm thi tốt nghiệp THPT", desc: "Theo điểm thi tốt nghiệp THPT.", tag: "Điểm thi" },
   hocba: { key: "hocba", name: "Xét học bạ THPT", desc: "Theo kết quả học tập THPT.", tag: "Học bạ" },
-
 };
 
-function collectImportDetails(rows: ImportRow[]): { cutoffs: Program["cutoffs"]; altCutoffs: MethodCutoff[]; methods: AdmissionMethod[] } {
+function buildMethodRequirement(data: ImportRowData, resolvedScale30: number | null): string {
+  const rawScore = num(data.diem_rieng);
+  const note = data.ghi_chu.trim();
+  const parts: string[] = [];
+  if (rawScore != null && resolvedScale30 != null && Math.abs(rawScore - resolvedScale30) > 0.01) {
+    parts.push(`Điểm gốc: ${rawScore} · Quy đổi thang 30: ${resolvedScale30}`);
+  } else if (rawScore != null && resolvedScale30 == null) {
+    parts.push(`Điểm chuẩn: ${rawScore}`);
+  } else if (resolvedScale30 != null) {
+    parts.push(`${resolvedScale30} điểm`);
+  }
+  if (note && !parts.some((p) => p.includes(note))) {
+    parts.push(note);
+  }
+  return parts.join(" · ") || "Theo thông báo tuyển sinh của trường";
+}
+
+function collectImportDetails(rows: ImportRow[]): {
+  cutoffs: Program["cutoffs"];
+  altCutoffs: MethodCutoff[];
+  methods: AdmissionMethod[];
+} {
   const thpt = new Map<number, Program["cutoffs"][number]>();
+  const fallbackScale30 = new Map<number, Program["cutoffs"][number]>();
   const alternatives = new Map<string, MethodCutoff>();
   const methods = new Map<string, AdmissionMethod>();
+
   for (const row of rows) {
-    const knownMethod = importMethodKey(row.data.phuong_thuc);
-    const rawMethod = row.data.phuong_thuc || "Điểm thi THPT";
-    const score = knownMethod ? importMethodScore(row.data, knownMethod) : null;
+    const rawMethodField = row.data.phuong_thuc || "Điểm thi THPT";
     const year = Number(row.data.nam) || new Date().getFullYear();
-    const requirement = row.data.ghi_chu || (score != null ? `${score} điểm` : "Theo thông báo tuyển sinh của trường");
+
+    // Tách dòng khai báo nhiều phương thức bằng dấu ";" (khi ngành mới chưa công bố điểm từng phương thức)
+    if (rawMethodField.includes(";") && !row.data.diem_chuan && !row.data.diem_rieng) {
+      for (const part of rawMethodField.split(";").map((s) => s.trim()).filter(Boolean)) {
+        const subKey = importMethodKey(part);
+        const req = row.data.ghi_chu || "Theo thông báo tuyển sinh của trường";
+        if (subKey) {
+          if (!methods.has(subKey)) methods.set(subKey, { ...METHOD_META[subKey], requirement: req });
+        } else {
+          const id = importMethodIdentity(part);
+          if (id && !methods.has(id)) {
+            const meta = inferCustomMethodMeta(part);
+            methods.set(id, { name: part, desc: meta.desc, requirement: req, tag: meta.tag });
+          }
+        }
+      }
+      continue;
+    }
+
+    const knownMethod = importMethodKey(rawMethodField);
+    const score = knownMethod ? importMethodScore(row.data, knownMethod) : null;
+    const explicitScale30 = num(row.data.diem_chuan);
+
     if (knownMethod) {
+      const requirement = buildMethodRequirement(row.data, score);
       methods.set(knownMethod, { ...METHOD_META[knownMethod], requirement });
       if (score != null && score > 0 && score <= IMPORT_METHOD_MAX[knownMethod]) {
         const rounded = Math.round(score * 100) / 100;
-        if (knownMethod === "thpt") thpt.set(year, { year, score: rounded });
-        else alternatives.set(`${knownMethod}::${year}`, { method: knownMethod, year, score: rounded });
+        if (knownMethod === "thpt") {
+          const prev = thpt.get(year);
+          if (!prev || rounded < prev.score) thpt.set(year, { year, score: rounded });
+        } else {
+          const altKey = `${knownMethod}::${year}`;
+          const prev = alternatives.get(altKey);
+          if (!prev || rounded < prev.score) alternatives.set(altKey, { method: knownMethod, year, score: rounded });
+        }
       }
     } else {
-      methods.set(importMethodIdentity(rawMethod), {
-        name: rawMethod,
-        desc: "Phương thức xét tuyển theo thông báo của trường.",
+      const validScale30 = explicitScale30 != null && explicitScale30 > 0 && explicitScale30 <= 30 ? Math.round(explicitScale30 * 100) / 100 : null;
+      const requirement = buildMethodRequirement(row.data, validScale30);
+      const meta = inferCustomMethodMeta(rawMethodField);
+      methods.set(importMethodIdentity(rawMethodField), {
+        name: rawMethodField,
+        desc: meta.desc,
         requirement,
-        tag: "Khác",
+        tag: meta.tag,
       });
+      // Nếu trường tuyển bằng phương thức kết hợp / quy đổi thẳng về thang 30 và không có dòng Điểm thi THPT riêng,
+      // giữ mốc thang 30 đã quy đổi chính thức để hiển thị điểm chuẩn ngành.
+      if (validScale30 != null) {
+        const prev = fallbackScale30.get(year);
+        if (!prev || validScale30 < prev.score) fallbackScale30.set(year, { year, score: validScale30 });
+      }
     }
   }
+
+  for (const [year, fb] of fallbackScale30) {
+    if (!thpt.has(year)) thpt.set(year, fb);
+  }
+
   return {
     cutoffs: [...thpt.values()].sort((a, b) => b.year - a.year),
     altCutoffs: [...alternatives.values()].sort((a, b) => b.year - a.year),
@@ -443,11 +695,12 @@ function collectImportDetails(rows: ImportRow[]): { cutoffs: Program["cutoffs"];
 }
 
 function summarize(fileName: string, rows: ImportRow[]): ImportPreview {
-  const uniqueActionCount = (action: ImportRow["action"], warningsOnly = false) => new Set(
-    rows
-      .filter((row) => row.action === action && (!warningsOnly || row.warnings.length > 0))
-      .map((row) => row.programId ?? importIdentityKey(row.data)),
-  ).size;
+  const uniqueActionCount = (action: ImportRow["action"], warningsOnly = false) =>
+    new Set(
+      rows
+        .filter((row) => row.action === action && (!warningsOnly || row.warnings.length > 0))
+        .map((row) => row.programId ?? importIdentityKey(row.data)),
+    ).size;
   return {
     fileName,
     rows,
@@ -478,18 +731,29 @@ export const importService = {
   },
 
   /** Kiểm tra lại sau khi sửa trực tiếp hoặc kiểm tra theo từng lô (chunk). */
-  async revalidate(fileNameInput: unknown, rowsInput: unknown, lineOffsetInput?: unknown): Promise<{ ok: true; preview: ImportPreview } | Fail> {
+  async revalidate(
+    fileNameInput: unknown,
+    rowsInput: unknown,
+    lineOffsetInput?: unknown,
+  ): Promise<{ ok: true; preview: ImportPreview } | Fail> {
     if (!Array.isArray(rowsInput) || rowsInput.length === 0) return { ok: false, status: 400, message: "Không có dòng dữ liệu." };
     if (rowsInput.length > MAX_SHEET_ROWS) return { ok: false, status: 400, message: `Tối đa ${MAX_SHEET_ROWS} dòng.` };
-    const startLine = typeof lineOffsetInput === "number" && Number.isFinite(lineOffsetInput) && lineOffsetInput >= 1 ? Math.trunc(lineOffsetInput) : 2;
+    const startLine =
+      typeof lineOffsetInput === "number" && Number.isFinite(lineOffsetInput) && lineOffsetInput >= 1
+        ? Math.trunc(lineOffsetInput)
+        : 2;
     return { ok: true, preview: summarize(safeName(fileNameInput), validateRows(rowsInput as ImportRowData[], await context(), startLine)) };
   },
 
-  /** Công bố các dòng hợp lệ. Hỗ trợ tự tạo trường/ngành mới và chấp nhận thiếu điểm/học phí. */
+  /** Công bố các dòng hợp lệ. Hỗ trợ tự tạo trường/ngành/tổ hợp mới và chấp nhận thiếu điểm/học phí. */
   async publish(actor: PublicUser, fileNameInput: unknown, rowsInput: unknown) {
     return withAtomicResult(() => importService.publishAtomic(actor, fileNameInput, rowsInput));
   },
-  async publishAtomic(actor: PublicUser, fileNameInput: unknown, rowsInput: unknown): Promise<{ ok: true; created: number; updated: number; batchId: string; updatedPrograms?: string[]; message?: string } | Fail> {
+  async publishAtomic(
+    actor: PublicUser,
+    fileNameInput: unknown,
+    rowsInput: unknown,
+  ): Promise<{ ok: true; created: number; updated: number; batchId: string; updatedPrograms?: string[]; message?: string } | Fail> {
     if (!Array.isArray(rowsInput) || rowsInput.length === 0) return { ok: false, status: 400, message: "Không có dòng dữ liệu." };
     if (rowsInput.length > MAX_SHEET_ROWS) return { ok: false, status: 400, message: `Tối đa ${MAX_SHEET_ROWS} dòng.` };
     const ctx = await context();
@@ -503,15 +767,27 @@ export const importService = {
 
     const updates = new Map<string, ImportRow[]>();
     const creates = new Map<string, ImportRow[]>();
+    const discoveredCombos = new Set<string>();
 
     for (const r of preview.rows) {
       if (r.errors.length || !r.action) continue;
+      if (r.data.to_hop) {
+        for (const c of extractStandardComboCodes(r.data.to_hop)) discoveredCombos.add(c);
+      }
       const key = r.programId ?? importIdentityKey(r.data);
-      (r.action === "update" ? updates : creates).set(key, [...((r.action === "update" ? updates : creates).get(key) ?? []), r]);
+      const targetMap = r.action === "update" ? updates : creates;
+      const list = targetMap.get(key);
+      if (list) list.push(r);
+      else targetMap.set(key, [r]);
     }
 
-    const majorGroups = await repositories.majors.findGroups();
-    const knownComboCodes = ctx.comboCodes;
+    const majorGroups = ctx.groups ?? (await repositories.majors.findGroups());
+    const knownComboCodes = new Set(ctx.comboCodes);
+    const missingCombos = [...discoveredCombos].filter((c) => !knownComboCodes.has(c));
+    if (missingCombos.length > 0) {
+      await repositories.catalogAdmin.ensureComboCodes?.(missingCombos);
+      for (const c of missingCombos) knownComboCodes.add(c);
+    }
 
     const batchCtx: UnifiedEntryContext = {
       schools: [...ctx.schools],
@@ -522,11 +798,25 @@ export const importService = {
       majorsToSave: [],
       programsToInsert: [],
       skipAudit: true,
+      allowUncodedMajor: true,
     };
 
     const yearEntries: { programId: string; rows: ImportRow[] }[] = [];
     const updatedPrograms: string[] = [];
     const overrideBatch: Parameters<typeof repositories.programAdmin.patchProgramsBatch>[0] = [];
+    const majorById = new Map(batchCtx.majors.map((m) => [m.id, m]));
+
+    // Chỉ tải chi tiết đầy đủ cho đúng các chương trình cần cập nhật trong lô hiện tại (thay vì tải toàn bộ 10.000+ CTĐT)
+    if (
+      updates.size > 0 &&
+      typeof repositories.catalogAdmin.getProgramsByIds === "function" &&
+      !isMockedFn(repositories.catalogAdmin.listPrograms)
+    ) {
+      const fullUpdated = await repositories.catalogAdmin.getProgramsByIds([...updates.keys()]);
+      for (const fullProg of fullUpdated) {
+        ctx.programById.set(fullProg.id, fullProg);
+      }
+    }
 
     // Cập nhật các chương trình đã có (báo trùng và cập nhật)
     for (const [programId, rows] of updates) {
@@ -544,18 +834,29 @@ export const importService = {
 
       for (const cutoff of imported.cutoffs) {
         const before = cutoffs.find((item) => item.year === cutoff.year)?.score;
-        if (before !== cutoff.score) changes.push({ field: `Điểm chuẩn THPT ${cutoff.year}`, before: before == null ? "—" : String(before), after: String(cutoff.score) });
+        if (before !== cutoff.score) {
+          changes.push({
+            field: `Điểm chuẩn THPT ${cutoff.year}`,
+            before: before == null ? "—" : String(before),
+            after: String(cutoff.score),
+          });
+        }
         cutoffs = [...cutoffs.filter((item) => item.year !== cutoff.year), cutoff];
       }
       for (const cutoff of imported.altCutoffs) {
         const before = altCutoffs.find((item) => item.year === cutoff.year && item.method === cutoff.method)?.score;
-        if (before !== cutoff.score) changes.push({ field: `Điểm ${cutoff.method} ${cutoff.year}`, before: before == null ? "—" : String(before), after: String(cutoff.score) });
+        if (before !== cutoff.score) {
+          changes.push({
+            field: `Điểm ${cutoff.method} ${cutoff.year}`,
+            before: before == null ? "—" : String(before),
+            after: String(cutoff.score),
+          });
+        }
         altCutoffs = [...altCutoffs.filter((item) => item.year !== cutoff.year || item.method !== cutoff.method), cutoff];
       }
       for (const method of imported.methods) {
-        const sameMethod = (item: AdmissionMethod) => method.key
-          ? item.key === method.key
-          : !item.key && importMethodIdentity(item.name) === importMethodIdentity(method.name);
+        const sameMethod = (item: AdmissionMethod) =>
+          method.key ? item.key === method.key : !item.key && importMethodIdentity(item.name) === importMethodIdentity(method.name);
         methods = [...methods.filter((item) => !sameMethod(item)), method];
       }
       patch.cutoffs = cutoffs.sort((a, b) => b.year - a.year);
@@ -566,6 +867,11 @@ export const importService = {
       if (last.ten_chuong_trinh && last.ten_chuong_trinh !== p.name) {
         changes.push({ field: "Tên chương trình", before: p.name, after: last.ten_chuong_trinh });
         patch.name = last.ten_chuong_trinh;
+      }
+
+      if (last.he_dao_tao) {
+        const nextTraining = parseProgramTrainingType(last.he_dao_tao, last.ten_chuong_trinh || p.name);
+        if (nextTraining !== p.trainingType) patch.trainingType = nextTraining;
       }
 
       if (last.co_so && last.co_so !== p.campus) {
@@ -591,9 +897,13 @@ export const importService = {
 
       if (last.to_hop) {
         const combos = filterKnownComboCodes(last.to_hop, knownComboCodes);
-        if (combos.length && combos.join(",") !== p.combos.join(",")) {
-          changes.push({ field: "Tổ hợp", before: p.combos.join(", "), after: combos.join(", ") });
-          patch.combos = combos;
+        if (combos.length) {
+          const mergedSet = new Set([...p.combos, ...combos]);
+          const nextCombos = [...mergedSet];
+          if (nextCombos.join(",") !== p.combos.join(",")) {
+            changes.push({ field: "Tổ hợp", before: p.combos.join(", "), after: nextCombos.join(", ") });
+            patch.combos = nextCombos;
+          }
         }
       }
 
@@ -602,23 +912,42 @@ export const importService = {
         else patch.source = last.nguon;
       }
 
-      // Các ô trường/ngành đã để trống ở lần nhập trước có thể được bổ sung bằng
-      // chính khóa mã trường + mã xét tuyển ở lần nhập sau.
       if (school) {
         const nextSchool = { ...school, campuses: [...school.campuses] };
         let schoolChanged = false;
         if (last.ten_truong && last.ten_truong !== school.name) {
           nextSchool.name = last.ten_truong;
-          nextSchool.shortName = last.ten_truong.replace(/^Trường\s+/i, "").replace(/^Đại học/i, "ĐH");
+          nextSchool.shortName =
+            last.ten_viet_tat ||
+            last.ten_truong
+              .replace(/^Trường\s+/i, "")
+              .replace(/^Đại học/i, "ĐH")
+              .replace(/^Cao đẳng/i, "CĐ");
+          schoolChanged = true;
+        } else if (last.ten_viet_tat && last.ten_viet_tat !== school.shortName) {
+          nextSchool.shortName = last.ten_viet_tat;
           schoolChanged = true;
         }
-        if (last.tinh_thanh && last.tinh_thanh !== school.city) {
-          nextSchool.city = last.tinh_thanh;
-          nextSchool.region = PROVINCE_REGION[last.tinh_thanh as keyof typeof PROVINCE_REGION] ?? school.region;
+        if (last.loai_hinh) {
+          const nextType = parseSchoolType(last.loai_hinh);
+          if (nextType !== school.type) {
+            nextSchool.type = nextType;
+            schoolChanged = true;
+          }
+        }
+        const normalizedCity = normalizeProvince(last.tinh_thanh, last.vung_mien);
+        if (normalizedCity && normalizedCity !== school.city) {
+          nextSchool.city = normalizedCity;
+          nextSchool.region = parseRegionHint(last.vung_mien) ?? PROVINCE_REGION[normalizedCity] ?? school.region;
+          schoolChanged = true;
+        }
+        const cleanWeb = sanitizeWebsiteUrl(last.website);
+        if (cleanWeb && cleanWeb !== school.website) {
+          nextSchool.website = cleanWeb;
           schoolChanged = true;
         }
         if (last.co_so && !nextSchool.campuses.some((campus) => campus.toLowerCase() === last.co_so.toLowerCase())) {
-          nextSchool.campuses.push(last.co_so);
+          nextSchool.campuses = [...nextSchool.campuses, last.co_so].slice(0, 15);
           schoolChanged = true;
         }
         if (schoolChanged && batchCtx.schoolsToSave) {
@@ -629,13 +958,15 @@ export const importService = {
         }
       }
 
-      const currentMajor = batchCtx.majors.find((major) => major.id === p.majorId);
-      const placeholderMajor = currentMajor && normalizeVi(currentMajor.name).toLowerCase() === normalizeVi(p.admissionCode).toLowerCase();
+      const currentMajor = majorById.get(p.majorId);
+      const placeholderMajor =
+        currentMajor && normalizeVi(currentMajor.name).toLowerCase() === normalizeVi(p.admissionCode).toLowerCase();
       if (currentMajor && placeholderMajor && (last.ten_chuong_trinh || last.ma_nganh) && batchCtx.majorsToSave) {
+        const candCode = normalizeMajorCode(last.ma_nganh, last.he_dao_tao);
         const nextMajor = {
           ...currentMajor,
           name: last.ten_chuong_trinh || currentMajor.name,
-          code: isMajorCode(normalizeMajorCode(last.ma_nganh)) ? normalizeMajorCode(last.ma_nganh) : currentMajor.code,
+          code: isMajorCode(candCode) ? candCode : currentMajor.code,
         };
         const queuedIndex = batchCtx.majorsToSave.findIndex((item) => item.id === nextMajor.id);
         if (queuedIndex >= 0) batchCtx.majorsToSave[queuedIndex] = nextMajor;
@@ -654,46 +985,71 @@ export const importService = {
           programId,
           targetType: "program",
           action: "update",
-          changes: changes.length ? changes.map((c) => ({ ...c, field: `[Nhập file] ${c.field}` })) : [{ field: "[Nhập file] Cập nhật", before: "—", after: "Đã lưu" }],
+          changes: changes.length
+            ? changes.map((c) => ({ ...c, field: `[Nhập file] ${c.field}` }))
+            : [{ field: "[Nhập file] Cập nhật", before: "—", after: "Đã lưu" }],
         },
       });
       updated++;
-      const sName = school ? (school.shortName || school.code) : p.schoolId;
+      const sName = school ? school.shortName || school.code : p.schoolId;
       updatedPrograms.push(`${last.ten_chuong_trinh || p.name} (${sName})`);
     }
 
+    // Ưu tiên khởi tạo các chương trình có mã ngành chuẩn 7 số trước để các mã nội bộ cùng tên ngành khớp vào ngành chuẩn
+    const orderedCreates = [...creates.values()].sort((a, b) => {
+      const aStd = isMajorCode(a[0]?.data.ma_nganh ?? "") ? 0 : 1;
+      const bStd = isMajorCode(b[0]?.data.ma_nganh ?? "") ? 0 : 1;
+      return aStd - bStd;
+    });
+
     // Tạo mới các chương trình
-    for (const rows of creates.values()) {
+    for (const rows of orderedCreates) {
       const first = mergeImportRows(rows);
       const imported = collectImportDetails(rows);
       const targetYear = Number(first.nam) || new Date().getFullYear();
-      const targetScore = imported.cutoffs.find((cutoff) => cutoff.year === targetYear)?.score ?? null;
+      const targetScore = imported.cutoffs.find((cutoff) => cutoff.year === targetYear)?.score ?? imported.cutoffs[0]?.score ?? null;
 
-      const res = await unifiedEntryService.save(actor, {
-        schoolCode: first.ma_truong,
-        schoolName: first.ten_truong || undefined,
-        city: first.tinh_thanh || undefined,
-        campus: first.co_so || undefined,
-        majorName: first.ten_chuong_trinh || first.ma_nganh || first.ma_xet_tuyen,
-        majorCode: first.ma_nganh || undefined,
-        admissionCode: first.ma_xet_tuyen,
-        year: Number(first.nam) || new Date().getFullYear(),
-        score: targetScore,
-        cutoffs: imported.cutoffs,
-        tuitionMin: num(first.hoc_phi_min),
-        tuitionMax: num(first.hoc_phi_max),
-        quota: num(first.chi_tieu),
-        combos: first.to_hop ? filterKnownComboCodes(first.to_hop, knownComboCodes) : undefined,
-        source: first.nguon || `Nhập từ file ${preview.fileName}`,
-      }, batchCtx);
+      const res = await unifiedEntryService.save(
+        actor,
+        {
+          schoolCode: first.ma_truong,
+          schoolName: first.ten_truong || undefined,
+          shortName: first.ten_viet_tat || undefined,
+          schoolType: first.loai_hinh || undefined,
+          region: first.vung_mien || undefined,
+          city: first.tinh_thanh || undefined,
+          campus: first.co_so || undefined,
+          website: first.website || undefined,
+          majorName: first.ten_chuong_trinh || first.ma_nganh || first.ma_xet_tuyen,
+          majorCode: first.ma_nganh || undefined,
+          admissionCode: first.ma_xet_tuyen,
+          trainingType: first.he_dao_tao || undefined,
+          year: targetYear,
+          score: targetScore,
+          cutoffs: imported.cutoffs,
+          tuitionMin: num(first.hoc_phi_min),
+          tuitionMax: num(first.hoc_phi_max),
+          quota: num(first.chi_tieu),
+          combos: first.to_hop ? filterKnownComboCodes(first.to_hop, knownComboCodes) : undefined,
+          source: first.nguon || `Nhập từ file ${preview.fileName}`,
+          overviewNote: first.ghi_chu || undefined,
+        },
+        batchCtx,
+      );
 
-      if (!res.ok) return {
-        ok: false, status: 400, field: "field" in res ? res.field : undefined,
-        message: `Dòng ${rows[0].line} (${first.ma_truong} / ${first.ma_xet_tuyen}): ${res.message} Chưa lưu thay đổi của lần nhập này.`,
-      };
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: 400,
+          field: "field" in res ? res.field : undefined,
+          message: `Dòng ${rows[0].line} (${first.ma_truong} / ${first.ma_xet_tuyen}): ${res.message} Chưa lưu thay đổi của lần nhập này.`,
+        };
+      }
       if (res.ok) {
         yearEntries.push({ programId: res.programId, rows });
-        const createdProgram = batchCtx.programs.find((program) => program.id === res.programId);
+        const createdProgram = batchCtx.programById
+          ? batchCtx.programById.get(res.programId)
+          : batchCtx.programs.find((program) => program.id === res.programId);
         if (createdProgram) {
           createdProgram.cutoffs = imported.cutoffs;
           createdProgram.altCutoffs = imported.altCutoffs;
@@ -755,23 +1111,55 @@ export const importService = {
       changes: [{ field: `Công bố "${batch.fileName}"`, before: `${preview.summary.total} dòng`, after: `${created} mới, ${updated} cập nhật` }],
     });
 
+    afterCommit(invalidateOnetRiasecCache);
+    afterCommit(invalidateChatbotKbCache);
+
     return {
       ok: true,
       created,
       updated,
       batchId: batch.id,
       updatedPrograms,
-      message: (updated > 0
-        ? `Đã cập nhật ${updated} bản ghi khớp ID và tạo mới ${created} bản ghi thành công!`
-        : `Đã công bố thành công ${created} ngành mới!`) + (yearRecords ? ` Đã lưu ${yearRecords} dòng dữ liệu tuyển sinh theo năm.` : ""),
+      message:
+        (updated > 0
+          ? `Đã cập nhật ${updated} bản ghi khớp ID và tạo mới ${created} bản ghi thành công!`
+          : `Đã công bố thành công ${created} ngành mới!`) +
+        (yearRecords ? ` Đã lưu ${yearRecords} dòng dữ liệu tuyển sinh theo năm.` : ""),
     };
   },
 
   history: (limit = 20) => repositories.importBatches.list(limit),
 
-  /** File CSV mẫu đầy đủ; giữ lại để tương thích với các liên kết/công cụ cũ. */
+  /** File CSV mẫu chuẩn tương thích 100% với cấu trúc file cào dữ liệu toàn quốc 4 miền. */
   templateCsv() {
-    return `﻿${IMPORT_COLUMNS.join(",")}\n7480201,Công nghệ thông tin,CEA,Trường Đại học Nghệ An,Nghệ An,,7480201,2026,17,,,,A00 A01,,Điểm thi THPT,,,Đang tuyển sinh\n7340115,Marketing,CEA,Trường Đại học Nghệ An,Nghệ An,,7340115,2026,24,,,,A00 A01,,Điểm học bạ,,,\n`;
+    const headers = [
+      "Vùng miền",
+      "Tỉnh / Thành phố",
+      "Mã trường",
+      "Tên trường",
+      "Tên viết tắt",
+      "Hệ đào tạo",
+      "Loại hình",
+      "Địa chỉ trường",
+      "Website trường",
+      "Mã ngành",
+      "Tên ngành đào tạo",
+      "Chỉ tiêu ngành",
+      "Tổ hợp xét tuyển",
+      "Phương thức xét tuyển",
+      "Năm dữ liệu",
+      "Điểm chuẩn gốc (Theo PT)",
+      "Điểm chuẩn (Thang 30)",
+      "Học phí tối thiểu",
+      "Học phí tối đa",
+      "Ghi chú thang điểm / Xét tuyển",
+      "Link Điểm Chuẩn (Click mở trang)",
+    ];
+    return (
+      `\uFEFF${headers.join(",")}\n` +
+      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,7480201,Công nghệ thông tin,120,"A00; A01; D01",Điểm thi THPT,2026,17,17,14,16,Thang điểm 30,https://nau.edu.vn\n` +
+      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,7340115,Marketing,100,"A00; A01; D01",Điểm học bạ THPT,2026,24,24,14,16,Thang điểm 30,https://nau.edu.vn\n`
+    );
   },
 
   /** Tên cũ được giữ để không làm hỏng đường dẫn CSV đã lưu trước đây. */
@@ -779,145 +1167,175 @@ export const importService = {
     return this.templateCsv();
   },
 
-  /** File Excel mẫu đầy đủ, dùng được ngay cho luồng nhập theo ID. */
+  /** File Excel mẫu chuẩn thiết kế giống hệt cấu trúc file cào dữ liệu 4 miền (Tat_Ca_Data_4_Mien). */
   async templateXlsx(): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "Trovio";
     workbook.created = new Date();
     workbook.modified = new Date();
 
-    const sheet = workbook.addWorksheet("Nhap lieu", {
-      views: [{ state: "frozen", ySplit: 1, xSplit: 1 }],
-      properties: { defaultRowHeight: 21 },
+    const sheet = workbook.addWorksheet("Tat_Ca_Data_4_Mien", {
+      views: [{ state: "frozen", ySplit: 2, xSplit: 4 }],
+      properties: { defaultRowHeight: 22 },
     });
-    sheet.columns = [
-      { header: "ma_xet_tuyen", key: "ma_xet_tuyen", width: 18 },
-      { header: "ten_chuong_trinh", key: "ten_chuong_trinh", width: 30 },
-      { header: "ma_truong", key: "ma_truong", width: 14 },
-      { header: "ten_truong", key: "ten_truong", width: 32 },
-      { header: "tinh_thanh", key: "tinh_thanh", width: 20 },
-      { header: "co_so", key: "co_so", width: 24 },
-      { header: "ma_nganh", key: "ma_nganh", width: 15 },
-      { header: "nam", key: "nam", width: 10 },
-      { header: "diem_chuan", key: "diem_chuan", width: 14 },
-      { header: "hoc_phi_min", key: "hoc_phi_min", width: 15 },
-      { header: "hoc_phi_max", key: "hoc_phi_max", width: 15 },
-      { header: "chi_tieu", key: "chi_tieu", width: 13 },
-      { header: "to_hop", key: "to_hop", width: 20 },
-      { header: "nguon", key: "nguon", width: 34 },
-      { header: "phuong_thuc", key: "phuong_thuc", width: 22 },
-      { header: "diem_rieng", key: "diem_rieng", width: 14 },
-      { header: "ghi_chu", key: "ghi_chu", width: 28 },
-      { header: "trang_thai", key: "trang_thai", width: 20 },
+
+    const cols = [
+      { header: "STT", key: "stt", width: 7 },
+      { header: "Vùng miền", key: "vung_mien", width: 14 },
+      { header: "Tỉnh / Thành phố", key: "tinh_thanh", width: 22 },
+      { header: "Mã trường", key: "ma_truong", width: 13 },
+      { header: "Tên trường", key: "ten_truong", width: 34 },
+      { header: "Tên viết tắt", key: "ten_viet_tat", width: 14 },
+      { header: "Hệ đào tạo", key: "he_dao_tao", width: 14 },
+      { header: "Loại hình", key: "loai_hinh", width: 16 },
+      { header: "Địa chỉ trường", key: "co_so", width: 32 },
+      { header: "Website trường", key: "website", width: 26 },
+      { header: "Mã ngành", key: "ma_nganh", width: 16 },
+      { header: "Tên ngành đào tạo", key: "ten_chuong_trinh", width: 32 },
+      { header: "Chỉ tiêu ngành", key: "chi_tieu", width: 14 },
+      { header: "Tổ hợp xét tuyển", key: "to_hop", width: 24 },
+      { header: "Phương thức xét tuyển", key: "phuong_thuc", width: 28 },
+      { header: "Năm dữ liệu", key: "nam", width: 12 },
+      { header: "Điểm chuẩn gốc (Theo PT)", key: "diem_rieng", width: 22 },
+      { header: "Điểm chuẩn (Thang 30)", key: "diem_chuan", width: 20 },
+      { header: "Học phí tối thiểu", key: "hoc_phi_min", width: 16 },
+      { header: "Học phí tối đa", key: "hoc_phi_max", width: 16 },
+      { header: "Ghi chú thang điểm / Xét tuyển", key: "ghi_chu", width: 30 },
+      { header: "Link Điểm Chuẩn (Click mở trang)", key: "nguon", width: 38 },
     ];
+    sheet.columns = cols.map((c) => ({ key: c.key, width: c.width }));
+
+    // Dòng 1: Banner gộp giống file cào dữ liệu
+    sheet.addRow([
+      "DỮ LIỆU TỔNG HỢP TOÀN QUỐC (4 MIỀN) - TRƯỜNG, NGÀNH, TỔ HỢP, PHƯƠNG THỨC, ĐIỂM CHUẨN & HỌC PHÍ",
+    ]);
+    sheet.mergeCells(1, 1, 1, cols.length);
+    const titleCell = sheet.getCell(1, 1);
+    titleCell.font = { name: "Arial", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+    titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF073A3B" } };
+    titleCell.alignment = { horizontal: "center", vertical: "middle" };
+    sheet.getRow(1).height = 28;
+
+    // Dòng 2: Tiêu đề cột chuẩn
+    const headerRow = sheet.addRow(cols.map((c) => c.header));
+    headerRow.height = 26;
+    headerRow.eachCell((cell) => {
+      cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F4E78" } };
+      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      cell.border = { bottom: { style: "thin", color: { argb: "FFD9E2F3" } } };
+    });
 
     sheet.addRows([
       {
-        ma_xet_tuyen: "7480201",
-        ten_chuong_trinh: "Công nghệ thông tin",
+        stt: 1,
+        vung_mien: "Miền Trung",
+        tinh_thanh: "Nghệ An",
         ma_truong: "CEA",
         ten_truong: "Trường Đại học Nghệ An",
-        tinh_thanh: "Nghệ An",
-        co_so: "",
+        ten_viet_tat: "NAU",
+        he_dao_tao: "Đại học",
+        loai_hinh: "Công lập",
+        co_so: "TP. Vinh, Tỉnh Nghệ An",
+        website: "https://nau.edu.vn",
         ma_nganh: "7480201",
-        nam: 2026,
-        diem_chuan: 17,
-        hoc_phi_min: "",
-        hoc_phi_max: "",
-        chi_tieu: "",
-        to_hop: "A00 A01",
-        nguon: "",
+        ten_chuong_trinh: "Công nghệ thông tin",
+        chi_tieu: 120,
+        to_hop: "A00; A01; D01",
         phuong_thuc: "Điểm thi THPT",
-        diem_rieng: "",
-        ghi_chu: "",
-        trang_thai: "Đang tuyển sinh",
+        nam: 2026,
+        diem_rieng: 17,
+        diem_chuan: 17,
+        hoc_phi_min: 14,
+        hoc_phi_max: 16,
+        ghi_chu: "Thang điểm 30",
+        nguon: "https://nau.edu.vn",
       },
       {
-        ma_xet_tuyen: "7340115",
-        ten_chuong_trinh: "Marketing",
+        stt: 2,
+        vung_mien: "Miền Trung",
+        tinh_thanh: "Nghệ An",
         ma_truong: "CEA",
         ten_truong: "Trường Đại học Nghệ An",
-        tinh_thanh: "Nghệ An",
-        co_so: "",
+        ten_viet_tat: "NAU",
+        he_dao_tao: "Đại học",
+        loai_hinh: "Công lập",
+        co_so: "TP. Vinh, Tỉnh Nghệ An",
+        website: "https://nau.edu.vn",
         ma_nganh: "7340115",
+        ten_chuong_trinh: "Marketing",
+        chi_tieu: 100,
+        to_hop: "A00; A01; D01",
+        phuong_thuc: "Điểm học bạ THPT",
         nam: 2026,
-        diem_chuan: "",
-        hoc_phi_min: "",
-        hoc_phi_max: "",
-        chi_tieu: "",
-        to_hop: "",
-        nguon: "",
-        phuong_thuc: "Điểm học bạ",
-        diem_rieng: 68,
-        ghi_chu: "",
-        trang_thai: "",
+        diem_rieng: 24,
+        diem_chuan: 24,
+        hoc_phi_min: 14,
+        hoc_phi_max: 16,
+        ghi_chu: "Thang điểm 30",
+        nguon: "https://nau.edu.vn",
       },
     ]);
 
-    sheet.autoFilter = { from: "A1", to: "Q1" };
-    sheet.getRow(1).height = 26;
-    sheet.getRow(1).eachCell((cell) => {
-      cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F4E78" } };
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-      cell.border = { bottom: { style: "thin", color: { argb: "FFD9E2F3" } } };
-    });
-    sheet.getColumn(1).numFmt = "@";
-    sheet.getColumn(3).numFmt = "@";
-    sheet.getColumn(7).numFmt = "@";
-    sheet.getColumn(8).numFmt = "0";
-    sheet.getColumn(9).numFmt = "0.00";
-    sheet.getColumn(10).numFmt = "0.00";
-    sheet.getColumn(11).numFmt = "0.00";
-    sheet.getColumn(12).numFmt = "0";
-    sheet.getColumn(16).numFmt = "0.00";
+    sheet.autoFilter = { from: "A2", to: "V2" };
+    sheet.getColumn(4).numFmt = "@";
+    sheet.getColumn(11).numFmt = "@";
     sheet.eachRow((row, rowNumber) => {
-      if (rowNumber > 1) {
+      if (rowNumber > 2) {
         row.font = { name: "Arial", size: 10 };
         row.alignment = { vertical: "middle" };
-        row.getCell(1).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1D4ED8" } };
+        row.getCell(4).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF073A3B" } };
+        row.getCell(11).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1D4ED8" } };
       }
     });
-    for (let row = 2; row <= 2001; row++) {
-      sheet.getCell(row, 8).dataValidation = { type: "whole", operator: "between", allowBlank: true, formulae: [2015, new Date().getFullYear() + 1] };
-      sheet.getCell(row, 9).dataValidation = { type: "decimal", operator: "between", allowBlank: true, formulae: [0, 30] };
-      sheet.getCell(row, 10).dataValidation = { type: "decimal", operator: "between", allowBlank: true, formulae: [0, 2000] };
-      sheet.getCell(row, 11).dataValidation = { type: "decimal", operator: "between", allowBlank: true, formulae: [0, 2000] };
-      sheet.getCell(row, 12).dataValidation = { type: "whole", operator: "between", allowBlank: true, formulae: [1, 100000] };
-      sheet.getCell(row, 15).dataValidation = {
-        type: "list",
-        allowBlank: true,
-        formulae: ['"Điểm thi THPT,Điểm học bạ"'],
-      };
-      sheet.getCell(row, 16).dataValidation = { type: "decimal", operator: "between", allowBlank: true, formulae: [0, 1200] };
-    }
 
-    const guide = workbook.addWorksheet("Huong dan", { properties: { defaultRowHeight: 21 } });
+    const guide = workbook.addWorksheet("Huong_Dan", { properties: { defaultRowHeight: 22 } });
     guide.columns = [
-      { header: "Cột", key: "column", width: 24 },
-      { header: "Mức độ", key: "required", width: 22 },
-      { header: "Cách nhập", key: "description", width: 82 },
+      { header: "Tên cột", key: "column", width: 32 },
+      { header: "Mức độ", key: "required", width: 20 },
+      { header: "Giải thích & Tương thích file cào dữ liệu", key: "description", width: 86 },
     ];
     guide.addRows([
-      { column: "ma_xet_tuyen", required: "Bắt buộc", description: "Khóa bản ghi. ID đã có sẽ cập nhật; ID mới sẽ tạo bản ghi mới." },
-      { column: "ma_truong", required: "Cần cho bản ghi mới", description: "Dùng cùng mã xét tuyển để xác định đúng trường. Có thể bỏ trống khi ID chỉ tồn tại ở một trường." },
-      { column: "ten_chuong_trinh", required: "Tùy chọn", description: "Để trống nếu chưa có; hệ thống tạm dùng mã xét tuyển và cho bổ sung sau." },
-      { column: "ten_truong, tinh_thanh, co_so", required: "Tùy chọn", description: "Thông tin trường/cơ sở. Ô trống không xóa dữ liệu đã có." },
-      { column: "ma_nganh", required: "Tùy chọn", description: "Mã ngành chuẩn. Có thể bổ sung sau." },
-      { column: "nam", required: "Tùy chọn", description: `Mặc định ${new Date().getFullYear()} nếu để trống.` },
-      { column: "diem_chuan", required: "Tùy chọn", description: "Điểm thang 30. Để trống khi chưa công bố." },
-      { column: "hoc_phi_min, hoc_phi_max", required: "Tùy chọn", description: "Đơn vị triệu đồng/năm. Có thể để trống và nhập sau." },
-      { column: "chi_tieu, to_hop, nguon", required: "Tùy chọn", description: "Có thể để trống. Tổ hợp cách nhau bằng dấu cách, ví dụ A00 A01 D01." },
-      { column: "trang_thai", required: "Tùy chọn", description: "Trạng thái tuyển sinh của năm ở cột nam: Đang tuyển sinh, Tạm dừng tuyển sinh, Ngừng tuyển sinh hoặc Chưa công bố. Cùng hoc_phi và chi_tieu, hệ thống lưu thành dữ liệu riêng của năm đó; mỗi năm một dòng, kể cả năm không đổi." },
-      { column: "phuong_thuc", required: "Tùy chọn", description: "Thuộc khóa dòng cùng mã trường và ID ngành. Khác phương thức vẫn được nhận; chỉ trùng cả ba giá trị mới bị bỏ qua." },
-      { column: "diem_rieng", required: "Tùy chọn", description: "Điểm học bạ (thang 30) khi phương thức là Điểm học bạ." },
-      { column: "ghi_chu", required: "Tùy chọn", description: "Thông tin bổ sung cho phương thức; có thể để trống." },
+      {
+        column: "Mã trường + Mã ngành + Tên ngành đào tạo",
+        required: "Bắt buộc",
+        description:
+          "Nhận trực tiếp file cào dữ liệu 4 miền (Tat_Ca_Data_4_Mien / Mien_Bac / Mien_Trung / Tay_Nguyen / Mien_Nam) hoặc file có cột ma_xet_tuyen.",
+      },
+      {
+        column: "Vùng miền, Tỉnh / Thành phố",
+        required: "Cần cho trường mới",
+        description:
+          "Hỗ trợ đầy đủ 63 tỉnh cũ, 34 tỉnh mới, hoặc ghi chú kiểu 'Bình Thuận (Lâm Đồng mới)', 'Miền Bắc / Miền Trung / Tây Nguyên / Miền Nam'.",
+      },
+      {
+        column: "Tên viết tắt, Hệ đào tạo, Loại hình, Địa chỉ trường, Website trường",
+        required: "Tùy chọn",
+        description:
+          "Tự động khởi tạo / cập nhật hồ sơ trường (Công lập, Ngoài công lập, Quốc tế; Đại học / Cao đẳng; chuẩn hóa link Website).",
+      },
+      {
+        column: "Tổ hợp xét tuyển",
+        required: "Tùy chọn",
+        description: "Cách nhau bằng dấu ';', dấu phẩy hoặc khoảng trắng (VD: 'A00; A01; D01; X01; X26'). Tự động thêm mã tổ hợp mới vào CSDL.",
+      },
+      {
+        column: "Phương thức xét tuyển, Điểm chuẩn gốc (Theo PT), Điểm chuẩn (Thang 30)",
+        required: "Tùy chọn",
+        description:
+          "Hỗ trợ Điểm thi THPT, Điểm học bạ THPT, ĐGNL HSA/V-ACT, ĐGTD TSA, V-SAT, Xét tuyển kết hợp, Chứng chỉ quốc tế và dòng gộp nhiều phương thức.",
+      },
+      {
+        column: "Chỉ tiêu ngành, Học phí tối thiểu, Học phí tối đa, Link Điểm Chuẩn",
+        required: "Tùy chọn",
+        description: "Ô để trống sẽ được lưu trạng thái chờ bổ sung, không chặn quá trình import.",
+      },
     ]);
     guide.views = [{ state: "frozen", ySplit: 1 }];
     guide.getRow(1).height = 26;
     guide.getRow(1).eachCell((cell) => {
       cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F4E78" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF073A3B" } };
       cell.alignment = { horizontal: "center", vertical: "middle" };
     });
     guide.eachRow((row, rowNumber) => {

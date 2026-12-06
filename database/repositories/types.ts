@@ -263,6 +263,23 @@ export interface QaRepository {
 /** Quản trị danh mục (A02–A04): đọc cả bản ghi đang ẩn, thêm/sửa trường-ngành-chương trình. */
 export type ClearCatalogScope = "programs" | "majors" | "schools" | "all";
 
+export interface ProgramIdentity {
+  id: string;
+  slug: string;
+  schoolId: string;
+  majorId: string;
+  name: string;
+  admissionCode: string;
+}
+
+export interface ImportContextBundle {
+  schools: School[];
+  majors: Major[];
+  programs: ProgramIdentity[];
+  comboCodes: string[];
+  groups: MajorGroup[];
+}
+
 export interface CatalogAdminRepository {
   listSchools(): Promise<School[]>;
   saveSchool(school: School): Promise<void>;
@@ -275,10 +292,15 @@ export interface CatalogAdminRepository {
   saveMajorsBatch(majors: Major[]): Promise<void>;
   /** Toàn bộ chương trình (kể cả đang ẩn), đã áp phần ghi đè. */
   listPrograms(): Promise<Program[]>;
+  /** Chỉ lấy khóa định danh chương trình siêu nhẹ cho kiểm duyệt / batch import lớn. */
+  listProgramIdentities?(): Promise<ProgramIdentity[]>;
+  getImportContextBundle?(): Promise<ImportContextBundle>;
+  getProgramsByIds?(ids: string[]): Promise<Program[]>;
   getProgram(id: string): Promise<Program | null>;
   createProgram(program: Program): Promise<void>;
   deleteProgramsCascade(ids: string[]): Promise<{ deletedPrograms: number }>;
   createProgramsBatch(programs: Program[]): Promise<void>;
+  ensureComboCodes(codes: string[]): Promise<void>;
   clearCatalog(scope: ClearCatalogScope): Promise<{
     deletedSchools: number;
     deletedMajors: number;

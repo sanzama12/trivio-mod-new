@@ -415,12 +415,38 @@ async function deleteSchool(id: string): Promise<{ ok: true } | { ok: false; pro
 
 async function saveSchoolsBatch(schools: School[]): Promise<void> {
   if (schools.length === 0) return;
+  const schoolIds = schools.map((s) => s.id);
   const payload = JSON.stringify(schools.map((school) => ({
-    ...school,
+    id: school.id,
+    slug: school.slug,
+    code: school.code,
+    name: school.name,
+    shortName: school.shortName,
+    type: school.type,
+    region: school.region,
+    city: school.city,
     founded: school.founded && school.founded >= 1800 ? school.founded : null,
+    students: school.students,
+    highlight: school.highlight,
+    website: school.website,
+    logoUrl: school.logoUrl ?? "",
+    coverUrl: school.coverUrl ?? "",
+    description: school.description,
+    scholarships: school.scholarships,
     hidden: school.hidden ?? false,
     custom: school.custom ?? false,
   })));
+
+  const campusSchoolIds: string[] = [];
+  const campusPositions: number[] = [];
+  const campusNames: string[] = [];
+  for (const school of schools) {
+    school.campuses.forEach((name, idx) => {
+      campusSchoolIds.push(school.id);
+      campusPositions.push(idx);
+      campusNames.push(name);
+    });
+  }
 
   await withTransaction(async (client) => {
     await client.query(
@@ -444,21 +470,15 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
          da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [payload],
     );
-    await client.query(
-      `DELETE FROM trovio.co_so_dao_tao
-       WHERE ma_truong_id IN (
-         SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
-       )`,
-      [payload],
-    );
-    await client.query(
-      `INSERT INTO trovio.co_so_dao_tao (ma_truong_id, vi_tri, ten_co_so)
-       SELECT school.item->>'id', (campus.position - 1)::smallint, campus.name
-       FROM jsonb_array_elements($1::jsonb) AS school(item)
-       CROSS JOIN LATERAL jsonb_array_elements_text(school.item->'campuses')
-         WITH ORDINALITY AS campus(name, position)`,
-      [payload],
-    );
+    await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = ANY($1::text[])`, [schoolIds]);
+    if (campusSchoolIds.length > 0) {
+      await client.query(
+        `INSERT INTO trovio.co_so_dao_tao (ma_truong_id, vi_tri, ten_co_so)
+         SELECT * FROM unnest($1::text[], $2::smallint[], $3::text[])
+         ON CONFLICT (ma_truong_id, ten_co_so) DO NOTHING`,
+        [campusSchoolIds, campusPositions, campusNames],
+      );
+    }
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
@@ -569,12 +589,76 @@ async function createProgram(program: Program): Promise<void> {
 
 async function createProgramsBatch(programs: Program[]): Promise<void> {
   if (programs.length === 0) return;
-  const payload = JSON.stringify(programs.map((program) => ({
-    ...program,
+  const programIds = programs.map((p) => p.id);
+  const corePayload = JSON.stringify(programs.map((program) => ({
+    id: program.id,
+    slug: program.slug,
+    schoolId: program.schoolId,
+    majorId: program.majorId,
+    name: program.name,
+    admissionCode: program.admissionCode,
+    trainingType: program.trainingType,
+    campus: program.campus,
+    tuitionMin: program.tuitionMin,
+    tuitionMax: program.tuitionMax,
+    durationYears: program.durationYears,
+    quota: program.quota,
+    competition: program.competition,
+    overview: program.overview,
+    updatedAt: program.updatedAt,
+    source: program.source,
+    sourceUrl: program.sourceUrl ?? "",
     hidden: program.hidden ?? false,
     custom: program.custom ?? true,
   })));
+
+  const comboProgIds: string[] = [];
+  const comboCodes: string[] = [];
+  const methodProgIds: string[] = [];
+  const methodKeys: (string | null)[] = [];
+  const methodNames: string[] = [];
+  const methodDescs: string[] = [];
+  const methodReqs: string[] = [];
+  const methodTags: string[] = [];
+  const methodPositions: number[] = [];
+  const cutoffProgIds: string[] = [];
+  const cutoffMethods: string[] = [];
+  const cutoffYears: number[] = [];
+  const cutoffScores: number[] = [];
+  const cutoffEsts: boolean[] = [];
+
+  for (const program of programs) {
+    for (const c of program.combos) {
+      comboProgIds.push(program.id);
+      comboCodes.push(c);
+    }
+    program.methods.forEach((m, pos) => {
+      methodProgIds.push(program.id);
+      methodKeys.push(m.key ?? null);
+      methodNames.push(m.name);
+      methodDescs.push(m.desc ?? "");
+      methodReqs.push(m.requirement ?? "");
+      methodTags.push(m.tag ?? "");
+      methodPositions.push(pos);
+    });
+    for (const c of program.cutoffs) {
+      cutoffProgIds.push(program.id);
+      cutoffMethods.push("thpt");
+      cutoffYears.push(c.year);
+      cutoffScores.push(c.score);
+      cutoffEsts.push(false);
+    }
+    for (const c of program.altCutoffs) {
+      cutoffProgIds.push(program.id);
+      cutoffMethods.push(c.method);
+      cutoffYears.push(c.year);
+      cutoffScores.push(c.score);
+      cutoffEsts.push(c.estimated ?? false);
+    }
+  }
+
   await withTransaction(async (client) => {
+    // 1. Ghi bảng chương trình gốc (chỉ gửi các cột scalar gọn nhẹ 1 lần duy nhất)
     await client.query(
       `INSERT INTO trovio.chuong_trinh_dao_tao (
          ma, duong_dan_tinh, ma_truong_id, ma_nganh_id, ten, ma_xet_tuyen, he_dao_tao,
@@ -597,61 +681,47 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
          muc_do_canh_tranh=EXCLUDED.muc_do_canh_tranh, tong_quan=EXCLUDED.tong_quan,
          ky_cap_nhat=EXCLUDED.ky_cap_nhat, nguon_du_lieu=EXCLUDED.nguon_du_lieu,
          duong_dan_nguon=EXCLUDED.duong_dan_nguon, da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
-      [payload],
+      [corePayload],
     );
+
+    // 2. Dọn sạch bảng con trong 1 CTE duy nhất bằng mảng ID nhỏ gọn (~15 KB)
     await client.query(
-      `DELETE FROM trovio.chuong_trinh_to_hop
-       WHERE ma_chuong_trinh IN (
-         SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
-       )`,
-      [payload],
+      `WITH del_combos AS (
+         DELETE FROM trovio.chuong_trinh_to_hop WHERE ma_chuong_trinh = ANY($1::text[])
+       ),
+       del_methods AS (
+         DELETE FROM trovio.chuong_trinh_phuong_thuc WHERE ma_chuong_trinh = ANY($1::text[])
+       )
+       DELETE FROM trovio.diem_chuan WHERE ma_chuong_trinh = ANY($1::text[])`,
+      [programIds],
     );
-    await client.query(
-      `INSERT INTO trovio.chuong_trinh_to_hop (ma_chuong_trinh, ma_to_hop)
-       SELECT program.item->>'id', combo.code
-       FROM jsonb_array_elements($1::jsonb) AS program(item)
-       CROSS JOIN LATERAL jsonb_array_elements_text(program.item->'combos') AS combo(code)
-       ON CONFLICT DO NOTHING`,
-      [payload],
-    );
-    await client.query(
-      `DELETE FROM trovio.chuong_trinh_phuong_thuc
-       WHERE ma_chuong_trinh IN (
-         SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
-       )`,
-      [payload],
-    );
-    await client.query(
-      `INSERT INTO trovio.chuong_trinh_phuong_thuc
-         (ma_chuong_trinh, ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan, vi_tri)
-       SELECT program.item->>'id', NULLIF(method.item->>'key', ''), method.item->>'name',
-              COALESCE(method.item->>'desc', ''), COALESCE(method.item->>'requirement', ''),
-              COALESCE(method.item->>'tag', ''), (method.position - 1)::smallint
-       FROM jsonb_array_elements($1::jsonb) AS program(item)
-       CROSS JOIN LATERAL jsonb_array_elements(program.item->'methods')
-         WITH ORDINALITY AS method(item, position)`,
-      [payload],
-    );
-    await client.query(
-      `DELETE FROM trovio.diem_chuan
-       WHERE ma_chuong_trinh IN (
-         SELECT item->>'id' FROM jsonb_array_elements($1::jsonb) AS data(item)
-       )`,
-      [payload],
-    );
-    await client.query(
-      `INSERT INTO trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh)
-       SELECT program.item->>'id', 'thpt', (cutoff.item->>'year')::smallint,
-              (cutoff.item->>'score')::numeric, false
-       FROM jsonb_array_elements($1::jsonb) AS program(item)
-       CROSS JOIN LATERAL jsonb_array_elements(program.item->'cutoffs') AS cutoff(item)
-       UNION ALL
-       SELECT program.item->>'id', cutoff.item->>'method', (cutoff.item->>'year')::smallint,
-              (cutoff.item->>'score')::numeric, COALESCE((cutoff.item->>'estimated')::boolean, false)
-       FROM jsonb_array_elements($1::jsonb) AS program(item)
-       CROSS JOIN LATERAL jsonb_array_elements(program.item->'altCutoffs') AS cutoff(item)`,
-      [payload],
-    );
+
+    // 3. Ghi hàng loạt 3 bảng con bằng UNNEST tốc độ cao
+    if (comboProgIds.length > 0) {
+      await client.query(
+        `INSERT INTO trovio.chuong_trinh_to_hop (ma_chuong_trinh, ma_to_hop)
+         SELECT * FROM unnest($1::text[], $2::text[])
+         ON CONFLICT DO NOTHING`,
+        [comboProgIds, comboCodes],
+      );
+    }
+    if (methodProgIds.length > 0) {
+      await client.query(
+        `INSERT INTO trovio.chuong_trinh_phuong_thuc
+           (ma_chuong_trinh, ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan, vi_tri)
+         SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::smallint[])`,
+        [methodProgIds, methodKeys, methodNames, methodDescs, methodReqs, methodTags, methodPositions],
+      );
+    }
+    if (cutoffProgIds.length > 0) {
+      await client.query(
+        `INSERT INTO trovio.diem_chuan (ma_chuong_trinh, ma_phuong_thuc, nam, diem, la_uoc_tinh)
+         SELECT * FROM unnest($1::text[], $2::text[], $3::smallint[], $4::numeric[], $5::boolean[])
+         ON CONFLICT (ma_chuong_trinh, ma_phuong_thuc, nam) DO UPDATE SET
+           diem = EXCLUDED.diem, la_uoc_tinh = EXCLUDED.la_uoc_tinh`,
+        [cutoffProgIds, cutoffMethods, cutoffYears, cutoffScores, cutoffEsts],
+      );
+    }
   });
   afterCommit(invalidatePostgresCache);
   afterCommit(invalidateDiscoveryStats);
@@ -833,6 +903,92 @@ async function clearCatalog(scope: ClearCatalogScope): Promise<{
   return out;
 }
 
+async function ensureComboCodes(codes: string[]): Promise<void> {
+  const valid = [...new Set(codes.map((c) => c.trim().toUpperCase()).filter((c) => /^[A-Z][0-9]{2}$/.test(c)))];
+  if (valid.length === 0) return;
+  await query(
+    `INSERT INTO trovio.to_hop_mon (ma)
+     SELECT unnest($1::text[])
+     ON CONFLICT (ma) DO NOTHING`,
+    [valid],
+  );
+}
+
+async function listProgramIdentities() {
+  return query<{
+    id: string;
+    slug: string;
+    schoolId: string;
+    majorId: string;
+    name: string;
+    admissionCode: string;
+  }>(`
+    SELECT ma AS id, duong_dan_tinh AS slug, ma_truong_id AS "schoolId", ma_nganh_id AS "majorId",
+           ten AS name, ma_xet_tuyen AS "admissionCode"
+    FROM trovio.chuong_trinh_dao_tao
+  `);
+}
+
+async function getImportContextBundle() {
+  const [row] = await query<{
+    schools: School[];
+    majors: Major[];
+    programs: Array<{
+      id: string;
+      slug: string;
+      schoolId: string;
+      majorId: string;
+      name: string;
+      admissionCode: string;
+    }>;
+    comboCodes: string[];
+    groups: MajorGroup[];
+  }>(`
+    SELECT
+      COALESCE((
+        SELECT json_agg(row_to_json(s)) FROM (
+          SELECT
+            s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
+            s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
+            s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
+            NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
+            s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+            COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
+          FROM trovio.truong_dai_hoc s
+          LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+          GROUP BY s.ma
+        ) s
+      ), '[]'::json) AS schools,
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'id', m.ma, 'slug', m.duong_dan_tinh, 'code', COALESCE(m.ma_nganh, ''), 'name', m.ten,
+          'groupId', m.ma_nhom_nganh, 'summary', m.tom_tat, 'description', m.mo_ta,
+          'hidden', m.da_an, 'custom', m.tu_tao, 'riasec', '[]'::json
+        )) FROM trovio.nganh_dao_tao m
+      ), '[]'::json) AS majors,
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'id', p.ma, 'slug', p.duong_dan_tinh, 'schoolId', p.ma_truong_id,
+          'majorId', p.ma_nganh_id, 'name', p.ten, 'admissionCode', p.ma_xet_tuyen
+        )) FROM trovio.chuong_trinh_dao_tao p
+      ), '[]'::json) AS programs,
+      COALESCE((SELECT array_agg(ma) FROM trovio.to_hop_mon), '{}') AS "comboCodes",
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'id', g.ma, 'slug', g.duong_dan_tinh, 'name', g.ten, 'icon', g.bieu_tuong, 'tone', g.tong_mau
+        ) ORDER BY g.vi_tri, g.ten)
+        FROM trovio.nhom_nganh g WHERE NOT g.da_an
+      ), '[]'::json) AS groups
+  `);
+  return {
+    schools: row?.schools ?? [],
+    majors: row?.majors ?? [],
+    programs: row?.programs ?? [],
+    comboCodes: row?.comboCodes ?? [],
+    groups: row?.groups ?? [],
+  };
+}
+
 export const postgresCatalogAdminRepository: CatalogAdminRepository = {
   listSchools: listAllSchoolsAdmin,
   saveSchool,
@@ -844,9 +1000,13 @@ export const postgresCatalogAdminRepository: CatalogAdminRepository = {
   deleteMajorsCascade,
   saveMajorsBatch,
   listPrograms: () => loadProgramsBatched({ kind: "all" }, true),
+  listProgramIdentities,
+  getImportContextBundle,
+  getProgramsByIds: (ids: string[]) => (ids.length ? loadProgramsBatched({ kind: "ids", values: ids }, true) : Promise.resolve([])),
   getProgram: async (id) => (await loadProgramsBatched({ kind: "id", value: id }, true))[0] ?? null,
   createProgram,
   deleteProgramsCascade,
   createProgramsBatch,
+  ensureComboCodes,
   clearCatalog,
 };

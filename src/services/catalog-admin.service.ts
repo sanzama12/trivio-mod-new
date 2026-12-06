@@ -5,7 +5,7 @@
 import { createId, isMajorCode } from "@database/identity";
 import { randomUUID } from "node:crypto";
 import type { AdmissionMethod, AuditEntry, Major, MajorGroup, PublicUser, Program, School, SchoolType } from "../domain/types";
-import { PROVINCES, PROVINCE_REGION } from "../domain/provinces";
+import { PROVINCES, PROVINCE_REGION, normalizeProvince } from "../domain/provinces";
 import { repositories } from "@database/repositories";
 import type { ClearCatalogScope } from "@database/repositories/types";
 import { invalidateMajorComparisonCache } from "./major-comparison.service";
@@ -114,13 +114,13 @@ export const catalogAdminService = {
     if (id && !current) return { ok: false, status: 404, message: "Không tìm thấy trường." };
     const name = str(input.name, 120);
     if (name.length < 4) return { ok: false, status: 400, field: "name", message: "Tên trường là bắt buộc (ít nhất 4 ký tự)." };
-    const code = str(input.code, 10).toUpperCase();
+    const code = str(input.code, 15).toUpperCase();
     if (!code) return { ok: false, status: 400, field: "code", message: "Mã trường là bắt buộc" };
-    if (!/^[A-Z0-9]{2,6}$/.test(code)) return { ok: false, status: 400, field: "code", message: "Mã trường gồm 2–6 chữ in hoa hoặc số (VD: BKA)." };
+    if (!/^[A-Z0-9_-]{2,15}$/.test(code)) return { ok: false, status: 400, field: "code", message: "Mã trường gồm 2–15 chữ in hoa, số hoặc gạch nối (VD: BKA, CDT0307)." };
     if (all.some((s) => s.code === code && s.id !== id)) return { ok: false, status: 409, field: "code", message: "Mã trường đã tồn tại." };
     const type = input.type as SchoolType;
     if (!(type in SCHOOL_TYPE_LABELS)) return { ok: false, status: 400, field: "type", message: "Chọn loại hình trường." };
-    const city = str(input.city, 40);
+    const city = normalizeProvince(str(input.city, 60)) ?? "";
     if (!(PROVINCES as readonly string[]).includes(city)) return { ok: false, status: 400, field: "city", message: "Vui lòng chọn khu vực" };
     const web = checkWebsite(input.website);
     if ("ok" in web) return web;

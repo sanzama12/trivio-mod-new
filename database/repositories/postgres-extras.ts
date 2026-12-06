@@ -104,16 +104,36 @@ export const postgresProgramYearRepository = {
   },
   async upsertMany(rows: ProgramYearData[], actorId: string): Promise<void> {
     if (!rows.length) return;
+    // Khử trùng theo khóa chính (ma_chuong_trinh, nam) trước khi bulk upsert để Postgres không báo lỗi ON CONFLICT DO UPDATE affect row twice
+    const deduped = new Map<string, ProgramYearData>();
+    for (const r of rows) {
+      deduped.set(`${r.programId}::${r.year}`, r);
+    }
+    const payload = JSON.stringify([...deduped.values()]);
     await withTransaction(async () => {
-      for (const r of rows) {
-        await query(
-          `INSERT INTO trovio.du_lieu_tuyen_sinh_theo_nam (ma_chuong_trinh, nam, hoc_phi_toi_thieu, hoc_phi_toi_da, chi_tieu, trang_thai_tuyen_sinh, ghi_chu, nguoi_cap_nhat)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           ON CONFLICT (ma_chuong_trinh, nam) DO UPDATE SET hoc_phi_toi_thieu = EXCLUDED.hoc_phi_toi_thieu, hoc_phi_toi_da = EXCLUDED.hoc_phi_toi_da,
-             chi_tieu = EXCLUDED.chi_tieu, trang_thai_tuyen_sinh = EXCLUDED.trang_thai_tuyen_sinh, ghi_chu = EXCLUDED.ghi_chu, nguoi_cap_nhat = EXCLUDED.nguoi_cap_nhat`,
-          [r.programId, r.year, r.tuitionMin, r.tuitionMax, r.quota, r.status, r.note, actorId],
-        );
-      }
+      await query(
+        `INSERT INTO trovio.du_lieu_tuyen_sinh_theo_nam (
+           ma_chuong_trinh, nam, hoc_phi_toi_thieu, hoc_phi_toi_da, chi_tieu, trang_thai_tuyen_sinh, ghi_chu, nguoi_cap_nhat
+         )
+         SELECT
+           item->>'programId',
+           (item->>'year')::smallint,
+           (item->>'tuitionMin')::numeric,
+           (item->>'tuitionMax')::numeric,
+           (item->>'quota')::integer,
+           COALESCE(NULLIF(item->>'status', ''), 'chua-cong-bo'),
+           COALESCE(item->>'note', ''),
+           (SELECT ma FROM trovio.nguoi_dung WHERE ma = $2)
+         FROM jsonb_array_elements($1::jsonb) AS t(item)
+         ON CONFLICT (ma_chuong_trinh, nam) DO UPDATE SET
+           hoc_phi_toi_thieu = EXCLUDED.hoc_phi_toi_thieu,
+           hoc_phi_toi_da = EXCLUDED.hoc_phi_toi_da,
+           chi_tieu = EXCLUDED.chi_tieu,
+           trang_thai_tuyen_sinh = EXCLUDED.trang_thai_tuyen_sinh,
+           ghi_chu = EXCLUDED.ghi_chu,
+           nguoi_cap_nhat = EXCLUDED.nguoi_cap_nhat`,
+        [payload, actorId],
+      );
     });
   },
 };

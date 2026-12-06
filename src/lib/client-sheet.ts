@@ -5,6 +5,7 @@
  * - Trích xuất thẳng mảng `ImportRowData[]` gọn nhẹ để gửi theo từng lô nhỏ (< 200 KB/lô),
  *   triệt tiêu hoàn toàn lỗi giới hạn dung lượng HTTP 413 (4.5 MB) của Vercel Serverless!
  */
+import { normalizeVi } from "@/lib/text";
 import { mapTableToImportRows, MAX_SHEET_ROWS, parseCsvText, type ImportRowData } from "@/domain/import-columns";
 
 const MAX_UNZIPPED_BYTES = 128 * 1024 * 1024; // 128 MB XML sau giải nén
@@ -174,18 +175,81 @@ function parseWorksheetXml(wsXml: string, shared: string[]): string[][] {
   return rows;
 }
 
-export async function parseXlsxArrayBuffer(buffer: ArrayBuffer): Promise<string[][]> {
+interface NamedWorksheet {
+  name: string;
+  table: string[][];
+}
+
+function isMasterCombinedSheetName(name: string): boolean {
+  const norm = normalizeVi(name).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  return norm.includes("tat_ca") || norm.includes("toan_quoc") || norm.includes("all_data");
+}
+
+function isSummaryOrGuideSheetName(name: string): boolean {
+  const norm = normalizeVi(name).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  return norm.startsWith("tong_quan") || norm.startsWith("huong_dan") || norm === "summary" || norm === "guide";
+}
+
+function resolveSheetEntries(files: Map<string, string>): { name: string; xml: string }[] {
+  const wbXml = stripXmlNs(files.get("xl/workbook.xml") ?? "");
+  const relsXml = stripXmlNs(files.get("xl/_rels/workbook.xml.rels") ?? "");
+
+  const relTargetById = new Map<string, string>();
+  if (relsXml) {
+    const relRegex = /<Relationship\b[^>]*>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = relRegex.exec(relsXml)) !== null) {
+      const tag = m[0];
+      const id = /\bId="([^"]+)"/i.exec(tag)?.[1];
+      const target = /\bTarget="([^"]+)"/i.exec(tag)?.[1];
+      if (id && target) {
+        const cleanTarget = target.replace(/\\/g, "/").replace(/^\/+/, "");
+        const fullKey = cleanTarget.startsWith("xl/") ? cleanTarget.toLowerCase() : `xl/${cleanTarget.toLowerCase()}`;
+        relTargetById.set(id, fullKey);
+      }
+    }
+  }
+
+  const ordered: { name: string; xml: string }[] = [];
+  const usedKeys = new Set<string>();
+  if (wbXml) {
+    const sheetRegex = /<sheet\b[^>]*>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = sheetRegex.exec(wbXml)) !== null) {
+      const tag = m[0];
+      const name = decodeXmlEntities(/\bname="([^"]+)"/i.exec(tag)?.[1] ?? "");
+      const rid = /\b(?:r:id|id)="([^"]+)"/i.exec(tag)?.[1] ?? "";
+      const key = relTargetById.get(rid);
+      if (key && files.has(key)) {
+        usedKeys.add(key);
+        ordered.push({ name: name || key, xml: files.get(key) ?? "" });
+      }
+    }
+  }
+
+  const remainingKeys = [...files.keys()]
+    .filter((k) => !usedKeys.has(k) && (/^xl\/worksheets\/[^/]+\.xml$/.test(k) || /worksheets\/[^/]+\.xml$/.test(k)))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  for (const key of remainingKeys) {
+    ordered.push({ name: key, xml: files.get(key) ?? "" });
+  }
+  return ordered;
+}
+
+async function parseXlsxNamedSheets(buffer: ArrayBuffer): Promise<NamedWorksheet[]> {
   const bytes = new Uint8Array(buffer);
   const files = await unzipXlsxEntries(
     bytes,
-    (_, lower) => lower === "xl/sharedstrings.xml" || /worksheets\/[^/]+\.xml$/.test(lower),
+    (_, lower) =>
+      lower === "xl/sharedstrings.xml" ||
+      lower === "xl/workbook.xml" ||
+      lower === "xl/_rels/workbook.xml.rels" ||
+      /worksheets\/[^/]+\.xml$/.test(lower),
   );
 
-  const sheetKeys = [...files.keys()]
-    .filter((k) => /^xl\/worksheets\/[^/]+\.xml$/.test(k) || /worksheets\/[^/]+\.xml$/.test(k))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-  if (sheetKeys.length === 0) throw new Error("no-sheet");
+  const entries = resolveSheetEntries(files);
+  if (entries.length === 0) throw new Error("no-sheet");
 
   const shared: string[] = [];
   const ss = stripXmlNs(files.get("xl/sharedstrings.xml") ?? "");
@@ -199,13 +263,25 @@ export async function parseXlsxArrayBuffer(buffer: ArrayBuffer): Promise<string[
     }
   }
 
-  // Ưu tiên sheet đầu tiên có cột `ma_xet_tuyen` hợp lệ (phòng trường hợp sheet 1 là Bìa/Hướng dẫn)
+  const out: NamedWorksheet[] = [];
+  for (const entry of entries) {
+    if (isSummaryOrGuideSheetName(entry.name)) continue;
+    const table = parseWorksheetXml(entry.xml, shared);
+    if (table.length > 0) out.push({ name: entry.name, table });
+  }
+  return out;
+}
+
+export async function parseXlsxArrayBuffer(buffer: ArrayBuffer): Promise<string[][]> {
+  const sheets = await parseXlsxNamedSheets(buffer);
+  const master = sheets.find((s) => isMasterCombinedSheetName(s.name) && mapTableToImportRows(s.table).ok);
+  if (master) return master.table;
+
   let fallbackRows: string[][] = [];
-  for (const key of sheetKeys) {
-    const parsed = parseWorksheetXml(files.get(key) ?? "", shared);
-    if (parsed.length > 0 && fallbackRows.length === 0) fallbackRows = parsed;
-    if (parsed.length > 0 && mapTableToImportRows(parsed).ok) {
-      return parsed;
+  for (const s of sheets) {
+    if (s.table.length > 0 && fallbackRows.length === 0) fallbackRows = s.table;
+    if (s.table.length > 0 && mapTableToImportRows(s.table).ok) {
+      return s.table;
     }
   }
   return fallbackRows;
@@ -229,15 +305,51 @@ export async function parseSpreadsheetBuffer(
   | { ok: false; message: string }
 > {
   const lower = fileName.toLowerCase();
-  let table: string[][];
   try {
     if (lower.endsWith(".xlsx")) {
-      table = await parseXlsxArrayBuffer(buffer);
-    } else if (lower.endsWith(".csv") || lower.endsWith(".tsv") || lower.endsWith(".txt")) {
-      table = parseCsvText(decodeTextBuffer(buffer));
-    } else {
-      return { ok: false, message: "Chỉ hỗ trợ tệp Excel (.xlsx) hoặc CSV (.csv / .tsv / .txt)." };
+      const sheets = await parseXlsxNamedSheets(buffer);
+      // 1. Nếu file có sheet tổng hợp toàn quốc (VD: Tat_Ca_Data_4_Mien), ưu tiên lấy sheet tổng hợp để không nhân đôi với các sheet vùng miền
+      const master = sheets.find((s) => isMasterCombinedSheetName(s.name));
+      if (master) {
+        const mappedMaster = mapTableToImportRows(master.table);
+        if (mappedMaster.ok) return mappedMaster;
+      }
+
+      // 2. Nếu không có sheet tổng hợp, gom tất cả các sheet dữ liệu hợp lệ (VD: file tách nhiều sheet Miền Bắc / Trung / Nam)
+      const validMapped: { rows: ImportRowData[]; headerLineOffset: number }[] = [];
+      let firstError: string | null = null;
+      for (const s of sheets) {
+        const res = mapTableToImportRows(s.table);
+        if (res.ok) {
+          validMapped.push(res);
+        } else if (!firstError) {
+          firstError = res.message;
+        }
+      }
+
+      if (validMapped.length === 1) return { ok: true, ...validMapped[0] };
+      if (validMapped.length > 1) {
+        const combined = validMapped.flatMap((m) => m.rows);
+        if (combined.length > MAX_SHEET_ROWS) {
+          return { ok: false, message: `Tổng số dòng các sheet vượt quá giới hạn ${MAX_SHEET_ROWS.toLocaleString("vi-VN")} dòng.` };
+        }
+        return { ok: true, rows: combined, headerLineOffset: validMapped[0].headerLineOffset };
+      }
+
+      return {
+        ok: false,
+        message: firstError ?? "Không tìm thấy hàng tiêu đề hợp lệ trong các sheet của tệp Excel.",
+      };
     }
+
+    if (lower.endsWith(".csv") || lower.endsWith(".tsv") || lower.endsWith(".txt")) {
+      const table = parseCsvText(decodeTextBuffer(buffer));
+      const mapped = mapTableToImportRows(table);
+      if (!mapped.ok) return { ok: false, message: mapped.message };
+      return mapped;
+    }
+
+    return { ok: false, message: "Chỉ hỗ trợ tệp Excel (.xlsx) hoặc CSV (.csv / .tsv / .txt)." };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     if (msg === "not-zip") {
@@ -251,10 +363,6 @@ export async function parseSpreadsheetBuffer(
     }
     return { ok: false, message: "Không đọc được tệp. Vui lòng kiểm tra định dạng CSV UTF-8 hoặc Excel .xlsx." };
   }
-
-  const mapped = mapTableToImportRows(table);
-  if (!mapped.ok) return { ok: false, message: mapped.message };
-  return mapped;
 }
 
 export async function parseSpreadsheetFileInBrowser(

@@ -6,10 +6,11 @@
  */
 import { inflateRawSync } from "node:zlib";
 import ExcelJS from "exceljs";
-import { MAX_SHEET_ROWS } from "@/domain/import-columns";
+import { mapTableToImportRows, MAX_SHEET_ROWS } from "@/domain/import-columns";
+import { normalizeVi } from "@/lib/text";
 
 export { MAX_SHEET_ROWS };
-const MAX_UNZIPPED = 64 * 1024 * 1024;
+const MAX_UNZIPPED = 128 * 1024 * 1024;
 
 export function parseCsv(text: string): string[][] {
   const src = text.replace(/^[\uFEFF\uFFFE]/, "").replace(/\0/g, "");
@@ -138,50 +139,72 @@ interface ExcelCellObjectValue {
   text?: string;
 }
 
+function extractWorksheetRows(worksheet: ExcelJS.Worksheet): string[][] {
+  const rows: string[][] = [];
+  worksheet.eachRow({ includeEmpty: false }, (row) => {
+    if (rows.length > MAX_SHEET_ROWS + 15) return;
+    const values: string[] = [];
+    const cellCount = Math.max(row.cellCount || 0, row.actualCellCount || 0, 22);
+    for (let col = 1; col <= cellCount; col++) {
+      const cell = row.getCell(col);
+      let text = "";
+      if (cell.value != null) {
+        if (typeof cell.value === "object") {
+          const v = cell.value as ExcelCellObjectValue & { hyperlink?: string };
+          if (v.result != null) {
+            text = String(v.result);
+          } else if (Array.isArray(v.richText)) {
+            text = v.richText.map((t) => t.text || "").join("");
+          } else if (typeof v.text === "string") {
+            text = v.text;
+          } else if (typeof v.hyperlink === "string") {
+            text = v.hyperlink;
+          } else if (cell.value instanceof Date) {
+            text = cell.value.toISOString();
+          } else {
+            text = String(cell.text || cell.value);
+          }
+        } else {
+          text = String(cell.value);
+        }
+      }
+      values.push(text.trim());
+    }
+    if (values.some((v) => v !== "")) {
+      rows.push(values);
+    }
+  });
+  return rows;
+}
+
 export async function parseXlsx(buf: Buffer): Promise<string[][]> {
   try {
     const workbook = new ExcelJS.Workbook();
     type XlsxLoadBuffer = Parameters<ExcelJS.Workbook["xlsx"]["load"]>[0];
     await workbook.xlsx.load(buf as unknown as XlsxLoadBuffer);
 
-    // Tìm sheet đầu tiên có dữ liệu
-    const worksheet = workbook.worksheets[0];
-    if (!worksheet) throw new Error("no-sheet");
+    if (workbook.worksheets.length === 0) throw new Error("no-sheet");
 
-    const rows: string[][] = [];
-    worksheet.eachRow({ includeEmpty: false }, (row) => {
-      if (rows.length > MAX_SHEET_ROWS) return;
-      const values: string[] = [];
-      const cellCount = Math.max(row.cellCount || 0, row.actualCellCount || 0, 15);
-      for (let col = 1; col <= cellCount; col++) {
-        const cell = row.getCell(col);
-        let text = "";
-        if (cell.value != null) {
-          if (typeof cell.value === "object") {
-            const v = cell.value as ExcelCellObjectValue;
-            if (v.result != null) {
-              text = String(v.result);
-            } else if (Array.isArray(v.richText)) {
-              text = v.richText.map((t) => t.text || "").join("");
-            } else if (typeof v.text === "string") {
-              text = v.text;
-            } else if (cell.value instanceof Date) {
-              text = cell.value.toISOString();
-            } else {
-              text = String(cell.text || cell.value);
-            }
-          } else {
-            text = String(cell.value);
-          }
-        }
-        values.push(text.trim());
-      }
-      if (values.some((v) => v !== "")) {
-        rows.push(values);
-      }
+    // Ưu tiên sheet tổng hợp toàn quốc (Tat_Ca_Data_4_Mien), sau đó tới sheet đầu tiên có header dữ liệu hợp lệ
+    const masterWs = workbook.worksheets.find((ws) => {
+      const n = normalizeVi(ws.name).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      return n.includes("tat_ca") || n.includes("toan_quoc") || n.includes("all_data");
     });
+    if (masterWs) {
+      const masterRows = extractWorksheetRows(masterWs);
+      if (masterRows.length > 0 && mapTableToImportRows(masterRows).ok) return masterRows;
+    }
 
-    if (rows.length > 0) return rows;
+    let fallbackRows: string[][] = [];
+    for (const ws of workbook.worksheets) {
+      const parsed = extractWorksheetRows(ws);
+      if (parsed.length > 0 && fallbackRows.length === 0) fallbackRows = parsed;
+      if (parsed.length > 0 && mapTableToImportRows(parsed).ok) {
+        return parsed;
+      }
+    }
+
+    if (fallbackRows.length > 0) return fallbackRows;
   } catch (e) {
     console.warn("[ExcelJS] Parse error, trying fallback parser:", e);
   }

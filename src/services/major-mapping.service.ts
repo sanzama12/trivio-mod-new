@@ -3,29 +3,101 @@ import { normalizeVi } from "../lib/text";
 import { isMajorCode } from "@database/identity";
 
 export function normalizeAdmissionCode(value: string): string {
-  return value.trim().toUpperCase()
+  return normalizeVi(value.trim())
+    .toUpperCase()
     .replace(/^\((\d{1,3})\)\s*/, "$1-")
     .replace(/^(\d{1,3})[.)\s_-]+([A-Z0-9]+)/, "$1-$2")
-    .replace(/\s+/g, "-");
+    .replace(/[^A-Z0-9_.-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
-/** National code embedded in a numbered or school-specific admission code. */
-export function normalizeMajorCode(value: string): string {
-  return value.trim().toUpperCase()
-    .replace(/^(?:\(\d+\)\s*|\d+[.)_\s-]+)(\d{7}(?:[A-Z][A-Z0-9_]*|[._-][A-Z0-9_]+)?)$/, "$1")
-    .replace(/^(\d{7})(?:[A-Z][A-Z0-9_]*|[._-][A-Z0-9_]+)$/, "$1");
+const SIX_DIGIT_MOET_SECTORS = new Set([
+  "14", "21", "22", "31", "32", "34", "36", "38",
+  "42", "44", "46", "48", "51", "52", "54", "58",
+  "62", "64", "72", "76", "81", "84", "85", "86",
+]);
+
+/** National code embedded in a numbered, 6-digit, or school-specific admission code. */
+export function normalizeMajorCode(value: string, trainingTypeHint = ""): string {
+  const cleaned = normalizeVi(value.trim()).toUpperCase();
+  if (!cleaned) return "";
+  if (/^\d{7}$/.test(cleaned)) return cleaned;
+
+  // Ví dụ: "1) 7480201", "(1) 7480201", "1-7480201", "1.7480201", "7480201CL", "7480201.01", "7220201 TT", "7480201_ĐB"
+  const withoutOrdinal = cleaned.replace(/^(?:\(\d+\)\s*|\d+[.)_\s-]+)(?=[67]\d{6}(?:$|[A-Z._\s-]))/, "");
+  if (/^\d{7}$/.test(withoutOrdinal)) return withoutOrdinal;
+
+  const embedded7 = /^([67]\d{6})(?:[A-Z][A-Z0-9_\s.-]*|[\s._-]+[A-Z0-9_\s.-]+)$/.exec(withoutOrdinal);
+  if (embedded7 && isMajorCode(embedded7[1])) return embedded7[1];
+
+  // Khi có cột Hệ đào tạo ("Đại học" / "Cao đẳng" trong file cào dữ liệu), khôi phục số bậc 7/6 cho mã 6 số bị Excel cắt đầu
+  if (trainingTypeHint.trim()) {
+    const isCollege = normalizeVi(trainingTypeHint).toLowerCase().includes("cao dang");
+    if (/^\d{6}$/.test(cleaned) && SIX_DIGIT_MOET_SECTORS.has(cleaned.slice(0, 2))) {
+      return `${isCollege ? "6" : "7"}${cleaned}`;
+    }
+  }
+  const cSix = /^C(\d{6})$/.exec(cleaned);
+  if (cSix && SIX_DIGIT_MOET_SECTORS.has(cSix[1].slice(0, 2))) {
+    return `6${cSix[1]}`;
+  }
+
+  return cleaned;
+}
+
+export function pickMajorByTrainingHint(matches: Major[], trainingTypeHint = ""): Major | undefined {
+  if (matches.length === 0) return undefined;
+  if (matches.length === 1) return matches[0];
+  if (!trainingTypeHint.trim()) return undefined;
+  const isCollege = normalizeVi(trainingTypeHint).toLowerCase().includes("cao dang");
+  const preferredPrefix = isCollege ? "6" : "7";
+  const byLevel = matches.find((m) => m.code.trim().startsWith(preferredPrefix));
+  if (byLevel) return byLevel;
+  const byStandard = matches.find((m) => isMajorCode(m.code.trim()));
+  return byStandard ?? matches[0];
 }
 
 /** Shared by preview and save so accepted rows use the same major identity. */
-export function resolveMajorForImport(majors: Major[], name: string, inputCode = "") {
+export function resolveMajorForImport(majors: Major[], name: string, inputCode = "", trainingTypeHint = "") {
   const rawCode = inputCode.trim().toUpperCase();
-  const exact = rawCode ? majors.filter((major) => major.code.trim().toUpperCase() === rawCode) : [];
-  if (exact.length) return { major: exact.length === 1 ? exact[0] : undefined, code: rawCode };
-  const code = normalizeMajorCode(rawCode);
-  if (isMajorCode(code)) return { major: findMajorForImport(majors, name, code), code };
-  // Short school codes carry no national identity. Only an unambiguous name can resolve them.
-  const major = findMajorForImport(majors, name);
-  return { major, code: major ? major.code : code };
+  if (rawCode) {
+    const exact = majors.filter((major) => major.code.trim().toUpperCase() === rawCode);
+    if (exact.length === 1) return { major: exact[0], code: rawCode, ambiguous: false };
+    if (exact.length > 1) return { major: undefined, code: rawCode, ambiguous: true };
+  }
+
+  const code = normalizeMajorCode(rawCode, trainingTypeHint);
+  if (isMajorCode(code)) {
+    const codeMatches = majors.filter((major) => major.code.trim().toUpperCase() === code);
+    if (codeMatches.length > 1) return { major: undefined, code, ambiguous: true };
+    return { major: findMajorForImport(majors, name, code), code, ambiguous: false };
+  }
+
+  // Mã nội bộ của trường (ACT02, BF1, IT1...): dò theo tên ngành chuẩn hóa + bậc đào tạo (Đại học 7xx vs Cao đẳng 6xx)
+  const normalizedName = normalizeMajorIdentity(name);
+  if (normalizedName && !/^\d+$/.test(normalizedName)) {
+    const exactNameMatches = majors.filter((major) => normalizeMajorIdentity(major.name) === normalizedName);
+    const pickedExact = pickMajorByTrainingHint(exactNameMatches, trainingTypeHint);
+    if (pickedExact) {
+      return { major: pickedExact, code: pickedExact.code, ambiguous: false };
+    }
+    if (exactNameMatches.length > 1) {
+      return { major: undefined, code, ambiguous: true };
+    }
+
+    // Thử khớp theo tên ngành gốc đã lược bỏ phần mở ngoặc hệ/chuyên ngành (VD: "Ngôn ngữ Anh (Chất lượng cao)" -> "Ngôn ngữ Anh")
+    const baseTitle = normalizeMajorIdentity(name.replace(/\([^)]*\)/g, " ").replace(/\s+-\s+.*$/, " "));
+    if (baseTitle && baseTitle !== normalizedName && !/^\d+$/.test(baseTitle)) {
+      const baseMatches = majors.filter((major) => normalizeMajorIdentity(major.name) === baseTitle);
+      const pickedBase = pickMajorByTrainingHint(baseMatches, trainingTypeHint);
+      if (pickedBase) {
+        return { major: pickedBase, code: pickedBase.code, ambiguous: false };
+      }
+    }
+  }
+
+  return { major: undefined, code: "", ambiguous: false };
 }
 
 /** A stable identity used by imports. Punctuation and repeated spaces are irrelevant. */
@@ -55,46 +127,45 @@ export function findMajorForImport(majors: Major[], name: string, code?: string)
 const NAME_RULES: ReadonlyArray<{ groupId: string; keywords: readonly string[] }> = [
   { groupId: "giao-duc", keywords: ["su pham", "giao duc", "giang day", "dao tao giao vien"] },
   { groupId: "y-duoc", keywords: ["rang ham mat", "phuc hoi chuc nang", "ky thuat xet nghiem", "y khoa", "y hoc", "duoc", "dieu duong", "ho sinh", "suc khoe", "dinh duong", "y te"] },
-  { groupId: "nong-lam", keywords: ["quan ly tai nguyen", "moi truong", "nong nghiep", "lam nghiep", "thuy san", "chan nuoi", "thu y", "bao ve thuc vat", "nong hoc", "sinh hoc", "cong nghe sinh hoc"] },
-  { groupId: "cntt", keywords: ["cong nghe thong tin", "khoa hoc may tinh", "ky thuat phan mem", "an toan thong tin", "tri tue nhan tao", "khoa hoc du lieu", "co so du lieu", "ky thuat du lieu", "phan tich du lieu", "may tinh", "phan mem", "he thong thong tin", "mang may tinh"] },
+  { groupId: "nong-lam", keywords: ["quan ly tai nguyen", "moi truong", "nong nghiep", "lam nghiep", "thuy san", "chan nuoi", "thu y", "bao ve thuc vat", "nong hoc", "khuyen nong", "sinh hoc", "cong nghe sinh hoc"] },
+  { groupId: "cntt", keywords: ["cong nghe thong tin", "khoa hoc may tinh", "ky thuat phan mem", "an toan thong tin", "tri tue nhan tao", "khoa hoc du lieu", "co so du lieu", "ky thuat du lieu", "phan tich du lieu", "tin hoc", "may tinh", "phan mem", "he thong thong tin", "mang may tinh"] },
   { groupId: "nghe-thuat", keywords: ["thiet ke do hoa", "thiet ke thoi trang", "my thuat", "hoi hoa", "am nhac", "dien anh", "san khau", "nhiep anh", "nghe thuat", "thoi trang"] },
   { groupId: "kinh-te", keywords: ["quan tri", "kinh doanh", "kinh te", "ke toan", "kiem toan", "tai chinh", "ngan hang", "marketing", "thuong mai", "logistics", "du lich", "khach san", "bao hiem", "bat dong san"] },
-  { groupId: "xa-hoi", keywords: ["quan he quoc te", "cong tac xa hoi", "bao chi", "truyen thong", "tam ly", "ngon ngu", "luat", "xa hoi", "van hoc", "lich su", "triet hoc", "chinh tri", "van hoa", "dong phuong hoc"] },
-  { groupId: "ky-thuat", keywords: ["vi mach", "ban dan", "tu dong hoa", "co khi", "dien tu", "ky thuat", "xay dung", "kien truc", "vat lieu", "hoa hoc", "toan hoc", "giao thong", "hang khong", "o to", "cong nghe thuc pham"] },
+  { groupId: "xa-hoi", keywords: ["quan he quoc te", "cong tac xa hoi", "bao chi", "truyen thong", "tam ly", "ngon ngu", "luat", "xa hoi", "van hoc", "lich su", "triet hoc", "chinh tri", "van hoa", "dong phuong hoc", "an ninh", "canh sat", "quan su"] },
+  { groupId: "ky-thuat", keywords: ["vi mach", "ban dan", "tu dong hoa", "co khi", "co dien", "dien cong nghiep", "dien tu", "ky thuat", "xay dung", "kien truc", "vat lieu", "hoa hoc", "toan hoc", "giao thong", "hang khong", "o to", "cat got kim loai", "thuy dien", "cong nghe thuc pham", "han"] },
 ];
 
 /** Sư phạm luôn thuộc Giáo dục, kể cả khi tên còn chứa môn của nhóm khác. */
 const EDUCATION_ANCHORS = ["su pham", "giang day", "dao tao giao vien"] as const;
 
 /**
- * Ba số đầu của mã ngành 7 số (Thông tư 09/2022/TT-BGDĐT) là nhóm chuẩn.
- * Cùng một mã không được đổi nhóm vì từ khóa trong tên.
+ * Hai số ngành cấp II sau chữ số bậc đào tạo (7 = Đại học, 6 = Cao đẳng) theo Thông tư 09/2022/TT-BGDĐT.
  */
-const CODE_PREFIX_GROUPS: ReadonlyArray<[string, string]> = [
-  ["714", "giao-duc"],
-  ["721", "nghe-thuat"],
-  ["722", "xa-hoi"],
-  ["731", "xa-hoi"],
-  ["732", "xa-hoi"],
-  ["734", "kinh-te"],
-  ["736", "xa-hoi"],
-  ["738", "xa-hoi"],
-  ["742", "nong-lam"],
-  ["744", "ky-thuat"],
-  ["746", "ky-thuat"],
-  ["748", "cntt"],
-  ["751", "ky-thuat"],
-  ["752", "ky-thuat"],
-  ["754", "ky-thuat"],
-  ["758", "ky-thuat"],
-  ["762", "nong-lam"],
-  ["764", "nong-lam"],
-  ["772", "y-duoc"],
-  ["776", "xa-hoi"],
-  ["781", "kinh-te"],
-  ["784", "ky-thuat"],
-  ["785", "nong-lam"],
-  ["786", "xa-hoi"],
+const SECTOR_PREFIX_GROUPS: ReadonlyArray<[string, string]> = [
+  ["14", "giao-duc"],
+  ["21", "nghe-thuat"],
+  ["22", "xa-hoi"],
+  ["31", "xa-hoi"],
+  ["32", "xa-hoi"],
+  ["34", "kinh-te"],
+  ["36", "xa-hoi"],
+  ["38", "xa-hoi"],
+  ["42", "nong-lam"],
+  ["44", "ky-thuat"],
+  ["46", "ky-thuat"],
+  ["48", "cntt"],
+  ["51", "ky-thuat"],
+  ["52", "ky-thuat"],
+  ["54", "ky-thuat"],
+  ["58", "ky-thuat"],
+  ["62", "nong-lam"],
+  ["64", "nong-lam"],
+  ["72", "y-duoc"],
+  ["76", "xa-hoi"],
+  ["81", "kinh-te"],
+  ["84", "ky-thuat"],
+  ["85", "nong-lam"],
+  ["86", "xa-hoi"],
 ];
 
 function hasPhrase(text: string, phrase: string): boolean {
@@ -104,7 +175,8 @@ function hasPhrase(text: string, phrase: string): boolean {
 export function inferMajorGroupId(name: string, code: string | undefined, groups: MajorGroup[]): string {
   const available = new Set(groups.map((group) => group.id));
   const digits = String(code ?? "").replace(/\D/g, "");
-  const byCode = CODE_PREFIX_GROUPS.find(([prefix, groupId]) => digits.startsWith(prefix) && available.has(groupId));
+  const sector2 = /^[67]\d{6}$/.test(digits) ? digits.slice(1, 3) : /^\d{6}$/.test(digits) ? digits.slice(0, 2) : "";
+  const byCode = sector2 ? SECTOR_PREFIX_GROUPS.find(([prefix, groupId]) => sector2 === prefix && available.has(groupId)) : undefined;
   if (byCode) return byCode[1];
 
   const normalizedName = normalizeMajorIdentity(name);

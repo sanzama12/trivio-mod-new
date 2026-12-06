@@ -45,8 +45,8 @@ interface Props {
 }
 
 const MAX_BYTES = 50 * 1024 * 1024;
-const PREVIEW_CHUNK_SIZE = 800;
-const PUBLISH_CHUNK_SIZE = 350;
+const PREVIEW_CHUNK_SIZE = 2000;
+const PUBLISH_CHUNK_SIZE = 750;
 const fileSize = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 type ImportPhase = "reading" | "checking" | "publishing";
 
@@ -124,72 +124,87 @@ function ImportProgress({ phase, detail }: { phase: ImportPhase; detail?: string
 }
 
 const BULK_IMPORT_COLUMNS: { key: keyof ImportRowData; label: string; required?: boolean }[] = [
-  { key: "ma_xet_tuyen", label: "mã xét tuyển", required: true },
-  { key: "ten_chuong_trinh", label: "tên chương trình" },
-  { key: "ma_truong", label: "mã trường" },
-  { key: "ten_truong", label: "tên trường" },
-  { key: "tinh_thanh", label: "tỉnh/thành" },
-  { key: "co_so", label: "cơ sở" },
-  { key: "ma_nganh", label: "mã ngành" },
-  { key: "nam", label: "năm" },
-  { key: "diem_chuan", label: "điểm chuẩn" },
-  { key: "hoc_phi_min", label: "học phí min" },
-  { key: "hoc_phi_max", label: "học phí max" },
-  { key: "chi_tieu", label: "chỉ tiêu" },
-  { key: "to_hop", label: "tổ hợp" },
-  { key: "nguon", label: "nguồn" },
-  { key: "phuong_thuc", label: "phương thức" },
-  { key: "diem_rieng", label: "điểm riêng" },
-  { key: "ghi_chu", label: "ghi chú" },
-  { key: "trang_thai", label: "trạng thái tuyển sinh" },
+  { key: "vung_mien", label: "Vùng miền" },
+  { key: "tinh_thanh", label: "Tỉnh / Thành phố" },
+  { key: "ma_truong", label: "Mã trường", required: true },
+  { key: "ten_truong", label: "Tên trường" },
+  { key: "ten_viet_tat", label: "Tên viết tắt" },
+  { key: "he_dao_tao", label: "Hệ đào tạo" },
+  { key: "loai_hinh", label: "Loại hình" },
+  { key: "co_so", label: "Địa chỉ trường" },
+  { key: "website", label: "Website trường" },
+  { key: "ma_xet_tuyen", label: "Mã ngành / Mã XT", required: true },
+  { key: "ten_chuong_trinh", label: "Tên ngành đào tạo", required: true },
+  { key: "chi_tieu", label: "Chỉ tiêu ngành" },
+  { key: "to_hop", label: "Tổ hợp xét tuyển" },
+  { key: "phuong_thuc", label: "Phương thức xét tuyển" },
+  { key: "nam", label: "Năm dữ liệu" },
+  { key: "diem_rieng", label: "Điểm chuẩn gốc (Theo PT)" },
+  { key: "diem_chuan", label: "Điểm chuẩn (Thang 30)" },
+  { key: "hoc_phi_min", label: "Học phí min" },
+  { key: "hoc_phi_max", label: "Học phí max" },
+  { key: "ghi_chu", label: "Ghi chú thang điểm" },
+  { key: "nguon", label: "Link nguồn" },
 ];
 
 const BULK_IMPORT_EXAMPLES: ImportRowData[] = [
   {
-    ma_xet_tuyen: "7480201",
-    ten_chuong_trinh: "Công nghệ thông tin",
-    ma_truong: "CEA",
-    ten_truong: "Trường Đại học Nghệ An",
-    tinh_thanh: "Nghệ An",
-    co_so: "",
-    ma_nganh: "7480201",
+    vung_mien: "Miền Trung",
+    tinh_thanh: "Bình Thuận (Lâm Đồng mới)",
+    ma_truong: "DPT",
+    ten_truong: "Trường Đại Học Phan Thiết",
+    ten_viet_tat: "UPT",
+    he_dao_tao: "Đại học",
+    loai_hinh: "Ngoài công lập",
+    co_so: "225 Nguyễn Thông, Phường Phú Thủy, Tỉnh Lâm Đồng",
+    website: "https://upt.edu.vn",
+    ma_xet_tuyen: "7220201",
+    ma_nganh: "7220201",
+    ten_chuong_trinh: "Ngôn ngữ Anh",
+    chi_tieu: "100",
+    to_hop: "A01; D01; D14; D15",
+    phuong_thuc: "Điểm thi THPT",
     nam: "2026",
-    diem_chuan: "17",
+    diem_rieng: "15",
+    diem_chuan: "15",
     hoc_phi_min: "",
     hoc_phi_max: "",
-    chi_tieu: "",
-    to_hop: "A00 A01",
-    nguon: "",
-    phuong_thuc: "Điểm thi THPT",
-    diem_rieng: "",
-    ghi_chu: "",
+    ghi_chu: "Thang điểm 30",
+    nguon: "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-phan-thiet-DPT.html",
     trang_thai: "",
   },
   {
-    ma_xet_tuyen: "7340115",
-    ten_chuong_trinh: "Marketing",
-    ma_truong: "CEA",
-    ten_truong: "Trường Đại học Nghệ An",
-    tinh_thanh: "Nghệ An",
-    co_so: "",
-    ma_nganh: "7340115",
+    vung_mien: "Miền Nam",
+    tinh_thanh: "An Giang",
+    ma_truong: "QSA",
+    ten_truong: "Trường Đại Học An Giang",
+    ten_viet_tat: "AGU",
+    he_dao_tao: "Đại học",
+    loai_hinh: "Công lập",
+    co_so: "Số 18 Ung Văn Khiêm, Long Xuyên, An Giang",
+    website: "http://www.agu.edu.vn",
+    ma_xet_tuyen: "7140209",
+    ma_nganh: "7140209",
+    ten_chuong_trinh: "Sư phạm Toán học",
+    chi_tieu: "20",
+    to_hop: "A00; A01; C01; D01; D07",
+    phuong_thuc: "Điểm xét tuyển kết hợp",
     nam: "2026",
-    diem_chuan: "",
+    diem_rieng: "87.98",
+    diem_chuan: "26.39",
     hoc_phi_min: "",
     hoc_phi_max: "",
-    chi_tieu: "",
-    to_hop: "",
-    nguon: "",
-    phuong_thuc: "Điểm học bạ",
-    diem_rieng: "24",
-    ghi_chu: "",
+    ghi_chu: "Quy đổi tương đương từ thang 100 (87.98)",
+    nguon: "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-an-giang-QSA.html",
     trang_thai: "",
   },
 ];
 
 function computeClientPreviewSummary(fileName: string, rows: ImportRow[]): ImportPreview {
-  const seenTriplet = new Map<string, number>();
-  const dedupedRows: ImportRow[] = rows.map((row) => {
+  const seenTriplet = new Map<string, { line: number; index: number }>();
+  const dedupedRows: ImportRow[] = [];
+
+  for (const row of rows) {
     const code = row.data.ma_xet_tuyen.trim().toUpperCase();
     const schoolKey = row.data.ma_truong.trim().toUpperCase();
     const methodKey = normalizeVi(row.data.phuong_thuc || "Điểm thi THPT")
@@ -198,24 +213,31 @@ function computeClientPreviewSummary(fileName: string, rows: ImportRow[]): Impor
       .trim();
     const triplet = `${schoolKey}::${code}::${methodKey}`;
     if (code && !row.errors.length && row.action !== null) {
-      const prevLine = seenTriplet.get(triplet);
-      if (prevLine !== undefined) {
-        return {
+      const prev = seenTriplet.get(triplet);
+      if (prev !== undefined) {
+        const primary = dedupedRows[prev.index];
+        if (primary && row.data.to_hop) {
+          const mergedCombos = new Set(primary.data.to_hop.split(/\s+/).filter(Boolean));
+          for (const c of row.data.to_hop.split(/\s+/).filter(Boolean)) mergedCombos.add(c);
+          primary.data = { ...primary.data, to_hop: [...mergedCombos].join(" ") };
+        }
+        dedupedRows.push({
           ...row,
           action: null,
           warnings: [
             ...row.warnings,
             {
               field: "row",
-              message: `Bỏ qua: trường "${schoolKey}", ID ngành "${code}" và phương thức "${row.data.phuong_thuc || "Điểm thi THPT"}" đã có ở dòng ${prevLine}`,
+              message: `Đã gộp tổ hợp & bỏ qua dòng trùng: trường "${schoolKey}", mã "${code}", phương thức "${row.data.phuong_thuc || "Điểm thi THPT"}" (cùng dòng ${prev.line})`,
             },
           ],
-        };
+        });
+        continue;
       }
-      seenTriplet.set(triplet, row.line);
+      seenTriplet.set(triplet, { line: row.line, index: dedupedRows.length });
     }
-    return row;
-  });
+    dedupedRows.push(row);
+  }
 
   const identityOf = (row: ImportRow) =>
     row.programId ?? `${row.data.ma_truong.trim().toUpperCase()}::${row.data.ma_xet_tuyen.trim().toUpperCase()}`;
@@ -1190,23 +1212,34 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       {activeTab === "import" && (
         <div className="space-y-6">
           <Panel className="p-6">
-            <h2 className="text-lg font-bold text-slate-900">Nhập danh sách từ Excel (.xlsx) hoặc CSV</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Mỗi dòng dùng mã xét tuyển làm ID. Mã trường giúp phân biệt khi cùng mã xuất hiện ở nhiều trường; các ô chưa có dữ liệu được để trống và bổ sung sau.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Nhập danh sách từ Excel (.xlsx) hoặc CSV</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Tương thích trực tiếp với bộ file cào dữ liệu toàn quốc 4 miền (<code className="font-semibold text-slate-700">Tat_Ca_Data_4_Mien</code> / <code className="font-semibold text-slate-700">Mien_Bac..Mien_Nam</code>). Tự động nhận diện Trường, Ngành, Tổ hợp, Phương thức &amp; Điểm chuẩn.
+                </p>
+              </div>
+              <a
+                href="/api/admin/import?format=xlsx"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-3.5 py-2 text-xs font-bold text-primary-800 shadow-2xs transition hover:bg-primary-100"
+              >
+                <LuFileSpreadsheet className="size-4" />
+                Tải file Excel mẫu (.xlsx)
+              </a>
+            </div>
 
-            {/* Hướng dẫn cấu trúc đầy đủ theo khóa mã xét tuyển */}
+            {/* Hướng dẫn cấu trúc chuẩn giống file cào dữ liệu 4 miền */}
             <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/60 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-primary-900">
-                  Cấu trúc đầy đủ theo ID (Excel hoặc CSV):
+                  Cấu trúc cột chuẩn (tương thích 100% file cào dữ liệu 4 miền):
                 </span>
                 <span className="rounded-full bg-primary-100 px-2.5 py-0.5 text-[11px] font-semibold text-primary-800">
-                  Mã xét tuyển là khóa bắt buộc
+                  Tự động đọc sheet Tat_Ca_Data_4_Mien · tới 60.000 dòng
                 </span>
               </div>
               <div className="mt-3 overflow-x-auto rounded-lg border border-primary-200 bg-white shadow-sm">
-                <table className="min-w-[1780px] text-left text-xs">
+                <table className="min-w-[2100px] text-left text-xs">
                   <thead className="bg-primary-100/70 text-primary-900 font-bold">
                     <tr>
                       {BULK_IMPORT_COLUMNS.map((column) => (
@@ -1224,7 +1257,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                             key={column.key}
                             className={cn(
                               "max-w-64 whitespace-normal break-words px-3 py-1.5",
-                              column.key === "ma_xet_tuyen" && "font-mono font-bold text-primary-700",
+                              (column.key === "ma_xet_tuyen" || column.key === "ma_truong") && "font-mono font-bold text-primary-700",
                               !example[column.key] && "italic text-slate-400",
                             )}
                           >
@@ -1237,9 +1270,9 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                 </table>
               </div>
               <ul className="mt-2.5 space-y-1 text-xs text-slate-600">
-                <li>• <strong>Mã xét tuyển:</strong> khóa bắt buộc. ID đã có sẽ cập nhật đúng bản ghi, kể cả khi tên chương trình thay đổi.</li>
-                <li>• <strong>Mã trường:</strong> nên nhập để tạo khóa duy nhất theo trường; bắt buộc khi cùng mã xét tuyển có ở nhiều trường.</li>
-                <li>• <strong>Các cột còn lại:</strong> được để trống. Khi nhập lại cùng ID, ô có dữ liệu sẽ được cập nhật, ô trống giữ nguyên dữ liệu cũ.</li>
+                <li>• <strong>Đọc thẳng file cào dữ liệu:</strong> Tự động ưu tiên sheet <code className="font-semibold">Tat_Ca_Data_4_Mien</code> (không bị nhân đôi với các sheet vùng miền con) và chuẩn hóa cả 63 tỉnh cũ / 34 tỉnh mới.</li>
+                <li>• <strong>Trường, Ngành &amp; Tổ hợp mới:</strong> Tự động khởi tạo đầy đủ trường (Công lập / Ngoài công lập / Quốc tế, Đại học / Cao đẳng, Website), ngành đào tạo và toàn bộ mã tổ hợp xét tuyển vào PostgreSQL.</li>
+                <li>• <strong>Đa phương thức &amp; Thang điểm:</strong> Hỗ trợ Điểm thi THPT, Học bạ, ĐGNL V-ACT (1200), HSA (150), ĐGTD TSA (100), V-SAT, Chứng chỉ quốc tế, Xét tuyển kết hợp và các ngành mới chưa có điểm chuẩn.</li>
               </ul>
             </div>
 
