@@ -91,7 +91,7 @@ function dispatchDonationSuccessMail(donation?: DonationRecord | null): void {
   const mail = buildCongratulationEmail({
     recipientName: donation.donorName,
     recipientEmail: donation.donorEmail,
-    highlightLabel: `Mã xác nhận ${donation.vnpTxnRef}`,
+    highlightLabel: `Mã giao dịch ${donation.vnpTxnRef}`,
     highlightValue: amountText,
     ctaUrl: `${appUrl}${DEFAULT_CONGRATULATION_TEMPLATE.defaultHref}`,
   });

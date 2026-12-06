@@ -50,6 +50,7 @@ export interface AdminCongratulationEmailInput {
   title?: string;
   body?: string;
   href?: string | null;
+  ctaLabel?: string | null;
   sendBell?: boolean;
   highlightLabel?: string | null;
   highlightValue?: string | null;
@@ -152,6 +153,7 @@ export const notificationService = {
       const fullUrl = n.href ? `${appUrl()}${n.href}` : null;
       const mail = buildAdminAnnouncementEmail({
         recipientName: user.name,
+        recipientEmail: user.email,
         title: n.title,
         body: n.body,
         ctaUrl: fullUrl,
@@ -230,6 +232,7 @@ export const notificationService = {
       const res = await sendInChunks(verifiedRecipients, 5, async (recipient) => {
         const mail = buildAdminAnnouncementEmail({
           recipientName: recipient.name,
+          recipientEmail: recipient.email,
           title,
           body,
           ctaUrl,
@@ -331,20 +334,26 @@ export const notificationService = {
       }
     | { ok: false; status: number; field?: string; message: string }
   > {
-    const templateKey: ReadyEmailTemplateKey = input.template === "birthday" ? "birthday" : "donation";
+    const templateKey: ReadyEmailTemplateKey =
+      input.template === "birthday"
+        ? "birthday"
+        : input.template === "announcement"
+          ? "announcement"
+          : "donation";
     const tpl = READY_EMAIL_TEMPLATES[templateKey];
     const title = (input.title ?? "").trim() || tpl.title;
     const body = (input.body ?? "").trim() || tpl.body;
+    const ctaLabel = (input.ctaLabel ?? "").trim() || tpl.ctaLabel;
     const rawHref =
       typeof input.href === "string" && input.href.trim()
         ? input.href.trim()
         : tpl.defaultHref;
 
     if (title.length < 3 || title.length > 140) {
-      return { ok: false, status: 400, field: "title", message: "Tiêu đề email chúc mừng cần từ 3 đến 140 ký tự." };
+      return { ok: false, status: 400, field: "title", message: "Tiêu đề email cần từ 3 đến 140 ký tự." };
     }
-    if (body.length < 3 || body.length > 1000) {
-      return { ok: false, status: 400, field: "body", message: "Nội dung thư chúc mừng cần từ 3 đến 1000 ký tự." };
+    if (body.length < 3 || body.length > 2000) {
+      return { ok: false, status: 400, field: "body", message: "Nội dung email cần từ 3 đến 2000 ký tự." };
     }
     if (rawHref && !cleanHref(rawHref)) {
       return { ok: false, status: 400, field: "href", message: "Đường dẫn nội bộ phải bắt đầu bằng / (ví dụ: /nganh hoặc /ung-ho)." };
@@ -393,7 +402,7 @@ export const notificationService = {
           email: donor.email,
           name: donor.name,
           userId: matchedUser?.id,
-          highlightLabel: input.highlightLabel || (templateKey === "donation" ? "Khoản đóng góp đã xác nhận" : null),
+          highlightLabel: input.highlightLabel || (templateKey === "donation" ? `Mã giao dịch ${donor.txnRef}` : null),
           highlightValue: input.highlightValue || (templateKey === "donation" ? formatVnd(donor.amount) : null),
         });
       }
@@ -436,6 +445,7 @@ export const notificationService = {
         title,
         body,
         ctaUrl,
+        ctaLabel,
         highlightLabel: recipient.highlightLabel,
         highlightValue: recipient.highlightValue,
       });

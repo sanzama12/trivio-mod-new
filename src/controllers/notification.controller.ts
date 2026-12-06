@@ -27,7 +27,12 @@ function parseCongratulationInput(payload: Record<string, unknown>): AdminCongra
         ? "manual"
         : "users";
 
-  const template: ReadyEmailTemplateKey = payload.template === "birthday" ? "birthday" : "donation";
+  const template: ReadyEmailTemplateKey =
+    payload.template === "birthday"
+      ? "birthday"
+      : payload.template === "announcement"
+        ? "announcement"
+        : "donation";
 
   return {
     template,
@@ -39,6 +44,7 @@ function parseCongratulationInput(payload: Record<string, unknown>): AdminCongra
     title: typeof payload.title === "string" ? payload.title : "",
     body: typeof payload.body === "string" ? payload.body : "",
     href: typeof payload.href === "string" ? payload.href : null,
+    ctaLabel: typeof payload.ctaLabel === "string" ? payload.ctaLabel : null,
     sendBell: payload.sendBell !== false,
     highlightLabel: typeof payload.highlightLabel === "string" ? payload.highlightLabel : null,
     highlightValue: typeof payload.highlightValue === "string" ? payload.highlightValue : null,

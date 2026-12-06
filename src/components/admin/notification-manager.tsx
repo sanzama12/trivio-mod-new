@@ -5,16 +5,22 @@ import {
   LuBellRing,
   LuCake,
   LuCheck,
+  LuChevronDown,
+  LuChevronUp,
   LuExternalLink,
   LuEye,
+  LuFileText,
   LuHandHeart,
   LuHistory,
   LuInfo,
   LuMail,
   LuMailCheck,
+  LuMegaphone,
   LuMonitor,
+  LuRotateCcw,
   LuSearch,
   LuSendHorizontal,
+  LuSlidersHorizontal,
   LuSmartphone,
   LuSparkles,
   LuUserCheck,
@@ -34,11 +40,13 @@ import { cn } from "@/lib/cn";
 import { ago, inputCls, Panel } from "./ui";
 
 const QUICK_LINKS = [
-  { label: "Ủng hộ", href: "/ung-ho" },
-  { label: "Tìm ngành", href: "/nganh" },
+  { label: "Trang ủng hộ", href: "/ung-ho" },
   { label: "Tìm trường", href: "/truong" },
+  { label: "Tìm ngành", href: "/nganh" },
   { label: "Trắc nghiệm", href: "/trac-nghiem" },
 ];
+
+const TEMPLATE_ORDER: ReadyEmailTemplateKey[] = ["donation", "birthday", "announcement"];
 
 const formatVnd = (amount: number) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
@@ -57,7 +65,7 @@ export function NotificationManager({
   const [batches, setBatches] = useState<AdminNotificationBatch[]>(initialBatches);
   const [mode, setMode] = useState<"congratulate" | "bell">("congratulate");
   const [rightTab, setRightTab] = useState<"preview" | "history">("preview");
-  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
+  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile" | "text">("desktop");
 
   // Bell notification states
   const [target, setTarget] = useState<"all" | "user">("all");
@@ -68,8 +76,17 @@ export function NotificationManager({
   const [href, setHref] = useState("");
   const [sendEmail, setSendEmail] = useState(false);
 
-  // Ready-made congratulation email states (2 fixed templates: donation & birthday)
+  // Email composer states (3 minimalist sparkling templates + clear editable copy)
+  const initialTpl = READY_EMAIL_TEMPLATES.donation;
   const [templateKey, setTemplateKey] = useState<ReadyEmailTemplateKey>("donation");
+  const [emailTitle, setEmailTitle] = useState(initialTpl.title);
+  const [emailBody, setEmailBody] = useState(initialTpl.body);
+  const [emailCtaLabel, setEmailCtaLabel] = useState(initialTpl.ctaLabel);
+  const [emailHref, setEmailHref] = useState(initialTpl.defaultHref);
+  const [customHighlightLabel, setCustomHighlightLabel] = useState("");
+  const [customHighlightValue, setCustomHighlightValue] = useState("");
+  const [showExtraFields, setShowExtraFields] = useState(false);
+
   const [recipientMode, setRecipientMode] = useState<"donors" | "users" | "manual">(
     donors.length > 0 ? "donors" : "manual",
   );
@@ -84,6 +101,7 @@ export function NotificationManager({
   const [statusMsg, setStatusMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const activeRecipients = useMemo(() => recipients.filter((r) => !r.disabled), [recipients]);
+
   const filteredRecipients = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return activeRecipients;
@@ -104,9 +122,60 @@ export function NotificationManager({
     const q = congratsSearch.trim().toLowerCase();
     if (!q) return donors;
     return donors.filter(
-      (d) => d.name.toLowerCase().includes(q) || d.email.toLowerCase().includes(q) || d.txnRef.toLowerCase().includes(q),
+      (d) =>
+        d.name.toLowerCase().includes(q) ||
+        d.email.toLowerCase().includes(q) ||
+        d.txnRef.toLowerCase().includes(q),
     );
   }, [donors, congratsSearch]);
+
+  const manualRecipientCount = useMemo(
+    () =>
+      manualEmails
+        .split(/[\n,;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean).length,
+    [manualEmails],
+  );
+
+  const selectedEmailRecipientCount = useMemo(() => {
+    if (recipientMode === "donors") {
+      return sendToAll ? donors.length : selectedDonorEmails.length;
+    }
+    if (recipientMode === "users") {
+      return sendToAll ? activeRecipients.length : selectedUserIds.length;
+    }
+    return manualRecipientCount;
+  }, [
+    recipientMode,
+    sendToAll,
+    donors.length,
+    selectedDonorEmails.length,
+    activeRecipients.length,
+    selectedUserIds.length,
+    manualRecipientCount,
+  ]);
+
+  const activeTemplate = READY_EMAIL_TEMPLATES[templateKey];
+
+  const isCustomized =
+    emailTitle.trim() !== activeTemplate.title ||
+    emailBody.trim() !== activeTemplate.body ||
+    emailCtaLabel.trim() !== activeTemplate.ctaLabel ||
+    emailHref.trim() !== activeTemplate.defaultHref ||
+    customHighlightLabel.trim() !== "" ||
+    customHighlightValue.trim() !== "";
+
+  const applyTemplateDefaults = (nextKey: ReadyEmailTemplateKey) => {
+    const tpl = READY_EMAIL_TEMPLATES[nextKey];
+    setTemplateKey(nextKey);
+    setEmailTitle(tpl.title);
+    setEmailBody(tpl.body);
+    setEmailCtaLabel(tpl.ctaLabel);
+    setEmailHref(tpl.defaultHref);
+    setCustomHighlightLabel("");
+    setCustomHighlightValue("");
+  };
 
   const sampleRecipient = useMemo(() => {
     if (recipientMode === "donors") {
@@ -115,19 +184,24 @@ export function NotificationManager({
         return {
           name: picked.name,
           email: picked.email,
-          hLabel: templateKey === "donation" ? `Mã xác nhận ${picked.txnRef}` : null,
-          hValue: templateKey === "donation" ? formatVnd(picked.amount) : null,
+          hLabel:
+            customHighlightLabel.trim() ||
+            (templateKey === "donation" ? `Mã giao dịch ${picked.txnRef}` : null),
+          hValue:
+            customHighlightValue.trim() ||
+            (templateKey === "donation" ? formatVnd(picked.amount) : null),
         };
       }
     }
     if (recipientMode === "users") {
-      const picked = activeRecipients.find((u) => selectedUserIds.includes(u.id)) ?? activeRecipients[0];
+      const picked =
+        activeRecipients.find((u) => selectedUserIds.includes(u.id)) ?? activeRecipients[0];
       if (picked) {
         return {
           name: picked.name || "bạn",
           email: picked.email,
-          hLabel: null,
-          hValue: null,
+          hLabel: customHighlightLabel.trim() || null,
+          hValue: customHighlightValue.trim() || null,
         };
       }
     }
@@ -140,15 +214,19 @@ export function NotificationManager({
       return {
         name: m ? m[1].trim() : "bạn",
         email: m ? m[2].trim() : firstManual,
-        hLabel: null,
-        hValue: null,
+        hLabel: customHighlightLabel.trim() || null,
+        hValue: customHighlightValue.trim() || null,
       };
     }
     return {
-      name: "bạn",
-      email: "khachhang@gmail.com",
-      hLabel: null,
-      hValue: null,
+      name: "Minh Anh",
+      email: "minhanh@gmail.com",
+      hLabel:
+        customHighlightLabel.trim() ||
+        (templateKey === "donation" ? "Mã giao dịch TQ202688" : null),
+      hValue:
+        customHighlightValue.trim() ||
+        (templateKey === "donation" ? "100.000 ₫" : null),
     };
   }, [
     templateKey,
@@ -158,35 +236,55 @@ export function NotificationManager({
     activeRecipients,
     selectedUserIds,
     manualEmails,
+    customHighlightLabel,
+    customHighlightValue,
   ]);
 
-  const activeTemplate = READY_EMAIL_TEMPLATES[templateKey];
+  const previewEmail = useMemo(() => {
+    const normalizedHref = emailHref.trim();
+    const previewCtaUrl = normalizedHref.startsWith("/")
+      ? `https://triovo-main.vercel.app${normalizedHref}`
+      : null;
 
-  const previewEmail = useMemo(
-    () =>
-      buildCongratulationEmail({
-        template: templateKey,
-        recipientName: sampleRecipient.name,
-        recipientEmail: sampleRecipient.email,
-        ctaUrl: `https://triovo.vn${activeTemplate.defaultHref}`,
-        highlightLabel: sampleRecipient.hLabel,
-        highlightValue: sampleRecipient.hValue,
-      }),
-    [templateKey, activeTemplate.defaultHref, sampleRecipient],
-  );
+    return buildCongratulationEmail({
+      template: templateKey,
+      recipientName: sampleRecipient.name,
+      recipientEmail: sampleRecipient.email,
+      title: emailTitle,
+      body: emailBody,
+      ctaLabel: emailCtaLabel,
+      ctaUrl: previewCtaUrl,
+      highlightLabel: sampleRecipient.hLabel,
+      highlightValue: sampleRecipient.hValue,
+    });
+  }, [templateKey, sampleRecipient, emailTitle, emailBody, emailCtaLabel, emailHref]);
+
+  const appendBodySnippet = (snippet: string) => {
+    setEmailBody((prev) => {
+      const sep = prev.endsWith("\n") || prev.length === 0 ? "" : " ";
+      return `${prev}${sep}${snippet}`;
+    });
+    setStatusMsg(null);
+  };
 
   const toggleUser = (id: string) => {
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
     setStatusMsg(null);
   };
 
   const toggleCongratsUser = (id: string) => {
-    setSelectedUserIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    setSelectedUserIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
     setStatusMsg(null);
   };
 
   const toggleDonorEmail = (email: string) => {
-    setSelectedDonorEmails((prev) => (prev.includes(email) ? prev.filter((item) => item !== email) : [...prev, email]));
+    setSelectedDonorEmails((prev) =>
+      prev.includes(email) ? prev.filter((item) => item !== email) : [...prev, email],
+    );
     setStatusMsg(null);
   };
 
@@ -233,7 +331,7 @@ export function NotificationManager({
           : "";
       setStatusMsg({
         kind: "ok",
-        text: `Đã gửi thông báo lên chuông cho ${data.batch.recipientCount} người dùng${mailSuffix}.`,
+        text: `Đã gửi thông báo chuông cho ${data.batch.recipientCount} người dùng${mailSuffix}.`,
       });
     } catch {
       setStatusMsg({ kind: "err", text: "Lỗi kết nối máy chủ khi gửi thông báo." });
@@ -259,9 +357,12 @@ export function NotificationManager({
           userIds: recipientMode === "users" ? selectedUserIds : undefined,
           donorEmails: recipientMode === "donors" ? selectedDonorEmails : undefined,
           manualEmails: recipientMode === "manual" ? manualEmails : undefined,
-          title: activeTemplate.title,
-          body: activeTemplate.body,
-          href: activeTemplate.defaultHref,
+          title: emailTitle.trim() || activeTemplate.title,
+          body: emailBody.trim() || activeTemplate.body,
+          ctaLabel: emailCtaLabel.trim() || activeTemplate.ctaLabel,
+          href: emailHref.trim() || null,
+          highlightLabel: customHighlightLabel.trim() || null,
+          highlightValue: customHighlightValue.trim() || null,
           sendBell: sendBellAlso,
         }),
       });
@@ -282,7 +383,7 @@ export function NotificationManager({
       if (!response.ok || !data?.ok) {
         setStatusMsg({
           kind: "err",
-          text: (data && !data.ok && data.message) || "Không thể gửi email chúc mừng lúc này.",
+          text: (data && !data.ok && data.message) || "Không thể gửi email lúc này.",
         });
         return;
       }
@@ -290,10 +391,10 @@ export function NotificationManager({
       setBatches((prev) => [data.batch, ...prev]);
       const providerLabel =
         data.provider === "nodemailer"
-          ? "Node.js Mail (Nodemailer SMTP)"
+          ? "SMTP"
           : data.provider === "resend"
             ? "Resend API"
-            : "chế độ Dev Log (in ra terminal vì chưa cấu hình SMTP)";
+            : "chế độ xem thử (Dev Log)";
 
       if (data.emailSentCount === 0 && data.emailFailedCount > 0) {
         setStatusMsg({
@@ -303,11 +404,11 @@ export function NotificationManager({
         return;
       }
 
-      const failNote = data.emailFailedCount > 0 ? ` (${data.emailFailedCount} thất bại)` : "";
-      const bellNote = data.bellCount > 0 ? ` + ${data.bellCount} chuông trong web` : "";
+      const failNote = data.emailFailedCount > 0 ? ` (${data.emailFailedCount} lỗi)` : "";
+      const bellNote = data.bellCount > 0 ? ` · Kèm ${data.bellCount} thông báo chuông` : "";
       setStatusMsg({
         kind: "ok",
-        text: `Đã gửi thành công ${data.emailSentCount} email theo mẫu làm sẵn qua ${providerLabel}${failNote}${bellNote}.`,
+        text: `Đã gửi thành công ${data.emailSentCount} email qua ${providerLabel}${failNote}${bellNote}.`,
       });
     } catch {
       setStatusMsg({ kind: "err", text: "Lỗi kết nối máy chủ khi gửi email." });
@@ -318,36 +419,53 @@ export function NotificationManager({
 
   return (
     <div className="space-y-5">
-      {/* Trạng thái cấu hình máy chủ gửi mail */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl",
-              mailerStatus.configured ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700",
-            )}
-          >
-            {mailerStatus.configured ? <LuMailCheck className="size-4.5" aria-hidden /> : <LuInfo className="size-4.5" aria-hidden />}
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900">
-              {mailerStatus.provider === "nodemailer"
-                ? `Máy chủ SMTP sẵn sàng: ${mailerStatus.host}`
-                : mailerStatus.provider === "resend"
-                  ? `Resend API sẵn sàng (${mailerStatus.host})`
-                  : "Chế độ Dev Log — Chưa cấu hình SMTP gửi mail thật"}
-            </p>
-            <p className="text-xs text-slate-500">
-              {mailerStatus.configured
-                ? `Địa chỉ gửi đi: ${mailerStatus.from}`
-                : "Thêm SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS và MAIL_FROM vào .env.local hoặc Vercel để gửi thật."}
-            </p>
+      {/* Thanh trạng thái cấu hình cổng gửi Email */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-2xs sm:px-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-[#073A3B] via-[#3CA648] to-[#E6BE68]"
+        />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span
+              className={cn(
+                "flex size-9 shrink-0 items-center justify-center rounded-xl border",
+                mailerStatus.configured
+                  ? "border-emerald-200 bg-emerald-50/80 text-emerald-700"
+                  : "border-amber-200 bg-amber-50/80 text-amber-700",
+              )}
+            >
+              {mailerStatus.configured ? (
+                <LuMailCheck className="size-4.5" aria-hidden />
+              ) : (
+                <LuInfo className="size-4.5" aria-hidden />
+              )}
+            </span>
+            <div>
+              <p className="text-sm font-bold text-slate-900">
+                {mailerStatus.provider === "nodemailer"
+                  ? `Máy chủ gửi mail sẵn sàng (${mailerStatus.host})`
+                  : mailerStatus.provider === "resend"
+                    ? `Resend API sẵn sàng (${mailerStatus.host})`
+                    : "Chưa cấu hình SMTP — Đang ở chế độ ghi nhật ký thử nghiệm"}
+              </p>
+              <p className="text-xs text-slate-500">
+                {mailerStatus.configured
+                  ? `Người gửi hiển thị: ${mailerStatus.from}`
+                  : "Cấu hình SMTP_USER, SMTP_PASS (hoặc RESEND_API_KEY) và MAIL_FROM trên môi trường máy chủ để gửi thư thật."}
+              </p>
+            </div>
           </div>
+
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#EDE0B8] bg-[#FFFDF6] px-3 py-1 text-xs font-semibold text-[#8A5A12]">
+            <LuSparkles className="size-3.5 text-[#CFA045]" aria-hidden />
+            <span>Mẫu thư tối giản &amp; rõ ràng</span>
+          </span>
         </div>
       </div>
 
-      {/* Chuyển giữa Gửi Mail Mẫu Làm Sẵn và Thông báo chuông */}
-      <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
+      {/* Bộ chuyển chế độ: Soạn & Gửi Email theo mẫu | Thông báo chuông */}
+      <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
         <button
           type="button"
           onClick={() => {
@@ -356,15 +474,19 @@ export function NotificationManager({
             setStatusMsg(null);
           }}
           className={cn(
-            "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors",
+            "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
             mode === "congratulate"
-              ? "bg-[#132557] text-[#FFF1CC] shadow-xs"
+              ? "bg-[#073A3B] text-white shadow-xs"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
           )}
         >
-          <LuMail className="size-4 text-[#E6C17A]" aria-hidden />
-          <span>Gửi Thư Chúc Mừng (Mẫu Làm Sẵn)</span>
+          <LuSparkles
+            className={cn("size-4", mode === "congratulate" ? "text-[#F4D284]" : "text-slate-400")}
+            aria-hidden
+          />
+          <span>Gửi Email theo mẫu</span>
         </button>
+
         <button
           type="button"
           onClick={() => {
@@ -373,85 +495,125 @@ export function NotificationManager({
             setStatusMsg(null);
           }}
           className={cn(
-            "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors",
+            "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
             mode === "bell"
-              ? "bg-primary-600 text-white shadow-xs"
+              ? "bg-[#073A3B] text-white shadow-xs"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
           )}
         >
-          <LuBellRing className="size-4" aria-hidden />
-          <span>Thông báo chuông hệ thống</span>
+          <LuBellRing
+            className={cn("size-4", mode === "bell" ? "text-[#96D962]" : "text-slate-400")}
+            aria-hidden
+          />
+          <span>Thông báo chuông trên web</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]">
         {mode === "congratulate" ? (
-          <Panel className="p-5 sm:p-6 lg:self-start">
-            <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-              <span
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-xl text-[#FFF1CC]",
-                  templateKey === "birthday" ? "bg-[#4E1E6E]" : "bg-[#132557]",
-                )}
-              >
-                {templateKey === "birthday" ? <LuCake className="size-5" aria-hidden /> : <LuSparkles className="size-5" aria-hidden />}
-              </span>
-              <div>
-                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                  Chọn Mẫu Thư Làm Sẵn &amp; Gửi Ngay
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                  Chọn 1 trong 2 mẫu thiệp cố định (Cảm ơn ủng hộ hoặc Sinh nhật), chọn người nhận và bấm gửi.
-                </p>
+          <Panel className="overflow-hidden p-5 sm:p-6 lg:self-start">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="flex items-start gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#CBEFD2] bg-[#EFFAF1] text-[#073A3B]">
+                  <LuMail className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                    Soạn &amp; Gửi Email Khách Hàng
+                  </h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500 sm:text-sm">
+                    Chọn mẫu thư, đối tượng nhận và kiểm tra lại câu chữ trước khi gửi.
+                  </p>
+                </div>
               </div>
             </div>
 
             <form onSubmit={handleSubmitCongratulation} className="mt-5 space-y-5">
-              <div>
-                <span className="block text-sm font-semibold text-slate-800">1. Chọn mẫu thư làm sẵn</span>
-                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {(["donation", "birthday"] as const).map((key) => {
+              {/* BƯỚC 1: CHỌN MẪU EMAIL */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-800">1. Chọn mẫu thiết kế</span>
+                  <span className="text-xs text-slate-400">Tự động điền nội dung chuẩn</span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {TEMPLATE_ORDER.map((key) => {
                     const tpl = READY_EMAIL_TEMPLATES[key];
                     const active = templateKey === key;
-                    const isBirthday = key === "birthday";
+                    const Icon =
+                      key === "birthday"
+                        ? LuCake
+                        : key === "announcement"
+                          ? LuMegaphone
+                          : LuHandHeart;
+
                     return (
                       <button
                         key={key}
                         type="button"
                         onClick={() => {
-                          setTemplateKey(key);
-                          if (key === "birthday" && recipientMode === "donors" && activeRecipients.length > 0) {
+                          applyTemplateDefaults(key);
+                          if (key === "donation" && donors.length > 0) {
+                            setRecipientMode("donors");
+                          } else if (key !== "donation" && recipientMode === "donors" && activeRecipients.length > 0) {
                             setRecipientMode("users");
                           }
                           setStatusMsg(null);
                         }}
                         className={cn(
-                          "flex cursor-pointer flex-col rounded-xl border p-3 text-left transition-all",
+                          "group relative flex cursor-pointer flex-col rounded-xl border p-3 text-left transition-all",
                           active
-                            ? isBirthday
-                              ? "border-[#6B288F] bg-[#FAF5FF] text-[#3B1754] ring-1 ring-[#EC4899]/35"
-                              : "border-[#162A60] bg-[#F4F7FF] text-[#10204A] ring-1 ring-[#E6C17A]/65"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                            ? "border-[#0F4F50] bg-[#F7FBF9] shadow-2xs ring-1 ring-[#0F4F50]/15"
+                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60",
                         )}
                       >
-                        <span className="flex items-center gap-2 text-xs font-extrabold">
-                          {isBirthday ? (
-                            <LuCake className="size-4 shrink-0 text-[#BE185D]" aria-hidden />
-                          ) : (
-                            <LuHandHeart className="size-4 shrink-0 text-[#1D3B8B]" aria-hidden />
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span
+                            className={cn(
+                              "flex size-7 items-center justify-center rounded-lg border text-xs transition-colors",
+                              active
+                                ? "border-[#CBEFD2] bg-white text-[#073A3B]"
+                                : "border-slate-100 bg-slate-50 text-slate-500",
+                            )}
+                          >
+                            <Icon className="size-3.5" aria-hidden />
+                          </span>
+                          {active && (
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#8A5A12]">
+                              <LuSparkles className="size-3 text-[#CFA045]" aria-hidden />
+                              Đang chọn
+                            </span>
                           )}
-                          <span>{tpl.name}</span>
+                        </div>
+                        <span className="mt-2 text-xs font-bold text-slate-900">{tpl.name}</span>
+                        <span className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
+                          {tpl.shortDesc}
                         </span>
-                        <span className="mt-1 text-[11px] leading-relaxed text-slate-500">{tpl.shortDesc}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div>
-                <span className="block text-sm font-semibold text-slate-800">2. Chọn người nhận thư</span>
-                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {/* BƯỚC 2: CHỌN NGƯỜI NHẬN */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-800">2. Chọn người nhận</span>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                      selectedEmailRecipientCount > 0
+                        ? "bg-emerald-50 text-emerald-800"
+                        : "bg-slate-100 text-slate-500",
+                    )}
+                  >
+                    {selectedEmailRecipientCount > 0
+                      ? `Sẵn sàng gửi: ${selectedEmailRecipientCount} email`
+                      : "Chưa chọn người nhận"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -462,15 +624,15 @@ export function NotificationManager({
                     className={cn(
                       "flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 text-left transition-colors",
                       recipientMode === "donors"
-                        ? "border-[#162A60] bg-[#F4F7FF] text-[#10204A]"
+                        ? "border-[#0F4F50] bg-[#F7FBF9] text-[#073A3B]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold">
-                      <LuHandHeart className="size-3.5 text-[#1D3B8B]" aria-hidden />
+                      <LuHandHeart className="size-3.5 text-[#0F4F50]" aria-hidden />
                       Người đã ủng hộ
                     </span>
-                    <span className="mt-0.5 text-[11px] text-slate-500">{donors.length} email</span>
+                    <span className="mt-0.5 text-[11px] text-slate-500">{donors.length} địa chỉ email</span>
                   </button>
 
                   <button
@@ -483,15 +645,17 @@ export function NotificationManager({
                     className={cn(
                       "flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 text-left transition-colors",
                       recipientMode === "users"
-                        ? "border-[#162A60] bg-[#F4F7FF] text-[#10204A]"
+                        ? "border-[#0F4F50] bg-[#F7FBF9] text-[#073A3B]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold">
-                      <LuUsers className="size-3.5 text-[#1D3B8B]" aria-hidden />
-                      Tài khoản hệ thống
+                      <LuUsers className="size-3.5 text-[#0F4F50]" aria-hidden />
+                      Tài khoản thành viên
                     </span>
-                    <span className="mt-0.5 text-[11px] text-slate-500">{activeRecipients.length} người</span>
+                    <span className="mt-0.5 text-[11px] text-slate-500">
+                      {activeRecipients.length} tài khoản hoạt động
+                    </span>
                   </button>
 
                   <button
@@ -504,139 +668,340 @@ export function NotificationManager({
                     className={cn(
                       "flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 text-left transition-colors",
                       recipientMode === "manual"
-                        ? "border-[#162A60] bg-[#F4F7FF] text-[#10204A]"
+                        ? "border-[#0F4F50] bg-[#F7FBF9] text-[#073A3B]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold">
-                      <LuMail className="size-3.5 text-[#1D3B8B]" aria-hidden />
+                      <LuMail className="size-3.5 text-[#0F4F50]" aria-hidden />
                       Nhập email trực tiếp
                     </span>
-                    <span className="mt-0.5 text-[11px] text-slate-500">1 hoặc nhiều email</span>
+                    <span className="mt-0.5 text-[11px] text-slate-500">Dán 1 hoặc nhiều email</span>
                   </button>
                 </div>
-              </div>
 
-              {recipientMode === "manual" ? (
-                <div>
-                  <label htmlFor="manual-emails" className="block text-xs font-semibold text-slate-700">
-                    Danh sách email nhận thư (cách nhau bằng dấu phẩy hoặc xuống dòng)
-                  </label>
-                  <textarea
-                    id="manual-emails"
-                    rows={4}
-                    value={manualEmails}
-                    onChange={(e) => setManualEmails(e.target.value)}
-                    placeholder={"nguyenan@gmail.com\nTrần Bình <tranbinh@gmail.com>"}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#162A60] focus:ring-2 focus:ring-[#162A60]/15 focus:outline-none"
-                  />
-                </div>
-              ) : (
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-800">
-                      <input
-                        type="checkbox"
-                        checked={sendToAll}
-                        onChange={(e) => setSendToAll(e.target.checked)}
-                        className="size-4 rounded border-slate-300 accent-[#162A60]"
-                      />
-                      <span>
-                        {recipientMode === "donors"
-                          ? `Gửi cho toàn bộ ${donors.length} người đã ủng hộ có email`
-                          : `Gửi cho toàn bộ ${activeRecipients.length} tài khoản đang hoạt động`}
-                      </span>
+                {recipientMode === "manual" ? (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+                    <label htmlFor="manual-emails" className="block text-xs font-semibold text-slate-700">
+                      Nhập danh sách email (mỗi dòng 1 email hoặc ngăn cách bằng dấu phẩy)
                     </label>
-
-                    {!sendToAll && (recipientMode === "donors" ? selectedDonorEmails.length > 0 : selectedUserIds.length > 0) && (
-                      <button
-                        type="button"
-                        onClick={() => (recipientMode === "donors" ? setSelectedDonorEmails([]) : setSelectedUserIds([]))}
-                        className="text-xs font-semibold text-[#1D3B8B] hover:underline"
-                      >
-                        Bỏ chọn ({recipientMode === "donors" ? selectedDonorEmails.length : selectedUserIds.length})
-                      </button>
-                    )}
+                    <textarea
+                      id="manual-emails"
+                      rows={3}
+                      value={manualEmails}
+                      onChange={(e) => {
+                        setManualEmails(e.target.value);
+                        setStatusMsg(null);
+                      }}
+                      placeholder={"nguyenan@gmail.com\nTrần Bình <tranbinh@gmail.com>"}
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0F4F50] focus:ring-2 focus:ring-[#0F4F50]/15 focus:outline-none"
+                    />
+                    <p className="mt-1.5 text-[11px] text-slate-500">
+                      Mẹo: Ghi dạng <code className="rounded bg-white px-1 py-0.5 text-slate-700">Tên &lt;email@domain.com&gt;</code> để thư tự động chào đúng tên người nhận.
+                    </p>
                   </div>
-
-                  {!sendToAll && (
-                    <>
-                      <div className="relative mt-2.5">
-                        <LuSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                ) : (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-800">
                         <input
-                          type="text"
-                          value={congratsSearch}
-                          onChange={(e) => setCongratsSearch(e.target.value)}
-                          placeholder="Tìm theo tên hoặc email..."
-                          className={cn(inputCls, "pl-9")}
+                          type="checkbox"
+                          checked={sendToAll}
+                          onChange={(e) => {
+                            setSendToAll(e.target.checked);
+                            setStatusMsg(null);
+                          }}
+                          className="size-4 rounded border-slate-300 accent-[#073A3B]"
                         />
-                      </div>
+                        <span>
+                          {recipientMode === "donors"
+                            ? `Gửi tất cả ${donors.length} người đã ủng hộ có email`
+                            : `Gửi tất cả ${activeRecipients.length} tài khoản đang hoạt động`}
+                        </span>
+                      </label>
 
-                      <ul className="mt-2.5 max-h-56 divide-y divide-slate-200/70 overflow-y-auto rounded-lg border border-slate-200 bg-white">
-                        {recipientMode === "donors" ? (
-                          filteredDonors.length === 0 ? (
+                      {!sendToAll &&
+                        (recipientMode === "donors"
+                          ? selectedDonorEmails.length > 0
+                          : selectedUserIds.length > 0) && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              recipientMode === "donors"
+                                ? setSelectedDonorEmails([])
+                                : setSelectedUserIds([])
+                            }
+                            className="text-xs font-semibold text-[#0F4F50] hover:underline"
+                          >
+                            Bỏ chọn (
+                            {recipientMode === "donors"
+                              ? selectedDonorEmails.length
+                              : selectedUserIds.length}
+                            )
+                          </button>
+                        )}
+                    </div>
+
+                    {!sendToAll && (
+                      <>
+                        <div className="relative mt-2.5">
+                          <LuSearch
+                            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
+                            aria-hidden
+                          />
+                          <input
+                            type="text"
+                            value={congratsSearch}
+                            onChange={(e) => setCongratsSearch(e.target.value)}
+                            placeholder={
+                              recipientMode === "donors"
+                                ? "Tìm theo tên, email hoặc mã giao dịch..."
+                                : "Tìm theo tên hoặc địa chỉ email..."
+                            }
+                            className={cn(inputCls, "pl-9")}
+                          />
+                        </div>
+
+                        <ul className="mt-2.5 max-h-48 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                          {recipientMode === "donors" ? (
+                            filteredDonors.length === 0 ? (
+                              <li className="px-3 py-4 text-center text-xs text-slate-500">
+                                Chưa có giao dịch ủng hộ nào lưu email. Hãy chuyển sang mục &quot;Nhập email trực tiếp&quot;.
+                              </li>
+                            ) : (
+                              filteredDonors.map((donor) => (
+                                <li key={donor.email}>
+                                  <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-slate-50">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedDonorEmails.includes(donor.email)}
+                                      onChange={() => toggleDonorEmail(donor.email)}
+                                      className="size-4 rounded border-slate-300 accent-[#073A3B]"
+                                    />
+                                    <span className="min-w-0 flex-1">
+                                      <span className="flex items-center justify-between gap-2 text-sm font-medium text-slate-900">
+                                        <span className="truncate">{donor.name}</span>
+                                        <span className="shrink-0 text-xs font-bold text-[#0F4F50]">
+                                          {formatVnd(donor.amount)}
+                                        </span>
+                                      </span>
+                                      <span className="block truncate text-xs text-slate-500">
+                                        {donor.email} · Mã GD: {donor.txnRef}
+                                      </span>
+                                    </span>
+                                  </label>
+                                </li>
+                              ))
+                            )
+                          ) : filteredCongratsUsers.length === 0 ? (
                             <li className="px-3 py-4 text-center text-xs text-slate-500">
-                              Chưa có giao dịch thành công nào kèm email. Bạn có thể chọn &quot;Nhập email trực tiếp&quot;.
+                              Không tìm thấy tài khoản nào khớp từ khóa.
                             </li>
                           ) : (
-                            filteredDonors.map((donor) => (
-                              <li key={donor.email}>
+                            filteredCongratsUsers.map((u) => (
+                              <li key={u.id}>
                                 <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-slate-50">
                                   <input
                                     type="checkbox"
-                                    checked={selectedDonorEmails.includes(donor.email)}
-                                    onChange={() => toggleDonorEmail(donor.email)}
-                                    className="size-4 rounded border-slate-300 accent-[#162A60]"
+                                    checked={selectedUserIds.includes(u.id)}
+                                    onChange={() => toggleCongratsUser(u.id)}
+                                    className="size-4 rounded border-slate-300 accent-[#073A3B]"
                                   />
                                   <span className="min-w-0 flex-1">
                                     <span className="block truncate text-sm font-medium text-slate-900">
-                                      {donor.name} · <span className="font-semibold text-[#1D3B8B]">{formatVnd(donor.amount)}</span>
+                                      {u.name || "Thành viên Trovio"}
                                     </span>
-                                    <span className="block truncate text-xs text-slate-500">
-                                      {donor.email} · {donor.txnRef}
-                                    </span>
+                                    <span className="block truncate text-xs text-slate-500">{u.email}</span>
                                   </span>
                                 </label>
                               </li>
                             ))
-                          )
-                        ) : filteredCongratsUsers.length === 0 ? (
-                          <li className="px-3 py-4 text-center text-xs text-slate-500">Không tìm thấy tài khoản phù hợp.</li>
-                        ) : (
-                          filteredCongratsUsers.map((u) => (
-                            <li key={u.id}>
-                              <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-slate-50">
-                                <input
-                                  type="checkbox"
-                                  checked={selectedUserIds.includes(u.id)}
-                                  onChange={() => toggleCongratsUser(u.id)}
-                                  className="size-4 rounded border-slate-300 accent-[#162A60]"
-                                />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-medium text-slate-900">
-                                    {u.name || "Người dùng"}
-                                  </span>
-                                  <span className="block truncate text-xs text-slate-500">{u.email}</span>
-                                </span>
-                              </label>
-                            </li>
-                          ))
-                        )}
-                      </ul>
-                    </>
+                          )}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* BƯỚC 3: KIỂM TRA & CHỈNH SỬA NỘI DUNG RÕ RÀNG */}
+              <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-[#FAFCFB] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-800">
+                    3. Nội dung thư gửi đi
+                  </span>
+                  {isCustomized && (
+                    <button
+                      type="button"
+                      onClick={() => applyTemplateDefaults(templateKey)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
+                    >
+                      <LuRotateCcw className="size-3" aria-hidden />
+                      <span>Khôi phục văn bản mẫu</span>
+                    </button>
                   )}
                 </div>
-              )}
 
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-700">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="email-title" className="text-xs font-semibold text-slate-700">
+                      Tiêu đề chính của thư
+                    </label>
+                    <span className="text-[11px] text-slate-400">{emailTitle.length}/140</span>
+                  </div>
+                  <input
+                    id="email-title"
+                    type="text"
+                    required
+                    maxLength={140}
+                    value={emailTitle}
+                    onChange={(e) => {
+                      setEmailTitle(e.target.value);
+                      setStatusMsg(null);
+                    }}
+                    placeholder="Nhập tiêu đề ngắn gọn, rõ ý..."
+                    className={cn(inputCls, "mt-1 bg-white")}
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="email-body" className="text-xs font-semibold text-slate-700">
+                      Nội dung chi tiết
+                    </label>
+                    <span className="text-[11px] text-slate-400">{emailBody.length}/2000</span>
+                  </div>
+                  <textarea
+                    id="email-body"
+                    rows={6}
+                    required
+                    maxLength={2000}
+                    value={emailBody}
+                    onChange={(e) => {
+                      setEmailBody(e.target.value);
+                      setStatusMsg(null);
+                    }}
+                    placeholder="Viết lời nhắn rõ ràng, tách đoạn hoặc gạch đầu dòng bằng dấu - ..."
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-[#0F4F50] focus:ring-2 focus:ring-[#0F4F50]/15 focus:outline-none"
+                  />
+
+                  {/* Thanh gợi ý cú pháp rõ ràng, dễ hiểu */}
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-slate-500">Chèn nhanh:</span>
+                    {[
+                      { label: "Tên người nhận {ten}", snippet: "{ten}" },
+                      { label: "Ngày gửi {ngay}", snippet: "{ngay}" },
+                      { label: "Nhấn mạnh [[...]]", snippet: "[[nội dung nổi bật]]" },
+                      { label: "Gạch đầu dòng", snippet: "\n- Ý chính tiếp theo" },
+                    ].map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => appendBodySnippet(chip.snippet)}
+                        className="cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors hover:border-[#0F4F50]/40 hover:bg-[#F2FBF4] hover:text-[#073A3B]"
+                      >
+                        + {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tuỳ chỉnh mở rộng gọn gàng */}
+                <div className="border-t border-slate-200/80 pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowExtraFields((v) => !v)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0F4F50] hover:underline"
+                  >
+                    <LuSlidersHorizontal className="size-3.5" aria-hidden />
+                    <span>Tùy chỉnh hộp thông tin nổi bật &amp; nút bấm</span>
+                    {showExtraFields ? (
+                      <LuChevronUp className="size-3.5" aria-hidden />
+                    ) : (
+                      <LuChevronDown className="size-3.5" aria-hidden />
+                    )}
+                  </button>
+
+                  {showExtraFields && (
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="hl-label" className="block text-xs font-medium text-slate-600">
+                          Nhãn hộp nổi bật (tuỳ chọn)
+                        </label>
+                        <input
+                          id="hl-label"
+                          type="text"
+                          maxLength={80}
+                          value={customHighlightLabel}
+                          onChange={(e) => setCustomHighlightLabel(e.target.value)}
+                          placeholder={
+                            templateKey === "donation"
+                              ? "Tự động lấy Mã giao dịch"
+                              : activeTemplate.defaultHighlightLabel || "Ví dụ: Thông tin ghi nhận"
+                          }
+                          className={cn(inputCls, "mt-1 bg-white")}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="hl-value" className="block text-xs font-medium text-slate-600">
+                          Giá trị nổi bật (tuỳ chọn)
+                        </label>
+                        <input
+                          id="hl-value"
+                          type="text"
+                          maxLength={120}
+                          value={customHighlightValue}
+                          onChange={(e) => setCustomHighlightValue(e.target.value)}
+                          placeholder={
+                            templateKey === "donation"
+                              ? "Tự động lấy Số tiền ủng hộ"
+                              : activeTemplate.defaultHighlightValue || "Ví dụ: 100.000 ₫"
+                          }
+                          className={cn(inputCls, "mt-1 bg-white")}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cta-label" className="block text-xs font-medium text-slate-600">
+                          Chữ trên nút bấm
+                        </label>
+                        <input
+                          id="cta-label"
+                          type="text"
+                          maxLength={80}
+                          value={emailCtaLabel}
+                          onChange={(e) => setEmailCtaLabel(e.target.value)}
+                          placeholder={activeTemplate.ctaLabel}
+                          className={cn(inputCls, "mt-1 bg-white")}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cta-href" className="block text-xs font-medium text-slate-600">
+                          Đường dẫn khi bấm nút
+                        </label>
+                        <input
+                          id="cta-href"
+                          type="text"
+                          maxLength={200}
+                          value={emailHref}
+                          onChange={(e) => setEmailHref(e.target.value)}
+                          placeholder="/ung-ho hoặc /truong"
+                          className={cn(inputCls, "mt-1 bg-white")}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={sendBellAlso}
                   onChange={(e) => setSendBellAlso(e.target.checked)}
-                  className="size-4 rounded border-slate-300 accent-[#162A60]"
+                  className="size-4 rounded border-slate-300 accent-[#073A3B]"
                 />
                 <LuBellRing className="size-4 shrink-0 text-slate-500" aria-hidden />
-                <span>Đồng thời gửi thông báo chuông nếu người nhận có tài khoản</span>
+                <span>Gửi kèm thông báo chuông trên web nếu email thuộc tài khoản thành viên</span>
               </label>
 
               {statusMsg && (
@@ -657,10 +1022,16 @@ export function NotificationManager({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#132557] px-5 py-3.5 text-sm font-extrabold text-[#FFF1CC] shadow-sm ring-1 ring-[#E6C17A]/50 transition-all hover:bg-[#1B3373] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#073A3B] px-5 py-3.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#0F4F50] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <LuSendHorizontal className="size-4" aria-hidden />
-                <span>{submitting ? "Đang gửi email..." : "Gửi Email Theo Mẫu Làm Sẵn"}</span>
+                <LuSendHorizontal className="size-4 text-[#F4D284]" aria-hidden />
+                <span>
+                  {submitting
+                    ? "Đang gửi email..."
+                    : selectedEmailRecipientCount > 0
+                      ? `Gửi Email cho ${selectedEmailRecipientCount} người nhận`
+                      : "Gửi Email ngay"}
+                </span>
               </button>
             </form>
           </Panel>
@@ -671,9 +1042,11 @@ export function NotificationManager({
                 <LuBellRing className="size-5" aria-hidden />
               </span>
               <div>
-                <h2 className="text-base font-bold text-slate-900 sm:text-lg">Soạn thông báo gửi tới người dùng</h2>
+                <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                  Soạn thông báo chuông trên web
+                </h2>
                 <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                  Thông báo sẽ lưu vào cơ sở dữ liệu và hiển thị ngay trên biểu tượng chuông khi người dùng đăng nhập.
+                  Hiển thị trực tiếp tại biểu tượng chuông trên thanh điều hướng khi người dùng đăng nhập.
                 </p>
               </div>
             </div>
@@ -689,7 +1062,7 @@ export function NotificationManager({
                       setStatusMsg(null);
                     }}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
+                      "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
                       target === "all"
                         ? "border-primary-600 bg-primary-50 text-primary-900"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
@@ -709,7 +1082,7 @@ export function NotificationManager({
                       setStatusMsg(null);
                     }}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
+                      "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
                       target === "user"
                         ? "border-primary-600 bg-primary-50 text-primary-900"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
@@ -730,7 +1103,7 @@ export function NotificationManager({
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-slate-700">
-                      Danh sách người nhận ({selectedIds.length}/{activeRecipients.length})
+                      Đã chọn {selectedIds.length}/{activeRecipients.length} tài khoản
                     </span>
                     {selectedIds.length > 0 && (
                       <button
@@ -743,7 +1116,10 @@ export function NotificationManager({
                     )}
                   </div>
                   <div className="relative mt-2">
-                    <LuSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                    <LuSearch
+                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
+                      aria-hidden
+                    />
                     <input
                       type="text"
                       value={search}
@@ -754,7 +1130,9 @@ export function NotificationManager({
                   </div>
                   <ul className="mt-2.5 max-h-48 divide-y divide-slate-200/70 overflow-y-auto rounded-lg border border-slate-200 bg-white">
                     {filteredRecipients.length === 0 ? (
-                      <li className="px-3 py-4 text-center text-xs text-slate-500">Không tìm thấy người dùng phù hợp.</li>
+                      <li className="px-3 py-4 text-center text-xs text-slate-500">
+                        Không tìm thấy người dùng phù hợp.
+                      </li>
                     ) : (
                       filteredRecipients.map((recipient) => {
                         const checked = selectedIds.includes(recipient.id);
@@ -796,7 +1174,7 @@ export function NotificationManager({
                   maxLength={140}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ví dụ: Cập nhật điểm chuẩn & chỉ tiêu xét tuyển 2026"
+                  placeholder="Ví dụ: Đã cập nhật điểm chuẩn các trường Đại học & Cao đẳng"
                   className={cn(inputCls, "mt-1.5")}
                 />
               </div>
@@ -804,7 +1182,7 @@ export function NotificationManager({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <label htmlFor="notif-body" className="text-sm font-semibold text-slate-800">
-                    Nội dung thông báo
+                    Nội dung ngắn gọn
                   </label>
                   <span className="text-xs text-slate-400">{body.length}/600</span>
                 </div>
@@ -815,14 +1193,14 @@ export function NotificationManager({
                   maxLength={600}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Nhập nội dung ngắn gọn để hiển thị trong chuông thông báo của người dùng..."
+                  placeholder="Nhập nội dung hiển thị ngắn gọn, dễ hiểu trong chuông thông báo..."
                   className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none"
                 />
               </div>
 
               <div>
                 <label htmlFor="notif-href" className="block text-sm font-semibold text-slate-800">
-                  Liên kết đính kèm <span className="font-normal text-slate-400">(không bắt buộc)</span>
+                  Đường dẫn đính kèm <span className="font-normal text-slate-400">(không bắt buộc)</span>
                 </label>
                 <input
                   id="notif-href"
@@ -839,7 +1217,7 @@ export function NotificationManager({
                       key={item.href}
                       type="button"
                       onClick={() => setHref(item.href)}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+                      className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
                     >
                       {item.label} ({item.href})
                     </button>
@@ -855,7 +1233,7 @@ export function NotificationManager({
                   className="size-4 rounded border-slate-300 accent-primary-600"
                 />
                 <LuMail className="size-4 shrink-0 text-slate-500" aria-hidden />
-                <span>Gửi kèm email HTML tới các tài khoản đã xác thực</span>
+                <span>Đồng thời gửi email tới các tài khoản đã xác thực địa chỉ mail</span>
               </label>
 
               {statusMsg && (
@@ -875,14 +1253,14 @@ export function NotificationManager({
 
               <button type="submit" disabled={submitting} className={buttonClass({ full: true })}>
                 <LuSendHorizontal className="size-4" aria-hidden />
-                <span>{submitting ? "Đang gửi thông báo..." : "Gửi thông báo lên chuông người dùng"}</span>
+                <span>{submitting ? "Đang gửi thông báo..." : "Gửi thông báo chuông"}</span>
               </button>
             </form>
           </Panel>
         )}
 
-        {/* Cột phải: Bản xem trước Mẫu Thư Làm Sẵn & Nhật ký gửi */}
-        <Panel className="p-5 sm:p-6">
+        {/* CỘT PHẢI: XEM TRƯỚC HỘP THƯ ĐẾN & NHẬT KÝ GỬI */}
+        <Panel className="p-5 sm:p-6 lg:self-start">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div className="inline-flex rounded-xl bg-slate-100 p-1">
               {mode === "congratulate" && (
@@ -891,11 +1269,13 @@ export function NotificationManager({
                   onClick={() => setRightTab("preview")}
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
-                    rightTab === "preview" ? "bg-[#132557] text-[#FFF1CC] shadow-2xs" : "text-slate-600 hover:text-slate-900",
+                    rightTab === "preview"
+                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900",
                   )}
                 >
                   <LuEye className="size-3.5" aria-hidden />
-                  <span>Mẫu thư làm sẵn</span>
+                  <span>Xem trước Email</span>
                 </button>
               )}
               <button
@@ -909,62 +1289,121 @@ export function NotificationManager({
                 )}
               >
                 <LuHistory className="size-3.5" aria-hidden />
-                <span>Nhật ký gửi ({batches.length})</span>
+                <span>Lịch sử đã gửi ({batches.length})</span>
               </button>
             </div>
 
             {mode === "congratulate" && rightTab === "preview" && (
-              <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-bold">
+              <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setPreviewViewport("desktop")}
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
-                    previewViewport === "desktop" ? "bg-white text-[#132557] shadow-2xs" : "text-slate-500",
+                    previewViewport === "desktop"
+                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      : "text-slate-500 hover:text-slate-800",
                   )}
                 >
                   <LuMonitor className="size-3.5" aria-hidden />
-                  <span>Desktop</span>
+                  <span>Máy tính</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewViewport("mobile")}
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
-                    previewViewport === "mobile" ? "bg-white text-[#132557] shadow-2xs" : "text-slate-500",
+                    previewViewport === "mobile"
+                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      : "text-slate-500 hover:text-slate-800",
                   )}
                 >
                   <LuSmartphone className="size-3.5" aria-hidden />
-                  <span>Mobile</span>
+                  <span>Điện thoại</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewViewport("text")}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
+                    previewViewport === "text"
+                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      : "text-slate-500 hover:text-slate-800",
+                  )}
+                >
+                  <LuFileText className="size-3.5" aria-hidden />
+                  <span>Văn bản thuần</span>
                 </button>
               </div>
             )}
           </div>
 
           {mode === "congratulate" && rightTab === "preview" ? (
-            <div
-              className={cn(
-                "mt-4 flex justify-center overflow-hidden rounded-2xl border p-2 shadow-inner transition-colors",
-                templateKey === "birthday"
-                  ? "border-[#59237A] bg-[#190B28]"
-                  : "border-[#1E316B] bg-[#081026]",
+            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
+              {/* Khung thông tin hộp thư đến (From / To / Subject) rõ ràng */}
+              <div className="space-y-1.5 border-b border-slate-100 bg-slate-50/70 px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-slate-500">
+                    Từ:{" "}
+                    <strong className="font-semibold text-slate-800">
+                      {mailerStatus.from || "Trovio <no-reply@trovio.vn>"}
+                    </strong>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/80">
+                    <LuSparkles className="size-3 text-[#CFA045]" aria-hidden />
+                    Bản xem trước trực tiếp
+                  </span>
+                </div>
+                <div className="text-slate-500">
+                  Tới:{" "}
+                  <strong className="font-semibold text-slate-800">
+                    {sampleRecipient.name}
+                  </strong>{" "}
+                  &lt;{sampleRecipient.email}&gt;
+                </div>
+                <div className="text-slate-500">
+                  Tiêu đề:{" "}
+                  <strong className="font-bold text-[#073A3B]">{previewEmail.subject}</strong>
+                </div>
+              </div>
+
+              {previewViewport === "text" ? (
+                <div className="bg-[#FAFDFB] p-5">
+                  <pre className="max-h-[680px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-4 font-sans text-sm leading-relaxed text-slate-700">
+                    {previewEmail.text}
+                  </pre>
+                </div>
+              ) : (
+                <div
+                  className={cn(
+                    "flex justify-center p-2 sm:p-3 transition-colors",
+                    templateKey === "birthday"
+                      ? "bg-[#FAF6F3]"
+                      : templateKey === "announcement"
+                        ? "bg-[#F4F7F9]"
+                        : "bg-[#F4F8F6]",
+                  )}
+                >
+                  <iframe
+                    title={`Xem trước ${activeTemplate.name}`}
+                    srcDoc={previewEmail.html}
+                    sandbox=""
+                    className={cn(
+                      "h-[720px] rounded-xl border-0 transition-all duration-200",
+                      previewViewport === "mobile"
+                        ? "w-[375px] shadow-md ring-1 ring-slate-200/80"
+                        : "w-full",
+                    )}
+                  />
+                </div>
               )}
-            >
-              <iframe
-                title={`Mẫu email ${activeTemplate.name}`}
-                srcDoc={previewEmail.html}
-                sandbox=""
-                className={cn(
-                  "h-[780px] rounded-xl border-0 transition-all duration-300",
-                  templateKey === "birthday" ? "bg-[#190B28]" : "bg-[#081026]",
-                  previewViewport === "mobile" ? "w-[375px] shadow-xl" : "w-full",
-                )}
-              />
             </div>
           ) : batches.length === 0 ? (
             <div className="py-12 text-center">
               <LuBellRing className="mx-auto size-8 text-slate-300" aria-hidden />
-              <p className="mt-2 text-sm font-medium text-slate-600">Chưa có thông báo hay email nào được gửi từ quản trị.</p>
+              <p className="mt-2 text-sm font-medium text-slate-600">
+                Chưa có đợt gửi email hoặc thông báo nào được lưu.
+              </p>
             </div>
           ) : (
             <ul className="mt-4 max-h-[680px] divide-y divide-slate-100 overflow-y-auto pr-1">
@@ -976,12 +1415,12 @@ export function NotificationManager({
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
                           batch.kind === "congratulation"
-                            ? "bg-[#F4F7FF] text-[#132557]"
+                            ? "border border-[#EDE0B8] bg-[#FFFDF6] text-[#8A5A12]"
                             : "bg-primary-50 text-primary-800",
                         )}
                       >
                         {batch.kind === "congratulation" ? (
-                          <LuMail className="size-3.5 text-[#1D3B8B]" aria-hidden />
+                          <LuSparkles className="size-3.5 text-[#CFA045]" aria-hidden />
                         ) : batch.target === "all" ? (
                           <LuUsers className="size-3.5" aria-hidden />
                         ) : (
@@ -990,7 +1429,7 @@ export function NotificationManager({
                         {batch.target === "all"
                           ? `Tất cả (${batch.recipientCount})`
                           : batch.target === "donors"
-                            ? `Nhà hảo tâm (${batch.recipientCount})`
+                            ? `Người ủng hộ (${batch.recipientCount})`
                             : batch.target === "manual"
                               ? `Email trực tiếp (${batch.recipientCount})`
                               : `${batch.recipientCount} người nhận`}
@@ -999,9 +1438,11 @@ export function NotificationManager({
                     <span className="text-xs text-slate-400">{ago(batch.createdAt)}</span>
                   </div>
                   <h3 className="mt-2 text-sm font-bold text-slate-900">{batch.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">{batch.body}</p>
+                  <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    {batch.body}
+                  </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span>Gửi bởi {batch.createdByName}</span>
+                    <span>Người gửi: {batch.createdByName}</span>
                     {batch.href && (
                       <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 font-medium text-primary-700">
                         <LuExternalLink className="size-3" aria-hidden />
@@ -1009,7 +1450,7 @@ export function NotificationManager({
                       </span>
                     )}
                     {batch.sendEmail && (
-                      <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800">
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-800">
                         <LuMail className="size-3" aria-hidden />
                         {typeof batch.emailSentCount === "number"
                           ? `Đã gửi ${batch.emailSentCount} email (${batch.emailProvider ?? "mail"})`
@@ -1019,7 +1460,7 @@ export function NotificationManager({
                   </div>
                   {batch.target !== "all" && batch.recipientLabels.length > 0 && (
                     <p className="mt-1.5 text-xs text-slate-500">
-                      Người nhận: {batch.recipientLabels.join(", ")}
+                      Nhận thư: {batch.recipientLabels.join(", ")}
                       {batch.recipientCount > batch.recipientLabels.length
                         ? ` và ${batch.recipientCount - batch.recipientLabels.length} người khác`
                         : ""}

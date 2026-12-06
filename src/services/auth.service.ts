@@ -11,6 +11,7 @@ import { checkPassword } from "./password.rules";
 import { hashPassword, verifyPassword } from "./password.hash";
 import { signToken, verifyToken, sessionSecret } from "./session.service";
 import { isMailerConfigured, sendMail } from "./mailer";
+import { buildSecurityEmail } from "./email-templates";
 import { emailError } from "../lib/email-validation";
 import { accountRole } from "../domain/access";
 
@@ -32,7 +33,20 @@ const safeEqual = (a: string, b: string) => {
 async function issueEmailOtp(user: Pick<User, "id" | "email">) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await repositories.users.update(user.id, { emailOtpHash: otpHash(user.id, code), emailOtpExpires: new Date(Date.now() + OTP_TTL_MS).toISOString() });
-  await sendMail({ to: user.email, subject: "Mã xác thực Trovio", text: `Mã xác thực email của bạn là ${code} (hiệu lực 15 phút).` });
+  const { html } = buildSecurityEmail({
+    recipientEmail: user.email,
+    badge: "Xác thực tài khoản",
+    title: "Mã xác thực email tài khoản Trovio",
+    intro: "Vui lòng nhập mã gồm 6 chữ số bên dưới để hoàn tất bước xác thực địa chỉ email trên hệ thống Trovio:",
+    code,
+    validityNote: "Mã xác thực có hiệu lực trong 15 phút.",
+  });
+  await sendMail({
+    to: user.email,
+    subject: "Mã xác thực Trovio",
+    text: `Mã xác thực email của bạn là ${code} (hiệu lực 15 phút).`,
+    html,
+  });
 }
 
 export type LoginResult =
@@ -117,10 +131,19 @@ export const authService = {
     const hash = resetCodeHash(user.id, code);
     if (!(await repositories.passwordResetCodes.save(user.id, hash, new Date(Date.now() + RESET_CODE_TTL_MS).toISOString()))) return;
     try {
+      const { html } = buildSecurityEmail({
+        recipientEmail: user.email,
+        badge: "Khôi phục mật khẩu",
+        title: "Mã khôi phục mật khẩu tài khoản Trovio",
+        intro: "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Trovio của bạn. Hãy nhập mã 6 chữ số dưới đây:",
+        code,
+        validityNote: "Mã có hiệu lực trong 10 phút và chỉ sử dụng một lần.",
+      });
       await sendMail({
         to: user.email,
         subject: "Mã khôi phục mật khẩu Trovio",
         text: `Mã khôi phục mật khẩu của bạn là ${code}. Mã có hiệu lực 10 phút và chỉ dùng một lần. Nếu bạn không yêu cầu, hãy bỏ qua email này.`,
+        html,
       });
     } catch (error) {
       await repositories.passwordResetCodes.revoke(user.id, hash);
@@ -220,7 +243,24 @@ export const authService = {
     const user = await repositories.users.findByEmail(email);
     if (!user) return { ok: true, token: "reset-unknown" };
     const token = signToken({ uid: user.id, typ: "reset", pv: passwordFingerprint(user) }, RESET_TOKEN_TTL);
-    if (resetUrl) await sendMail({ to: user.email, subject: "Đặt lại mật khẩu Trovio", text: `Mở liên kết sau trong 30 phút để đặt mật khẩu mới:\n${resetUrl(token)}` });
+    if (resetUrl) {
+      const url = resetUrl(token);
+      const { html } = buildSecurityEmail({
+        recipientEmail: user.email,
+        badge: "Đặt lại mật khẩu",
+        title: "Liên kết đặt lại mật khẩu tài khoản Trovio",
+        intro: "Bạn vừa yêu cầu đặt lại mật khẩu trên Trovio. Nhấn vào nút bên dưới để tạo mật khẩu mới:",
+        actionUrl: url,
+        actionLabel: "Đặt lại mật khẩu mới",
+        validityNote: "Liên kết này có hiệu lực trong 30 phút kể từ khi gửi.",
+      });
+      await sendMail({
+        to: user.email,
+        subject: "Đặt lại mật khẩu Trovio",
+        text: `Mở liên kết sau trong 30 phút để đặt mật khẩu mới:\n${url}`,
+        html,
+      });
+    }
     return { ok: true, token };
   },
 
@@ -457,10 +497,19 @@ export const authService = {
 
     let mailed = false;
     if (isMailerConfigured()) {
+      const { html } = buildSecurityEmail({
+        recipientEmail: newEmail,
+        badge: "Xác nhận đổi email",
+        title: "Mã xác minh địa chỉ email mới",
+        intro: "Vui lòng nhập mã gồm 6 chữ số bên dưới để xác nhận chuyển tài khoản Trovio sang địa chỉ email mới này:",
+        code,
+        validityNote: "Mã xác minh có hiệu lực trong 15 phút.",
+      });
       await sendMail({
         to: newEmail,
         subject: "Mã xác minh đổi email tài khoản Trovio",
         text: `Mã xác minh đổi email của bạn là: ${code} (có hiệu lực 15 phút).\nNếu bạn không yêu cầu thay đổi email, hãy bỏ qua thư này.`,
+        html,
       }).then(() => { mailed = true; }).catch(() => { mailed = false; });
     }
     return {

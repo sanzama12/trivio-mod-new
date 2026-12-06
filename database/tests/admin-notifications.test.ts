@@ -3,8 +3,10 @@ import test from "node:test";
 import { repositories } from "../repositories";
 import { notificationService, parseManualEmailList } from "../../src/services/notification.service";
 import {
+  buildAdminAnnouncementEmail,
   buildBirthdayEmail,
   buildCongratulationEmail,
+  buildSecurityEmail,
   DEFAULT_CONGRATULATION_TEMPLATE,
 } from "../../src/services/email-templates";
 import { getMailerStatus } from "../../src/services/mailer";
@@ -109,7 +111,7 @@ test("buildCongratulationEmail escapes HTML safely and includes highlight detail
   assert.ok(mail.text.includes("Mã GD TQ123: 50.000 ₫"));
 });
 
-test("buildCongratulationEmail renders single ready-made Royal Moonlight Envelope template and escapes custom fields", () => {
+test("buildCongratulationEmail renders minimalist sparkling donation template and escapes custom fields", () => {
   const mail = buildCongratulationEmail({
     recipientName: "Người ủng hộ ẩn danh",
     recipientEmail: "donor@example.com",
@@ -117,31 +119,57 @@ test("buildCongratulationEmail renders single ready-made Royal Moonlight Envelop
     ctaUrl: "https://triovo.vn/ung-ho",
   });
 
-  assert.ok(mail.html.includes("Thư Chúc Mừng"));
-  assert.ok(mail.html.includes("Đã Ủng Hộ (Donate) Cho Trang Web"));
-  assert.ok(mail.html.includes("Xin chào bạn! ♡"));
-  assert.ok(mail.html.includes("donate (ủng hộ)"));
-  assert.ok(!mail.html.includes("[[donate"));
-  assert.ok(mail.html.includes("vì đã đồng hành cùng chúng tôi!"));
-  assert.ok(mail.html.includes("Cảm Ơn Bạn! &lt;img src=x&gt;"));
+  assert.ok(mail.html.includes("Thư cảm ơn ủng hộ"));
+  assert.ok(mail.html.includes("Xác nhận và cảm ơn bạn đã ủng hộ Trovio"));
+  assert.ok(mail.html.includes("Xin chào bạn,"));
+  assert.ok(mail.html.includes("ủng hộ kinh phí"));
+  assert.ok(!mail.html.includes("[[ủng hộ"));
+  assert.ok(mail.html.includes("Trân trọng từng sự sẻ chia"));
+  assert.ok(mail.html.includes("Cảm ơn bạn đã đồng hành &lt;img src=x&gt;"));
   assert.ok(!mail.html.includes("<img src=x>"));
+
+  const unsafeUrlMail = buildCongratulationEmail({
+    ctaUrl: "javascript:alert(1)",
+  });
+  assert.ok(!unsafeUrlMail.html.includes("javascript:alert(1)"));
 });
 
-test("buildBirthdayEmail renders Celestial Birthday Envelope template with personalized wishes", () => {
+test("buildBirthdayEmail and buildAdminAnnouncementEmail render clear personalized templates", () => {
   const mail = buildBirthdayEmail({
     recipientName: "Minh Anh",
     recipientEmail: "minhanh@example.com",
     ctaUrl: "https://triovo-main.vercel.app/trac-nghiem",
   });
 
-  assert.equal(mail.subject, "Trovio – Chúc Mừng Tuổi Mới Rực Rỡ & Đầy Ước Mơ");
-  assert.ok(mail.html.includes("Thiệp Chúc Mừng Sinh Nhật"));
-  assert.ok(mail.html.includes("Sinh Nhật Vui Vẻ!"));
-  assert.ok(mail.html.includes("Chúc mừng sinh nhật Minh Anh! ♡"));
-  assert.ok(mail.html.includes("sinh nhật tuổi mới"));
+  assert.equal(mail.subject, "Trovio – Chúc bạn tuổi mới nhiều niềm vui và vững bước tương lai");
+  assert.ok(mail.html.includes("Thiệp mừng sinh nhật"));
+  assert.ok(mail.html.includes("Chúc mừng sinh nhật Minh Anh,"));
+  assert.ok(mail.html.includes("sinh nhật ấm áp"));
   assert.ok(!mail.html.includes("[[sinh nhật"));
-  assert.ok(mail.html.includes("Tuổi mới rực rỡ"));
-  assert.ok(mail.html.includes("Tuổi Mới Tỏa Sáng · Vững Bước Tương Lai"));
+  assert.ok(mail.html.includes("Tuổi mới rạng rỡ &amp; bình an"));
+  assert.ok(mail.html.includes("Tuổi mới tỏa sáng · Tự tin chạm tới ước mơ"));
+
+  const announcement = buildAdminAnnouncementEmail({
+    recipientName: "Hoàng",
+    recipientEmail: "hoang@example.com",
+    title: "Đã cập nhật điểm chuẩn 2026",
+    body: "Mời bạn kiểm tra **điểm chuẩn** mới nhất.",
+    ctaUrl: "https://triovo-main.vercel.app/truong",
+  });
+  assert.equal(announcement.subject, "Trovio – Đã cập nhật điểm chuẩn 2026");
+  assert.ok(announcement.html.includes("Xin chào Hoàng,"));
+  assert.ok(!announcement.html.includes("600+ trường Đại học &amp; Cao đẳng toàn quốc"));
+
+  const security = buildSecurityEmail({
+    recipientEmail: "hoang@example.com",
+    badge: "Xác thực tài khoản",
+    title: "Mã xác thực email",
+    intro: "Nhập mã sau:",
+    code: "482910",
+    validityNote: "Hiệu lực 15 phút.",
+  });
+  assert.ok(security.html.includes("482910"));
+  assert.ok(security.html.includes("Hiệu lực 15 phút."));
 });
 
 test("parseManualEmailList parses valid emails, deduplicates, and flags invalid ones", () => {

@@ -8,7 +8,7 @@ import { AdminBody, AdminStat, StatGrid } from "@/components/admin/ui";
 import { NotificationManager } from "@/components/admin/notification-manager";
 
 export const metadata: Metadata = {
-  title: "Thông báo & Email chúc mừng",
+  title: "Gửi Email & Thông báo người dùng",
   robots: { index: false, follow: false },
 };
 
@@ -26,39 +26,39 @@ export default async function AdminNotificationsPage() {
 
   return (
     <>
-      <AdminHeader title="Thông báo & Email chúc mừng" crumb="Thông báo người dùng" />
+      <AdminHeader title="Gửi Email & Thông báo" crumb="Email & Thông báo" />
       <AdminBody>
         <StatGrid>
           <AdminStat
-            label="Đợt đã gửi"
+            label="Đợt gửi đã lưu"
             value={batches.length.toLocaleString("vi-VN")}
-            hint="Lưu trữ trong PostgreSQL"
+            hint="Lưu trực tiếp trên cơ sở dữ liệu"
             Icon={LuSend}
             valueTone="primary"
           />
           <AdminStat
-            label="Lượt gửi thông báo"
+            label="Tổng lượt nhận"
             value={totalDelivered.toLocaleString("vi-VN")}
-            hint="Tổng lượt gửi tới khách hàng"
+            hint="Email và thông báo chuông"
             Icon={LuBellRing}
           />
           <AdminStat
-            label="Khách hàng ủng hộ có email"
+            label="Người ủng hộ có email"
             value={donors.length.toLocaleString("vi-VN")}
-            hint={`${recipients.length.toLocaleString("vi-VN")} tài khoản hoạt động`}
+            hint={`${recipients.length.toLocaleString("vi-VN")} tài khoản thành viên`}
             Icon={LuUsers}
             tone="success"
           />
           <AdminStat
-            label="Cổng Node.js Mail"
+            label="Cổng gửi Email"
             value={
               mailerStatus.provider === "nodemailer"
-                ? "Nodemailer SMTP"
+                ? "SMTP sẵn sàng"
                 : mailerStatus.provider === "resend"
                   ? "Resend API"
-                  : "Chế độ Dev Log"
+                  : "Chế độ xem thử"
             }
-            hint={mailerStatus.configured ? mailerStatus.from ?? "Đã sẵn sàng gửi thật" : `${verifiedCount} email tài khoản đã xác thực`}
+            hint={mailerStatus.configured ? mailerStatus.from ?? "Đã kết nối gửi thư thật" : `${verifiedCount} email thành viên đã xác thực`}
             Icon={LuMailCheck}
             tone="accent"
           />
