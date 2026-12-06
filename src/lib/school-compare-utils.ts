@@ -5,13 +5,25 @@ import type { School } from "@/domain/types";
 import { INSTITUTION_KIND_LABELS, type InstitutionKind } from "@/domain/school-comparison";
 import { normalizeVi } from "./text";
 
-export function classifySchoolInstitution(school: Pick<School, "name" | "shortName">): {
+export function isCollegeInstitution(
+  school: Pick<School, "name" | "shortName"> & Partial<Pick<School, "code" | "highlight">>,
+): boolean {
+  const norm = normalizeVi(`${school.name} ${school.shortName} ${school.highlight ?? ""}`).toLowerCase();
+  if (/\bcao dang\b/.test(norm)) return true;
+  const code = (school.code ?? "").trim().toUpperCase();
+  return /^(CD[A-Z0-9]{2,}|C\d{2,}|.+_CD)$/.test(code);
+}
+
+export function classifySchoolInstitution(
+  school: Pick<School, "name" | "shortName"> & Partial<Pick<School, "code" | "highlight">>,
+): {
   kind: InstitutionKind;
   label: string;
 } {
   const norm = normalizeVi(`${school.name} ${school.shortName}`).toLowerCase();
   let kind: InstitutionKind = "truong-dai-hoc";
-  if (/\bphan hieu\b/.test(norm)) kind = "phan-hieu";
+  if (isCollegeInstitution(school)) kind = "truong-cao-dang";
+  else if (/\bphan hieu\b/.test(norm)) kind = "phan-hieu";
   else if (/\bco so\b/.test(norm) && !/\bdai hoc quoc gia\b/.test(norm)) kind = "co-so";
   else if (/\bhoc vien\b/.test(norm)) kind = "hoc-vien";
   else if (/^(khoa|vien)\s+/.test(normalizeVi(school.name).toLowerCase())) kind = "khoa-truc-thuoc";
@@ -37,7 +49,15 @@ export function scoreSchoolSearchMatch(school: School, rawQuery: string): number
   if (shortName && shortName === q) return 95;
   if (code && code.startsWith(q)) return 90;
   if (shortName && shortName.startsWith(q)) return 85;
-  if (name.startsWith(q) || name.startsWith(`truong ${q}`) || name.startsWith(`truong dai hoc ${q}`)) return 80;
+  if (
+    name.startsWith(q) ||
+    name.startsWith(`truong ${q}`) ||
+    name.startsWith(`truong dai hoc ${q}`) ||
+    name.startsWith(`truong cao dang ${q}`) ||
+    name.startsWith(`cao dang ${q}`)
+  ) {
+    return 80;
+  }
   if (shortName.includes(q)) return 70;
   if (name.includes(q)) return 65;
   if (city.includes(q)) return 45;

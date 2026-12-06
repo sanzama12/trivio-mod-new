@@ -6,10 +6,12 @@ import { LuListFilter, LuX } from "react-icons/lu";
 import type { AdmissionMethodKey, Combo, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
 import { ADMISSION_METHODS, METHOD_KEYS } from "@/services/scoring.service";
 import {
+  EDUCATION_LEVEL_LABELS,
   REGION_LABELS,
   SCHOOL_TYPE_LABELS,
   serializeProgramFilters,
   TUITION_RANGES,
+  type EducationLevel,
   type ProgramFilters,
   type TuitionRange,
 } from "@/services/program.filters";
@@ -85,6 +87,7 @@ export function FilterPanel({
     ...(!isMajors && draft.score != null ? [{ label: `Điểm ${draft.score}`, clear: () => ({ score: undefined }) }] : []),
     ...(draft.combos ?? []).map((c) => ({ label: c, clear: (current: ProgramFilters) => ({ combos: (current.combos ?? []).filter((x) => x !== c) }) })),
     ...(!isMajors && draft.tuition ? [{ label: TUITION_RANGES[draft.tuition].label, clear: () => ({ tuition: undefined }) }] : []),
+    ...(!isMajors && draft.level ? [{ label: EDUCATION_LEVEL_LABELS[draft.level], clear: () => ({ level: undefined }) }] : []),
     ...(!isMajors ? (draft.regions ?? []).map((r) => ({ label: REGION_LABELS[r], clear: (current: ProgramFilters) => ({ regions: (current.regions ?? []).filter((x) => x !== r) }) })) : []),
     ...(!isMajors && !isSchools ? (draft.types ?? []).map((t) => ({ label: SCHOOL_TYPE_LABELS[t], clear: (current: ProgramFilters) => ({ types: (current.types ?? []).filter((x) => x !== t) }) })) : []),
     ...(draft.majors?.length ? [{ label: `${draft.majors.length} ngành gợi ý`, clear: () => ({ majors: [] }) }] : []),
@@ -313,7 +316,21 @@ export function FilterPanel({
           </div>
         )}
 
-        {/* 7. Loại hình trường (chỉ dành cho Chương trình) */}
+        {/* 7. Bậc đào tạo & Loại hình trường */}
+        {!isMajors && (
+          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+            <fieldset>
+              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Bậc đào tạo</legend>
+              <div className="space-y-2.5">
+                <Radio name="level" label="Tất cả bậc" checked={!draft.level} onChange={() => apply({ level: undefined })} />
+                {(Object.keys(EDUCATION_LEVEL_LABELS) as EducationLevel[]).map((lvl) => (
+                  <Radio key={lvl} name="level" label={EDUCATION_LEVEL_LABELS[lvl]} checked={draft.level === lvl} onChange={() => apply({ level: lvl })} />
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        )}
+
         {resultKind === "programs" && (
           <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
             <fieldset>

@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 
 type SchoolIdentity = {
   name: string;
   code: string;
   logoUrl: string | null;
+  website?: string | null;
 };
 
 const sizes = {
@@ -21,6 +22,24 @@ const LOCAL_SCHOOL_LOGOS: Record<string, string> = {
   BMU: "/images/schools/bmu.svg",
 };
 
+function deriveDomainIconUrl(website?: string | null): string | null {
+  const raw = website?.trim();
+  if (!raw) return null;
+  try {
+    const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, "")}`;
+    const host = new URL(withProto).hostname.toLowerCase().replace(/^www\./, "");
+    if (!host || !host.includes(".")) return null;
+    const parts = host.split(".");
+    const cleanHost =
+      parts.length >= 4 && /^(tuyensinh|ts|sv\d*|daotao|congthongtin|portal|xettuyen)$/i.test(parts[0])
+        ? parts.slice(1).join(".")
+        : host;
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(cleanHost)}&sz=256`;
+  } catch {
+    return null;
+  }
+}
+
 export function SchoolLogo({
   school,
   size = "md",
@@ -31,10 +50,24 @@ export function SchoolLogo({
   className?: string;
 }) {
   const fallback = school.code.trim().slice(0, 4).toUpperCase() || "TR";
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const rawUrl = school.logoUrl?.trim() || LOCAL_SCHOOL_LOGOS[fallback] || null;
-  const logoUrl = rawUrl && (rawUrl.startsWith("https://") || rawUrl.startsWith("/images/")) ? rawUrl : null;
-  const showLogo = !!logoUrl && failedUrl !== logoUrl;
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+
+  const candidates = useMemo(() => {
+    const list: string[] = [];
+    const primary = school.logoUrl?.trim() || LOCAL_SCHOOL_LOGOS[fallback] || null;
+    if (primary && (primary.startsWith("https://") || primary.startsWith("/images/"))) {
+      list.push(primary);
+    }
+    const domainIcon = deriveDomainIconUrl(school.website);
+    if (domainIcon && !list.includes(domainIcon)) {
+      list.push(domainIcon);
+    }
+    return list;
+  }, [school.logoUrl, school.website, fallback]);
+
+  const activeUrl = candidates.find((url) => !failedUrls.includes(url)) ?? null;
+  const showLogo = Boolean(activeUrl);
+
   return (
     <span
       role="img"
@@ -46,17 +79,19 @@ export function SchoolLogo({
         className,
       )}
     >
-      {showLogo ? (
+      {activeUrl ? (
         <Image
-          src={logoUrl}
+          src={activeUrl}
           alt=""
           fill
           unoptimized
           sizes="96px"
           className="object-contain p-0.5"
-          onError={() => setFailedUrl(logoUrl)}
+          onError={() => setFailedUrls((prev) => (prev.includes(activeUrl) ? prev : [...prev, activeUrl]))}
         />
-      ) : fallback}
+      ) : (
+        fallback
+      )}
     </span>
   );
 }

@@ -7,6 +7,7 @@ import { ADMISSION_METHODS, isMethodKey } from "./scoring.service";
 
 export type TuitionRange = "duoi-15" | "15-30" | "30-50" | "tren-50";
 export type ProgramSort = "phu-hop" | "diem-giam" | "hoc-phi-tang" | "ten";
+export type EducationLevel = "dai-hoc" | "cao-dang";
 
 export interface ProgramFilters {
   q?: string;
@@ -17,6 +18,7 @@ export interface ProgramFilters {
   tuition?: TuitionRange;
   regions?: Region[];
   types?: SchoolType[];
+  level?: EducationLevel;
   groups?: string[];
   majors?: string[];
   sort?: ProgramSort;
@@ -50,6 +52,11 @@ export const SCHOOL_TYPE_LABELS: Record<SchoolType, string> = {
   "quoc-te": "Quốc tế",
 };
 
+export const EDUCATION_LEVEL_LABELS: Record<EducationLevel, string> = {
+  "dai-hoc": "Đại học & Học viện",
+  "cao-dang": "Cao đẳng",
+};
+
 type RawParams = Record<string, string | string[] | undefined>;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -62,6 +69,7 @@ export function parseProgramFilters(params: RawParams): ProgramFilters {
   const pageSizeRaw = Number(one(params.pageSize));
   const tuition = one(params.tuition) as TuitionRange | undefined;
   const sort = one(params.sort) as ProgramSort | undefined;
+  const level = one(params.level) as EducationLevel | undefined;
   const methodRaw = one(params.method);
   const method = isMethodKey(methodRaw) && methodRaw !== "thpt" ? methodRaw : undefined;
   const max = ADMISSION_METHODS[method ?? "thpt"].max;
@@ -73,6 +81,7 @@ export function parseProgramFilters(params: RawParams): ProgramFilters {
     tuition: tuition && tuition in TUITION_RANGES ? tuition : undefined,
     regions: list(params.regions).filter((r): r is Region => r in REGION_LABELS),
     types: list(params.types).filter((t): t is SchoolType => t in SCHOOL_TYPE_LABELS),
+    level: level && level in EDUCATION_LEVEL_LABELS ? level : undefined,
     groups: list(params.groups),
     majors: list(params.majors),
     sort: sort && sort in SORT_LABELS ? sort : undefined,
@@ -90,6 +99,7 @@ export function serializeProgramFilters(f: ProgramFilters): string {
   if (f.tuition) sp.set("tuition", f.tuition);
   if (f.regions?.length) sp.set("regions", f.regions.join(","));
   if (f.types?.length) sp.set("types", f.types.join(","));
+  if (f.level) sp.set("level", f.level);
   if (f.groups?.length) sp.set("groups", f.groups.join(","));
   if (f.majors?.length) sp.set("majors", f.majors.join(","));
   if (f.sort && f.sort !== "phu-hop") sp.set("sort", f.sort);
@@ -100,5 +110,5 @@ export function serializeProgramFilters(f: ProgramFilters): string {
 }
 
 export function hasActiveFilters(f: ProgramFilters): boolean {
-  return Boolean(f.q || (f.method && f.method !== "thpt") || f.score != null || f.combos?.length || f.tuition || f.regions?.length || f.types?.length || f.groups?.length || f.majors?.length);
+  return Boolean(f.q || (f.method && f.method !== "thpt") || f.score != null || f.combos?.length || f.tuition || f.regions?.length || f.types?.length || f.level || f.groups?.length || f.majors?.length);
 }

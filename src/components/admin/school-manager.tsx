@@ -10,6 +10,7 @@ import { SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { normalizeVi } from "@/lib/text";
+import { isCollegeInstitution } from "@/lib/school-compare-utils";
 import { cn } from "@/lib/cn";
 import { Dialog, Drawer, Pager, paginate } from "./overlay";
 import { useAdminPost } from "./use-admin-post";
@@ -47,7 +48,7 @@ function check(f: Form) {
   const errors: Partial<Record<keyof Form, string>> = {};
   if (f.name.trim().length < 4) errors.name = "Tên trường là bắt buộc";
   if (!f.code.trim()) errors.code = "Mã trường là bắt buộc";
-  else if (!/^[A-Z0-9]{2,6}$/.test(f.code.trim().toUpperCase())) errors.code = "Mã trường gồm 2–6 chữ in hoa hoặc số";
+  else if (!/^[A-Z0-9_-]{2,15}$/.test(f.code.trim().toUpperCase())) errors.code = "Mã trường gồm 2–15 chữ in hoa, số hoặc gạch nối";
   if (!f.type) errors.type = "Chọn loại hình";
   if (!f.city) errors.city = "Vui lòng chọn khu vực";
   const w = f.website.trim();
@@ -76,6 +77,7 @@ const ring = (state: "ok" | "error" | "warn" | "idle") =>
 export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
   const { post, busy, refresh, toast } = useAdminPost();
   const [q, setQ] = useState("");
+  const [level, setLevel] = useState("");
   const [type, setType] = useState("");
   const [region, setRegion] = useState("");
   const [status, setStatus] = useState("");
@@ -98,11 +100,12 @@ export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
     return rows.filter(
       (r) =>
         (!nq || normalizeVi(`${r.code} ${r.name} ${r.shortName}`).includes(nq)) &&
+        (!level || (level === "cao-dang" ? isCollegeInstitution(r) : !isCollegeInstitution(r))) &&
         (!type || r.type === type) &&
         (!region || r.region === region) &&
         (!status || (status === "hidden") === r.hidden),
     );
-  }, [rows, q, type, region, status]);
+  }, [rows, q, level, type, region, status]);
   const pg = paginate(filtered, page, 8);
   const allOnPage = pg.slice.length > 0 && pg.slice.every((r) => selected.has(r.id));
 
@@ -152,6 +155,11 @@ export function SchoolManager({ rows }: { rows: SchoolItem[] }) {
           <LuSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
           <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} placeholder="Tìm theo tên trường…" className={`${inputCls} pl-9`} />
         </label>
+        <select aria-label="Bậc đào tạo" className={selectCls} value={level} onChange={(e) => (setLevel(e.target.value), setPage(1))}>
+          <option value="">Bậc: Tất cả ({rows.length})</option>
+          <option value="dai-hoc">Đại học & Học viện</option>
+          <option value="cao-dang">Cao đẳng</option>
+        </select>
         <select aria-label="Loại hình" className={selectCls} value={type} onChange={(e) => (setType(e.target.value), setPage(1))}>
           <option value="">Loại hình: Tất cả</option>
           {Object.entries(SCHOOL_TYPE_LABELS).map(([k, l]) => (

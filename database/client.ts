@@ -140,6 +140,10 @@ export async function query<T = any>(sql: string, params: any[] = []): Promise<T
   }
 }
 
+export function inTransaction(): boolean {
+  return Boolean(transaction.getStore());
+}
+
 export function afterCommit(callback: () => void): void {
   const context = transaction.getStore();
   if (context) context.afterCommit.add(callback);

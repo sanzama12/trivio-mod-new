@@ -21,10 +21,12 @@ import { SchoolLogo } from "./school-logo";
 import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import {
+  EDUCATION_LEVEL_LABELS,
   REGION_LABELS,
   SCHOOL_TYPE_LABELS,
   TUITION_RANGES,
   serializeProgramFilters,
+  type EducationLevel,
   type ProgramFilters,
   type TuitionRange,
 } from "@/services/program.filters";
@@ -75,7 +77,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
   const [query, setQuery] = useState(filters.q ?? "");
   const [debouncedQuery, setDebouncedQuery] = useState(filters.q ?? "");
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<"region" | "type" | "tuition" | null>(null);
+  const [activeDropdown, setActiveDropdown] = useState<"level" | "region" | "type" | "tuition" | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Debounce 150ms cho gợi ý tìm kiếm trường thông minh (không dấu, theo mã trường/viết tắt/tỉnh thành)
@@ -168,6 +170,13 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
     setActiveDropdown(null);
   };
 
+  const setLevel = (lvl?: EducationLevel) => {
+    applyPatch({ level: filters.level === lvl ? undefined : lvl });
+    setActiveDropdown(null);
+  };
+
+  const levelLabel = filters.level ? EDUCATION_LEVEL_LABELS[filters.level] : "Bậc đào tạo";
+
   // Nhãn hiển thị trên từng nút filter
   const regionLabel =
     (filters.regions?.length ?? 0) === 0
@@ -187,6 +196,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
 
   const hasAnyFilter =
     Boolean(filters.q) ||
+    Boolean(filters.level) ||
     Boolean(filters.regions?.length) ||
     Boolean(filters.types?.length) ||
     Boolean(filters.tuition);
@@ -372,6 +382,67 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
 
             {/* CÁC NÚT LỌC NHANH */}
             <div className="relative mt-2.5 flex flex-wrap items-center gap-2">
+              {/* 0. Filter Bậc đào tạo (Đại học & Học viện / Cao đẳng) */}
+              <div className="static md:relative">
+                <button
+                  type="button"
+                  onClick={() => setActiveDropdown((prev) => (prev === "level" ? null : "level"))}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    filters.level
+                      ? "bg-amber-100 text-slate-900"
+                      : "bg-white/90 text-slate-700 hover:bg-slate-100",
+                  )}
+                >
+                  <LuGraduationCap className="size-3.5" />
+                  <span>{levelLabel}</span>
+                  <LuChevronDown
+                    className={cn(
+                      "size-3.5 transition-transform duration-200",
+                      activeDropdown === "level" && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {activeDropdown === "level" && (
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-56 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
+                    <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+                      ✦ Bậc đào tạo
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setLevel(undefined)}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
+                        !filters.level ? "bg-amber-100 text-slate-900 font-black" : "text-slate-700 hover:bg-primary-50",
+                      )}
+                    >
+                      <span>Tất cả (Đại học & Cao đẳng)</span>
+                      {!filters.level && <LuCheck className="size-4 shrink-0 text-slate-950" />}
+                    </button>
+                    {(Object.keys(EDUCATION_LEVEL_LABELS) as EducationLevel[]).map((lvl) => {
+                      const isSelected = filters.level === lvl;
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => setLevel(lvl)}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
+                            isSelected
+                              ? "bg-amber-100 text-slate-900 font-black"
+                              : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                          )}
+                        >
+                          <span>{EDUCATION_LEVEL_LABELS[lvl]}</span>
+                          {isSelected && <LuCheck className="size-4 shrink-0 text-slate-950" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               {/* 1. Filter Khu vực */}
               <div className="static md:relative">
                 <button
@@ -541,6 +612,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                     setQuery("");
                     applyPatch({
                       q: undefined,
+                      level: undefined,
                       regions: undefined,
                       types: undefined,
                       tuition: undefined,

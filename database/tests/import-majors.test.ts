@@ -77,6 +77,9 @@ test('browser client-sheet parser decodes large multi-sheet XLSX and UTF-16 CSV 
   assert.equal(tplParsed.rows.length, 2);
   assert.equal(tplParsed.rows[0].ma_xet_tuyen, '7480201');
   assert.equal(tplParsed.rows[0].ten_truong, 'Trường Đại học Nghệ An');
+  assert.ok(tplParsed.rows[0].logo_url.startsWith('https://'));
+  assert.equal(tplParsed.rows[1].ma_truong, 'CKC');
+  assert.equal(tplParsed.rows[1].he_dao_tao, 'Cao đẳng');
 
   // 2. Kiểm tra file XLSX lớn 2.500 dòng có sheet Bìa đứng trước sheet Dữ liệu
   const wb = new ExcelJS.Workbook();
@@ -227,7 +230,9 @@ test('scraped 4-region workbook format imports cleanly into empty catalog with z
   assert.equal(savedSchools.find((s) => s.code === 'DPT')?.city, 'Lâm Đồng');
   assert.equal(savedSchools.find((s) => s.code === 'DPT')?.type, 'tu-thuc');
   assert.equal(savedSchools.find((s) => s.code === 'DPT')?.website, 'https://upt.edu.vn/');
+  assert.ok(savedSchools.find((s) => s.code === 'DPT')?.logoUrl?.startsWith('https://'));
   assert.equal(savedSchools.find((s) => s.code === 'NHB')?.website, 'https://hvnh.edu.vn/');
+  assert.ok(savedSchools.find((s) => s.code === 'NHB')?.logoUrl?.startsWith('https://'));
   assert.ok(savedMajors.some((m) => m.code === '7220201')); // Chuẩn hóa 6 số 220201 -> 7220201
   assert.ok(savedMajors.filter((m) => m.name === 'Tài chính' || m.name === 'Ngân hàng').every((m) => m.code === '')); // Không sinh mã giả
   assert.ok(ensuredCombos.includes('X26') && ensuredCombos.includes('X01'));

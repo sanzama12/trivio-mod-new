@@ -37,6 +37,7 @@ export interface UnifiedEntryInput {
   city?: string; // Tỉnh / Thành phố (hỗ trợ cả 63 tỉnh cũ & 34 tỉnh mới)
   campus?: string; // Cơ sở đào tạo / Địa chỉ trường
   website?: string; // Website trường
+  logoUrl?: string; // Logo trường (URL HTTPS)
   majorName: string; // Tên ngành đào tạo
   majorCode?: string; // Mã ngành (VD: 7480201, 220201, 6340101, ACT02)
   admissionCode?: string; // Mã xét tuyển (VD: IT1, 7480201)
@@ -129,8 +130,53 @@ export function sanitizeWebsiteUrl(raw: unknown): string {
   }
 }
 
-export function parseSchoolType(raw: unknown): SchoolType {
+export function sanitizeLogoUrl(rawLogo: unknown, fallbackWebsite?: string): string | null {
+  const text = str(rawLogo, 500);
+  if (text && !/^(-|n\/a|none|null|chưa|trống)/i.test(text)) {
+    let candidate = text.replace(/^http:\/\//i, "https://");
+    if (!/^https:\/\//i.test(candidate) && /^[a-z0-9.-]+\.[a-z]{2,}\//i.test(candidate)) {
+      candidate = `https://${candidate}`;
+    }
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "https:" && parsed.hostname.includes(".")) {
+        return parsed.toString();
+      }
+    } catch {
+      // ignore invalid URL and fall through to domain icon
+    }
+  }
+  if (fallbackWebsite) {
+    try {
+      const host = new URL(fallbackWebsite).hostname.toLowerCase().replace(/^www\./, "");
+      if (host && host.includes(".")) {
+        const parts = host.split(".");
+        const cleanHost =
+          parts.length >= 4 && /^(tuyensinh|ts|sv\d*|daotao|congthongtin|portal|xettuyen)$/i.test(parts[0])
+            ? parts.slice(1).join(".")
+            : host;
+        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(cleanHost)}&sz=256`;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function parseSchoolType(raw: unknown, schoolName = ""): SchoolType {
   const norm = normalizeVi(String(raw ?? "")).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const normName = normalizeVi(schoolName).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (/\b(rmit|anh quoc viet nam|btec|pegasus|designstudies|thoi trang london)\b/.test(normName)) {
+    return "quoc-te";
+  }
+  if (
+    normName &&
+    /\b(su pham|cong dong|cong an|quan su|quan y|bien phong|hai quan|phong khong|hau can|dac cong|si quan|dan toc|phu nu viet nam|thanh thieu nien viet nam|chinh tri)\b/.test(normName) &&
+    !/\b(ngoai cong lap|tu thuc|quoc te)\b/.test(normName)
+  ) {
+    return "cong-lap";
+  }
   if (!norm) return "cong-lap";
   if (norm === "quoc te" || norm.includes("quoc te")) return "quoc-te";
   if (
@@ -274,9 +320,15 @@ export const unifiedEntryService = {
     const city = normalizedCity || (school ? school.city : "Hà Nội");
     const campusIn = str(input.campus, 180);
     const websiteIn = sanitizeWebsiteUrl(input.website);
+    const logoIn = sanitizeLogoUrl(input.logoUrl, websiteIn || school?.website);
     const shortNameIn = str(input.shortName, 60);
-    const schoolTypeIn = input.schoolType ? parseSchoolType(input.schoolType) : undefined;
-    const isCollegeSchool = normalizeVi(String(input.trainingType ?? "")).toLowerCase().includes("cao dang");
+    const schoolTypeIn =
+      input.schoolType || input.schoolName
+        ? parseSchoolType(input.schoolType, str(input.schoolName, 160) || school?.name || "")
+        : undefined;
+    const isCollegeSchool =
+      normalizeVi(`${String(input.trainingType ?? "")} ${str(input.schoolName, 160)}`).toLowerCase().includes("cao dang") ||
+      /^(CD[A-Z0-9]{2,}|C\d{2,}|.+_CD)$/.test(rawCode);
 
     if (!school) {
       if (!normalizedCity) {
@@ -318,7 +370,7 @@ export const unifiedEntryService = {
         students: 0,
         highlight: isCollegeSchool ? "Hệ Cao đẳng chính quy" : "",
         website: websiteIn,
-        logoUrl: null,
+        logoUrl: logoIn,
         description: "",
         scholarships: "",
         custom: true,
@@ -352,6 +404,12 @@ export const unifiedEntryService = {
       if (websiteIn && !nextSchool.website) {
         nextSchool.website = websiteIn;
         schoolDirty = true;
+      }
+      if (logoIn && (!nextSchool.logoUrl || input.logoUrl)) {
+        if (logoIn !== nextSchool.logoUrl) {
+          nextSchool.logoUrl = logoIn;
+          schoolDirty = true;
+        }
       }
       if (shortNameIn && (!nextSchool.shortName || nextSchool.shortName === nextSchool.code || nextSchool.shortName.startsWith("ĐH "))) {
         nextSchool.shortName = shortNameIn;

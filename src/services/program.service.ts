@@ -6,9 +6,10 @@ import type { AdmissionMethodKey, Major, MajorGroup, Program, School } from "../
 import { repositories } from "@database/repositories";
 import { matchesQuery } from "../lib/text";
 import { hasTuitionData } from "../lib/format";
+import { isCollegeInstitution } from "../lib/school-compare-utils";
 import { computeFit, cutoffFor, type FitInfo } from "./scoring.service";
-import { TUITION_RANGES, type ProgramFilters, type ProgramSort, type TuitionRange } from "./program.filters";
-export type { ProgramFilters, ProgramSort, TuitionRange } from "./program.filters";
+import { TUITION_RANGES, type EducationLevel, type ProgramFilters, type ProgramSort, type TuitionRange } from "./program.filters";
+export type { EducationLevel, ProgramFilters, ProgramSort, TuitionRange } from "./program.filters";
 import type { MajorListItem, ProgramSearchResult, ProgramView, SchoolSearchSummary, SearchSuggestion } from "../models/dtos";
 export type { ProgramSearchResult, ProgramView, SearchSuggestion };
 
@@ -73,6 +74,10 @@ function applyFilters(views: ProgramView[], f: ProgramFilters): ProgramView[] {
     if (f.tuition && !inTuitionRange(program, f.tuition)) return false;
     if (f.regions?.length && !f.regions.includes(school.region)) return false;
     if (f.types?.length && !f.types.includes(school.type)) return false;
+    if (f.level) {
+      const isCol = isCollegeInstitution(school);
+      if (f.level === "cao-dang" ? !isCol : isCol) return false;
+    }
     if (f.groups?.length && !f.groups.includes(major.groupId)) return false;
     if (f.majors?.length && !f.majors.includes(major.id)) return false;
     return true;
@@ -124,6 +129,10 @@ export const programService = {
       const items = schools.filter((school) => {
         if (filters.regions?.length && !filters.regions.includes(school.region)) return false;
         if (filters.types?.length && !filters.types.includes(school.type)) return false;
+        if (filters.level) {
+          const isCol = isCollegeInstitution(school);
+          if (filters.level === "cao-dang" ? !isCol : isCol) return false;
+        }
         if (
           filters.q &&
           !matchesQuery(filters.q, school.name, school.shortName, school.code, school.city, ...(school.campuses ?? []))
@@ -182,6 +191,10 @@ export const programService = {
       for (const school of schools) {
         if (filters.regions?.length && !filters.regions.includes(school.region)) continue;
         if (filters.types?.length && !filters.types.includes(school.type)) continue;
+        if (filters.level) {
+          const isCol = isCollegeInstitution(school);
+          if (filters.level === "cao-dang" ? !isCol : isCol) continue;
+        }
         if (filters.q && !matchesQuery(filters.q, school.name, school.shortName, school.code, school.city)) continue;
         if (!distinct.has(school.id)) distinct.set(school.id, school);
       }
@@ -218,6 +231,7 @@ export const programService = {
       filters.tuition ||
       filters.regions?.length ||
       filters.types?.length ||
+      filters.level ||
       filters.majors?.length,
     );
     const { groups, majors, stats } = await repositories.catalog.findDiscoveryCatalog();
@@ -283,6 +297,7 @@ export const programService = {
       if (filters.tuition) tryRelax("Bỏ giới hạn học phí", { tuition: undefined });
       if (filters.regions?.length) tryRelax("Mở rộng ra mọi khu vực", { regions: [] });
       if (filters.types?.length) tryRelax("Tất cả loại hình trường", { types: [] });
+      if (filters.level) tryRelax("Tất cả bậc đào tạo (Đại học & Cao đẳng)", { level: undefined });
       if (filters.combos?.length) tryRelax("Mọi tổ hợp xét tuyển", { combos: [] });
       if (filters.method && filters.method !== "thpt") tryRelax("Mọi phương thức xét tuyển", { method: undefined, score: undefined });
       if (filters.q) tryRelax(`Bỏ từ khoá “${filters.q}”`, { q: undefined });

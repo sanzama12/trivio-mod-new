@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AdmissionMethodKey, Combo, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
 import { ADMISSION_METHODS, METHOD_KEYS } from "@/services/scoring.service";
-import { REGION_LABELS, SCHOOL_TYPE_LABELS, serializeProgramFilters, TUITION_RANGES, type ProgramFilters, type TuitionRange } from "@/services/program.filters";
+import { EDUCATION_LEVEL_LABELS, REGION_LABELS, SCHOOL_TYPE_LABELS, serializeProgramFilters, TUITION_RANGES, type EducationLevel, type ProgramFilters, type TuitionRange } from "@/services/program.filters";
 import { useModal } from "@/components/ui/use-modal";
 import { cn } from "@/lib/cn";
 import { apiRequest } from "@/lib/api-client";
@@ -177,7 +177,22 @@ export function MobileFilterSheet({ open, onClose, filters, combos, subjects, gr
                 </div>
               </fieldset>
 
-              {/* 5. Học phí tối đa / năm */}
+              {/* 5. Bậc đào tạo */}
+              <fieldset>
+                <legend className="text-[15px] font-semibold text-slate-900">Bậc đào tạo</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" aria-pressed={!draft.level} className={chip(!draft.level)} onClick={() => applyDraft({ ...draft, level: undefined })}>
+                    Tất cả
+                  </button>
+                  {(Object.keys(EDUCATION_LEVEL_LABELS) as EducationLevel[]).map((lvl) => (
+                    <button key={lvl} type="button" aria-pressed={draft.level === lvl} className={chip(draft.level === lvl)} onClick={() => applyDraft({ ...draft, level: draft.level === lvl ? undefined : lvl })}>
+                      {EDUCATION_LEVEL_LABELS[lvl]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              {/* 6. Học phí tối đa / năm */}
               <fieldset>
                 <legend className="text-[15px] font-semibold text-slate-900">Học phí tối đa / năm</legend>
                 <div className="mt-2 flex flex-wrap gap-2">

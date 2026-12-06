@@ -248,6 +248,7 @@ test("Section 5: institution kind distinguishes university, branch, campus, acad
   assert.equal(classifyInstitutionKind({ name: "Học viện Công nghệ Bưu chính Viễn thông (Cơ sở TP.HCM)", shortName: "PTIT HCM" }), "co-so");
   assert.equal(classifyInstitutionKind({ name: "Học viện Tài chính", shortName: "AOF" }), "hoc-vien");
   assert.equal(classifyInstitutionKind({ name: "Đại học Bách khoa Hà Nội", shortName: "HUST" }), "truong-dai-hoc");
+  assert.equal(classifyInstitutionKind({ name: "Trường Cao đẳng Kỹ thuật Cao Thắng", shortName: "CTEC" }), "truong-cao-dang");
 
   const hust = mkSchool("hust", { code: "BKA", name: "Đại học Bách khoa Hà Nội", shortName: "Bách khoa HN" });
   const other = mkSchool("other", { code: "XYZ", name: "Trường Đại học Xây dựng", shortName: "Xây dựng" });

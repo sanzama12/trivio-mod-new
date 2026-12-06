@@ -26,6 +26,7 @@ import {
 import {
   parseProgramTrainingType,
   parseSchoolType,
+  sanitizeLogoUrl,
   sanitizeWebsiteUrl,
   unifiedEntryService,
   type UnifiedEntryContext,
@@ -929,7 +930,7 @@ export const importService = {
           schoolChanged = true;
         }
         if (last.loai_hinh) {
-          const nextType = parseSchoolType(last.loai_hinh);
+          const nextType = parseSchoolType(last.loai_hinh, nextSchool.name);
           if (nextType !== school.type) {
             nextSchool.type = nextType;
             schoolChanged = true;
@@ -944,6 +945,11 @@ export const importService = {
         const cleanWeb = sanitizeWebsiteUrl(last.website);
         if (cleanWeb && cleanWeb !== school.website) {
           nextSchool.website = cleanWeb;
+          schoolChanged = true;
+        }
+        const cleanLogo = sanitizeLogoUrl(last.logo_url, cleanWeb || nextSchool.website);
+        if (cleanLogo && (!nextSchool.logoUrl || Boolean(last.logo_url)) && cleanLogo !== nextSchool.logoUrl) {
+          nextSchool.logoUrl = cleanLogo;
           schoolChanged = true;
         }
         if (last.co_so && !nextSchool.campuses.some((campus) => campus.toLowerCase() === last.co_so.toLowerCase())) {
@@ -1020,6 +1026,7 @@ export const importService = {
           city: first.tinh_thanh || undefined,
           campus: first.co_so || undefined,
           website: first.website || undefined,
+          logoUrl: first.logo_url || undefined,
           majorName: first.ten_chuong_trinh || first.ma_nganh || first.ma_xet_tuyen,
           majorCode: first.ma_nganh || undefined,
           admissionCode: first.ma_xet_tuyen,
@@ -1142,6 +1149,7 @@ export const importService = {
       "Loại hình",
       "Địa chỉ trường",
       "Website trường",
+      "Logo trường",
       "Mã ngành",
       "Tên ngành đào tạo",
       "Chỉ tiêu ngành",
@@ -1157,8 +1165,8 @@ export const importService = {
     ];
     return (
       `\uFEFF${headers.join(",")}\n` +
-      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,7480201,Công nghệ thông tin,120,"A00; A01; D01",Điểm thi THPT,2026,17,17,14,16,Thang điểm 30,https://nau.edu.vn\n` +
-      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,7340115,Marketing,100,"A00; A01; D01",Điểm học bạ THPT,2026,24,24,14,16,Thang điểm 30,https://nau.edu.vn\n`
+      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,https://www.google.com/s2/favicons?domain=nau.edu.vn&sz=256,7480201,Công nghệ thông tin,120,"A00; A01; D01",Điểm thi THPT,2026,17,17,14,16,Thang điểm 30,https://nau.edu.vn\n` +
+      `Miền Nam,TP. Hồ Chí Minh,CKC,Trường Cao Đẳng Kỹ Thuật Cao Thắng,CTEC,Cao đẳng,Công lập,"65 Huỳnh Thúc Kháng, Quận 1, TP. Hồ Chí Minh",https://caothang.edu.vn,https://www.google.com/s2/favicons?domain=caothang.edu.vn&sz=256,6480201,Công nghệ thông tin,300,"A00; A01; D01",Điểm thi THPT,2026,22.5,22.5,12,15,Thang điểm 30 (Hệ Cao đẳng),https://caothang.edu.vn\n`
     );
   },
 
@@ -1190,6 +1198,7 @@ export const importService = {
       { header: "Loại hình", key: "loai_hinh", width: 16 },
       { header: "Địa chỉ trường", key: "co_so", width: 32 },
       { header: "Website trường", key: "website", width: 26 },
+      { header: "Logo trường", key: "logo_url", width: 34 },
       { header: "Mã ngành", key: "ma_nganh", width: 16 },
       { header: "Tên ngành đào tạo", key: "ten_chuong_trinh", width: 32 },
       { header: "Chỉ tiêu ngành", key: "chi_tieu", width: 14 },
@@ -1238,6 +1247,7 @@ export const importService = {
         loai_hinh: "Công lập",
         co_so: "TP. Vinh, Tỉnh Nghệ An",
         website: "https://nau.edu.vn",
+        logo_url: "https://www.google.com/s2/favicons?domain=nau.edu.vn&sz=256",
         ma_nganh: "7480201",
         ten_chuong_trinh: "Công nghệ thông tin",
         chi_tieu: 120,
@@ -1253,39 +1263,41 @@ export const importService = {
       },
       {
         stt: 2,
-        vung_mien: "Miền Trung",
-        tinh_thanh: "Nghệ An",
-        ma_truong: "CEA",
-        ten_truong: "Trường Đại học Nghệ An",
-        ten_viet_tat: "NAU",
-        he_dao_tao: "Đại học",
+        vung_mien: "Miền Nam",
+        tinh_thanh: "TP. Hồ Chí Minh",
+        ma_truong: "CKC",
+        ten_truong: "Trường Cao Đẳng Kỹ Thuật Cao Thắng",
+        ten_viet_tat: "CTEC",
+        he_dao_tao: "Cao đẳng",
         loai_hinh: "Công lập",
-        co_so: "TP. Vinh, Tỉnh Nghệ An",
-        website: "https://nau.edu.vn",
-        ma_nganh: "7340115",
-        ten_chuong_trinh: "Marketing",
-        chi_tieu: 100,
+        co_so: "65 Huỳnh Thúc Kháng, Quận 1, TP. Hồ Chí Minh",
+        website: "https://caothang.edu.vn",
+        logo_url: "https://www.google.com/s2/favicons?domain=caothang.edu.vn&sz=256",
+        ma_nganh: "6480201",
+        ten_chuong_trinh: "Công nghệ thông tin",
+        chi_tieu: 300,
         to_hop: "A00; A01; D01",
-        phuong_thuc: "Điểm học bạ THPT",
+        phuong_thuc: "Điểm thi THPT",
         nam: 2026,
-        diem_rieng: 24,
-        diem_chuan: 24,
-        hoc_phi_min: 14,
-        hoc_phi_max: 16,
-        ghi_chu: "Thang điểm 30",
-        nguon: "https://nau.edu.vn",
+        diem_rieng: 22.5,
+        diem_chuan: 22.5,
+        hoc_phi_min: 12,
+        hoc_phi_max: 15,
+        ghi_chu: "Thang điểm 30 (Hệ Cao đẳng)",
+        nguon: "https://caothang.edu.vn",
       },
     ]);
 
-    sheet.autoFilter = { from: "A2", to: "V2" };
+
+    sheet.autoFilter = { from: "A2", to: "W2" };
     sheet.getColumn(4).numFmt = "@";
-    sheet.getColumn(11).numFmt = "@";
+    sheet.getColumn(12).numFmt = "@";
     sheet.eachRow((row, rowNumber) => {
       if (rowNumber > 2) {
         row.font = { name: "Arial", size: 10 };
         row.alignment = { vertical: "middle" };
         row.getCell(4).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF073A3B" } };
-        row.getCell(11).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1D4ED8" } };
+        row.getCell(12).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1D4ED8" } };
       }
     });
 
@@ -1309,10 +1321,10 @@ export const importService = {
           "Hỗ trợ đầy đủ 63 tỉnh cũ, 34 tỉnh mới, hoặc ghi chú kiểu 'Bình Thuận (Lâm Đồng mới)', 'Miền Bắc / Miền Trung / Tây Nguyên / Miền Nam'.",
       },
       {
-        column: "Tên viết tắt, Hệ đào tạo, Loại hình, Địa chỉ trường, Website trường",
+        column: "Tên viết tắt, Hệ đào tạo, Loại hình, Địa chỉ trường, Website trường, Logo trường",
         required: "Tùy chọn",
         description:
-          "Tự động khởi tạo / cập nhật hồ sơ trường (Công lập, Ngoài công lập, Quốc tế; Đại học / Cao đẳng; chuẩn hóa link Website).",
+          "Tự động khởi tạo / cập nhật hồ sơ trường (Công lập, Ngoài công lập, Quốc tế; cả bậc Đại học lẫn Cao đẳng; gắn Logo HTTPS từ cột Logo trường hoặc tự động trích từ Website trường).",
       },
       {
         column: "Tổ hợp xét tuyển",

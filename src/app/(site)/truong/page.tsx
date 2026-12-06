@@ -12,9 +12,9 @@ import { OpenSchoolCompareButton, SchoolCompareFloatingBar } from "@/components/
 import { buildSchoolDirectorySeo } from "@/lib/school-seo";
 
 export const metadata: Metadata = {
-  title: "Tìm trường đại học & học viện tại Việt Nam — Điểm chuẩn & Học phí",
+  title: "Tìm trường đại học, học viện & cao đẳng tại Việt Nam — Điểm chuẩn & Học phí",
   description:
-    "Tra cứu danh mục trường đại học, học viện công lập, tư thục và quốc tế tại Việt Nam. Lọc nhanh theo khu vực, loại hình trường, khung học phí và so sánh trực tiếp 2–3 trường.",
+    "Tra cứu danh mục trường đại học, học viện và cao đẳng công lập, tư thục, quốc tế tại Việt Nam. Lọc nhanh theo bậc đào tạo, khu vực, loại hình trường, học phí và so sánh trực tiếp 2–3 trường.",
   keywords: [
     "tìm trường đại học",
     "danh sách trường đại học Việt Nam",
@@ -41,6 +41,7 @@ export default async function SchoolsPage({ searchParams }: Props) {
     q: raw.q,
     regions: raw.regions ?? raw.region,
     types: raw.types ?? raw.type,
+    level: raw.level,
     tuition: raw.tuition,
     sort: raw.sort,
     page: raw.page,
@@ -63,7 +64,12 @@ export default async function SchoolsPage({ searchParams }: Props) {
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="text-xs font-semibold text-slate-600">
             Hiển thị <strong className="text-[#073A3B]">{result.items.length}</strong> /{" "}
-            <strong className="text-[#073A3B]">{result.total}</strong> cơ sở giáo dục đại học
+            <strong className="text-[#073A3B]">{result.total}</strong>{" "}
+            {filters.level === "cao-dang"
+              ? "trường cao đẳng"
+              : filters.level === "dai-hoc"
+                ? "trường đại học & học viện"
+                : "trường đại học, học viện & cao đẳng"}
           </p>
           <OpenSchoolCompareButton />
         </div>

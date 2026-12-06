@@ -17,6 +17,7 @@ export const IMPORT_COLUMNS = [
   "he_dao_tao",
   "loai_hinh",
   "website",
+  "logo_url",
   "ma_nganh",
   "nam",
   "diem_chuan",
@@ -207,6 +208,20 @@ export const COLUMN_ALIASES: Record<string, ImportColumn> = {
   website_trường: "website",
   trang_web: "website",
   trangweb: "website",
+
+  // Logo trường (URL HTTPS)
+  logo_url: "logo_url",
+  logourl: "logo_url",
+  logo: "logo_url",
+  logo_truong: "logo_url",
+  logotruong: "logo_url",
+  logo_trường: "logo_url",
+  anh_logo: "logo_url",
+  anhlogo: "logo_url",
+  ảnh_logo: "logo_url",
+  link_logo: "logo_url",
+  linklogo: "logo_url",
+  school_logo: "logo_url",
 
   // Mã ngành chuẩn Bộ GD&ĐT (hoặc mã ngành trong file cào)
   ma_nganh: "ma_nganh",

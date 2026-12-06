@@ -80,6 +80,7 @@ export const DATA_STATUS_META: Record<
 
 export type InstitutionKind =
   | "truong-dai-hoc"
+  | "truong-cao-dang"
   | "hoc-vien"
   | "phan-hieu"
   | "co-so"
@@ -87,6 +88,7 @@ export type InstitutionKind =
 
 export const INSTITUTION_KIND_LABELS: Record<InstitutionKind, string> = {
   "truong-dai-hoc": "Trường Đại học",
+  "truong-cao-dang": "Trường Cao đẳng",
   "hoc-vien": "Học viện",
   "phan-hieu": "Phân hiệu",
   "co-so": "Cơ sở đào tạo",

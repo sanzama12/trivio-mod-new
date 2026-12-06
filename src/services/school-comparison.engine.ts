@@ -48,8 +48,11 @@ export interface SchoolComparisonRawInput {
 // 1. PHÂN LOẠI ĐƠN VỊ & CHUẨN HÓA ĐƠN VỊ TIỀN TỆ (VNĐ)
 // ============================================================================
 
-export function classifyInstitutionKind(school: Pick<School, "name" | "shortName">): InstitutionKind {
-  const normName = normalizeVi(`${school.name} ${school.shortName}`).toLowerCase();
+export function classifyInstitutionKind(
+  school: Pick<School, "name" | "shortName"> & Partial<Pick<School, "code" | "highlight">>,
+): InstitutionKind {
+  const normName = normalizeVi(`${school.name} ${school.shortName} ${school.highlight ?? ""}`).toLowerCase();
+  if (/\bcao dang\b/.test(normName)) return "truong-cao-dang";
   if (/\bphan hieu\b/.test(normName)) return "phan-hieu";
   if (/\bco so\b/.test(normName) && !/\bdai hoc quoc gia\b/.test(normName)) return "co-so";
   if (/\bhoc vien\b/.test(normName)) return "hoc-vien";

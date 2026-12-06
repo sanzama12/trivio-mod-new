@@ -1,4 +1,4 @@
-import { query, withTransaction, afterCommit } from "@database/client";
+import { query, withTransaction, afterCommit, inTransaction } from "@database/client";
 import { normalizeVi } from "@/lib/text";
 import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresProgramRepository, postgresSchoolRepository } from "./postgres";
 import { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
@@ -465,7 +465,10 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
          ten_viet_tat=EXCLUDED.ten_viet_tat, loai_hinh=EXCLUDED.loai_hinh,
          ma_khu_vuc=EXCLUDED.ma_khu_vuc, tinh_thanh=EXCLUDED.tinh_thanh,
          nam_thanh_lap=EXCLUDED.nam_thanh_lap, quy_mo_sinh_vien=EXCLUDED.quy_mo_sinh_vien,
-         diem_noi_bat=EXCLUDED.diem_noi_bat, trang_web=EXCLUDED.trang_web, anh_logo=EXCLUDED.anh_logo, anh_bia=EXCLUDED.anh_bia,
+         diem_noi_bat=COALESCE(NULLIF(EXCLUDED.diem_noi_bat, ''), trovio.truong_dai_hoc.diem_noi_bat),
+         trang_web=COALESCE(NULLIF(EXCLUDED.trang_web, ''), trovio.truong_dai_hoc.trang_web),
+         anh_logo=COALESCE(EXCLUDED.anh_logo, trovio.truong_dai_hoc.anh_logo),
+         anh_bia=COALESCE(EXCLUDED.anh_bia, trovio.truong_dai_hoc.anh_bia),
          mo_ta=EXCLUDED.mo_ta, hoc_bong=EXCLUDED.hoc_bong,
          da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [payload],
@@ -915,78 +918,105 @@ async function ensureComboCodes(codes: string[]): Promise<void> {
 }
 
 async function listProgramIdentities() {
-  return query<{
+  type IdentityRow = {
     id: string;
     slug: string;
     schoolId: string;
     majorId: string;
     name: string;
     admissionCode: string;
-  }>(`
-    SELECT ma AS id, duong_dan_tinh AS slug, ma_truong_id AS "schoolId", ma_nganh_id AS "majorId",
-           ten AS name, ma_xet_tuyen AS "admissionCode"
-    FROM trovio.chuong_trinh_dao_tao
-  `);
+  };
+  const pageSize = 3500;
+  const all: IdentityRow[] = [];
+  let cursor = "";
+  while (true) {
+    const batch = await query<IdentityRow>(
+      `SELECT ma AS id, duong_dan_tinh AS slug, ma_truong_id AS "schoolId", ma_nganh_id AS "majorId",
+              ten AS name, ma_xet_tuyen AS "admissionCode"
+       FROM trovio.chuong_trinh_dao_tao
+       WHERE ma > $1
+       ORDER BY ma
+       LIMIT $2`,
+      [cursor, pageSize],
+    );
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+    cursor = batch[batch.length - 1].id;
+  }
+  return all;
 }
 
-async function getImportContextBundle() {
-  const [row] = await query<{
-    schools: School[];
-    majors: Major[];
-    programs: Array<{
-      id: string;
-      slug: string;
-      schoolId: string;
-      majorId: string;
-      name: string;
-      admissionCode: string;
-    }>;
-    comboCodes: string[];
-    groups: MajorGroup[];
-  }>(`
+type ImportContextBundle = {
+  schools: School[];
+  majors: Major[];
+  programs: Awaited<ReturnType<typeof listProgramIdentities>>;
+  comboCodes: string[];
+  groups: MajorGroup[];
+};
+let importBundleCache: { epoch: number; loadedAt: number; data: ImportContextBundle } | null = null;
+let importBundleLoad: Promise<ImportContextBundle> | null = null;
+const IMPORT_BUNDLE_TTL_MS = 25 * 1000;
+
+async function fetchImportContextBundle(): Promise<ImportContextBundle> {
+  const schools = await query<School>(`
     SELECT
-      COALESCE((
-        SELECT json_agg(row_to_json(s)) FROM (
-          SELECT
-            s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
-            s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
-            s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
-            NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
-            s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
-            COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
-          FROM trovio.truong_dai_hoc s
-          LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
-          GROUP BY s.ma
-        ) s
-      ), '[]'::json) AS schools,
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'id', m.ma, 'slug', m.duong_dan_tinh, 'code', COALESCE(m.ma_nganh, ''), 'name', m.ten,
-          'groupId', m.ma_nhom_nganh, 'summary', m.tom_tat, 'description', m.mo_ta,
-          'hidden', m.da_an, 'custom', m.tu_tao, 'riasec', '[]'::json
-        )) FROM trovio.nganh_dao_tao m
-      ), '[]'::json) AS majors,
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'id', p.ma, 'slug', p.duong_dan_tinh, 'schoolId', p.ma_truong_id,
-          'majorId', p.ma_nganh_id, 'name', p.ten, 'admissionCode', p.ma_xet_tuyen
-        )) FROM trovio.chuong_trinh_dao_tao p
-      ), '[]'::json) AS programs,
-      COALESCE((SELECT array_agg(ma) FROM trovio.to_hop_mon), '{}') AS "comboCodes",
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'id', g.ma, 'slug', g.duong_dan_tinh, 'name', g.ten, 'icon', g.bieu_tuong, 'tone', g.tong_mau
-        ) ORDER BY g.vi_tri, g.ten)
-        FROM trovio.nhom_nganh g WHERE NOT g.da_an
-      ), '[]'::json) AS groups
+      s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
+      s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
+      s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
+      NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
+      s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+      COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
+    FROM trovio.truong_dai_hoc s
+    LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+    GROUP BY s.ma
+  `);
+  const majorsRaw = await query<Omit<Major, "riasec">>(`
+    SELECT
+      m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name,
+      m.ma_nhom_nganh AS "groupId", '' AS summary, '' AS description,
+      m.da_an AS hidden, m.tu_tao AS "custom"
+    FROM trovio.nganh_dao_tao m
+  `);
+  const majors: Major[] = majorsRaw.map((m) => ({
+    ...m,
+    riasec: ["I", "R", "C"],
+  }));
+  const programs = await listProgramIdentities();
+  const comboRows = await query<{ code: string }>(`SELECT ma AS code FROM trovio.to_hop_mon`);
+  const groups = await query<MajorGroup>(`
+    SELECT ma AS id, duong_dan_tinh AS slug, ten AS name, bieu_tuong AS icon, tong_mau AS tone
+    FROM trovio.nhom_nganh
+    WHERE NOT da_an
+    ORDER BY vi_tri, ten
   `);
   return {
-    schools: row?.schools ?? [],
-    majors: row?.majors ?? [],
-    programs: row?.programs ?? [],
-    comboCodes: row?.comboCodes ?? [],
-    groups: row?.groups ?? [],
+    schools,
+    majors,
+    programs,
+    comboCodes: comboRows.map((r) => r.code),
+    groups,
   };
+}
+
+async function getImportContextBundle(): Promise<ImportContextBundle> {
+  if (inTransaction()) {
+    return fetchImportContextBundle();
+  }
+  if (importBundleCache && importBundleCache.epoch === discoveryEpoch && Date.now() - importBundleCache.loadedAt < IMPORT_BUNDLE_TTL_MS) {
+    return importBundleCache.data;
+  }
+  const epoch = discoveryEpoch;
+  importBundleLoad ??= fetchImportContextBundle()
+    .then((data) => {
+      if (epoch === discoveryEpoch) {
+        importBundleCache = { epoch, loadedAt: Date.now(), data };
+      }
+      return data;
+    })
+    .finally(() => {
+      if (epoch === discoveryEpoch) importBundleLoad = null;
+    });
+  return importBundleLoad;
 }
 
 export const postgresCatalogAdminRepository: CatalogAdminRepository = {
