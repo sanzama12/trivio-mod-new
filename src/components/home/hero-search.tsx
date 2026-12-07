@@ -91,36 +91,95 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
   const count = schoolsMode ? matchedSchools.length : matchedMajors.length;
 
   return (
-    <div ref={containerRef} className={cn("relative mx-auto w-full max-w-2xl text-left", className)}>
-      <div role="group" aria-label="Chọn loại tìm kiếm" className="mb-3 inline-flex rounded-full border border-[#D5E5FA] bg-[#EFF6FF] p-1">
-        {([
-          { key: "schools", label: "Tìm trường", icon: LuBuilding2 },
-          { key: "majors", label: "Tìm ngành", icon: LuGraduationCap },
-        ] as const).map(({ key, label, icon: Icon }) => (
-          <button key={key} type="button" aria-pressed={scope === key}
-            onClick={() => { setScope(key); setIsOpen(true); inputRef.current?.focus(); }}
-            className={cn("inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-extrabold transition-all",
-              scope === key
-                ? "bg-[#061B42] text-[#FFE600] shadow-[0_4px_12px_rgba(6,27,66,0.22)]"
-                : "text-[#0A4694] hover:text-[#061B42]")}>
-            <Icon className="size-4" aria-hidden />{label}
-          </button>
-        ))}
+    <div ref={containerRef} className={cn("relative mx-auto w-full text-left", className)}>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="Chọn loại tìm kiếm" className="inline-flex rounded-full border-2 border-[#041E42] bg-white p-0.5">
+          {([
+            { key: "schools", label: "Tìm trường", icon: LuBuilding2 },
+            { key: "majors", label: "Tìm ngành", icon: LuGraduationCap },
+          ] as const).map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={scope === key}
+              onClick={() => {
+                setScope(key);
+                setIsOpen(true);
+                inputRef.current?.focus();
+              }}
+              className={cn(
+                "inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black tracking-wide uppercase transition-all sm:text-[13px]",
+                scope === key
+                  ? "bg-[#041E42] text-[#FFF000]"
+                  : "text-[#041E42] hover:bg-[#EBF5FF]",
+              )}
+            >
+              <Icon className="size-3.5" aria-hidden />
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="hidden font-display text-xs font-extrabold tracking-wider text-[#041E42] uppercase sm:inline">
+          {schools.length} trường · {majors.length} ngành
+        </span>
       </div>
-      <form role="search" aria-label={schoolsMode ? "Tìm trường" : "Tìm ngành"} data-tour="search"
-        onSubmit={(event) => { event.preventDefault(); setIsOpen(false); router.push(resultsHref); }}
-        className={cn("flex items-center gap-2 rounded-2xl border bg-white p-2 shadow-elevated transition-all",
-          isOpen ? "border-primary-500 ring-4 ring-primary-100/80" : "border-slate-200")}>
-        <LuSearch className="ml-2 size-5 shrink-0 text-slate-400" aria-hidden />
-        <label htmlFor={inputId} className="sr-only">{schoolsMode ? "Tên trường hoặc mã trường" : "Tên ngành hoặc mã ngành"}</label>
-        <input ref={inputRef} id={inputId} name="q" type="search" value={query}
-          onChange={(event) => { setQuery(event.target.value); setIsOpen(true); }}
-          onFocus={() => setIsOpen(true)} aria-controls={isOpen ? resultsId : undefined}
-          placeholder={schoolsMode ? "Nhập tên trường hoặc mã trường…" : "Nhập tên ngành hoặc mã ngành…"}
-          autoComplete="off" className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none" />
-        {query && <button type="button" aria-label="Xoá từ khoá" onClick={() => { setQuery(""); inputRef.current?.focus(); }}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><LuX className="size-4" /></button>}
-        <button type="submit" className={buttonClass({ className: "shrink-0 px-4 sm:px-6" })}>Tìm</button>
+      <form
+        role="search"
+        aria-label={schoolsMode ? "Tìm trường" : "Tìm ngành"}
+        data-tour="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setIsOpen(false);
+          router.push(resultsHref);
+        }}
+        className={cn(
+          "flex items-center gap-2 rounded-2xl border-2 border-[#041E42] bg-white p-1.5 shadow-[0_6px_0_rgba(4,30,66,0.12)] transition-all",
+          isOpen && "ring-4 ring-[#28A0FA]/35",
+        )}
+      >
+        <LuSearch className="ml-2.5 size-5 shrink-0 text-[#041E42]" aria-hidden />
+        <label htmlFor={inputId} className="sr-only">
+          {schoolsMode ? "Tên trường hoặc mã trường" : "Tên ngành hoặc mã ngành"}
+        </label>
+        <input
+          ref={inputRef}
+          id={inputId}
+          name="q"
+          type="search"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setIsOpen(true);
+          }}
+          onFocus={() => setIsOpen(true)}
+          aria-controls={isOpen ? resultsId : undefined}
+          placeholder={
+            schoolsMode
+              ? "Nhập tên trường, viết tắt hoặc mã trường (VD: Bách khoa, BKA, QSB)…"
+              : "Nhập tên ngành hoặc mã ngành 7 số (VD: Công nghệ thông tin, 7480201)…"
+          }
+          autoComplete="off"
+          className="h-11 min-w-0 flex-1 bg-transparent text-sm font-bold text-[#041E42] placeholder:font-medium placeholder:text-slate-400 focus:outline-none sm:text-[15px]"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Xoá từ khoá"
+            onClick={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+          >
+            <LuX className="size-4" />
+          </button>
+        )}
+        <button
+          type="submit"
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] px-5 font-display text-base font-black tracking-wider text-white uppercase transition-colors hover:bg-[#041E42] hover:text-[#FFF000] sm:px-6"
+        >
+          Tìm ngay
+        </button>
       </form>
       {isOpen && (
         <div id={resultsId} className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(32rem,65dvh)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">

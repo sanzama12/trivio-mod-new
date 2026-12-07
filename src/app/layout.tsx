@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
+import { Barlow_Condensed, Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getSiteUrl, SITE_NAME } from "@/lib/site-seo";
@@ -17,6 +17,13 @@ const font = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-be-vietnam",
+  display: "swap",
+});
+
+const displayFont = Barlow_Condensed({
+  subsets: ["latin", "vietnamese"],
+  weight: ["700", "800", "900"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -83,7 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const user = await getCurrentUser();
   const session = user ? { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl } : null;
   return (
-    <html lang="vi" className={`${font.variable} ${serifFont.variable}`} data-scroll-behavior="smooth">
+    <html lang="vi" className={`${font.variable} ${displayFont.variable} ${serifFont.variable}`} data-scroll-behavior="smooth">
       <body>
         <Suspense fallback={null}>
           <NavProgress />

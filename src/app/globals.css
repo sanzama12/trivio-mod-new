@@ -3,6 +3,7 @@
 /* Modern Alpine Azure · Midnight Navy · Electric Solar Yellow Palette (ALTAVAL Editorial System) */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-display), var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
   --color-success-50: #ecfdf5;
@@ -25,21 +26,21 @@
   --color-primary-50: #eff7ff;
   --color-primary-100: #dbeafe;
   --color-primary-200: #bae0fd;
-  --color-primary-300: #6cc0ff;
-  --color-primary-400: #1d9bf0;
-  --color-primary-500: #1280dc;
-  --color-primary-600: #0b64c0;
-  --color-primary-700: #0a4694;
-  --color-primary-800: #061b42;
-  --color-primary-900: #04112b;
+  --color-primary-300: #63b8ff;
+  --color-primary-400: #1e96fc;
+  --color-primary-500: #1582e6;
+  --color-primary-600: #0c68c8;
+  --color-primary-700: #084794;
+  --color-primary-800: #041e42;
+  --color-primary-900: #02122b;
 
   --color-accent-50: #fefce8;
   --color-accent-100: #fef9c3;
   --color-accent-200: #fef08a;
-  --color-accent-400: #ffe600;
-  --color-accent-500: #ffd600;
+  --color-accent-400: #fff000;
+  --color-accent-500: #ffe600;
   --color-accent-700: #b47800;
-  --color-accent-800: #0b5ed7;
+  --color-accent-800: #0c68c8;
 
   /* RIASEC */
   --color-riasec-r: #0a4694;

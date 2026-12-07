@@ -31,13 +31,20 @@ export function Logo({ tone = "brand", href = "/", compact = false, taglineFromS
     <Link href={href} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="Trovio – về trang chủ">
       <LogoMark tone={tone} />
       <span className="flex flex-col leading-none">
-        <span className={cn("text-[19px] font-black tracking-[-0.03em]", tone === "white" ? "text-white" : "text-[#061B42]")}>Trovio</span>
+        <span
+          className={cn(
+            "font-display text-[26px] font-black tracking-[-0.03em] uppercase",
+            tone === "white" ? "text-white" : "text-[#041E42]",
+          )}
+        >
+          TROVIO
+        </span>
         {!compact && (
           <span
             className={cn(
-              "mt-1 text-[11px] font-bold tracking-wide",
+              "mt-0.5 text-[10.5px] font-extrabold tracking-[0.06em] uppercase",
               taglineFromSm && "hidden sm:block",
-              tone === "white" ? "text-[#FFE600]" : "text-[#0B64C0]",
+              tone === "white" ? "text-[#FFF000]" : "text-[#041E42]/75",
             )}
           >
             Định hướng tương lai

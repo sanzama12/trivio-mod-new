@@ -53,21 +53,22 @@ export default async function SearchPage({ searchParams }: Props) {
       <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
     <div className="container-page min-w-0 py-6 md:py-10">
       <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm chương trình" }]} />
-      <section className="relative isolate mt-4 overflow-hidden rounded-[26px] border border-[#93CEFF]/40 bg-[linear-gradient(122deg,#061B42_0%,#0C56C4_48%,#1D9BF0_100%)] shadow-[0_20px_48px_-12px_rgba(6,27,66,0.28)]">
+      <section className="relative isolate mt-4 overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] shadow-[6px_6px_0_#041E42]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <svg viewBox="0 0 1440 260" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-            <path d="M930 0L1440 0L1440 260L760 260Z" fill="#FFFFFF" fillOpacity="0.1" />
-            <path d="M1040 260C1150 175 1270 125 1440 102L1440 260Z" fill="#FFFFFF" fillOpacity="0.12" />
-            <line x1="860" y1="0" x2="1420" y2="215" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="2" />
-            <circle cx="1215" cy="136" r="34" fill="#FFE600" fillOpacity="0.92" />
+            <path d="M 1020 0 L 1440 0 L 1440 155 C 1285 155 1170 205 1035 260 L 720 260 Z" fill="#FFFFFF" />
+            <line x1="680" y1="0" x2="1440" y2="205" stroke="#041E42" strokeWidth="3.5" />
+            <line x1="1175" y1="133" x2="1175" y2="155" stroke="#041E42" strokeWidth="3" />
+            <rect x="1152" y="155" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
+            <rect x="1158" y="160" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
           </svg>
         </div>
         <div className="relative z-10 px-5 py-7 sm:px-8 sm:py-9">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#FFE600] px-3.5 py-1 text-[11px] font-black tracking-[0.12em] text-[#061B42] uppercase">Sổ tuyển sinh</p>
-          <h1 className="mt-3.5 max-w-3xl text-3xl leading-tight font-black tracking-[-0.03em] text-white md:text-[42px]">
-            Tìm chương trình <span className="text-[#FFE600]">đào tạo</span>
+          <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.1em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">Sổ tuyển sinh</p>
+          <h1 className="mt-3.5 max-w-3xl font-display text-4xl leading-[0.96] font-black tracking-[-0.02em] text-white uppercase md:text-[54px]">
+            <span className="text-[#FFF000]">Chương trình</span> đào tạo
           </h1>
-          <p className="mt-2.5 max-w-2xl text-sm font-medium leading-relaxed text-[#E6F3FF] md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
+          <p className="mt-2.5 max-w-xl text-sm font-semibold leading-relaxed text-white md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
         </div>
       </section>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

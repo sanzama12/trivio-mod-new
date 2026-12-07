@@ -57,10 +57,10 @@ export function SchoolCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-4 shadow-xs transition-all duration-150 sm:p-5",
+        "group flex h-full flex-col overflow-hidden rounded-2xl border-[1.5px] bg-white p-4 transition-all duration-150 sm:p-5",
         comparing
-          ? "border-primary-500 ring-2 ring-primary-100"
-          : "border-slate-200/90 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md",
+          ? "border-[#041E42] ring-2 ring-[#FFF000] shadow-[4px_4px_0_#041E42]"
+          : "border-[#041E42]/18 shadow-[0_4px_0_rgba(4,30,66,0.05)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#041E42] hover:shadow-[4px_4px_0_#041E42]",
       )}
     >
       {/* Hàng trên: Badge loại hình + phân loại cơ sở/phân hiệu + nút lưu */}
@@ -170,7 +170,7 @@ export function SchoolCard({
 
         <Link
           href={`/truong/${school.slug}`}
-          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-[#1D9BF0] px-3 text-xs font-extrabold text-white shadow-[0_2px_0_rgba(6, 27, 66,0.14)] transition-colors hover:bg-[#0B64C0]"
+          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-[1.5px] border-[#041E42] bg-[#28A0FA] px-3 font-display text-sm font-black tracking-wider text-white uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000] hover:text-[#041E42]"
         >
           <span className="truncate">Xem chi tiết</span>
           <LuArrowUpRight className="size-4 shrink-0" aria-hidden />

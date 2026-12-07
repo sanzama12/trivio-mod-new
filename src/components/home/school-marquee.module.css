@@ -1,6 +1,6 @@
-.strip { display: flex; align-items: center; gap: 32px; padding: 26px 14px; border-bottom: 1px solid #CFE0F5; }
-.heading { flex-shrink: 0; font-size: 10px; font-weight: 700; color: #0A3D82; line-height: 1.9; letter-spacing: .09em; }
-.heading span { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0; color: #4B607F; }
+.strip { display: flex; align-items: center; gap: 32px; padding: 20px 18px; border: 2px solid rgba(4, 30, 66, 0.14); border-radius: 22px; background: #ffffff; box-shadow: 0 6px 0 rgba(4, 30, 66, 0.05); }
+.heading { flex-shrink: 0; font-family: var(--font-display); font-size: 14px; font-weight: 900; color: #041e42; line-height: 1.35; letter-spacing: .06em; text-transform: uppercase; }
+.heading span { display: block; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #4b607f; margin-top: 2px; }
 .viewport { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent); }
 .track { display: flex; width: max-content; will-change: transform; }
 .group { display: flex; flex-shrink: 0; }

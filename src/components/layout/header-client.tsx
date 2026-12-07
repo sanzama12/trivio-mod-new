@@ -88,6 +88,15 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const heroOverlay = pathname === "/" && !scrolled && !open;
   const [mobileQuizOpen, setMobileQuizOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
@@ -228,7 +237,16 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
       >
         Bỏ qua, đến nội dung chính
       </a>
-      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-[70] border-b border-[#DCE9FA] bg-white/94 backdrop-blur-xl">
+      <header
+        data-site-header
+        data-mode={mode ?? "css"}
+        className={cn(
+          "sticky top-0 z-[70] transition-colors duration-200",
+          heroOverlay
+            ? "border-b border-transparent bg-transparent"
+            : "border-b-2 border-[#041E42]/10 bg-white/95 backdrop-blur-xl",
+        )}
+      >
         <div ref={rowRef} className="container-page flex h-16 items-center justify-between gap-3 sm:gap-6 md:h-20">
           <div ref={leftRef} className={cn("flex shrink-0 items-center", level <= 1 ? "gap-10" : "gap-6")}>
             <Logo compact={!showTagline} taglineFromSm />
@@ -444,7 +462,10 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                 )}
               </div>
             ) : (
-              <Link href={`/dang-nhap?next=${encodeURIComponent(pathname)}`} className={buttonClass({ size: "sm", className: "rounded-full px-4 sm:px-5" })}>
+              <Link
+                href={`/dang-nhap?next=${encodeURIComponent(pathname)}`}
+                className="inline-flex h-10 items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 text-xs font-black tracking-wide text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF54D] sm:px-5 sm:text-[13px]"
+              >
                 Đăng nhập
               </Link>
             )}
