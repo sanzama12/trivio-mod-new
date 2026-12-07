@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { LuSearch, LuSearchX } from "@/components/ui/icons";
-import { KageTemple3DBackdrop } from "@/components/ui/kage-temple-3d-backdrop";
 import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
 import { cn } from "@/lib/cn";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
@@ -55,8 +55,15 @@ export default async function SearchPage({ searchParams }: Props) {
     <div className="container-page min-w-0 py-6 md:py-10">
       <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm chương trình" }]} />
       <section className="relative isolate mt-4 overflow-hidden rounded-[24px] bg-[#073A3B] shadow-[0_14px_34px_rgba(7,58,59,0.18)]">
-        <KageTemple3DBackdrop variant="programs" className="rounded-[inherit]" />
-        <div className="relative z-10 px-5 py-7 sm:px-8 sm:py-9">
+        <Image
+          src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75"
+          alt="Sân trường đại học mùa tuyển sinh"
+          fill
+          sizes="(max-width: 1024px) 100vw, 1280px"
+          className="object-cover opacity-35"
+        />
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/95 via-[#0F4F50]/80 to-[#073A3B]/55" />
+        <div className="relative px-5 py-7 sm:px-8 sm:py-9">
           <p className="inline-flex rounded-full border border-[#57D061]/40 bg-[#57D061]/15 px-3 py-1 text-xs font-extrabold tracking-wide text-[#96D962] uppercase">Sổ tuyển sinh</p>
           <h1 className="mt-3.5 max-w-3xl text-3xl leading-tight font-extrabold tracking-tight text-white md:text-[42px]">Tìm chương trình đào tạo</h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#D6F5E3] md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
