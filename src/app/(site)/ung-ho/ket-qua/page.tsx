@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuCircleCheck, LuCircleHelp, LuArrowRight } from "react-icons/lu";
+import { LuCircleCheck, LuCircleHelp, LuArrowRight } from "@/components/ui/icons";
 import { donationService } from "@/services/donation.service";
 import { DonationResultCelebration } from "@/components/donate/donation-result-celebration";
 

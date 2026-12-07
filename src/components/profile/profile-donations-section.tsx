@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LuArrowRight, LuCircleCheck, LuCircleX, LuClock3, LuHandHeart } from "react-icons/lu";
+import { LuArrowRight, LuCircleCheck, LuCircleX, LuClock3, LuHandHeart } from "@/components/ui/icons";
 import type { DonationPayment } from "@/domain/donation";
 import type { ProfileDonationItem } from "@/domain/profile-hub";
 import { cn } from "@/lib/cn";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { LuCamera, LuCheck, LuInfo, LuMail, LuTrash2 } from "react-icons/lu";
+import { LuCamera, LuCheck, LuInfo, LuMail, LuTrash2 } from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import {
   GRADE_LEVEL_LABELS,

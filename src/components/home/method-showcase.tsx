@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LuArrowRight, LuCompass, LuShieldCheck, LuSparkles, LuTarget } from "react-icons/lu";
+import { LuArrowRight, LuCompass, LuShieldCheck, LuSparkles, LuTarget } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 type TierId = "an-toan" | "vua-suc" | "thu-suc";

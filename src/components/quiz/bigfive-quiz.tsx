@@ -16,7 +16,7 @@ import {
   LuRotateCcw,
   LuSparkles,
   LuTrash2,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import {
   BIGFIVE_ANSWERS,
   BIGFIVE_ASSESSMENT_VERSION,

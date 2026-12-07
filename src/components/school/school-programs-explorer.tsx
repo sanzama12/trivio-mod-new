@@ -16,7 +16,7 @@ import {
   LuSearch,
   LuTrendingUp,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { MajorGroup } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
 import { TUITION_RANGES, type TuitionRange } from "@/services/program.filters";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { LuArrowDown, LuArrowUp, LuBookmark, LuCloud, LuCloudOff, LuImage, LuListChecks, LuLock, LuPrinter, LuShare2, LuTrash2, LuTriangleAlert, LuX } from "react-icons/lu";
+import { LuArrowDown, LuArrowUp, LuBookmark, LuCloud, LuCloudOff, LuImage, LuListChecks, LuLock, LuPrinter, LuShare2, LuTrash2, LuTriangleAlert, LuX } from "@/components/ui/icons";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileMethod } from "@/services/scoring.service";
 import type { StrategyItem } from "@/services/wishlist-strategy";
 import type { ProgramView } from "@/services/program.service";

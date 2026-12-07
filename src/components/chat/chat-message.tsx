@@ -13,7 +13,7 @@ import {
   LuThumbsDown,
   LuThumbsUp,
   LuTriangleAlert,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import { safeChatHref, type ChatAnswer } from "@/domain/chat";
 import { cn } from "@/lib/cn";
 import { SaveButton } from "@/components/program/program-actions";

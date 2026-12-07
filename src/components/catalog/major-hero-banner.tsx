@@ -17,7 +17,7 @@ import {
   LuScale,
   LuSearch,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { Combo, Major, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
 import {
   REGION_LABELS,

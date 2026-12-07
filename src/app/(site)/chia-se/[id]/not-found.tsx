@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LuUnlink } from "react-icons/lu";
+import { LuUnlink } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";

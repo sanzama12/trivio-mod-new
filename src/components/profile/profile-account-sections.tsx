@@ -13,7 +13,7 @@ import {
   LuLogOut,
   LuShieldAlert,
   LuTrash2,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import type { UserPrivacySettings } from "@/domain/profile-hub";
 import { GoogleButton, GoogleIcon } from "@/components/auth/google-button";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuCircleAlert, LuCircleCheck, LuEye, LuInfo, LuUnlink, LuTriangleAlert } from "react-icons/lu";
+import { LuCircleAlert, LuCircleCheck, LuEye, LuInfo, LuUnlink, LuTriangleAlert } from "@/components/ui/icons";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileMethod, shareService } from "@/services";
 import { analyzeWishlist, type CheckLevel } from "@/services/wishlist-strategy";
 import { formatDateVi, formatTuition } from "@/lib/format";

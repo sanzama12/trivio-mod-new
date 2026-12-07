@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuBellRing, LuMailCheck, LuSend, LuUsers } from "react-icons/lu";
+import { LuBellRing, LuMailCheck, LuSend, LuUsers } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { getMailerStatus } from "@/services/mailer";
 import { notificationService } from "@/services/notification.service";

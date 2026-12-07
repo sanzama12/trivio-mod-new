@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { LuArrowRight, LuScale, LuTrash2, LuX } from "react-icons/lu";
+import { LuArrowRight, LuScale, LuTrash2, LuX } from "@/components/ui/icons";
 import type { School } from "@/domain/types";
 import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";

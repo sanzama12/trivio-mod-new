@@ -6,7 +6,7 @@ import {
   LuGraduationCap,
   LuHistory,
   LuTrendingUp,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { ProgramView } from "@/services/program.service";
 import { formatTuition } from "@/lib/format";
 import { ADMISSION_METHODS, formatMethodScore } from "@/services/scoring.service";
@@ -14,6 +14,7 @@ import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { CompareButton, SaveButton } from "./program-actions";
 import { FitBadge } from "./fit-badge";
 import { SchoolLogo } from "@/components/school/school-logo";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { cn } from "@/lib/cn";
 
 export function ProgramCard({ view }: { view: ProgramView }) {
@@ -94,9 +95,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
         {/* Cột 2: Ngành đào tạo & Học phí */}
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
-              <LuGraduationCap className="size-4" aria-hidden />
-            </span>
+            <IconMedallion icon={LuGraduationCap} tone="forest" size="xs" className="size-8 rounded-lg" iconClassName="size-4" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-slate-500">Ngành đào tạo</p>
               <p className="text-sm font-bold text-slate-900 truncate" title={program.name}>
@@ -106,9 +105,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-700">
-              <LuCoins className="size-4" aria-hidden />
-            </span>
+            <IconMedallion icon={LuCoins} tone="amber" size="xs" className="size-8 rounded-lg" iconClassName="size-4" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-slate-500">Học phí/năm</p>
               <p className="text-sm font-bold text-slate-900 truncate">
@@ -121,9 +118,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
         {/* Cột 3: Điểm THPT & Tổ hợp / Ngành nổi bật */}
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#E8FAE8] text-[#287E29]">
-              <LuTrendingUp className="size-4" aria-hidden />
-            </span>
+            <IconMedallion icon={LuTrendingUp} tone="emerald" size="xs" className="size-8 rounded-lg" iconClassName="size-4" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-slate-500">Điểm 2026 THPT</p>
               <p className="text-sm font-bold text-slate-900 truncate">
@@ -137,9 +132,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-              <LuBookOpen className="size-4" aria-hidden />
-            </span>
+            <IconMedallion icon={LuBookOpen} tone="slate" size="xs" className="size-8 rounded-lg" iconClassName="size-4" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-slate-500">Tổ hợp môn</p>
               <p className="text-sm font-bold text-slate-900 truncate" title={program.combos.join(", ")}>

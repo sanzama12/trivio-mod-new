@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { LuArrowRight, LuHeart, LuLoaderCircle, LuSparkles } from "react-icons/lu";
+import { LuArrowRight, LuHeart, LuLoaderCircle, LuSparkles } from "@/components/ui/icons";
 import type { MajorRecommendation } from "@/services/major-recommendation.service";
 import { useTrovio } from "@/stores/trovio-store";
 import { useBrowsingHistory } from "@/lib/browsing-history";

@@ -3,7 +3,7 @@
 import { buttonClass } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LuArrowLeftRight, LuTrash2, LuX } from "react-icons/lu";
+import { LuArrowLeftRight, LuTrash2, LuX } from "@/components/ui/icons";
 import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { CompareView } from "./compare-view";
 

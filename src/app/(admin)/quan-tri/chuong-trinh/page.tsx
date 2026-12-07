@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuBookOpen, LuClock, LuFolderOpen, LuLandmark } from "react-icons/lu";
+import { LuBookOpen, LuClock, LuFolderOpen, LuLandmark } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { adminService } from "@/services";
 import { AdminHeader } from "@/components/admin/admin-header";

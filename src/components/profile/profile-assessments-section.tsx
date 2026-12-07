@@ -9,7 +9,7 @@ import {
   LuInfo,
   LuRotateCcw,
   LuTrash2,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { ResolvedAssessmentResult } from "@/domain/profile-hub";
 import { RIASEC_INFO, RIASEC_ORDER } from "@/domain/riasec";
 import {

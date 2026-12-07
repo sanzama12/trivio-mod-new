@@ -12,7 +12,7 @@ import {
   LuScale,
   LuTrash2,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { ResolvedSavedComparison } from "@/domain/profile-hub";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";

@@ -6,7 +6,7 @@
  * bảng "Cập nhật nguồn tham chiếu" (URL https, ngày kiểm tra, ghi chú). Tab "Học phí theo khóa": sửa học phí, ước tính toàn khoá.
  */
 import { useMemo, useState } from "react";
-import { LuLink, LuSearch, LuX } from "react-icons/lu";
+import { LuLink, LuSearch, LuX } from "@/components/ui/icons";
 import type { ScoreRow } from "@/services/data-ops.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LuBadgeCheck, LuCheck, LuTriangleAlert, LuX } from "react-icons/lu";
+import { LuBadgeCheck, LuCheck, LuTriangleAlert, LuX } from "@/components/ui/icons";
 import { CONTENT_FLAG_LABELS } from "@/services/community-utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight } from "@/components/ui/icons";
 import type { FitLevel, StoredProfile } from "@/domain/types";
 import { ADMISSION_METHODS, FIT_LABELS, formatMethodScore, profileScore } from "@/services/scoring.service";
 import { simulateDelta, type StrategyItem } from "@/services/wishlist-strategy";

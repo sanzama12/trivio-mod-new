@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LuArrowUpRight, LuExternalLink } from "react-icons/lu";
+import { LuArrowUpRight, LuExternalLink } from "@/components/ui/icons";
 import { RIASEC_INFO } from "@/domain/riasec";
 import { rankRiasecStudyGroups, type RiasecStudyGroup } from "@/domain/riasec-guidance";
 import { RIASEC_SOURCE_URL } from "@/domain/riasec-questions";

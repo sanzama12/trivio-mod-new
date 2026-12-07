@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
-import { LuSearchX } from "react-icons/lu";
+import { LuSearchX } from "@/components/ui/icons";
 import { catalogService, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuShieldCheck } from "react-icons/lu";
+import { LuShieldCheck } from "@/components/ui/icons";
 import { SUS_QUESTIONS, SUS_ROLES } from "@/domain/sus";
 import { Breadcrumb } from "@/components/ui/misc";
 import { SusSurvey } from "@/components/help/sus-survey";

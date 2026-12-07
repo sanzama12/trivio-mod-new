@@ -7,7 +7,7 @@ import {
   LuHeartHandshake,
   LuShieldCheck,
   LuSparkles,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import { DonateForm } from "@/components/donate/donate-form";
 import { DonateGratitude3DBg } from "@/components/donate/donate-gratitude-3d-bg";
 import { DonateLoadingBar } from "@/components/donate/donate-loading-bar";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LuMessageCircle, LuTrash2 } from "react-icons/lu";
+import { LuMessageCircle, LuTrash2 } from "@/components/ui/icons";
 import type { ShareComment } from "@/domain/types";
 import { formatDateVi } from "@/lib/format";
 import { cn } from "@/lib/cn";

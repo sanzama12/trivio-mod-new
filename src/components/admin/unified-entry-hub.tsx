@@ -9,13 +9,16 @@
  */
 import { useMemo, useState } from "react";
 import {
+  LuArrowRight,
   LuBookOpen,
   LuCheck,
   LuCircleAlert,
   LuCloudUpload,
   LuFileSpreadsheet,
   LuFilter,
+  LuInfo,
   LuLandmark,
+  LuMapPin,
   LuPencil,
   LuPlus,
   LuSearch,
@@ -23,7 +26,7 @@ import {
   LuTrash2,
   LuTriangleAlert,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { School, Major, SchoolType } from "@/domain/types";
 import { PROVINCES } from "@/domain/provinces";
 import { Badge } from "@/components/ui/badge";
@@ -693,7 +696,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       }
 
       if (totalUpdated > 0) {
-        toast(`🔔 ĐÃ CẬP NHẬT: ${totalUpdated} bản ghi khớp ID đã được cập nhật thành công! (Tạo mới: ${totalCreated})`, "info");
+        toast(`ĐÃ CẬP NHẬT: ${totalUpdated} bản ghi khớp ID đã được cập nhật thành công! (Tạo mới: ${totalCreated})`, "info");
         setUpdateNotice({
           type: "update",
           title: "Thông báo cập nhật theo ID từ file",
@@ -1088,7 +1091,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                   <LuTriangleAlert className="size-5 shrink-0 text-amber-600 mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-bold text-amber-900">
-                      ⚠️ BÁO TRÙNG NGÀNH: Trường {duplicateMajor.schoolName || duplicateMajor.schoolCode} đã có ngành "{duplicateMajor.majorName}"!
+                      BÁO TRÙNG NGÀNH: Trường {duplicateMajor.schoolName || duplicateMajor.schoolCode} đã có ngành "{duplicateMajor.majorName}"!
                     </p>
                     <p className="text-amber-800">
                       • Mã xét tuyển hiện tại: <span className="font-mono font-bold text-amber-950">{duplicateMajor.admissionCode}</span>
@@ -1097,8 +1100,11 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                       {" · "}
                       • Cơ sở: <span>{duplicateMajor.campus || duplicateMajor.schoolCity}</span>
                     </p>
-                    <p className="font-medium text-amber-800/90">
-                      👉 <strong>Cơ chế cập nhật:</strong> Khi bạn bấm <strong>Cập nhật ngành trùng này</strong>, hệ thống sẽ <strong>tự động CẬP NHẬT</strong> điểm chuẩn ({form.score.trim() || "giữ nguyên"}) và các thông tin mới cho ngành này, đồng thời hiện thông báo xác nhận cập nhật thành công (không tạo bản ghi dư thừa).
+                    <p className="flex items-start gap-1.5 font-medium text-amber-800/90">
+                      <LuArrowRight className="mt-0.5 size-3.5 shrink-0 text-amber-700" aria-hidden />
+                      <span>
+                        <strong>Cơ chế cập nhật:</strong> Khi bạn bấm <strong>Cập nhật ngành trùng này</strong>, hệ thống sẽ <strong>tự động CẬP NHẬT</strong> điểm chuẩn ({form.score.trim() || "giữ nguyên"}) và các thông tin mới cho ngành này, đồng thời hiện thông báo xác nhận cập nhật thành công (không tạo bản ghi dư thừa).
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -1107,10 +1113,10 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
               {/* Thông báo chuyên ngành hẹp nếu dùng chung mã ngành */}
               {subMajorInfo && !duplicateMajor && !form.id && (
                 <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-sky-300 bg-sky-50 p-3.5 text-xs text-sky-950 shadow-sm">
-                  <LuSparkles className="size-5 shrink-0 text-sky-600 mt-0.5" />
+                  <LuInfo className="size-5 shrink-0 text-sky-600 mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-bold text-sky-900">
-                      ℹ️ CHUYÊN NGÀNH HẸP: Trường đã có ngành "{subMajorInfo.majorName}" (Mã: {subMajorInfo.admissionCode})!
+                      CHUYÊN NGÀNH HẸP: Trường đã có ngành "{subMajorInfo.majorName}" (Mã: {subMajorInfo.admissionCode})!
                     </p>
                     <p className="text-sky-800">
                       Hệ thống tự động liên kết chuyên ngành <strong>"{form.majorName}"</strong> với mã ngành chung và đánh số phân biệt mã xét tuyển (hợp lệ cho trùng mã).
@@ -1363,15 +1369,15 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-base font-bold text-slate-900">Kết quả xem trước ({preview.summary.total} dòng)</h3>
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
-                  <span className="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-emerald-800">
-                    {preview.summary.valid} dòng hợp lệ ✓
+                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-emerald-800">
+                    <LuCheck className="size-3.5" aria-hidden /> {preview.summary.valid} dòng hợp lệ
                   </span>
-                  <span className="rounded-md bg-success-50 px-2.5 py-1 text-success-700 border border-success-200">
-                    {preview.summary.create} ngành mới ✨
+                  <span className="inline-flex items-center gap-1 rounded-md bg-success-50 px-2.5 py-1 text-success-700 border border-success-200">
+                    <LuSparkles className="size-3.5" aria-hidden /> {preview.summary.create} ngành mới
                   </span>
                   {preview.summary.update > 0 && (
-                    <span className="rounded-md bg-amber-100 px-2.5 py-1 text-amber-900 border border-amber-300">
-                      ⚠️ {preview.summary.update} bản ghi khớp ID (sẽ cập nhật)
+                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2.5 py-1 text-amber-900 border border-amber-300">
+                      <LuTriangleAlert className="size-3.5" aria-hidden /> {preview.summary.update} bản ghi khớp ID (sẽ cập nhật)
                     </span>
                   )}
                   {preview.summary.warnings > 0 && (
@@ -1532,12 +1538,16 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                    <span className="font-bold text-emerald-800">✨ Ngành hoàn toàn mới:</span>
+                    <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+                      <LuSparkles className="size-3.5" aria-hidden /> Ngành hoàn toàn mới:
+                    </span>
                     <p className="mt-1 text-2xl font-bold text-emerald-900">{preview.summary.create}</p>
                     <p className="text-emerald-700">Sẽ tạo mới chương trình đào tạo.</p>
                   </div>
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                    <span className="font-bold text-amber-800">⚠️ Bản ghi khớp ID:</span>
+                    <span className="inline-flex items-center gap-1.5 font-bold text-amber-800">
+                      <LuTriangleAlert className="size-3.5" aria-hidden /> Bản ghi khớp ID:
+                    </span>
                     <p className="mt-1 text-2xl font-bold text-amber-900">{preview.summary.update}</p>
                     <p className="text-amber-700">Sẽ cập nhật điểm chuẩn & thông tin.</p>
                   </div>
@@ -1676,7 +1686,10 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                           {r.schoolName}
                         </div>
                         {r.campus && r.campus !== "—" && (
-                          <div className="text-[10px] text-primary-600">📍 {r.campus}</div>
+                          <div className="inline-flex items-center gap-1 text-[10px] text-primary-600">
+                            <LuMapPin className="size-3 shrink-0" aria-hidden />
+                            <span>{r.campus}</span>
+                          </div>
                         )}
                       </td>
                       <td className={td}>

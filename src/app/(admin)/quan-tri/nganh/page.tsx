@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuClock, LuFolderOpen, LuLayoutGrid, LuShieldCheck } from "react-icons/lu";
+import { LuClock, LuFolderOpen, LuLayoutGrid, LuShieldCheck } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { catalogAdminService } from "@/services/catalog-admin.service";
 import { AdminHeader } from "@/components/admin/admin-header";

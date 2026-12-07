@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { LuRotateCcw, LuX } from "react-icons/lu";
+import { LuRotateCcw, LuX } from "@/components/ui/icons";
 import { useModal } from "@/components/ui/use-modal";
 
 export interface ConfirmRestartDialogProps {

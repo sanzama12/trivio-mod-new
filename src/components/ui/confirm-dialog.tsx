@@ -3,7 +3,7 @@
 /** Hộp thoại xác nhận (UI Patterns · Section 2): "Xác nhận xoá" (đỏ) và "Chưa lưu thay đổi" (cam, 3 nút). */
 import { buttonClass } from "@/components/ui/button";
 import { useRef, type ReactNode } from "react";
-import { LuX } from "react-icons/lu";
+import { LuX } from "@/components/ui/icons";
 import { useModal } from "./use-modal";
 import { cn } from "@/lib/cn";
 

@@ -15,7 +15,7 @@ import {
   LuSquarePen,
   LuTrash2,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import { MAX_QUESTION } from "@/domain/chat";
 import { cn } from "@/lib/cn";
 import { ChatMessageItem, ChatThinkingIndicator } from "./chat-message";

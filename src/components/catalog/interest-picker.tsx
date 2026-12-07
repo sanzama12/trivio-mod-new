@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LuCheck } from "react-icons/lu";
+import { LuCheck } from "@/components/ui/icons";
 import type { Interest } from "@/domain/types";
 import { cn } from "@/lib/cn";
 

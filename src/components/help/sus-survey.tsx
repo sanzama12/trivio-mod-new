@@ -2,7 +2,7 @@
 
 /** Phiếu SUS (System Usability Scale) — 10 câu, thang 1–5, ẩn danh. Dùng sau mỗi buổi test người dùng. */
 import { useRef, useState, type FormEvent } from "react";
-import { LuCircleCheck } from "react-icons/lu";
+import { LuCircleCheck } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { FieldError, Label } from "@/components/ui/field";
 import { cn } from "@/lib/cn";

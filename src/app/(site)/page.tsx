@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { LuArrowRight, LuArrowUpRight, LuCheck } from "react-icons/lu";
+import { LuArrowRight, LuArrowUpRight, LuCheck } from "@/components/ui/icons";
 import { catalogService } from "@/services";
 import { buildHomeSeo, serializeJsonLd } from "@/lib/site-seo";
 import { HeroSearch } from "@/components/home/hero-search";

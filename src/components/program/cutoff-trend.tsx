@@ -1,4 +1,4 @@
-import { LuTrendingDown, LuTrendingUp, LuMinus } from "react-icons/lu";
+import { LuTrendingDown, LuTrendingUp, LuMinus } from "@/components/ui/icons";
 import type { CutoffScore } from "@/domain/types";
 import { cutoffTrend } from "@/lib/trend";
 import { cn } from "@/lib/cn";

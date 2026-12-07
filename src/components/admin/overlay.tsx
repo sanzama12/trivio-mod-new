@@ -2,7 +2,7 @@
 
 /** Ngăn kéo bên phải + hộp thoại xác nhận cho trang quản trị (có bẫy focus, Esc để đóng). */
 import { useRef, type ReactNode } from "react";
-import { LuChevronLeft, LuChevronRight, LuX } from "react-icons/lu";
+import { LuChevronLeft, LuChevronRight, LuX } from "@/components/ui/icons";
 import { useModal } from "@/components/ui/use-modal";
 import { cn } from "@/lib/cn";
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LuGraduationCap, LuSchool, LuSparkles } from "react-icons/lu";
+import { LuGraduationCap, LuSchool, LuSparkles } from "@/components/ui/icons";
 import { Logo } from "@/components/layout/logo";
 
 /** Bố cục 2 cột dùng chung cho đăng nhập / đăng ký / quên mật khẩu. */

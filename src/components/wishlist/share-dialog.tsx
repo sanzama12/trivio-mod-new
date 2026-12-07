@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LuCheck, LuCopy, LuLink, LuUsers, LuX } from "react-icons/lu";
+import { LuCheck, LuCopy, LuLink, LuUsers, LuX } from "@/components/ui/icons";
 import { formatDateVi } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/field";

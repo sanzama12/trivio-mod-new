@@ -1,7 +1,7 @@
 import { siteContact } from "@/lib/site-contact";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuMail, LuPhone } from "react-icons/lu";
+import { LuMail, LuPhone } from "@/components/ui/icons";
 import { catalogService } from "@/services";
 import { Card, SectionHeading } from "@/components/ui/card";
 import { Breadcrumb } from "@/components/ui/misc";

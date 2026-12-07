@@ -4,7 +4,7 @@ import { siteContact } from "@/lib/site-contact";
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { LuTriangleAlert } from "react-icons/lu";
+import { LuTriangleAlert } from "@/components/ui/icons";
 import { Button, buttonClass } from "@/components/ui/button";
 
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

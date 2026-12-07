@@ -21,7 +21,7 @@ import {
   LuSparkles,
   LuTrendingUp,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { MajorGroup, School } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LuArrowLeft, LuSparkles } from "react-icons/lu";
+import { LuArrowLeft, LuSparkles } from "@/components/ui/icons";
 import { LogoMark } from "@/components/layout/logo";
 import { StudentMascot } from "./student-mascot";
 import styles from "./auth-experience.module.css";

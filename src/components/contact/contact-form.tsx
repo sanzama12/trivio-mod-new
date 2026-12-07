@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LuCheck, LuSend } from "react-icons/lu";
+import { LuCheck, LuSend } from "@/components/ui/icons";
 import styles from "./contact-animations.module.css";
 import { cn } from "@/lib/cn";
 import { siteContact } from "@/lib/site-contact";

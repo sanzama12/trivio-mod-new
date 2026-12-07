@@ -12,7 +12,7 @@ import {
   LuShieldCheck,
   LuSparkles,
   LuUser,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import { LogoMark } from "@/components/layout/logo";
 import { Checkbox, FieldError } from "@/components/ui/field";
 import { emailError } from "@/lib/email-validation";

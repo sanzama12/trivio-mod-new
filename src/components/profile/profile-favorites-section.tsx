@@ -9,7 +9,7 @@ import {
   LuExternalLink,
   LuScale,
   LuTrash2,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { ResolvedFavoriteMajor, ResolvedFavoriteSchool } from "@/domain/profile-hub";
 import { MAX_MAJOR_COMPARE, MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";

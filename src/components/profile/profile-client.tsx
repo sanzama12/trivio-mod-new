@@ -17,7 +17,7 @@ import {
   LuScale,
   LuSettings,
   LuUserRound,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import type { ProfileHubPayload, UserPrivacySettings } from "@/domain/profile-hub";
 import { Avatar } from "@/components/ui/avatar";

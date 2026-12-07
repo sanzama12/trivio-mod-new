@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LuArrowLeftRight, LuCheck, LuHeart, LuListChecks, LuScale, LuX } from "react-icons/lu";
+import { LuArrowLeftRight, LuCheck, LuHeart, LuListChecks, LuScale, LuX } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";

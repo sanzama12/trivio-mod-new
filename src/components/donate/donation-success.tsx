@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { LuArrowRight, LuCheck, LuCircleCheck, LuCopy, LuRotateCcw, LuX } from "react-icons/lu";
+import { LuArrowRight, LuCheck, LuCircleCheck, LuCopy, LuRotateCcw, LuX } from "@/components/ui/icons";
 import type { DonationPayment } from "@/domain/donation";
 import { DonationSuccessScene } from "./donation-success-scene";
 import styles from "./donation-success.module.css";

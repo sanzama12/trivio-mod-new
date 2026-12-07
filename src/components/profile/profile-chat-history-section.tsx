@@ -10,7 +10,7 @@ import {
   LuRefreshCw,
   LuTrash2,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { ChatConversationView } from "@/domain/chat";
 import type { UserPrivacySettings } from "@/domain/profile-hub";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";

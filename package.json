@@ -43,6 +43,7 @@
     "verify:db-storage": "node --import tsx scripts/verify-db-storage.ts"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "exceljs": "^4.4.0",

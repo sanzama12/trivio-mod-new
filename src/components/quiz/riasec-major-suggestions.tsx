@@ -12,7 +12,7 @@ import {
   LuFilter,
   LuHeart,
   LuRotateCcw,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import {
   getOnetSectorVi,
   type MatchedFitTier,

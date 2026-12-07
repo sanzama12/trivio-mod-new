@@ -7,10 +7,14 @@ import {
   LuChevronDown,
   LuCircleAlert,
   LuCircleHelp,
+  LuClock3,
+  LuMail,
   LuMapPin,
   LuNavigation,
   LuSparkles,
-} from "react-icons/lu";
+  PhHeadset,
+} from "@/components/ui/icons";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { Breadcrumb } from "@/components/ui/misc";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { EnterpriseContactForm } from "@/components/contact/contact-form";
@@ -114,22 +118,30 @@ export default function ContactPage() {
       title: "Địa chỉ",
       line1: "TP. Hồ Chí Minh, Việt Nam",
       line2: "Hỗ trợ tra cứu trực tuyến toàn quốc",
+      icon: LuMapPin,
+      tone: "emerald" as MedallionTone,
     },
     {
       title: "Thời gian làm việc",
       line1: "Thứ 2 – Thứ 7: 08:00 – 21:00",
       line2: "Phản hồi email trong 24 giờ làm việc",
+      icon: LuClock3,
+      tone: "amber" as MedallionTone,
     },
     {
       title: "Hỗ trợ trực tuyến",
       line1: "Trung tâm trợ giúp & Trợ lý AI",
       line2: "Giải đáp thắc mắc 24/7 trên nền tảng",
+      icon: PhHeadset,
+      tone: "forest" as MedallionTone,
     },
     {
       title: "Email",
       line1: siteContact.email,
       line2: siteContact.demo ? "Kênh tiếp nhận góp ý & hợp tác" : "Kênh phản hồi chính thức",
       href: `mailto:${siteContact.email}`,
+      icon: LuMail,
+      tone: "teal" as MedallionTone,
     },
   ];
 
@@ -176,11 +188,12 @@ export default function ContactPage() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {contactCards.map(({ title, line1, line2, href }) => (
+            {contactCards.map(({ title, line1, line2, href, icon, tone }) => (
               <div
                 key={title}
                 className="group rounded-[20px] border border-white/85 bg-white/88 p-5 shadow-xs ring-1 ring-[#CFDFE2]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#57D061] hover:bg-white hover:shadow-md"
               >
+                <IconMedallion icon={icon} tone={tone} size="md" className="mb-3.5" />
                 <div className="min-w-0">
                   <h3 className="text-sm font-extrabold text-[#073A3B]">{title}</h3>
                   {href ? (

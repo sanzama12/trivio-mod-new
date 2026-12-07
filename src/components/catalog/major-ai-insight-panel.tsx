@@ -9,7 +9,7 @@ import {
   LuRefreshCw,
   LuTriangleAlert,
   LuUserCheck,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { MajorComparisonAiInsight } from "@/domain/major-comparison";
 import { COMPARE_TONES } from "@/components/compare/compare-primitives";
 import { cn } from "@/lib/cn";

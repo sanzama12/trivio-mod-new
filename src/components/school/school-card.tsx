@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LuArrowUpRight, LuHeart, LuMapPin, LuScale } from "react-icons/lu";
+import { LuArrowUpRight, LuHeart, LuMapPin, LuScale } from "@/components/ui/icons";
 import type { School } from "@/domain/types";
 import type { SchoolSearchSummary } from "@/models/dtos";
 import { formatTuition } from "@/lib/format";

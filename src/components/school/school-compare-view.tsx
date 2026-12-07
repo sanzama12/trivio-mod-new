@@ -15,7 +15,7 @@ import {
   LuTrash2,
   LuTriangleAlert,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { Region, School, SchoolType } from "@/domain/types";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { formatScore, formatTuition } from "@/lib/format";

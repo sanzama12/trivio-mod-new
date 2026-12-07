@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { LuArrowLeft, LuArrowRight, LuCheck, LuCircleCheck, LuClock, LuMailCheck } from "react-icons/lu";
+import { LuArrowLeft, LuArrowRight, LuCheck, LuCircleCheck, LuClock, LuMailCheck } from "@/components/ui/icons";
 import { checkPassword } from "@/services/password.rules";
 import { FieldError, Input, Label } from "@/components/ui/field";
 import { PasswordChecklist, PasswordInput } from "./password-input";

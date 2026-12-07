@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuActivity, LuShieldAlert, LuTrendingUp, LuUsers } from "react-icons/lu";
+import { LuActivity, LuShieldAlert, LuTrendingUp, LuUsers } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { userAdminService } from "@/services/user-admin.service";
 import { AdminHeader } from "@/components/admin/admin-header";

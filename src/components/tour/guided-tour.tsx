@@ -8,7 +8,7 @@
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { LuArrowLeft, LuArrowRight, LuBotMessageSquare, LuX } from "react-icons/lu";
+import { LuArrowLeft, LuArrowRight, LuBotMessageSquare, LuX } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 

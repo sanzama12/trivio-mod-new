@@ -19,7 +19,7 @@ import {
   LuSparkles,
   LuTrash2,
   LuTriangleAlert,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import { RIASEC_ORDER } from "@/domain/riasec";
 import {
   HOLLAND_FAQ_ITEMS,

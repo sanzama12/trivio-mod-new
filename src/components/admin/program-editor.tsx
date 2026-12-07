@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { LuBadgeCheck, LuRotateCcw, LuSave } from "react-icons/lu";
+import { LuBadgeCheck, LuRotateCcw, LuSave } from "@/components/ui/icons";
 import type { AltMethodKey, AuditEntry, CutoffScore, MethodCutoff } from "@/domain/types";
 import { ADMISSION_METHODS } from "@/services/scoring.service";
 import { Button } from "@/components/ui/button";

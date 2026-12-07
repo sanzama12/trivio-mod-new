@@ -10,7 +10,7 @@ import {
   LuCoins,
   LuSearch,
   LuUsers,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 
 export interface PublicDonorItem {
   id: string;

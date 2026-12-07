@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LuCopy, LuDownload, LuShare2, LuShieldCheck, LuX, LuUsers } from "react-icons/lu";
+import { LuCopy, LuDownload, LuShare2, LuShieldCheck, LuX, LuUsers } from "@/components/ui/icons";
 import type { RiasecType } from "@/domain/types";
 import { RIASEC_INFO, RIASEC_ORDER } from "@/domain/riasec";
 import { canvasToBlob, drawRiasecCard, drawWishlistCard, ensureFonts, type WishlistCardData } from "@/lib/share-card";

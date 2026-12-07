@@ -16,17 +16,18 @@ import {
   LuBrain,
   LuBuilding2,
   LuChevronDown,
-  LuCompass,
   LuDatabase,
   LuGraduationCap,
   LuLogOut,
   LuMenu,
   LuUser,
   LuX,
-} from "react-icons/lu";
+  PhCompassRose,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { Logo } from "./logo";
 
@@ -35,13 +36,15 @@ const QUIZ_ITEMS = [
     href: "/trac-nghiem",
     label: "Holland RIASEC (60 câu)",
     desc: "Sở thích nghề nghiệp · Bản đồ Holland & nghề O*NET",
-    icon: LuCompass,
+    icon: PhCompassRose,
+    tone: "emerald" as MedallionTone,
   },
   {
     href: "/trac-nghiem/big-five",
     label: "Big Five OCEAN (50 câu)",
     desc: "5 chiều tính cách · Đăng nhập để lưu kết quả",
     icon: LuBrain,
+    tone: "violet" as MedallionTone,
   },
 ] as const;
 
@@ -51,12 +54,14 @@ const COMPARE_ITEMS = [
     label: "So sánh trường",
     desc: "Đối chiếu thông tin tổng quan & đào tạo",
     icon: LuBuilding2,
+    tone: "forest" as MedallionTone,
   },
   {
     href: "/so-sanh?tab=nganh",
     label: "So sánh ngành",
     desc: "So sánh điểm chuẩn, học phí & tổ hợp",
     icon: LuGraduationCap,
+    tone: "amber" as MedallionTone,
   },
 ] as const;
 
@@ -289,13 +294,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                               prefetch
                               onClick={() => setQuizOpen(false)}
                               className={cn(
-                                "flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]",
+                                "group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]",
                                 itemActive && "bg-[#F4FFF4]",
                               )}
                             >
-                              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50]">
-                                <Icon className="size-4" aria-hidden />
-                              </span>
+                              <IconMedallion icon={Icon} tone={item.tone} size="sm" className="mt-0.5 size-9 rounded-xl" />
                               <span className="min-w-0 flex-1 whitespace-normal">
                                 <span className="block text-sm font-bold text-[#073A3B]">{item.label}</span>
                                 <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
@@ -363,11 +366,9 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                               href={item.href}
                               prefetch
                               onClick={() => setCompareOpen(false)}
-                              className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]"
+                              className="group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]"
                             >
-                              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#C9F7CE] bg-[#F4FFF4] text-[#0F4F50]">
-                                <Icon className="size-4" aria-hidden />
-                              </span>
+                              <IconMedallion icon={Icon} tone={item.tone} size="sm" className="mt-0.5 size-9 rounded-xl" />
                               <span className="min-w-0 flex-1 whitespace-normal">
                                 <span className="block text-sm font-bold text-[#073A3B]">{item.label}</span>
                                 <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
@@ -423,21 +424,21 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   <div role="menu" className="absolute right-0 z-[80] mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-elevated">
                     <p className="truncate px-4 pb-1 text-sm font-semibold text-slate-900">{user.name}</p>
                     <p className="truncate px-4 pb-2 text-xs text-slate-600">{user.email}</p>
-                    <Link role="menuitem" href="/ho-so" prefetch onClick={() => setMenu(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
-                      <LuUser className="size-4" aria-hidden /> Hồ sơ cá nhân
+                    <Link role="menuitem" href="/ho-so" prefetch onClick={() => setMenu(false)} className="group flex items-center gap-2.5 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                      <IconMedallion icon={LuUser} tone="forest" size="xs" /> Hồ sơ cá nhân
                     </Link>
                     {user.admin ? (
-                      <Link role="menuitem" href="/quan-tri" prefetch onClick={() => setMenu(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
-                        <LuDatabase className="size-4" aria-hidden /> Quản trị dữ liệu
+                      <Link role="menuitem" href="/quan-tri" prefetch onClick={() => setMenu(false)} className="group flex items-center gap-2.5 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                        <IconMedallion icon={LuDatabase} tone="emerald" size="xs" /> Quản trị dữ liệu
                       </Link>
                     ) : null}
                     <button
                       role="menuitem"
                       type="button"
                       onClick={logout}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-danger-700 hover:bg-danger-50"
+                      className="group flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm font-medium text-danger-700 hover:bg-danger-50"
                     >
-                      <LuLogOut className="size-4" aria-hidden /> Đăng xuất
+                      <IconMedallion icon={LuLogOut} tone="rose" size="xs" /> Đăng xuất
                     </button>
                   </div>
                 )}

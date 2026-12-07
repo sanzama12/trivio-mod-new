@@ -3,7 +3,7 @@
 /** A02 — danh sách trường + ngăn kéo "Thêm trường mới / Sửa trường" (kiểm tra từng ô như Figma). */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LuCheck, LuPencil, LuPlus, LuSearch, LuTrash2, LuTriangleAlert, LuUndo2, LuX, LuEyeOff } from "react-icons/lu";
+import { LuCheck, LuPencil, LuPlus, LuSearch, LuTrash2, LuTriangleAlert, LuUndo2, LuX, LuEyeOff } from "@/components/ui/icons";
 import type { Region, SchoolType } from "@/domain/types";
 import { PROVINCES } from "@/domain/provinces";
 import { SCHOOL_TYPE_LABELS } from "@/services/program.filters";

@@ -23,7 +23,7 @@ import {
   LuTrash2,
   LuTriangleAlert,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { Major, MajorGroup, Region } from "@/domain/types";
 import {
   MAJOR_COMPARISON_GROUPS,

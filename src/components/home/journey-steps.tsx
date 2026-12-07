@@ -6,12 +6,30 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LuArrowRight, LuCheck } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuBookOpen,
+  LuCircleCheck,
+  LuListChecks,
+  LuScale,
+  LuShare2,
+  type PremiumIcon,
+} from "@/components/ui/icons";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { cn } from "@/lib/cn";
 import { useTrovio } from "@/stores/trovio-store";
 import { buttonClass } from "@/components/ui/button";
 
-type Step = { key: string; title: string; desc: string; href: string; cta: string; done: boolean };
+type Step = {
+  key: string;
+  title: string;
+  desc: string;
+  href: string;
+  cta: string;
+  done: boolean;
+  icon: PremiumIcon;
+  tone: MedallionTone;
+};
 
 export function JourneySteps() {
   const { saved, wishlist, hydrated, user } = useTrovio();
@@ -30,10 +48,10 @@ export function JourneySteps() {
   }, [user]);
 
   const steps: Step[] = [
-    { key: "explore", title: "Xem ngành học", desc: "Tra cứu ngành và chương trình đào tạo.", href: "/nganh", cta: "Xem ngành", done: saved.length > 0 },
-    { key: "save", title: "So sánh chương trình", desc: "Đối chiếu học phí, chỉ tiêu và điểm chuẩn nhiều năm.", href: "/chuong-trinh", cta: "Xem chương trình", done: saved.length > 0 },
-    { key: "wishlist", title: "Lập nguyện vọng", desc: "Sắp xếp các chương trình đã lưu.", href: "/da-luu", cta: "Lập nguyện vọng", done: wishlist.length > 0 },
-    { key: "share", title: "Trao đổi với gia đình", desc: "Chia sẻ danh sách chỉ xem để nhận góp ý.", href: "/da-luu", cta: "Chia sẻ", done: shared },
+    { key: "explore", title: "Xem ngành học", desc: "Tra cứu ngành và chương trình đào tạo.", href: "/nganh", cta: "Xem ngành", done: saved.length > 0, icon: LuBookOpen, tone: "forest" },
+    { key: "save", title: "So sánh chương trình", desc: "Đối chiếu học phí, chỉ tiêu và điểm chuẩn nhiều năm.", href: "/chuong-trinh", cta: "Xem chương trình", done: saved.length > 0, icon: LuScale, tone: "amber" },
+    { key: "wishlist", title: "Lập nguyện vọng", desc: "Sắp xếp các chương trình đã lưu.", href: "/da-luu", cta: "Lập nguyện vọng", done: wishlist.length > 0, icon: LuListChecks, tone: "teal" },
+    { key: "share", title: "Trao đổi với gia đình", desc: "Chia sẻ danh sách chỉ xem để nhận góp ý.", href: "/da-luu", cta: "Chia sẻ", done: shared, icon: LuShare2, tone: "violet" },
   ];
   const totalSteps = steps.length;
   const doneCount = hydrated ? steps.filter((s) => s.done).length : 0;
@@ -70,19 +88,16 @@ export function JourneySteps() {
                   href={s.href}
                   aria-current={current ? "step" : undefined}
                   className={cn(
-                    "flex h-full gap-3 rounded-xl border p-3 transition-colors",
-                    current ? "border-primary-600 bg-primary-50" : "border-slate-200 hover:border-primary-200",
+                    "group flex h-full gap-3 rounded-xl border p-3.5 transition-all",
+                    current ? "border-primary-600 bg-primary-50/70 shadow-xs" : "border-slate-200 hover:border-primary-300 hover:shadow-xs",
                   )}
                 >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                      hydrated && s.done ? "bg-success-700 text-white" : current ? "bg-primary-600 text-white" : "bg-slate-100 text-slate-600",
-                    )}
-                  >
-                    {hydrated && s.done ? <LuCheck className="size-4" /> : i + 1}
-                  </span>
+                  <IconMedallion
+                    icon={hydrated && s.done ? LuCircleCheck : s.icon}
+                    tone={hydrated && s.done ? "emerald" : current ? "lime" : s.tone}
+                    size="sm"
+                    className="size-9 rounded-xl"
+                  />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-slate-900">
                       {s.title}

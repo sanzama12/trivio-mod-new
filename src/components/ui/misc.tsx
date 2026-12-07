@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import { LuChevronLeft, LuChevronRight } from "@/components/ui/icons";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { cn } from "@/lib/cn";
 
 export function Breadcrumb({ items, inverse = false }: { items: { label: string; href?: string }[]; inverse?: boolean }) {
@@ -92,7 +93,9 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center px-6 py-14 text-center", className)}>
-      <div aria-hidden className="mb-5 flex size-16 items-center justify-center rounded-full bg-primary-50 text-primary-600 [&>svg]:size-7">{icon}</div>
+      <IconMedallion tone="forest" size="xl" interactive={false} className="mb-5 rounded-2xl" iconClassName="[&>svg]:size-8">
+        {icon}
+      </IconMedallion>
       <Heading className="text-lg font-bold text-slate-900">{title}</Heading>
       {description && <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600">{description}</p>}
       {children && <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div>}

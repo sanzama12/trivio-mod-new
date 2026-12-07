@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LuHouse, LuSearch } from "react-icons/lu";
+import { LuHouse, LuSearch } from "@/components/ui/icons";
 import { getCurrentUser } from "@/lib/auth";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { Avatar } from "@/components/ui/avatar";

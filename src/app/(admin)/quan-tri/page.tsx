@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LuCircleCheck, LuLandmark, LuShieldCheck, LuTriangleAlert } from "react-icons/lu";
+import { LuCircleCheck, LuLandmark, LuShieldCheck, LuTriangleAlert } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { dataOpsService } from "@/services/data-ops.service";
 import { AdminHeader } from "@/components/admin/admin-header";

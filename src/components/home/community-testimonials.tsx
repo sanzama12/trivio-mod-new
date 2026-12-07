@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LuArrowUpRight, LuQuote } from "react-icons/lu";
+import { LuArrowUpRight, LuQuote } from "@/components/ui/icons";
 import styles from "./community-testimonials.module.css";
 
 const voices = [

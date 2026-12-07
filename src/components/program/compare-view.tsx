@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { LuArrowLeftRight, LuArrowRight, LuPlus, LuSearch, LuSparkles, LuX } from "react-icons/lu";
+import { LuArrowLeftRight, LuArrowRight, LuPlus, LuSearch, LuSparkles, LuX } from "@/components/ui/icons";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileScore } from "@/services/scoring.service";
 import { matchMajor } from "@/services/riasec.service";
 import { ADMISSION_STATUS_LABELS, type AltMethodKey, type ProgramYearData } from "@/domain/types";

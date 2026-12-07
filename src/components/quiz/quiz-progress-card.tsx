@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { LuCheck } from "react-icons/lu";
+import { LuCheck } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 export interface QuizProgressCardProps {

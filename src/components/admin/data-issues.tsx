@@ -3,7 +3,7 @@
 /** A01 — bảng "Vấn đề dữ liệu cần xử lý": lọc theo loại dữ liệu, trường, tìm kiếm; 5 dòng/trang. */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LuSearch } from "react-icons/lu";
+import { LuSearch } from "@/components/ui/icons";
 import type { DataIssue } from "@/services/data-ops.service";
 import { Badge } from "@/components/ui/badge";
 import { normalizeVi } from "@/lib/text";

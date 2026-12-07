@@ -3,7 +3,7 @@
 /** A04 — chương trình đào tạo: lọc trường/ngành/hệ, mở trang sửa, thêm mới, xoá từng dòng / xoá đã chọn / xoá toàn bộ. */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LuPencil, LuPlus, LuSearch, LuTrash2 } from "react-icons/lu";
+import { LuPencil, LuPlus, LuSearch, LuTrash2 } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { normalizeVi } from "@/lib/text";

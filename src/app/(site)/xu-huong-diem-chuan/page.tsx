@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuTrendingUp } from "react-icons/lu";
+import { LuTrendingUp } from "@/components/ui/icons";
 import { trendService, type ProgramTrendRow } from "@/services";
 import { Breadcrumb, EmptyState, StatTile } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";

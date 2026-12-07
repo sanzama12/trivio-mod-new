@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { LuCloud, LuFileDown, LuListOrdered, LuLock, LuX } from "react-icons/lu";
+import { LuCloud, LuFileDown, LuListOrdered, LuLock, LuX } from "@/components/ui/icons";
 import { useTrovio, type PendingIntent } from "@/stores/trovio-store";
 import { buttonClass } from "@/components/ui/button";
 import { GoogleButton } from "./google-button";

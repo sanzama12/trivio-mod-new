@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuFileText, LuUpload } from "react-icons/lu";
+import { LuFileText, LuUpload } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { dataOpsService, LATEST_YEAR } from "@/services/data-ops.service";
 import { AdminHeader } from "@/components/admin/admin-header";

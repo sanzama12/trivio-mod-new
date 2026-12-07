@@ -14,7 +14,7 @@ import {
   LuMessageSquare,
   LuScale,
   LuSparkles,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import type { ProfileHubOverview } from "@/domain/profile-hub";
 import { RIASEC_INFO } from "@/domain/riasec";

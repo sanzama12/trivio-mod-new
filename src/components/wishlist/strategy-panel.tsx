@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LuArrowDownUp, LuCircleAlert, LuCircleCheck, LuInfo, LuTriangleAlert } from "react-icons/lu";
+import { LuArrowDownUp, LuCircleAlert, LuCircleCheck, LuInfo, LuTriangleAlert } from "@/components/ui/icons";
 import type { StoredProfile } from "@/domain/types";
 import { analyzeWishlist, type CheckLevel, type StrategyItem } from "@/services/wishlist-strategy";
 import { cn } from "@/lib/cn";

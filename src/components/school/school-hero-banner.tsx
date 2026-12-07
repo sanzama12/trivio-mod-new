@@ -13,7 +13,7 @@ import {
   LuRotateCcw,
   LuSearch,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import Link from "next/link";
 import type { Region, School, SchoolType } from "@/domain/types";
 import { classifySchoolInstitution, scoreSchoolSearchMatch } from "@/lib/school-compare-utils";

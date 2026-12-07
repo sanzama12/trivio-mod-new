@@ -16,7 +16,7 @@ import {
   LuSearch,
   LuTriangleAlert,
   LuWallet,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { DonationRecord, DonationStats } from "@/models";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";

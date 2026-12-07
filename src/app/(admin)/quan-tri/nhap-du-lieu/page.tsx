@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LuDownload } from "react-icons/lu";
+import { LuDownload } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { importService } from "@/services/import.service";
 import { unifiedEntryService } from "@/services/unified-entry.service";

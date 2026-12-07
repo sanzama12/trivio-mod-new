@@ -5,15 +5,23 @@ import type { ComponentType, ReactNode } from "react";
 import {
   LuArrowRight,
   LuBadgeCheck,
+  LuChartSpline,
   LuCheck,
   LuChevronDown,
   LuEye,
   LuFileCheck2,
   LuHeartHandshake,
+  LuListChecks,
   LuLockKeyhole,
-} from "react-icons/lu";
+  LuRocket,
+  LuScale,
+  LuShieldCheck,
+  PhCompassRose,
+  type PremiumIcon,
+} from "@/components/ui/icons";
 import { AboutBannerCenter, Reveal } from "@/components/about/about-banner-center";
 import { AboutTimeline } from "@/components/about/about-timeline";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { Breadcrumb } from "@/components/ui/misc";
 import { getSiteUrl, serializeJsonLd } from "@/lib/site-seo";
 
@@ -42,23 +50,31 @@ type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
 const foundations: Array<{
   accentBar: string;
+  icon: PremiumIcon;
+  tone: MedallionTone;
   title: string;
   description: ReactNode;
 }> = [
   {
     accentBar: "bg-[#0F4F50]",
+    icon: PhCompassRose,
+    tone: "forest",
     title: "Tầm nhìn",
     description:
       "Mọi học sinh Việt Nam — dù ở thành phố hay vùng xa — đều có quyền tiếp cận dữ liệu tuyển sinh rõ nguồn, dễ đối chiếu và không bị dẫn dắt bởi tin đồn.",
   },
   {
     accentBar: "bg-[#287E29]",
+    icon: LuRocket,
+    tone: "emerald",
     title: "Sứ mệnh",
     description:
       "Tổ chức lại thông tin trường, ngành, tổ hợp, học phí và quy chế xét tuyển thành một hành trình liền mạch giúp sĩ tử tự tin quyết định tương lai.",
   },
   {
     accentBar: "bg-[#1B6B5A]",
+    icon: LuShieldCheck,
+    tone: "teal",
     title: "Giá trị cốt lõi",
     description: (
       <ul className="space-y-2 text-left">
@@ -122,6 +138,8 @@ const psychologyInsights: Array<{
 const products: Array<{
   tag: string;
   tagClass: string;
+  icon: PremiumIcon;
+  tone: MedallionTone;
   title: string;
   description: string;
   href: string;
@@ -130,6 +148,8 @@ const products: Array<{
   {
     tag: "Dữ liệu thực",
     tagClass: "bg-[#EAF5F4] text-[#0F4F50]",
+    icon: LuScale,
+    tone: "forest",
     title: "Tra cứu và so sánh trường · ngành",
     description:
       "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
@@ -139,6 +159,8 @@ const products: Array<{
   {
     tag: "Dữ liệu nhiều năm",
     tagClass: "bg-[#EEF8EE] text-[#1F6A23]",
+    icon: LuChartSpline,
+    tone: "emerald",
     title: "Xu hướng điểm chuẩn nhiều năm",
     description:
       "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (THPT, học bạ, ĐGNL) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
@@ -148,6 +170,8 @@ const products: Array<{
   {
     tag: "Đa chiều",
     tagClass: "bg-[#EBF6F2] text-[#16594B]",
+    icon: PhCompassRose,
+    tone: "teal",
     title: "Trắc nghiệm sở thích & chọn trường",
     description:
       "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET 60 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
@@ -157,6 +181,8 @@ const products: Array<{
   {
     tag: "Chiến lược NV",
     tagClass: "bg-[#FDF6EA] text-[#8F5314]",
+    icon: LuListChecks,
+    tone: "amber",
     title: "Kế hoạch & ma trận nguyện vọng",
     description:
       "Lưu, sắp xếp thứ tự mong muốn, kiểm tra xung đột ngân sách/ngành Sư phạm, cân nhắc bằng Ma trận đa tiêu chí (SAW) và chia sẻ an toàn tới gia đình.",
@@ -357,12 +383,13 @@ export default function AboutPage() {
           </nav>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {foundations.map(({ accentBar, title, description }) => (
+            {foundations.map(({ accentBar, icon, tone, title, description }) => (
               <article
                 key={title}
                 className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#D4E4E6] bg-white p-7 shadow-[0_10px_28px_-16px_rgba(7,58,59,0.1)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8CC992] hover:shadow-[0_18px_36px_-16px_rgba(7,58,59,0.14)]"
               >
                 <span aria-hidden className={`absolute inset-x-7 top-0 h-1 rounded-b-full ${accentBar}`} />
+                <IconMedallion icon={icon} tone={tone} size="lg" className="mb-4" />
                 <h3 className="text-xl font-extrabold tracking-[-0.015em] text-[#073A3B]">{title}</h3>
                 <div className="mt-3 text-sm leading-7 text-[#456365]">{description}</div>
               </article>
@@ -434,15 +461,18 @@ export default function AboutPage() {
             />
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">
-              {products.map(({ tag, tagClass, title, description, href, label }) => (
+              {products.map(({ tag, tagClass, icon, tone, title, description, href, label }) => (
                 <article
                   key={title}
                   className="group flex flex-col justify-between rounded-[24px] border border-[#D4E4E6] bg-white p-6 shadow-[0_10px_28px_-16px_rgba(7,58,59,0.09)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8CC992] hover:shadow-[0_18px_36px_-16px_rgba(7,58,59,0.14)] sm:p-7"
                 >
                   <div>
-                    <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${tagClass}`}>
-                      {tag}
-                    </span>
+                    <div className="flex items-center justify-between gap-3">
+                      <IconMedallion icon={icon} tone={tone} size="md" />
+                      <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${tagClass}`}>
+                        {tag}
+                      </span>
+                    </div>
 
                     <h3 className="mt-4 text-xl font-extrabold tracking-[-0.015em] text-[#073A3B]">{title}</h3>
                     <p className="mt-2.5 text-sm leading-7 text-[#486668]">{description}</p>

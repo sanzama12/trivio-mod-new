@@ -15,7 +15,7 @@ import {
   LuLockKeyhole,
   LuQrCode,
   LuRefreshCw,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import { Input, Label } from "@/components/ui/field";
 import {
   DONATION_EXPIRY_MS,

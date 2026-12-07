@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LuCopy, LuPlus, LuSave, LuTrash2 } from "react-icons/lu";
+import { LuCopy, LuPlus, LuSave, LuTrash2 } from "@/components/ui/icons";
 import { ADMISSION_STATUSES, ADMISSION_STATUS_LABELS, type AdmissionStatus, type ProgramYearData } from "@/domain/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

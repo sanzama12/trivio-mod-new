@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuArrowUpRight, LuDownload, LuEye, LuHandHeart, LuMousePointerClick, LuSearch, LuUsers } from "react-icons/lu";
+import { LuArrowUpRight, LuDownload, LuEye, LuHandHeart, LuMousePointerClick, LuSearch, LuUsers } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminBody } from "@/components/admin/ui";

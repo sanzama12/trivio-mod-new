@@ -2,7 +2,7 @@
 
 /** A08 — danh sách người dùng: lọc vai trò/trạng thái/ngày đăng ký, xem chi tiết, khoá/mở khoá, xoá (gõ lại email), thêm người dùng. */
 import { useEffect, useState } from "react";
-import { LuEye, LuLock, LuLockOpen, LuPlus, LuSearch, LuTrash2 } from "react-icons/lu";
+import { LuEye, LuLock, LuLockOpen, LuPlus, LuSearch, LuTrash2 } from "@/components/ui/icons";
 import type { AdminUserRow } from "@/services/user-admin.service";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";

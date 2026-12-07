@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LuCircleCheck, LuMailCheck } from "react-icons/lu";
+import { LuCircleCheck, LuMailCheck } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";

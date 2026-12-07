@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { LuCircleCheck, LuSend } from "react-icons/lu";
+import { LuCircleCheck, LuSend } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/field";
 

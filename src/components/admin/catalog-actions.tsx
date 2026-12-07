@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LuEye, LuEyeOff, LuTrash2 } from "react-icons/lu";
+import { LuEye, LuEyeOff, LuTrash2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "./overlay";
 import { useAdminPost } from "./use-admin-post";

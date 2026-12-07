@@ -1,4 +1,4 @@
-import { LuBadgeCheck, LuCircleAlert, LuExternalLink, LuFileSearch, LuShieldCheck } from "react-icons/lu";
+import { LuBadgeCheck, LuCircleAlert, LuExternalLink, LuFileSearch, LuShieldCheck } from "@/components/ui/icons";
 import type { DataEvidence } from "@/services/data-trust.service";
 import { cn } from "@/lib/cn";
 

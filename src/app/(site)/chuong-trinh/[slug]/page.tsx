@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
-import { LuBadgeCheck, LuFileText, LuShieldCheck } from "react-icons/lu";
+import { LuBadgeCheck, LuFileText, LuShieldCheck } from "@/components/ui/icons";
 import type { AdmissionMethodKey, Program, VerifyField } from "@/domain/types";
 import { ADMISSION_METHODS, cutoffFor, formatMethodScore, programService, programYearService, SCHOOL_TYPE_LABELS } from "@/services";
 import { formatMonthVi, formatScore, formatTuition, hasTuitionData } from "@/lib/format";

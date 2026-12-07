@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type InputHTMLAttributes } from "react";
-import { LuCheck, LuEye, LuEyeOff, LuX } from "react-icons/lu";
+import { LuCheck, LuEye, LuEyeOff, LuX } from "@/components/ui/icons";
 import { checkPassword, passwordStrength, STRENGTH_LABELS } from "@/services/password.rules";
 import { cn } from "@/lib/cn";
 import { Input } from "@/components/ui/field";

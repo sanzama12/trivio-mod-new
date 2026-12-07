@@ -3,7 +3,7 @@
 /** Quản lý từ khoá/cách gọi khác để chatbot nhận ra ngành hoặc trường. */
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { LuPlus, LuTrash2 } from "react-icons/lu";
+import { LuPlus, LuTrash2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";

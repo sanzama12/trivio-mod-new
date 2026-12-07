@@ -4,7 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LuArrowRight, LuBuilding2, LuGraduationCap, LuMapPin, LuSearch, LuX } from "react-icons/lu";
+import { LuArrowRight, LuBuilding2, LuGraduationCap, LuMapPin, LuSearch, LuX } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/button";
 import { matchesQuery } from "@/lib/text";

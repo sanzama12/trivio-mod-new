@@ -23,7 +23,8 @@ import {
   LuInfo,
   LuTriangleAlert,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { cn } from "@/lib/cn";
 
 export type ToastTone = "success" | "info" | "warning" | "error";
@@ -52,32 +53,32 @@ const STYLE: Record<
   ToastTone,
   {
     Icon: typeof LuCircleCheck;
-    badge: string;
+    tone: MedallionTone;
     containerBorder: string;
     progress: string;
   }
 > = {
   success: {
     Icon: LuCircleCheck,
-    badge: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+    tone: "emerald",
     containerBorder: "border-emerald-300/90 hover:border-emerald-400",
     progress: "bg-emerald-500",
   },
   info: {
     Icon: LuInfo,
-    badge: "bg-[#EEF7F8] text-[#0F4F50] border border-[#BFD8DC]",
+    tone: "forest",
     containerBorder: "border-[#B8D4D8] hover:border-[#0F4F50]/50",
     progress: "bg-[#0F4F50]",
   },
   warning: {
     Icon: LuTriangleAlert,
-    badge: "bg-amber-50 text-amber-700 border border-amber-200",
+    tone: "amber",
     containerBorder: "border-amber-300/90 hover:border-amber-400",
     progress: "bg-amber-500",
   },
   error: {
     Icon: LuCircleX,
-    badge: "bg-rose-50 text-rose-700 border border-rose-200",
+    tone: "rose",
     containerBorder: "border-rose-300/90 hover:border-rose-400",
     progress: "bg-rose-500",
   },
@@ -134,15 +135,8 @@ function ToastItem({
       )}
     >
       <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5 sm:py-4">
-        {/* Biểu tượng trạng thái trang nhã */}
-        <div
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-xl shadow-2xs",
-            s.badge
-          )}
-        >
-          <s.Icon className="size-5" aria-hidden />
-        </div>
+        {/* Biểu tượng trạng thái 3D Medallion trang nhã */}
+        <IconMedallion icon={s.Icon} tone={s.tone} size="md" interactive={false} />
 
         {/* Nội dung thông báo */}
         <div className="min-w-0 flex-1">

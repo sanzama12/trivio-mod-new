@@ -1,4 +1,4 @@
-import { LuInfo } from "react-icons/lu";
+import { LuInfo } from "@/components/ui/icons";
 import type { FitInfo } from "@/services/scoring.service";
 import { Badge } from "@/components/ui/badge";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LuChevronDown } from "react-icons/lu";
+import { LuChevronDown } from "@/components/ui/icons";
 import type { SchoolSeoSection, SeoFaqItem } from "@/lib/school-seo";
 
 export function SchoolSeoArticle({

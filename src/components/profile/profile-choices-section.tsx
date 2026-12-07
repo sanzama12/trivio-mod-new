@@ -13,7 +13,7 @@ import {
   LuPlus,
   LuTrash2,
   LuX,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import {
   MAX_PERSONAL_CHOICES,
   type ChoiceCatalogOption,

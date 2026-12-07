@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { LuCheck, LuPlus, LuScale, LuTrash2, LuX } from "react-icons/lu";
+import { LuCheck, LuPlus, LuScale, LuTrash2, LuX } from "@/components/ui/icons";
 import type { Major } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";

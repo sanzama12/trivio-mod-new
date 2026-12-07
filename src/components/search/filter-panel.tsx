@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { LuListFilter, LuX } from "react-icons/lu";
+import { LuListFilter, LuX } from "@/components/ui/icons";
 import type { AdmissionMethodKey, Combo, MajorGroup, Region, SchoolType, Subject } from "@/domain/types";
 import { ADMISSION_METHODS, METHOD_KEYS } from "@/services/scoring.service";
 import {

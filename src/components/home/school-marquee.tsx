@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LuArrowUpRight, LuPause, LuPlay } from "react-icons/lu";
+import { LuArrowUpRight, LuPause, LuPlay } from "@/components/ui/icons";
 import { SchoolLogo } from "@/components/school/school-logo";
 import styles from "./school-marquee.module.css";
 

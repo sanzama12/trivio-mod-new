@@ -2,7 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LuArrowUpRight } from "react-icons/lu";
+import {
+  LuArrowUpRight,
+  LuBot,
+  LuBuilding2,
+  LuChartSpline,
+  LuGraduationCap,
+  LuScale,
+  PhCompassRose,
+} from "@/components/ui/icons";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { cn } from "@/lib/cn";
 import styles from "./featured-benefits.module.css";
 
@@ -11,6 +20,8 @@ const BRANCH_BENEFITS = [
     id: "riasec",
     side: "left" as const,
     tag: "NHÁNH 01",
+    icon: PhCompassRose,
+    tone: "emerald" as MedallionTone,
     title: "Hiểu sở thích nghề nghiệp",
     description: "Làm trắc nghiệm Holland RIASEC 60 câu để xem Bản đồ Holland, chân dung nghề nghiệp và ngành học phù hợp với bạn.",
     href: "/trac-nghiem",
@@ -20,6 +31,8 @@ const BRANCH_BENEFITS = [
     id: "trends",
     side: "left" as const,
     tag: "NHÁNH 02",
+    icon: LuChartSpline,
+    tone: "amber" as MedallionTone,
     title: "Xu hướng điểm chuẩn",
     description: "Theo dõi biến động điểm chuẩn nhiều năm theo từng trường, ngành và phương thức xét tuyển.",
     href: "/xu-huong-diem-chuan",
@@ -29,6 +42,8 @@ const BRANCH_BENEFITS = [
     id: "schools",
     side: "left" as const,
     tag: "NHÁNH 03",
+    icon: LuBuilding2,
+    tone: "forest" as MedallionTone,
     title: "Tra cứu trường đại học",
     description: "Xem thông tin tổng quan, cơ sở đào tạo, học phí và ngưỡng điểm chuẩn nhiều năm.",
     href: "/truong",
@@ -38,6 +53,8 @@ const BRANCH_BENEFITS = [
     id: "majors",
     side: "right" as const,
     tag: "NHÁNH 04",
+    icon: LuGraduationCap,
+    tone: "teal" as MedallionTone,
     title: "Khám phá & lọc ngành học",
     description: "Lọc nhanh ngành đào tạo theo điểm chuẩn, tổ hợp môn, khu vực và mức học phí.",
     href: "/nganh",
@@ -47,6 +64,8 @@ const BRANCH_BENEFITS = [
     id: "compare",
     side: "right" as const,
     tag: "NHÁNH 05",
+    icon: LuScale,
+    tone: "violet" as MedallionTone,
     title: "So sánh trường & ngành",
     description: "Đặt cạnh nhau tối đa 4 lựa chọn để đối chiếu học phí, chỉ tiêu và xu hướng điểm.",
     href: "/so-sanh",
@@ -56,6 +75,8 @@ const BRANCH_BENEFITS = [
     id: "assistant",
     side: "right" as const,
     tag: "NHÁNH 06",
+    icon: LuBot,
+    tone: "dark" as MedallionTone,
     title: "Trợ lý AI tư vấn 24/7",
     description: "Hỏi đáp nhanh về quy chế tuyển sinh, chọn tổ hợp, gợi ý ngành và giải đáp thắc mắc.",
     href: "/tro-ly",
@@ -393,13 +414,14 @@ function BenefitCard({
 }) {
   return (
     <article
-      className={cn(styles.card, active && styles.cardActive)}
+      className={cn("group", styles.card, active && styles.cardActive)}
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
       onFocus={() => onHoverChange(true)}
       onBlur={() => onHoverChange(false)}
     >
-      <div className={styles.cardTop}>
+      <div className={cn(styles.cardTop, "justify-between gap-3")}>
+        <IconMedallion icon={benefit.icon} tone={benefit.tone} size="md" />
         <span className={styles.tag}>{benefit.tag}</span>
       </div>
       <h3>{benefit.title}</h3>

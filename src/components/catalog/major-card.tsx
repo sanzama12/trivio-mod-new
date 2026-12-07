@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LuArrowUpRight, LuHeart, LuScale } from "react-icons/lu";
+import { LuArrowUpRight, LuHeart, LuScale } from "@/components/ui/icons";
 import type { MajorListItem } from "@/services/catalog.service";
 import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useLoginGate } from "@/components/auth/login-gate";

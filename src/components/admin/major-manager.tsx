@@ -3,7 +3,7 @@
 /** A03 — danh mục ngành: lọc theo nhóm/trạng thái, thêm/sửa ngành, duyệt / tạm ẩn / xoá hẳn / xoá hàng loạt. */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LuCheck, LuEyeOff, LuPencil, LuPlus, LuSearch, LuTrash2 } from "react-icons/lu";
+import { LuCheck, LuEyeOff, LuPencil, LuPlus, LuSearch, LuTrash2 } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { normalizeVi } from "@/lib/text";

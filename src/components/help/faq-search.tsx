@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LuChevronDown, LuSearch } from "react-icons/lu";
+import { LuChevronDown, LuSearch } from "@/components/ui/icons";
 import type { FaqGroup } from "@/domain/types";
 import { matchesQuery } from "@/lib/text";
 

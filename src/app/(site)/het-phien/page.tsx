@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuClock } from "react-icons/lu";
+import { LuClock } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Phiên đăng nhập đã hết hạn" };

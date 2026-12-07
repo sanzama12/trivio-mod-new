@@ -3,7 +3,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { LuSparkles } from "react-icons/lu";
+import { LuBot, PhSparkleFill } from "@/components/ui/icons";
 import { MAX_QUESTION } from "@/domain/chat";
 import { useCompareBarVisible } from "@/components/program/program-actions";
 import { cn } from "@/lib/cn";
@@ -59,12 +59,18 @@ export function ChatWidget() {
           aria-expanded={false}
           aria-controls={panelId}
           className={cn(
-            "fixed right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full border-2 border-[#96D962] bg-[#073A3B] px-4 text-sm font-bold text-white shadow-[0_12px_30px_rgba(7,58,59,0.4)] backdrop-blur-md transition-all hover:border-[#57D061] hover:bg-[#0F4F50] md:right-6",
+            "group fixed right-4 z-30 inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#96D962] bg-gradient-to-r from-[#073A3B] via-[#0B4A4B] to-[#0F4F50] pr-4.5 pl-1.5 text-sm font-bold text-white shadow-[0_12px_30px_rgba(7,58,59,0.42)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#57D061] hover:shadow-[0_16px_36px_rgba(7,58,59,0.5)] md:right-6",
             compareVisible ? "bottom-24" : "bottom-4 md:bottom-6",
           )}
           title="Mở trợ lý AI"
         >
-          <LuSparkles className="size-4 text-[#57D061]" aria-hidden />
+          <span
+            aria-hidden="true"
+            className="relative flex size-8.5 items-center justify-center rounded-full border border-[#B8F291]/80 bg-gradient-to-br from-[#96D962] via-[#57D061] to-[#2B8A3E] text-[#05292A] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_0_14px_rgba(87,208,97,0.45)] transition-transform duration-200 group-hover:scale-105"
+          >
+            <LuBot className="size-4.5" aria-hidden />
+            <PhSparkleFill className="absolute -top-0.5 -right-0.5 size-3 text-[#FFF4B8] drop-shadow-[0_1px_2px_rgba(7,58,59,0.7)]" aria-hidden />
+          </span>
           <span>Hỏi trợ lý AI</span>
         </button>
       )}

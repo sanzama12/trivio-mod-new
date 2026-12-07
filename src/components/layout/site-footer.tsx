@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LuMail, LuPhone } from "react-icons/lu";
+import { LuMail, LuPhone } from "@/components/ui/icons";
 import { siteContact } from "@/lib/site-contact";
 import { Logo } from "./logo";
 import { TurningBook } from "./turning-book";

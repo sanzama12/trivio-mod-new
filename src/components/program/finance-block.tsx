@@ -1,4 +1,4 @@
-import { LuAward } from "react-icons/lu";
+import { LuAward } from "@/components/ui/icons";
 import type { School } from "@/domain/types";
 import { Badge } from "@/components/ui/badge";
 

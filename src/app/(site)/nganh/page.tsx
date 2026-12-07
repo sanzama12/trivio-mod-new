@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuSearchX, LuX } from "react-icons/lu";
+import { LuSearchX, LuX } from "@/components/ui/icons";
 import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS, TUITION_RANGES } from "@/services/program.filters";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";

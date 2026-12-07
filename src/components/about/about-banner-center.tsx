@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { LuPause, LuPlay } from "react-icons/lu";
+import { LuPause, LuPlay } from "@/components/ui/icons";
 import styles from "./about-animations.module.css";
 import { cn } from "@/lib/cn";
 

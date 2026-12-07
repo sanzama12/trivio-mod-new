@@ -25,7 +25,7 @@ import {
   LuSparkles,
   LuUserCheck,
   LuUsers,
-} from "react-icons/lu";
+} from "@/components/ui/icons";
 import type { AdminNotificationBatch } from "@/domain/types";
 import type { NotificationRecipient } from "@/models";
 import {

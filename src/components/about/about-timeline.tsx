@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import styles from "./about-animations.module.css";
 import { AboutTimelineNav } from "./about-banner-center";
-import { LuBookOpenCheck, LuCompass, LuDatabase, LuRocket } from "react-icons/lu";
+import { LuBookOpenCheck, LuCompass, LuDatabase, LuRocket } from "@/components/ui/icons";
 
 const milestones = [
   {

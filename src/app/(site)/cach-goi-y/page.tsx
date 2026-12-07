@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuFilter, LuListChecks, LuScale, LuTriangleAlert } from "react-icons/lu";
+import { LuFilter, LuListChecks, LuScale, LuTriangleAlert } from "@/components/ui/icons";
 import { ADMISSION_METHODS, METHOD_KEYS, PRIORITY_REDUCTION_THRESHOLD } from "@/services";
 import { buttonClass } from "@/components/ui/button";
 import { Card, SectionHeading } from "@/components/ui/card";

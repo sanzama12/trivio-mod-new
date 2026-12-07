@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LuPencil, LuPlus, LuSave, LuTrash2 } from "react-icons/lu";
+import { LuPencil, LuPlus, LuSave, LuTrash2 } from "@/components/ui/icons";
 import type { AiSource } from "@/domain/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -3,16 +3,17 @@
 /** Chuông thông báo cho hoạt động cộng đồng. */
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { LuBell, LuBellRing, LuMessageCircleQuestion, LuRoute, LuSchool } from "react-icons/lu";
+import { LuBell, LuBellRing, LuMessageCircleQuestion, LuRoute, LuSchool } from "@/components/ui/icons";
+import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import type { AppNotification } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
-const ICON = {
-  supplementary: { Icon: LuRoute, cls: "text-primary-700 bg-primary-50" },
-  "qa-answer": { Icon: LuMessageCircleQuestion, cls: "text-success-700 bg-success-50" },
-  "school-submission": { Icon: LuSchool, cls: "text-primary-700 bg-primary-50" },
-  "admin-announcement": { Icon: LuBellRing, cls: "text-amber-700 bg-amber-50" },
-} as const;
+const ICON: Record<AppNotification["kind"], { Icon: typeof LuRoute; tone: MedallionTone }> = {
+  supplementary: { Icon: LuRoute, tone: "forest" },
+  "qa-answer": { Icon: LuMessageCircleQuestion, tone: "emerald" },
+  "school-submission": { Icon: LuSchool, tone: "teal" },
+  "admin-announcement": { Icon: LuBellRing, tone: "amber" },
+};
 
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -97,9 +98,9 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={unread ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
-        className="relative flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:border-primary-200"
+        className="relative flex size-10 items-center justify-center rounded-full border border-slate-200/90 bg-gradient-to-b from-white to-slate-50 text-slate-700 shadow-2xs transition-colors hover:border-primary-300 hover:text-primary-800"
       >
-        <LuBell className="size-[18px]" aria-hidden />
+        {unread > 0 ? <LuBellRing className="size-[19px] text-primary-700" aria-hidden /> : <LuBell className="size-[19px]" aria-hidden />}
         {unread > 0 && (
           <span aria-hidden className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-700 px-1 text-xs font-semibold text-white">
             {unread > 9 ? "9+" : unread}
@@ -121,12 +122,10 @@ export function NotificationBell() {
           ) : (
             <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
               {items.map((n) => {
-                const { Icon, cls } = ICON[n.kind] ?? ICON.supplementary;
+                const { Icon, tone } = ICON[n.kind] ?? ICON.supplementary;
                 const body = (
                   <>
-                    <span className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full", cls)}>
-                      <Icon className="size-4" aria-hidden />
-                    </span>
+                    <IconMedallion icon={Icon} tone={tone} size="sm" className="mt-0.5 size-8.5 rounded-xl" />
                     <span className="min-w-0 flex-1 whitespace-normal">
                       <span className="flex flex-wrap items-center gap-1.5">
                         <span className={cn("text-sm", n.read ? "text-slate-700" : "font-semibold text-slate-900")}>{n.title}</span>
