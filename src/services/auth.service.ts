@@ -574,23 +574,10 @@ export const authService = {
     return { ok: true, user: toPublicUser(updated!) };
   },
 
-  async deleteAccount(
-    id: string,
-    verification?: { currentPassword?: string; confirmEmail?: string },
-  ): Promise<{ ok: true } | Fail<"current" | "confirmEmail">> {
+  /** Chỉ dành cho luồng Quản trị viên (`userAdminService.action` kiểm tra `actor.admin`). Người dùng không có quyền tự xoá tài khoản. */
+  async deleteAccount(id: string): Promise<{ ok: true } | Fail> {
     const user = await repositories.users.findById(id);
     if (!user) return { ok: false, message: "Không tìm thấy tài khoản để xoá." };
-    if (verification) {
-      if (user.passwordHash) {
-        if (!verification.currentPassword || !(await verifyPassword(verification.currentPassword, user.passwordHash))) {
-          return { ok: false, field: "current", message: "Mật khẩu xác nhận không đúng." };
-        }
-      } else {
-        if ((verification.confirmEmail ?? "").trim().toLowerCase() !== user.email.toLowerCase()) {
-          return { ok: false, field: "confirmEmail", message: "Vui lòng nhập chính xác địa chỉ email để xác nhận xoá tài khoản." };
-        }
-      }
-    }
     const deleted = await repositories.users.delete(id);
     return deleted ? { ok: true } : { ok: false, message: "Không tìm thấy tài khoản để xoá." };
   },

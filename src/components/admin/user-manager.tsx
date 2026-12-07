@@ -318,7 +318,7 @@ export function UserManager({ rows, total, filters, meId, initialStatus }: {
           </>
         }
       >
-        <p className="text-sm text-slate-600">Xoá vĩnh viễn tài khoản cùng danh sách đã lưu, nguyện vọng và thông báo. Không thể hoàn tác.</p>
+        <p className="text-sm text-slate-600">Xoá vĩnh viễn tài khoản cùng hồ sơ học tập, kết quả trắc nghiệm, danh sách yêu thích và thông báo. Không thể hoàn tác.</p>
         <label htmlFor="del-confirm" className="mt-4 block text-sm font-semibold text-slate-800">
           Nhập lại email để xác nhận
         </label>

@@ -600,7 +600,6 @@ export function ProfileClient({
               )}
               {activeTab === "privacy" && (
                 <ProfilePrivacySection
-                  user={user}
                   privacy={hub.privacy}
                   onUpdatePrivacy={handleUpdatePrivacy}
                   onLogout={handleLogout}

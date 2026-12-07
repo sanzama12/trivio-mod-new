@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { authService, type ProfilePatch } from "@/services";
 import { userDataService } from "@/services/user-data.service";
-import { attachSession, clearSession, requireUser } from "@/lib/auth";
+import { attachSession, requireUser } from "@/lib/auth";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -34,27 +34,14 @@ export class AccountController {
     return NextResponse.json(result, { status: result.ok ? 200 : 400 });
   }
 
-  static async deleteAccount(req?: Request): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    if (req) {
-      const wait = await rateLimit(`acct-del:${user.id}:${clientIp(req)}`, 5, 900);
-      if (wait) return tooMany(wait);
-    }
-    let verification: { currentPassword?: string; confirmEmail?: string } | undefined;
-    if (req && req.headers.get("content-type")?.includes("application/json")) {
-      const parsed = await jsonBody<{ currentPassword?: unknown; confirmEmail?: unknown }>(req, 4 * 1024);
-      if (parsed.error) return parsed.error;
-      verification = {
-        currentPassword: typeof parsed.body?.currentPassword === "string" ? parsed.body.currentPassword : undefined,
-        confirmEmail: typeof parsed.body?.confirmEmail === "string" ? parsed.body.confirmEmail : undefined,
-      };
-    } else if (req) {
-      verification = {};
-    }
-    const result = await authService.deleteAccount(user.id, verification);
-    if (!result.ok) return NextResponse.json(result, { status: 400 });
-    return clearSession(NextResponse.json({ ok: true }));
+  static async deleteAccount(): Promise<Response> {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Người dùng không có quyền tự xoá tài khoản trên hệ thống. Chỉ Quản trị viên mới có quyền xoá tài khoản.",
+      },
+      { status: 403 },
+    );
   }
 
   static async getData(): Promise<Response> {

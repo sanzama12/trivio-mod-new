@@ -3,7 +3,9 @@ import test from "node:test";
 import { normalizeVnPhone } from "../../src/domain/profile-hub";
 import { mergeUserData, sanitizeUserData } from "../../src/services/user-data.service";
 import { profileHubService } from "../../src/services/profile-hub.service";
-import { authService } from "../../src/services/auth.service";
+import { authService, toPublicUser } from "../../src/services/auth.service";
+import { AccountController } from "../../src/controllers/account.controller";
+import { userAdminService } from "../../src/services/user-admin.service";
 import { notificationService } from "../../src/services/notification.service";
 import { hashPassword } from "../../src/services/password.hash";
 import { repositories } from "../repositories";
@@ -262,7 +264,7 @@ test("profileHubService validates favorites & saved comparisons, prevents duplic
   }
 });
 
-test("authService enforces re-authentication for Google unlink, account deletion, same-password rejection, and duplicate email checks", async () => {
+test("authService & AccountController forbid user self-deletion (403) while enforcing Google unlink, same-password rejection, and duplicate email checks", async () => {
   const original = {
     findById: repositories.users.findById,
     findByEmail: repositories.users.findByEmail,
@@ -319,13 +321,21 @@ test("authService enforces re-authentication for Google unlink, account deletion
     const badUnlink = await authService.unlinkGoogle("u-sec-1", "WrongPass999");
     assert.equal(badUnlink.ok, false);
 
-    // Cannot delete password account with wrong password
-    const badDel = await authService.deleteAccount("u-sec-1", { currentPassword: "WrongPass999" });
-    assert.equal(badDel.ok, false);
+    // User self-deletion via DELETE /api/account is strictly forbidden (HTTP 403)
+    const selfDelRes = await AccountController.deleteAccount();
+    assert.equal(selfDelRes.status, 403);
+    const selfDelBody = (await selfDelRes.json()) as { ok?: boolean };
+    assert.equal(selfDelBody.ok, false);
 
-    // Cannot delete Google-only account without exact email match
-    const badGoogleDel = await authService.deleteAccount("u-sec-2", { confirmEmail: "wrong@example.com" });
-    assert.equal(badGoogleDel.ok, false);
+    // Non-admin actor cannot delete accounts through userAdminService either (HTTP 403)
+    const nonAdminDel = await userAdminService.action(
+      toPublicUser(pwUser),
+      "u-sec-2",
+      { action: "delete", confirm: googleOnlyUser.email },
+      () => "",
+    );
+    assert.equal(nonAdminDel.ok, false);
+    if (!nonAdminDel.ok) assert.equal(nonAdminDel.status, 403);
 
     // Cannot request email change to an email owned by another user
     const takenEmail = await authService.requestEmailChange("u-sec-1", "taken@example.com", "OldPass123");

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
   LuBadgeCheck,
@@ -16,9 +15,7 @@ import {
   LuMailCheck,
   LuMonitor,
   LuSettings,
-  LuShieldAlert,
   LuShieldCheck,
-  LuTrash2,
 } from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import type { UserPrivacySettings } from "@/domain/profile-hub";
@@ -525,12 +522,10 @@ export function ProfileConnectedSection({
 
 /* ───────────── 2.10 CÀI ĐẶT VÀ QUYỀN RIÊNG TƯ ───────────── */
 export function ProfilePrivacySection({
-  user,
   privacy,
   onUpdatePrivacy,
   onLogout,
 }: {
-  user: PublicUser;
   privacy: UserPrivacySettings;
   onUpdatePrivacy: (
     patch: Partial<
@@ -539,48 +534,6 @@ export function ProfilePrivacySection({
   ) => Promise<void>;
   onLogout: () => Promise<void>;
 }) {
-  const router = useRouter();
-  const toast = useToast();
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const [reauthInput, setReauthInput] = useState("");
-  const [deleteErr, setDeleteErr] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  const handleConfirmDelete = async () => {
-    setDeleteErr(null);
-    if (!reauthInput.trim()) {
-      setDeleteErr(
-        user.hasPassword
-          ? "Vui lòng nhập mật khẩu hiện tại để xác thực."
-          : "Vui lòng nhập chính xác email của bạn để xác nhận.",
-      );
-      return;
-    }
-    setDeleting(true);
-    try {
-      const res = await fetch("/api/account", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          user.hasPassword ? { currentPassword: reauthInput } : { confirmEmail: reauthInput.trim() },
-        ),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) {
-        setDeleteErr(data?.message ?? "Không xoá được tài khoản.");
-        return;
-      }
-      setConfirmDeleteOpen(false);
-      toast("Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu cá nhân", "info");
-      router.push("/");
-      router.refresh();
-    } catch {
-      setDeleteErr("Lỗi kết nối mạng. Vui lòng thử lại.");
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <ProfileCard className="space-y-5">
@@ -633,80 +586,26 @@ export function ProfilePrivacySection({
             <span>Tải dữ liệu (JSON)</span>
           </a>
         </div>
-      </ProfileCard>
 
-      {/* Xoá tài khoản (yêu cầu xác thực lại) */}
-      <section className="rounded-[22px] border border-rose-200/90 bg-gradient-to-br from-rose-50/70 via-white to-rose-50/35 p-5 shadow-[0_12px_32px_-18px_rgba(225,29,72,0.12)] sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-1 items-start gap-3.5">
-            <IconMedallion icon={LuShieldAlert} tone="rose" size="md" interactive={false} className="mt-0.5" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-extrabold tracking-wider text-rose-700 uppercase">
-                Vùng thao tác không thể hoàn tác
-              </p>
-              <h3 className="mt-0.5 text-base font-extrabold text-slate-900">Xoá vĩnh viễn tài khoản Trovio</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Toàn bộ tài khoản, kết quả trắc nghiệm hướng nghiệp, trường & ngành yêu thích, bản so sánh đã lưu và lịch sử trò chuyện AI sẽ bị xoá vĩnh viễn khỏi máy chủ.
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F7FBFB] to-white p-4">
+          <div className="flex items-start gap-3.5">
+            <IconMedallion icon={LuLogOut} tone="slate" size="md" interactive={false} className="mt-0.5" />
+            <div className="max-w-lg">
+              <p className="text-sm font-extrabold text-[#073A3B]">Kết thúc phiên làm việc hiện tại</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">
+                Đăng xuất tài khoản khỏi trình duyệt này. Việc khoá hoặc xoá tài khoản trên hệ thống chỉ do Quản trị viên thực hiện.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void onLogout()}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-4 text-xs font-bold text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
-            >
-              <LuLogOut className="size-4" aria-hidden /> Đăng xuất
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setReauthInput("");
-                setDeleteErr(null);
-                setConfirmDeleteOpen(true);
-              }}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-rose-700"
-            >
-              <LuTrash2 className="size-4" aria-hidden /> Xoá tài khoản
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => void onLogout()}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/75 px-4 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100"
+          >
+            <LuLogOut className="size-4" aria-hidden /> Đăng xuất
+          </button>
         </div>
-      </section>
-
-      <ConfirmDialog
-        open={confirmDeleteOpen}
-        tone="danger"
-        title="Xác nhận xoá vĩnh viễn tài khoản?"
-        confirmLabel={deleting ? "Đang xoá…" : "Xoá vĩnh viễn"}
-        cancelLabel="Huỷ"
-        onCancel={() => {
-          if (!deleting) setConfirmDeleteOpen(false);
-        }}
-        onConfirm={() => void handleConfirmDelete()}
-      >
-        <p>
-          Tài khoản <strong>{user.email}</strong> cùng toàn bộ kết quả trắc nghiệm, yêu thích, bản so sánh và lịch sử tư vấn AI sẽ bị xoá vĩnh viễn và không thể khôi phục.
-        </p>
-        <div className="mt-4">
-          <label htmlFor="del-reauth" className="block text-xs font-bold text-slate-700">
-            {user.hasPassword
-              ? "Nhập mật khẩu hiện tại để xác thực:"
-              : `Nhập chính xác email (${user.email}) để xác nhận:`}
-          </label>
-          <input
-            id="del-reauth"
-            type={user.hasPassword ? "password" : "email"}
-            value={reauthInput}
-            onChange={(e) => {
-              setReauthInput(e.target.value);
-              setDeleteErr(null);
-            }}
-            placeholder={user.hasPassword ? "••••••••" : user.email}
-            className="mt-1.5 h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-500/15"
-          />
-          <FieldError>{deleteErr}</FieldError>
-        </div>
-      </ConfirmDialog>
+      </ProfileCard>
     </div>
   );
 }

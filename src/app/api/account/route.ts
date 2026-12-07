@@ -10,7 +10,7 @@ export async function PATCH(req: Request) {
   return AccountController.patchProfile(req);
 }
 
-/** DELETE /api/account — uỷ quyền AccountController (yêu cầu xác thực lại) */
-export async function DELETE(req: Request) {
-  return AccountController.deleteAccount(req);
+/** DELETE /api/account — người dùng không có quyền tự xoá tài khoản (403 Forbidden) */
+export async function DELETE() {
+  return AccountController.deleteAccount();
 }
