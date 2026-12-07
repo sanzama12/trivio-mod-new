@@ -1,7 +1,7 @@
 /**
- * SERVICE LAYER — dữ liệu cá nhân đồng bộ theo tài khoản (trường/ngành yêu thích, so sánh đã lưu, hồ sơ điểm, kết quả trắc nghiệm).
+ * SERVICE LAYER — dữ liệu cá nhân đồng bộ theo tài khoản (trường/ngành yêu thích, so sánh đã lưu, kết quả trắc nghiệm).
  */
-import type { AcademicPerformance, Goal, RecommendationPreferences, Region, RiasecResult, RiasecType, StoredProfile, UserData } from "../domain/types";
+import type { AcademicPerformance, Goal, RecommendationPreferences, Region, RiasecResult, RiasecType, UserData } from "../domain/types";
 import {
   DEFAULT_PRIVACY_SETTINGS,
   isGradeLevel,
@@ -19,7 +19,7 @@ import {
 } from "../domain/profile-hub";
 import { RIASEC_INFO, RIASEC_ORDER } from "../domain/riasec";
 import { repositories } from "@database/repositories";
-import { ADMISSION_METHODS, isMethodKey, isValidSubjectScore, computeAdmissionScore, transcriptScores } from "./scoring.service";
+import { ADMISSION_METHODS, isMethodKey } from "./scoring.service";
 import { sanitizeRiasecResult } from "./riasec.service";
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
@@ -194,7 +194,6 @@ function sanitizePrivacySettings(input: unknown): UserPrivacySettings {
 export type UserDataInput = Omit<UserData, "updatedAt">;
 
 export const emptyUserData = (): UserData => ({
-  profile: null,
   goal: null,
   preferences: null,
   updatedAt: new Date(0).toISOString(),
@@ -266,71 +265,6 @@ export function sanitizeRecommendationPreferences(input: unknown): Recommendatio
   return res;
 }
 
-function sanitizeProfile(input: unknown): StoredProfile | null {
-  if (
-    !isObj(input) ||
-    typeof input.combo !== "string" ||
-    !isObj(input.scores) ||
-    !isObj(input.admission) ||
-    typeof input.admission.total !== "number" ||
-    typeof input.admission.rawTotal !== "number" ||
-    typeof input.updatedAt !== "string" ||
-    (input.method !== undefined && !isMethodKey(input.method))
-  ) {
-    return null;
-  }
-  if (!Number.isFinite(input.admission.rawTotal) || input.admission.rawTotal < 0 || input.admission.rawTotal > 30 ||
-      !["KV1", "KV2-NT", "KV2", "KV3"].includes(input.priorityRegion as string) ||
-      !["none", "UT1", "UT2"].includes(input.priorityGroup as string) ||
-      (input.admissionSeason !== undefined && input.admissionSeason !== 2026) ||
-      (input.graduationYear !== undefined && (typeof input.graduationYear !== "number" || !Number.isInteger(input.graduationYear) || input.graduationYear < 1900 || input.graduationYear > 2026))) return null;
-  const scores: Record<string, number> = {};
-  for (const [key, value] of Object.entries(input.scores)) {
-    if (typeof key === "string" && key.length <= 20 && isValidSubjectScore(value)) scores[key] = value;
-  }
-  const scoresByMethod: StoredProfile["scoresByMethod"] = {};
-  const combosByMethod: StoredProfile["combosByMethod"] = {};
-  for (const method of ["thpt", "hocba"] as const) {
-    const source = isObj(input.scoresByMethod) ? input.scoresByMethod[method] : undefined;
-    if (isObj(source)) scoresByMethod[method] = Object.fromEntries(Object.entries(source).filter(([id, value]) => id.length <= 20 && isValidSubjectScore(value))) as Record<string, number>;
-    const combo = isObj(input.combosByMethod) ? input.combosByMethod[method] : undefined;
-    if (typeof combo === "string" && /^[A-Z]\d{2}$/.test(combo)) combosByMethod[method] = combo;
-  }
-  const annual: NonNullable<StoredProfile["transcriptAnnualScores"]> = {};
-  if (isObj(input.transcriptAnnualScores)) {
-    for (const [id, values] of Object.entries(input.transcriptAnnualScores)) {
-      if (id.length <= 20 && Array.isArray(values) && values.length === 3 && values.every(isValidSubjectScore)) annual[id] = values as [number, number, number];
-    }
-    scoresByMethod.hocba = transcriptScores(annual);
-  }
-  const methods = Array.isArray(input.methods) ? Array.from(new Set(input.methods.filter(isMethodKey))) : undefined;
-  const interestMajorIds = Array.isArray(input.interestMajorIds)
-    ? Array.from(new Set(input.interestMajorIds.filter((id): id is string => typeof id === "string" && ID_RE.test(id)))).slice(0, 20)
-    : undefined;
-  const perf =
-    typeof input.academicPerformance === "string" && ["xuat-sac", "gioi", "kha", "trung-binh"].includes(input.academicPerformance)
-      ? (input.academicPerformance as AcademicPerformance)
-      : undefined;
-  const estScore =
-    typeof input.estimatedScore === "number" && Number.isFinite(input.estimatedScore) && input.estimatedScore >= 0 && input.estimatedScore <= 30
-      ? Math.round(input.estimatedScore * 100) / 100
-      : undefined;
-
-  const profile = input as unknown as StoredProfile;
-  return {
-    ...profile,
-    combo: input.combo.slice(0, 5),
-    scores,
-    scoresByMethod: Object.keys(scoresByMethod).length ? scoresByMethod : undefined,
-    combosByMethod: Object.keys(combosByMethod).length ? combosByMethod : undefined,
-    transcriptAnnualScores: isObj(input.transcriptAnnualScores) ? annual : undefined,
-    admission: computeAdmissionScore(input.admission.rawTotal, profile.priorityRegion, profile.priorityGroup, profile.method ?? "thpt", profile),
-    methods: methods?.length ? methods : undefined,
-    interestMajorIds: interestMajorIds?.length ? interestMajorIds : undefined,
-    ...(perf ? { academicPerformance: perf } : {}),
-    ...(estScore != null ? { estimatedScore: estScore } : {}),
-  };
-}
 const uniq = <T>(arr: T[], key: (x: T) => string) => {
   const seen = new Set<string>();
   return arr.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
@@ -348,7 +282,6 @@ export function sanitizeUserData(input: unknown): UserDataInput {
       if (ID_RE.test(sid)) legacySchoolFavs.push({ id: sid, savedAt: new Date().toISOString() });
     }
   }
-  const profile = sanitizeProfile(src.profile);
   const riasec = sanitizeRiasecResult(src.riasec);
   const preferences = sanitizeRecommendationPreferences(src.preferences);
   const phoneChecked = normalizeVnPhone(src.phone);
@@ -368,7 +301,7 @@ export function sanitizeUserData(input: unknown): UserDataInput {
   const savedComparisons = sanitizeSavedComparisons(src.savedComparisons);
   const privacySettings = src.privacySettings !== undefined ? sanitizePrivacySettings(src.privacySettings) : undefined;
 
-  const base: UserDataInput = { profile, riasec, goal: sanitizeGoal(src.goal), preferences };
+  const base: UserDataInput = { riasec, goal: sanitizeGoal(src.goal), preferences };
   if (phoneChecked.ok && phoneChecked.value) base.phone = phoneChecked.value;
   if (isGradeLevel(src.gradeLevel)) base.gradeLevel = src.gradeLevel;
   if (favoriteSchools.length) base.favoriteSchools = favoriteSchools;
@@ -390,7 +323,6 @@ const newer = <T>(a: T | null, b: T | null, at: (x: T) => string): T | null => {
  * - Hồ sơ điểm, kết quả trắc nghiệm, trường/ngành yêu thích và so sánh đã lưu: hợp nhất không trùng lặp.
  */
 export function mergeUserData(server: UserDataInput, local: UserDataInput): UserDataInput {
-  const profile = newer(server.profile, local.profile, (x) => x.updatedAt);
   const goal = newer(server.goal ?? null, local.goal ?? null, (x) => x.updatedAt);
   const preferences = newer(server.preferences ?? null, local.preferences ?? null, (x) => x.updatedAt);
   const riasec = newer(server.riasec ?? null, local.riasec ?? null, (x) => x.completedAt);
@@ -407,7 +339,7 @@ export function mergeUserData(server: UserDataInput, local: UserDataInput): User
   ).slice(0, MAX_SAVED_COMPARISONS);
   const privacySettings = newer(server.privacySettings ?? null, local.privacySettings ?? null, (x) => x.updatedAt) ?? undefined;
 
-  const out: UserDataInput = { profile, riasec, goal, preferences };
+  const out: UserDataInput = { riasec, goal, preferences };
   if (server.phone ?? local.phone) out.phone = server.phone ?? local.phone;
   if (server.gradeLevel ?? local.gradeLevel) out.gradeLevel = server.gradeLevel ?? local.gradeLevel;
   if (favoriteSchools.length) out.favoriteSchools = favoriteSchools;

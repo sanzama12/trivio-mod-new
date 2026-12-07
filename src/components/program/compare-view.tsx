@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { LuArrowLeftRight, LuArrowRight, LuPlus, LuSearch, LuSparkles, LuX } from "@/components/ui/icons";
-import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileScore } from "@/services/scoring.service";
+import { ADMISSION_METHODS, cutoffFor, formatMethodScore } from "@/services/scoring.service";
 import { matchMajor } from "@/services/riasec.service";
 import { ADMISSION_STATUS_LABELS, type AltMethodKey, type ProgramYearData } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
@@ -27,7 +27,7 @@ import {
 type Row = { label: string; value: (v: ProgramView) => ReactNode; raw: (v: ProgramView) => string };
 
 export function CompareView() {
-  const { compare, toggleCompare, profile, riasec, hydrated } = useTrovio();
+  const { compare, toggleCompare, riasec, hydrated } = useTrovio();
   const items = useProgramViews(compare, hydrated);
   const [diffOnly, setDiffOnly] = useState(false);
   const yearData = useProgramYears(compare);
@@ -94,7 +94,6 @@ export function CompareView() {
     );
   }
 
-  const mine = profile ? profileScore(profile) : null;
   const validRiasec = riasec && !riasec.isFlatProfile && riasec.status !== "INVALID_PROFILE" ? riasec : null;
   const maxRiasecPct = validRiasec ? Math.max(...items.map((v) => matchMajor(validRiasec, v.major))) : 0;
   const altKeys = (["hocba"] as AltMethodKey[]).filter((k) => items.some((v) => cutoffFor(v.program, k)));
@@ -124,25 +123,6 @@ export function CompareView() {
       },
       raw: (v) => String(cutoffFor(v.program, k)?.score ?? "-"),
     })),
-    ...(mine && profile
-      ? [
-        {
-          label: `So với điểm của bạn (${formatMethodScore(mine.total, mine.method)} · ${ADMISSION_METHODS[mine.method].short})`,
-          value: (v: ProgramView) => {
-            const { fit, reason } = fitForProfile(profile, v.program);
-            if (reason === "combo") return <span className="text-slate-500">Không xét {profile.combo}</span>;
-            if (!fit) return <span className="text-slate-500">Không xét {ADMISSION_METHODS[mine.method].short}</span>;
-            return (
-              <span className={cn("font-semibold", fit.level === "an-toan" ? "text-success-700" : fit.level === "vua-suc" ? "text-primary-700" : "text-accent-700")}>
-                {fit.diff >= 0 ? "+" : ""}
-                {formatMethodScore(fit.diff, mine.method)} · {fit.label}
-              </span>
-            );
-          },
-          raw: (v: ProgramView) => String(fitForProfile(profile, v.program).fit?.diff ?? "-"),
-        },
-      ]
-      : []),
     ...(validRiasec
       ? [
         {

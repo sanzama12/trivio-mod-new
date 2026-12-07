@@ -53,17 +53,6 @@ CREATE TABLE IF NOT EXISTS trovio.khu_vuc (
   ten  TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS trovio.khu_vuc_uu_tien (
-  ma        TEXT PRIMARY KEY CHECK (ma IN ('KV1', 'KV2-NT', 'KV2', 'KV3')),
-  ten       TEXT NOT NULL,
-  diem_cong NUMERIC(4, 2) NOT NULL CHECK (diem_cong BETWEEN 0 AND 1)
-);
-
-CREATE TABLE IF NOT EXISTS trovio.doi_tuong_uu_tien (
-  ma        TEXT PRIMARY KEY CHECK (ma IN ('none', 'UT1', 'UT2')),
-  ten       TEXT NOT NULL,
-  diem_cong NUMERIC(4, 2) NOT NULL CHECK (diem_cong BETWEEN 0 AND 2)
-);
 
 CREATE TABLE IF NOT EXISTS trovio.phuong_thuc_xet_tuyen (
   ma                   TEXT PRIMARY KEY CHECK (ma IN ('thpt', 'hocba', 'dgnl-hn', 'dgnl-hcm', 'tsa')),
@@ -520,7 +509,7 @@ CREATE TRIGGER trg_nguon_ai_cap_nhat BEFORE UPDATE ON trovio.nguon_du_lieu_ai FO
 
 CREATE TABLE IF NOT EXISTS trovio.su_kien_phan_tich (
   ngay       DATE NOT NULL,
-  su_kien    TEXT NOT NULL CHECK (su_kien IN ('visit', 'score_saved', 'chat_asked')),
+  su_kien    TEXT NOT NULL CHECK (su_kien IN ('visit', 'chat_asked')),
   ma_an_danh TEXT NOT NULL CHECK (length(ma_an_danh) BETWEEN 16 AND 64),
   PRIMARY KEY (ngay, su_kien, ma_an_danh)
 );
@@ -576,57 +565,6 @@ WHERE trang_thai = 'published' AND ngay_xuat_ban <= now();
 -- ==========================================================================
 -- 6. HÀM NGHIỆP VỤ TUYỂN SINH & QUẢN TRỊ CHƯƠNG TRÌNH (TIẾNG VIỆT)
 -- ==========================================================================
-
-CREATE OR REPLACE FUNCTION trovio.tinh_diem_uu_tien_2023(tong_diem_tho numeric, diem_uu_tien_goc numeric)
-RETURNS numeric LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-  SELECT CASE
-    WHEN tong_diem_tho < 22.5 THEN round(diem_uu_tien_goc, 2)
-    WHEN tong_diem_tho >= 30 THEN 0::numeric
-    ELSE round(((30 - tong_diem_tho) / 7.5) * diem_uu_tien_goc, 2)
-  END;
-$$;
-
-CREATE OR REPLACE FUNCTION trovio.tinh_diem_xet_tuyen(
-  p_diem_tho numeric,
-  p_khu_vuc text,
-  p_doi_tuong text,
-  p_phuong_thuc text DEFAULT 'thpt'
-)
-RETURNS TABLE (
-  tong_tho numeric,
-  diem_uu_tien_goc numeric,
-  diem_uu_tien_thuc_te numeric,
-  tong_diem numeric,
-  da_giam_dan boolean
-)
-LANGUAGE sql STABLE SET search_path TO 'trovio', 'public' AS $$
-  WITH m AS (SELECT diem_toi_da AS tran, he_so AS hs FROM trovio.phuong_thuc_xet_tuyen WHERE ma = p_phuong_thuc),
-       p AS (
-         SELECT round(((SELECT diem_cong FROM trovio.khu_vuc_uu_tien WHERE ma = p_khu_vuc)
-                     + (SELECT diem_cong FROM trovio.doi_tuong_uu_tien WHERE ma = p_doi_tuong)) * m.hs, 2) AS cong,
-                22.5 * m.hs AS nguong, m.tran
-         FROM m)
-  SELECT round(p_diem_tho, 2),
-         p.cong,
-         CASE WHEN p_diem_tho >= p.nguong THEN round((p.tran - p_diem_tho) / (p.tran - p.nguong) * p.cong, 2) ELSE p.cong END,
-         round(least(p.tran, p_diem_tho + CASE WHEN p_diem_tho >= p.nguong THEN round((p.tran - p_diem_tho) / (p.tran - p.nguong) * p.cong, 2) ELSE p.cong END), 2),
-         p_diem_tho >= p.nguong
-  FROM p;
-$$;
-
-CREATE OR REPLACE FUNCTION trovio.phan_loai_muc_do_phu_hop(
-  p_diem_thi_sinh numeric,
-  p_diem_chuan numeric,
-  p_phuong_thuc text DEFAULT 'thpt'
-)
-RETURNS text LANGUAGE sql STABLE SET search_path TO 'trovio', 'public' AS $$
-  SELECT CASE
-           WHEN p_diem_thi_sinh - p_diem_chuan >= 1 * m.he_so THEN 'an-toan'
-           WHEN p_diem_thi_sinh - p_diem_chuan >= -0.5 * m.he_so THEN 'vua-suc'
-           ELSE 'thu-suc'
-         END
-  FROM trovio.phuong_thuc_xet_tuyen m WHERE m.ma = p_phuong_thuc;
-$$;
 
 CREATE OR REPLACE FUNCTION trovio.chup_anh_chuong_trinh(p_ma_chuong_trinh text)
 RETURNS jsonb LANGUAGE sql STABLE SET search_path TO 'trovio', 'public' AS $$
@@ -761,8 +699,6 @@ END $$;
 -- 7. CHÚ THÍCH TIẾNG VIỆT CHO TOÀN BỘ BẢNG (HIỂN THỊ TRONG PGADMIN / DBEAVER)
 -- ==========================================================================
 COMMENT ON TABLE trovio.khu_vuc IS 'Danh mục khu vực địa lý (Bắc, Trung, Nam).';
-COMMENT ON TABLE trovio.khu_vuc_uu_tien IS 'Danh mục khu vực ưu tiên tuyển sinh (KV1, KV2-NT, KV2, KV3).';
-COMMENT ON TABLE trovio.doi_tuong_uu_tien IS 'Danh mục nhóm đối tượng ưu tiên tuyển sinh (UT1, UT2, none).';
 COMMENT ON TABLE trovio.phuong_thuc_xet_tuyen IS 'Danh mục phương thức xét tuyển và hệ số thang điểm quy đổi.';
 COMMENT ON TABLE trovio.mon_hoc IS 'Danh mục môn học thi tốt nghiệp THPT & xét tuyển đại học.';
 COMMENT ON TABLE trovio.to_hop_mon IS 'Danh mục tổ hợp xét tuyển (A00, A01, D01, B00...).';

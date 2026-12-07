@@ -9,13 +9,13 @@
  *   đều đọc/ghi trực tiếp trên PostgreSQL.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Goal, RecommendationPreferences, RiasecResult, StoredProfile, UserData } from "@/domain/types";
+import type { Goal, RecommendationPreferences, RiasecResult, UserData } from "@/domain/types";
 import type { FavoriteEntityRecord, SavedComparisonRecord } from "@/domain/profile-hub";
 import { sanitizeRiasecResult } from "@/services/riasec.service";
 import { track, trackUsage } from "@/lib/track";
 import { useToast } from "@/components/ui/toast";
 
-export type { Goal, StoredProfile } from "@/domain/types";
+export type { Goal } from "@/domain/types";
 
 export const MAX_COMPARE = 4;
 export const MAX_SCHOOL_COMPARE = 3;
@@ -76,7 +76,6 @@ interface State {
   savedSchoolComparisons: SavedSchoolComparison[];
   majorCompare: string[];
   savedMajorComparisons: SavedMajorComparison[];
-  profile: StoredProfile | null;
   riasec: RiasecResult | null;
   goal: Goal | null;
   preferences: RecommendationPreferences | null;
@@ -91,7 +90,6 @@ const initialState: State = {
   savedSchoolComparisons: [],
   majorCompare: [],
   savedMajorComparisons: [],
-  profile: null,
   riasec: null,
   goal: null,
   preferences: null,
@@ -121,7 +119,6 @@ interface Store extends Omit<State, "owner"> {
   clearMajorCompare: () => void;
   saveMajorComparison: (ids: string[], labels: string[]) => boolean;
   deleteSavedMajorComparison: (key: string) => void;
-  setProfile: (profile: StoredProfile | null) => void;
   setRiasec: (result: RiasecResult | null) => void;
   setGoal: (goal: Goal | null) => void;
   setRecommendationPreferences: (preferences: RecommendationPreferences) => void;
@@ -204,7 +201,6 @@ function mapSavedComparisons(records: SavedComparisonRecord[] | undefined) {
 const syncedPart = (s: State) => ({
   favoriteSchools: s.favoriteSchools,
   favoriteMajors: s.favoriteMajors,
-  profile: s.profile,
   riasec: s.riasec,
   goal: s.goal,
   preferences: s.preferences,
@@ -348,7 +344,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         acknowledged.current = JSON.stringify({
           favoriteSchools: data.favoriteSchools ?? [],
           favoriteMajors: data.favoriteMajors ?? [],
-          profile: data.profile,
           riasec: sanitizeRiasecResult(data.riasec),
           goal: data.goal ?? null,
           preferences: data.preferences ?? null,
@@ -364,7 +359,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           savedMajorComparisons: mappedComparisons.majors,
           favoriteSchools: data.favoriteSchools ?? [],
           favoriteMajors: data.favoriteMajors ?? [],
-          profile: data.profile,
           riasec: sanitizeRiasecResult(data.riasec),
           goal: data.goal ?? null,
           preferences: data.preferences ?? null,
@@ -393,7 +387,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     uid,
     state.favoriteSchools,
     state.favoriteMajors,
-    state.profile,
     state.riasec,
     state.goal,
     state.preferences,
@@ -423,7 +416,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       savedSchoolComparisons: state.savedSchoolComparisons,
       majorCompare: state.majorCompare,
       savedMajorComparisons: state.savedMajorComparisons,
-      profile: state.profile,
       riasec: state.riasec,
       goal: state.goal,
       preferences: state.preferences,
@@ -619,7 +611,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
             .catch(() => undefined);
         }
       },
-      setProfile: (profile) => update((s) => ({ ...s, profile })),
       setRiasec: (result) => update((s) => ({ ...s, riasec: sanitizeRiasecResult(result) })),
       setGoal: (goal) => update((s) => ({ ...s, goal })),
       setRecommendationPreferences: (preferences) => update((s) => ({ ...s, preferences })),
@@ -654,7 +645,7 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
             favoriteMajors: nextMajors,
             preferences: {
               ...s.preferences,
-              groupIds: s.preferences?.groupIds ?? s.profile?.groupIds ?? [],
+              groupIds: s.preferences?.groupIds ?? [],
               strongSubjectIds: s.preferences?.strongSubjectIds ?? [],
               useSavedBehavior: s.preferences?.useSavedBehavior ?? false,
               ...(s.preferences?.interestIds?.length ? { interestIds: s.preferences.interestIds } : {}),

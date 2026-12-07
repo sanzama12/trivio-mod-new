@@ -13,21 +13,6 @@ INSERT INTO trovio."khu_vuc" ("ma", "ten") VALUES
   ('nam', 'Miền Nam')
 ON CONFLICT DO NOTHING;
 
--- Bảng: trovio.khu_vuc_uu_tien (4 dòng)
-INSERT INTO trovio."khu_vuc_uu_tien" ("ma", "ten", "diem_cong") VALUES
-  ('KV1', 'KV1 (+0.75)', '0.75'),
-  ('KV2-NT', 'KV2-NT (+0.5)', '0.50'),
-  ('KV2', 'KV2 (+0.25)', '0.25'),
-  ('KV3', 'KV3 (+0)', '0.00')
-ON CONFLICT DO NOTHING;
-
--- Bảng: trovio.doi_tuong_uu_tien (3 dòng)
-INSERT INTO trovio."doi_tuong_uu_tien" ("ma", "ten", "diem_cong") VALUES
-  ('none', 'Không thuộc đối tượng ưu tiên', '0.00'),
-  ('UT1', 'Nhóm UT1 – đối tượng 01–03 (+2.0)', '2.00'),
-  ('UT2', 'Nhóm UT2 – đối tượng 04–06 (+1.0)', '1.00')
-ON CONFLICT DO NOTHING;
-
 -- Bảng: trovio.phuong_thuc_xet_tuyen (5 dòng)
 INSERT INTO trovio."phuong_thuc_xet_tuyen" ("ma", "ten", "ten_ngan", "diem_toi_da", "he_so", "so_chu_so_thap_phan", "can_to_hop") VALUES
   ('thpt', 'Điểm thi tốt nghiệp THPT', 'Điểm thi THPT', '30.00', '1.00', 2, TRUE),

@@ -53,8 +53,6 @@ CREATE INDEX IF NOT EXISTS idx_ung_ho_het_han_tham_chieu
 
 const FILE_2_TABLES = [
   "khu_vuc",
-  "khu_vuc_uu_tien",
-  "doi_tuong_uu_tien",
   "phuong_thuc_xet_tuyen",
   "mon_hoc",
   "to_hop_mon",

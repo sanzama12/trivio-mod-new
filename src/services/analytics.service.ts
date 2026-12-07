@@ -13,12 +13,11 @@ export { SUS_QUESTIONS, SUS_ROLES, susGrade, susScore };
 
 export const FUNNEL_LABELS: Record<FunnelEvent, string> = {
   visit: "Vào web",
-  score_saved: "Nhập điểm",
   chat_asked: "Hỏi trợ lý",
 };
 
 /** Thứ tự các bước của phễu chính. */
-export const FUNNEL_STEPS: FunnelEvent[] = ["visit", "score_saved", "chat_asked"];
+export const FUNNEL_STEPS: FunnelEvent[] = ["visit", "chat_asked"];
 
 /** Ngày theo giờ Việt Nam (YYYY-MM-DD). */
 export function vnDay(d = new Date()): string {

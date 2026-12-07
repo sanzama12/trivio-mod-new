@@ -9,7 +9,6 @@ import { formatMonthVi, formatScore, formatTuition, hasTuitionData } from "@/lib
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Breadcrumb, StatTile } from "@/components/ui/misc";
-import { FitPanel } from "@/components/program/fit-panel";
 import { CompareButton } from "@/components/program/program-actions";
 import { YearDataTable } from "@/components/program/year-data-table";
 import { CutoffTrend } from "@/components/program/cutoff-trend";
@@ -187,9 +186,6 @@ export default async function ProgramDetailPage({ params }: Props) {
         </div>
 
         <aside className="contents lg:order-2 lg:block lg:space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Hành động">
-          <div className="order-1">
-            <FitPanel program={{ cutoffs: program.cutoffs, altCutoffs: program.altCutoffs, combos: program.combos, methods: program.methods }} />
-          </div>
           <Card className="order-1 space-y-3 p-5">
             <p className="text-lg font-semibold text-slate-900">Hành động của bạn</p>
             <CompareButton id={program.id} full />

@@ -61,10 +61,11 @@ test("sanitizeUserData & mergeUserData preserve assessment history, migrate lega
     ],
   });
 
-  // Retired wishlist/myChoices fields stripped, legacy school favorite migrated & comparisons capped (3 majors / 3 schools)
+  // Retired wishlist/myChoices/profile fields stripped, legacy school favorite migrated & comparisons capped (3 majors / 3 schools)
   assert.equal("saved" in server, false);
   assert.equal("wishlist" in server, false);
   assert.equal("myChoices" in server, false);
+  assert.equal("profile" in server, false);
   assert.equal(server.favoriteSchools?.some((s) => s.id === "sch-bka"), true);
   assert.deepEqual(server.savedComparisons?.find((c) => c.kind === "major")?.itemIds, ["m1", "m2", "m3"]);
   assert.deepEqual(server.savedComparisons?.find((c) => c.kind === "school")?.itemIds, ["s1", "s2", "s3"]);
@@ -96,7 +97,6 @@ test("profileHubService validates favorites & saved comparisons, prevents duplic
   };
 
   let stored: UserData = {
-    profile: null,
     updatedAt: new Date(0).toISOString(),
   };
 
@@ -412,7 +412,6 @@ test("notificationService.notify honors user privacy notification and admission 
       onboarded: true,
     });
     repositories.userData.get = async () => ({
-      profile: null,
       privacySettings,
       updatedAt: "2026-04-01T00:00:00.000Z",
     });

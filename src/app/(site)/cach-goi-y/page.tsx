@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LuFilter, LuListChecks, LuScale, LuTriangleAlert } from "@/components/ui/icons";
-import { ADMISSION_METHODS, METHOD_KEYS, PRIORITY_REDUCTION_THRESHOLD } from "@/services";
+import { ADMISSION_METHODS, METHOD_KEYS } from "@/services";
 import { buttonClass } from "@/components/ui/button";
 import { Card, SectionHeading } from "@/components/ui/card";
 import { Breadcrumb } from "@/components/ui/misc";
@@ -15,7 +15,7 @@ const sources = [
 ];
 
 const steps = [
-  { icon: LuScale, title: "Đối chiếu điểm & tổ hợp", desc: `Tổng 3 môn theo tổ hợp + điểm ưu tiên. Từ ${PRIORITY_REDUCTION_THRESHOLD} điểm trở lên, điểm ưu tiên giảm dần theo quy chế.` },
+  { icon: LuScale, title: "Đối chiếu điểm chuẩn & tổ hợp", desc: "So sánh mức điểm tham khảo bạn lọc trực tiếp với điểm chuẩn công bố gần nhất của chương trình theo đúng phương thức và tổ hợp môn." },
   { icon: LuFilter, title: "Lọc theo ngân sách & khu vực", desc: "Loại bỏ chương trình vượt học phí tối đa, ngoài khu vực hoặc loại hình trường bạn chọn." },
   { icon: LuListChecks, title: "Xếp hạng theo độ phù hợp", desc: "Ưu tiên Vừa sức, rồi An toàn, sau đó Thử sức; trong mỗi nhóm xếp theo điểm chuẩn." },
 ];

@@ -1489,3 +1489,36 @@ END
 $remove_wishlist_and_shares$;
 
 COMMIT;
+
+
+-- ==========================================================================
+-- MIGRATION 20261207_02: XÓA DỮ LIỆU & BẢNG TÍNH ĐIỂM / ƯU TIÊN KHÔNG SỬ DỤNG
+-- ==========================================================================
+BEGIN;
+
+DROP FUNCTION IF EXISTS trovio.tinh_diem_xet_tuyen(numeric, text, text, text) CASCADE;
+DROP FUNCTION IF EXISTS trovio.tinh_diem_uu_tien_2023(numeric, numeric) CASCADE;
+DROP FUNCTION IF EXISTS trovio.phan_loai_muc_do_phu_hop(numeric, numeric, text) CASCADE;
+DROP TABLE IF EXISTS trovio.khu_vuc_uu_tien CASCADE;
+DROP TABLE IF EXISTS trovio.doi_tuong_uu_tien CASCADE;
+
+DO $remove_scoring_data$
+BEGIN
+  IF to_regclass('trovio.tai_lieu_ung_dung') IS NOT NULL THEN
+    UPDATE trovio.tai_lieu_ung_dung
+    SET noi_dung = noi_dung - 'profile',
+        ngay_cap_nhat = now()
+    WHERE bo_suu_tap = 'user-data'
+      AND (noi_dung ? 'profile');
+  END IF;
+
+  IF to_regclass('trovio.su_kien_phan_tich') IS NOT NULL THEN
+    DELETE FROM trovio.su_kien_phan_tich WHERE su_kien = 'score_saved';
+    ALTER TABLE trovio.su_kien_phan_tich DROP CONSTRAINT IF EXISTS su_kien_phan_tich_su_kien_check;
+    ALTER TABLE trovio.su_kien_phan_tich ADD CONSTRAINT su_kien_phan_tich_su_kien_check
+      CHECK (su_kien IN ('visit', 'chat_asked'));
+  END IF;
+END
+$remove_scoring_data$;
+
+COMMIT;

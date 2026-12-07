@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { LuArrowRight, LuHeart, LuLoaderCircle, LuSparkles } from "@/components/ui/icons";
 import type { MajorRecommendation } from "@/services/major-recommendation.service";
 import { useTrovio } from "@/stores/trovio-store";
@@ -17,13 +17,9 @@ export function PersonalizedSuggestions({ query, limit = 4 }: { query?: string; 
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
 
-  const strongSubjectIds = useMemo(() => {
-    if (store.preferences?.strongSubjectIds?.length) return store.preferences.strongSubjectIds;
-    return Object.entries(store.profile?.scores ?? {})
-      .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
-  }, [store.preferences?.strongSubjectIds, store.profile?.scores]);
-  const groupIds = store.preferences?.groupIds?.length ? store.preferences.groupIds : (store.profile?.groupIds ?? []);
-  const interestMajorIds = store.preferences?.interestMajorIds?.length ? store.preferences.interestMajorIds : (store.profile?.interestMajorIds ?? []);
+  const strongSubjectIds = store.preferences?.strongSubjectIds ?? [];
+  const groupIds = store.preferences?.groupIds ?? [];
+  const interestMajorIds = store.preferences?.interestMajorIds ?? [];
   const interestIds = store.preferences?.interestIds ?? [];
   const useSavedBehavior = false;
   const behaviorProgramIds: string[] = [];

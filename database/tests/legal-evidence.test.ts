@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { admissionPolicyService } from "../../src/services/admission-policy.service";
-import { ScoringController } from "../../src/controllers/scoring.controller";
-import { certificatePolicyService } from "../../src/services/certificate-policy.service";
 import { requiresPrimaryEvidence, isPrimaryDocumentUrl } from "../../src/services/chatbot-evidence";
 import { answerQuestion, chatbotService } from "../../src/services/chatbot.service";
 import { getTriovoKnowledge } from "../../src/services/ai-knowledge-base";
@@ -19,23 +17,6 @@ test("2026 priority boundaries, graduation eligibility and reduction follow Arti
   assert.throws(() => compute(31, 2026), RangeError);
   assert.throws(() => admissionPolicyService.getPolicy(2027), RangeError);
   assert.equal(admissionPolicyService.getOfficialPolicy(2026).effectiveTo, undefined);
-});
-
-test("score API returns the legal document, clause and calculation scope", async () => {
-  const request = (body: unknown) => new Request("http://localhost/api/scoring/calculate", { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
-  const response = await ScoringController.calculateScore(request({ rawTotal: 27, region: "KV1", group: "UT1", graduationYear: 2026 }));
-  const body = await response.json();
-  assert.equal(body.admission.priorityApplied, 1.1);
-  assert.equal(body.admission.total, 28.1);
-  assert.match(body.policy.officialSourceUrl, /datafiles.chinhphu.vn/);
-  assert.match(body.policy.provisions.priority, /Điều 7/);
-  assert.equal((await ScoringController.calculateScore(request({ rawTotal: 27, bonusPoints: 3 }))).status, 422);
-});
-
-test("unverified certificate tables and partial institution ids cannot convert scores", () => {
-  for (const institutionId of ["neu", "hust", "ftu", "n", ""]) {
-    assert.equal(certificatePolicyService.convertScore({ institutionId, certificateType: "IELTS", score: 7, season: 2026 }).ok, false);
-  }
 });
 
 test("business claims need a primary document, never a homepage or generic model answer", () => {

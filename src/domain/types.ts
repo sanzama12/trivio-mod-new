@@ -359,11 +359,6 @@ export interface FaqGroup {
   items: FaqItem[];
 }
 
-export interface StoredProfile extends ScoreProfile {
-  admission: AdmissionScore;
-  updatedAt: string;
-}
-
 export interface StoredQuiz {
   result: RiasecResult;
   savedToProfile: boolean;
@@ -393,7 +388,6 @@ export interface RecommendationPreferences {
 
 /** Dữ liệu cá nhân được đồng bộ theo tài khoản (đa thiết bị). */
 export interface UserData {
-  profile: StoredProfile | null;
   riasec?: RiasecResult | null;
   /** Mục tiêu đặt qua hội thoại (/muc-tieu); thiếu = chưa đặt. */
   goal?: Goal | null;
@@ -537,7 +531,7 @@ export interface ChatAlias {
 }
 
 /** Sự kiện đo phễu hành vi (ẩn danh, không gắn tài khoản). */
-export const FUNNEL_EVENTS = ["visit", "score_saved", "chat_asked"] as const;
+export const FUNNEL_EVENTS = ["visit", "chat_asked"] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Phiếu khảo sát mức độ dễ dùng SUS (System Usability Scale, 10 câu, thang 1–5). */

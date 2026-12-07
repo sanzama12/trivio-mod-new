@@ -76,7 +76,6 @@ export const userAdminService = {
       usage: {
         favoriteSchools: data?.favoriteSchools?.length ?? 0,
         favoriteMajors: data?.favoriteMajors?.length ?? 0,
-        hasScores: !!data?.profile,
       },
     };
   },

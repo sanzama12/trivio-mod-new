@@ -531,15 +531,11 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       const data = await userDataService.get(userId);
       const aiAllowed = data.privacySettings?.aiPersonalizationEnabled !== false;
       const preferences = aiAllowed ? data.preferences : null;
-      const strongSubjectIds = !aiAllowed
-        ? []
-        : preferences?.strongSubjectIds.length
-          ? preferences.strongSubjectIds
-          : Object.entries(data.profile?.scores ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
+      const strongSubjectIds = !aiAllowed ? [] : (preferences?.strongSubjectIds ?? []);
       const recommendations = aiAllowed
         ? await majorRecommendationService.recommend({
-          groupIds: preferences?.groupIds.length ? preferences.groupIds : (data.profile?.groupIds ?? []),
-          interestMajorIds: preferences?.interestMajorIds.length ? preferences.interestMajorIds : (data.profile?.interestMajorIds ?? []),
+          groupIds: preferences?.groupIds ?? [],
+          interestMajorIds: preferences?.interestMajorIds ?? [],
           strongSubjectIds,
           interestIds: preferences?.interestIds ?? [],
           behaviorProgramIds: [],
