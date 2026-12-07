@@ -93,22 +93,11 @@ export default async function HomePage() {
           <div className="absolute -top-24 right-[8%] h-72 w-72 rounded-full bg-[#FFE600]/18 blur-3xl" />
         </div>
 
-        <div className="container-page relative z-10 flex min-h-[300px] flex-col justify-center py-12 sm:min-h-[350px] sm:py-16 lg:min-h-[390px]">
-          <div className="mb-3.5 inline-flex w-fit items-center gap-2 rounded-full bg-[#FFE600] px-3.5 py-1 text-[11px] font-black tracking-[0.12em] text-[#061B42] uppercase shadow-[0_8px_20px_-4px_rgba(255,230,0,0.45)]">
-            <span className="size-1.5 rounded-full bg-[#061B42]" aria-hidden="true" />
-            Cổng dữ liệu tuyển sinh đại học
-          </div>
-          <h1
-            id="landing-title"
-            className="mb-2.5 max-w-3xl text-2xl font-black tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px] lg:leading-[1.14]"
-          >
-            Tra cứu điểm chuẩn đại học,{" "}
-            <span className="text-[#FFE600]">trường &amp; ngành đào tạo</span>
+        <div className="container-page relative z-10 flex min-h-[220px] flex-col items-center justify-center py-10 sm:min-h-[250px] sm:py-12 lg:min-h-[270px]">
+          <h1 id="landing-title" className="sr-only">
+            Tra cứu điểm chuẩn đại học, trường &amp; ngành đào tạo
           </h1>
-          <p className="mb-5 max-w-2xl text-xs font-medium leading-relaxed text-[#E6F3FF] sm:text-[15px]">
-            Tìm nhanh theo tên trường, mã ngành, tổ hợp môn xét tuyển, học phí trung bình và đối chiếu điểm chuẩn nhiều năm trên toàn quốc.
-          </p>
-          <div className="max-w-2xl rounded-[24px] border border-white/90 bg-white/96 p-3 shadow-[0_24px_54px_-12px_rgba(6,27,66,0.32)] backdrop-blur-xl sm:p-4">
+          <div className="w-full max-w-2xl rounded-[24px] border border-white/90 bg-white/96 p-3 shadow-[0_24px_54px_-12px_rgba(6,27,66,0.32)] backdrop-blur-xl sm:p-4">
             <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
           </div>
         </div>
