@@ -17,6 +17,13 @@ import { WishlistButton } from "./program-actions";
 import { useProgramViews } from "./use-program-views";
 import { useProgramYears } from "./use-program-years";
 import { safeChatHref } from "@/domain/chat";
+import {
+  COMPARE_TONES,
+  DiffRowBadge,
+  MISSING_DIFF_CELL_STYLE,
+  normalizeDiffSignature,
+  resolveRowDiffTones,
+} from "@/components/compare/compare-primitives";
 
 type Row = { label: string; value: (v: ProgramView) => ReactNode; raw: (v: ProgramView) => string };
 
@@ -211,33 +218,6 @@ export function CompareView() {
   const visibleRows = diffOnly ? rows.filter((r) => new Set(items.map(r.raw)).size > 1) : rows;
   const cols = items.length + (items.length < MAX_COMPARE ? 1 : 0);
 
-  const colToneStyles = [
-    {
-      cell: "bg-emerald-50/75 text-emerald-950 font-semibold border-l-2 border-l-emerald-500",
-      header: "border-t-4 border-t-emerald-500",
-      dot: "bg-emerald-500",
-      name: "Chương trình 1",
-    },
-    {
-      cell: "bg-amber-50/75 text-amber-950 font-semibold border-l-2 border-l-amber-500",
-      header: "border-t-4 border-t-amber-500",
-      dot: "bg-amber-500",
-      name: "Chương trình 2",
-    },
-    {
-      cell: "bg-sky-50/75 text-sky-950 font-semibold border-l-2 border-l-sky-500",
-      header: "border-t-4 border-t-sky-500",
-      dot: "bg-sky-500",
-      name: "Chương trình 3",
-    },
-    {
-      cell: "bg-purple-50/75 text-purple-950 font-semibold border-l-2 border-l-purple-500",
-      header: "border-t-4 border-t-purple-500",
-      dot: "bg-purple-500",
-      name: "Chương trình 4",
-    },
-  ];
-
   return (
     <div>
       <div className="mb-4 flex items-center justify-end">
@@ -248,7 +228,7 @@ export function CompareView() {
         </label>
       </div>
       <Card className="overflow-x-auto">
-        <table className="w-full min-w-[760px] table-fixed text-sm">
+        <table className="w-full min-w-[760px] table-fixed border-collapse text-sm">
           <colgroup>
             <col className="w-52" />
             {Array.from({ length: cols }).map((_, i) => (
@@ -261,19 +241,21 @@ export function CompareView() {
                 Tiêu chí so sánh
               </th>
               {items.map((v, i) => {
-                const tone = colToneStyles[i % colToneStyles.length];
+                const tone = COMPARE_TONES[i % COMPARE_TONES.length];
                 return (
                   <th
                     key={v.program.id}
                     scope="col"
                     className={cn(
-                      "p-5 text-left font-normal transition-colors",
+                      "bg-white p-5 text-left font-normal transition-colors",
                       i > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
                       tone.header,
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="inline-block rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">{v.school.code}</span>
+                      <span className={cn("inline-block rounded-md px-2 py-0.5 font-mono text-[11px]", tone.badge)}>
+                        {v.school.code}
+                      </span>
                       <button
                         type="button"
                         onClick={() => toggleCompare(v.program.id)}
@@ -304,29 +286,33 @@ export function CompareView() {
           </thead>
           <tbody className="divide-y divide-[#D5E4E6]">
             {visibleRows.map((r) => {
-              const differs = new Set(items.map(r.raw)).size > 1;
+              const rowDiff = resolveRowDiffTones(
+                items.map((v) => {
+                  const raw = r.raw(v);
+                  return raw === "-" || raw === "" ? null : normalizeDiffSignature(raw);
+                }),
+              );
+              const differs = rowDiff.hasDifference;
               return (
                 <tr key={r.label}>
                   <th scope="row" className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 text-left text-[13px] font-semibold text-slate-700">
-                    <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span>{r.label}</span>
-                      {differs && (
-                        <span className="inline-flex items-center rounded-full bg-slate-200/90 px-2 py-0.5 text-[10px] font-extrabold text-slate-700">
-                          Khác biệt
-                        </span>
-                      )}
+                      {differs ? <DiffRowBadge /> : null}
                     </div>
                   </th>
                   {items.map((v, colIdx) => {
-                    const tone = colToneStyles[colIdx % colToneStyles.length];
+                    const assignment = rowDiff.assignments[colIdx];
                     return (
                       <td
                         key={v.program.id}
                         className={cn(
                           "p-4 transition-colors",
-                          differs
-                            ? tone.cell
-                            : cn("text-slate-800", colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]"),
+                          assignment?.kind === "diff"
+                            ? cn(assignment.tone.diffCell, assignment.tone.diffText, "font-semibold")
+                            : assignment?.kind === "missing"
+                              ? MISSING_DIFF_CELL_STYLE.cell
+                              : cn("bg-white text-slate-800", colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]"),
                         )}
                       >
                         {r.value(v)}

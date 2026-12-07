@@ -35,7 +35,13 @@ import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
 import { normalizeVi } from "@/lib/text";
 import { SchoolLogo } from "@/components/school/school-logo";
-import { COMPARE_TONES } from "@/components/compare/compare-primitives";
+import {
+  COMPARE_TONES,
+  DiffRowBadge,
+  MISSING_DIFF_CELL_STYLE,
+  resolveRowDiffTones,
+  signatureForComparisonCell,
+} from "@/components/compare/compare-primitives";
 import { useModal } from "@/components/ui/use-modal";
 import { MAX_MAJOR_COMPARE } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
@@ -184,6 +190,11 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
 
   const activeMajors = report?.majors ?? [];
   const hasComparablePair = activeMajors.length >= 2;
+  const totalDiffCount = useMemo(
+    () => (report ? report.rows.filter((r) => r.hasDifference).length : 0),
+    [report],
+  );
+  const totalCriteriaCount = report?.rows.length ?? 0;
   const showTrainingSchoolsDirectory =
     hasComparablePair && (selectedGroup === "all" || selectedGroup === "training_schools");
 
@@ -612,10 +623,27 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             aria-label="Bảng so sánh các tiêu chí trọng tâm ngành học"
             className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
           >
-            <div className="border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
-              <h3 className="text-base font-extrabold text-[#073A3B]">
-                Bảng đối chiếu {activeMajors.length} ngành học
-              </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-3.5 sm:px-6">
+              <div>
+                <h3 className="text-base font-extrabold text-[#073A3B]">
+                  Bảng đối chiếu {activeMajors.length} ngành học
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Ô có thông tin khác nhau được tô màu riêng theo từng ngành/giá trị; ô giống nhau giữ nền trắng.
+                </p>
+              </div>
+              {totalCriteriaCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFDFE2] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F4F50]">
+                  <span className="flex items-center -space-x-0.5" aria-hidden="true">
+                    <span className="size-1.5 rounded-full bg-[#16A34A]" />
+                    <span className="size-1.5 rounded-full bg-[#0284C7]" />
+                    <span className="size-1.5 rounded-full bg-[#D97706]" />
+                  </span>
+                  <span>
+                    {totalDiffCount}/{totalCriteriaCount} tiêu chí khác biệt được tô màu đối chiếu
+                  </span>
+                </span>
+              ) : null}
             </div>
 
             {totalVisibleRows === 0 ? (
@@ -743,86 +771,132 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                           </tr>
 
                           {!isCollapsed &&
-                            rows.map((row) => (
-                              <tr
-                                key={row.config.code}
-                                className={cn(
-                                  "transition-colors hover:bg-slate-50/70",
-                                  row.hasDifference && "bg-[#FCFFFC]",
-                                )}
-                              >
-                                <th
-                                  scope="row"
-                                  className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
-                                >
-                                  <span className="font-bold text-[#073A3B]">{row.config.label}</span>
+                            rows.map((row) => {
+                              const rowDiff = row.hasDifference
+                                ? resolveRowDiffTones(row.cells.map(signatureForComparisonCell))
+                                : null;
 
-                                  {!row.comparable && (
-                                    <p className="mt-1.5 inline-flex items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10.5px] leading-snug font-semibold text-amber-900">
-                                      <LuTriangleAlert className="mt-0.5 size-3 shrink-0 text-amber-600" aria-hidden />
-                                      <span>Không thể so sánh trực tiếp</span>
-                                    </p>
-                                  )}
-                                </th>
+                              return (
+                                <tr key={row.config.code} className="transition-colors">
+                                  <th
+                                    scope="row"
+                                    className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 align-top text-left md:sticky md:left-0 md:z-10 sm:px-5"
+                                  >
+                                    <div className="flex flex-wrap items-start justify-between gap-1.5">
+                                      <span className="font-bold text-[#073A3B]">{row.config.label}</span>
+                                      {row.hasDifference ? <DiffRowBadge /> : null}
+                                    </div>
 
-                                {row.cells.map((cell, cellIdx) => {
-                                  const isMissing = cell.evaluation === "missing";
-                                  return (
-                                    <td
-                                      key={cell.schoolId}
-                                      className={cn(
-                                        "p-4 align-top sm:px-5",
-                                        cellIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
-                                      )}
-                                    >
-                                      <div className="space-y-1.5">
-                                        <p
-                                          className={cn(
-                                            "leading-snug",
-                                            isMissing
-                                              ? "text-xs text-slate-400 italic"
-                                              : "font-extrabold text-[#073A3B] tabular-nums",
-                                          )}
-                                        >
-                                          {cell.displayValue}
-                                        </p>
+                                    {!row.comparable && (
+                                      <p className="mt-1.5 inline-flex items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10.5px] leading-snug font-semibold text-amber-900">
+                                        <LuTriangleAlert className="mt-0.5 size-3 shrink-0 text-amber-600" aria-hidden />
+                                        <span>Không thể so sánh trực tiếp</span>
+                                      </p>
+                                    )}
+                                  </th>
 
-                                        {cell.listItems && cell.listItems.length > 0 && (
-                                          <ul className="space-y-1 pt-0.5 text-[11.5px] text-slate-700">
-                                            {cell.listItems.slice(0, 5).map((it, i) => (
-                                              <li key={i} className="flex items-start gap-1.5">
-                                                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#287E29]" aria-hidden />
-                                                <span>{it}</span>
-                                              </li>
-                                            ))}
-                                          </ul>
+                                  {row.cells.map((cell, cellIdx) => {
+                                    const isMissing = cell.evaluation === "missing";
+                                    const assignment = rowDiff?.assignments[cellIdx];
+                                    const activeDiffTone =
+                                      row.hasDifference && !isMissing
+                                        ? assignment?.kind === "diff"
+                                          ? assignment.tone
+                                          : COMPARE_TONES[cellIdx % COMPARE_TONES.length]
+                                        : null;
+
+                                    return (
+                                      <td
+                                        key={cell.schoolId}
+                                        className={cn(
+                                          "p-4 align-top transition-colors sm:px-5",
+                                          activeDiffTone
+                                            ? activeDiffTone.diffCell
+                                            : row.hasDifference && isMissing
+                                              ? MISSING_DIFF_CELL_STYLE.cell
+                                              : cn(
+                                                  "bg-white",
+                                                  cellIdx > 0
+                                                    ? "border-l-2 border-[#B8D0D4]"
+                                                    : "border-l border-[#CFDFE2]",
+                                                ),
                                         )}
+                                      >
+                                        <div className="space-y-1.5">
+                                          <p
+                                            className={cn(
+                                              "leading-snug",
+                                              isMissing
+                                                ? cn("text-xs", MISSING_DIFF_CELL_STYLE.text)
+                                                : cn(
+                                                    "font-extrabold tabular-nums",
+                                                    activeDiffTone ? activeDiffTone.diffText : "text-[#073A3B]",
+                                                  ),
+                                            )}
+                                          >
+                                            {cell.displayValue}
+                                          </p>
 
-                                        {cell.subText && (
-                                          <p className="text-[11px] leading-relaxed text-slate-500">{cell.subText}</p>
-                                        )}
-
-                                        <MajorCellBadge cell={cell} />
-
-                                        {cell.sourceUrl && (
-                                          <div className="pt-0.5 text-[10.5px] text-slate-400">
-                                            <a
-                                              href={cell.sourceUrl}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="inline-flex items-center gap-0.5 font-medium text-slate-500 hover:text-[#073A3B] hover:underline"
+                                          {cell.listItems && cell.listItems.length > 0 && (
+                                            <ul
+                                              className={cn(
+                                                "space-y-1 pt-0.5 text-[11.5px]",
+                                                activeDiffTone ? activeDiffTone.diffText : "text-slate-700",
+                                              )}
                                             >
-                                              <span>{cell.sourceLabel || "Nguồn tham khảo"}</span>
-                                              <LuExternalLink className="size-2.5" aria-hidden />
-                                            </a>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-                            ))}
+                                              {cell.listItems.slice(0, 5).map((it, i) => (
+                                                <li key={i} className="flex items-start gap-1.5">
+                                                  <span
+                                                    className={cn(
+                                                      "mt-1.5 size-1.5 shrink-0 rounded-full",
+                                                      activeDiffTone ? activeDiffTone.diffBullet : "bg-[#287E29]",
+                                                    )}
+                                                    aria-hidden
+                                                  />
+                                                  <span>{it}</span>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          )}
+
+                                          {cell.subText && (
+                                            <p
+                                              className={cn(
+                                                "text-[11px] leading-relaxed",
+                                                activeDiffTone ? activeDiffTone.diffSubText : "text-slate-500",
+                                              )}
+                                            >
+                                              {cell.subText}
+                                            </p>
+                                          )}
+
+                                          <MajorCellBadge cell={cell} />
+
+                                          {cell.sourceUrl && (
+                                            <div className="pt-0.5 text-[10.5px] text-slate-400">
+                                              <a
+                                                href={cell.sourceUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className={cn(
+                                                  "inline-flex items-center gap-0.5 font-medium hover:underline",
+                                                  activeDiffTone
+                                                    ? activeDiffTone.diffSubText
+                                                    : "text-slate-500 hover:text-[#073A3B]",
+                                                )}
+                                              >
+                                                <span>{cell.sourceLabel || "Nguồn tham khảo"}</span>
+                                                <LuExternalLink className="size-2.5" aria-hidden />
+                                              </a>
+                                            </div>
+                                          )}
+                                        </div>
+                                      </td>
+                                    );
+                                  })}
+                                </tr>
+                              );
+                            })}
                         </Fragment>
                       );
                     })}

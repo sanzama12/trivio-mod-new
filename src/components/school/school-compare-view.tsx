@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useMemo, useRef } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   LuArrowRight,
   LuBookmark,
+  LuEye,
   LuHeart,
   LuPlus,
   LuRefreshCw,
@@ -19,6 +20,14 @@ import type { Region, School, SchoolType } from "@/domain/types";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { formatScore, formatTuition } from "@/lib/format";
 import { classifySchoolInstitution } from "@/lib/school-compare-utils";
+import {
+  COMPARE_TONES,
+  DiffRowBadge,
+  MISSING_DIFF_CELL_STYLE,
+  normalizeDiffSignature,
+  resolveRowDiffTones,
+  type CellDiffToneAssignment,
+} from "@/components/compare/compare-primitives";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { useModal } from "@/components/ui/use-modal";
 import { MAX_SCHOOL_COMPARE } from "@/stores/trovio-store";
@@ -29,9 +38,20 @@ export interface SchoolCompareViewProps {
   initialSchools?: School[];
 }
 
+function getSchoolCellSurfaceClass(assignment: CellDiffToneAssignment | undefined, colIdx: number): string {
+  if (assignment?.kind === "diff") {
+    return assignment.tone.diffCell;
+  }
+  if (assignment?.kind === "missing") {
+    return MISSING_DIFF_CELL_STYLE.cell;
+  }
+  return cn("bg-white", colIdx > 0 && "border-l-2 border-[#B8D0D4]");
+}
+
 export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProps) {
   const searchInputId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
+  const [diffOnly, setDiffOnly] = useState(false);
 
   const {
     selectedIds,
@@ -71,6 +91,83 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
       .map((s) => s.thptCutoffYear ?? s.latestAdmissionYear)
       .filter((y): y is number => typeof y === "number" && y > 2000);
     return years.length > 0 ? Math.max(...years) : 2026;
+  }, [schools]);
+
+  const rowDiffs = useMemo(() => {
+    const region = resolveRowDiffTones(
+      schools.map((s) => normalizeDiffSignature(s.city || REGION_LABELS[s.region])),
+    );
+    const type = resolveRowDiffTones(
+      schools.map((s) => normalizeDiffSignature(SCHOOL_TYPE_LABELS[s.type] || "Công lập")),
+    );
+    const tuition = resolveRowDiffTones(
+      schools.map((s) =>
+        s.tuitionMinMillion != null && s.tuitionMaxMillion != null
+          ? `${s.tuitionMinMillion}:${s.tuitionMaxMillion}`
+          : null,
+      ),
+    );
+    const cutoff = resolveRowDiffTones(
+      schools.map((s) =>
+        s.thptCutoffMin != null && s.thptCutoffMax != null
+          ? `${s.thptCutoffMin}:${s.thptCutoffMax}:${s.thptCutoffYear ?? displayYear}`
+          : null,
+      ),
+    );
+    const featuredPrograms = resolveRowDiffTones(
+      schools.map((s) => {
+        const list = s.featuredPrograms ?? [];
+        if (list.length === 0) return null;
+        return list
+          .map((p) => normalizeDiffSignature(`${p.name}:${p.admissionCode ?? ""}:${p.latestScore ?? ""}`) ?? "")
+          .sort()
+          .join("|");
+      }),
+    );
+    const admissionMethods = resolveRowDiffTones(
+      schools.map((s) => {
+        const tags = s.admissionMethodTags ?? [];
+        if (tags.length === 0) return null;
+        return [...tags]
+          .map((t) => normalizeDiffSignature(t) ?? "")
+          .sort()
+          .join("|");
+      }),
+    );
+    const programCount = resolveRowDiffTones(
+      schools.map((s) => ((s.programCount ?? 0) > 0 ? String(s.programCount) : null)),
+    );
+
+    const allFlags = [
+      region.hasDifference,
+      type.hasDifference,
+      tuition.hasDifference,
+      cutoff.hasDifference,
+      featuredPrograms.hasDifference,
+      admissionMethods.hasDifference,
+      programCount.hasDifference,
+    ];
+
+    return {
+      region,
+      type,
+      tuition,
+      cutoff,
+      featuredPrograms,
+      admissionMethods,
+      programCount,
+      diffCount: allFlags.filter(Boolean).length,
+      totalCount: allFlags.length,
+    };
+  }, [schools, displayYear]);
+
+  const sharedMethodNormalizedSet = useMemo(() => {
+    const withTags = schools
+      .map((s) => (s.admissionMethodTags ?? []).map((t) => normalizeDiffSignature(t) ?? "").filter(Boolean))
+      .filter((arr) => arr.length > 0);
+    if (withTags.length < 2) return new Set<string>();
+    const [first, ...rest] = withTags;
+    return new Set(first.filter((sig) => rest.every((other) => other.includes(sig))));
   }, [schools]);
 
   if (!hydrated) {
@@ -174,15 +271,46 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
           {/* Thanh tiêu đề gộp liền đầu bảng */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8F1F2] px-5 py-4">
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B]">
-                So sánh {schools.length} trường
-              </h2>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B]">
+                  So sánh {schools.length} trường
+                </h2>
+                {schools.length >= 2 ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50]">
+                    <span className="flex items-center -space-x-0.5" aria-hidden="true">
+                      <span className="size-1.5 rounded-full bg-[#16A34A]" />
+                      <span className="size-1.5 rounded-full bg-[#0284C7]" />
+                      <span className="size-1.5 rounded-full bg-[#D97706]" />
+                    </span>
+                    <span>
+                      {rowDiffs.diffCount}/{rowDiffs.totalCount} tiêu chí khác biệt được tô màu đối chiếu
+                    </span>
+                  </span>
+                ) : null}
+              </div>
               <p className="mt-0.5 text-xs text-slate-500">
-                Số liệu lấy theo dữ liệu tuyển sinh công bố mới nhất của từng trường.
+                Số liệu lấy theo dữ liệu tuyển sinh công bố mới nhất. Ô có thông tin khác nhau được tô màu riêng theo từng trường/giá trị; ô giống nhau giữ nền trắng.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {schools.length >= 2 ? (
+                <button
+                  type="button"
+                  onClick={() => setDiffOnly((v) => !v)}
+                  aria-pressed={diffOnly}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
+                    diffOnly
+                      ? "border-[#41A336] bg-[#E8FAE8] text-[#073A3B]"
+                      : "border-[#CFDFE2] bg-white text-slate-700 hover:bg-[#F3F9FA]",
+                  )}
+                >
+                  <LuEye className="size-3.5 text-[#287E29]" aria-hidden />
+                  <span>{diffOnly ? "Đang lọc: Chỉ khác biệt" : "Chỉ hiện điểm khác biệt"}</span>
+                </button>
+              ) : null}
+
               {selectedIds.length < MAX_SCHOOL_COMPARE ? (
                 <button
                   type="button"
@@ -242,292 +370,425 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
             </div>
           ) : null}
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#CFDFE2] bg-[#F3F9FA]">
-                  <th className="sticky left-0 z-10 w-[180px] border-r border-[#CFDFE2] bg-[#F3F9FA] px-4 py-4 align-middle text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase sm:w-[220px] sm:px-5">
-                    Tiêu chí
-                  </th>
-                  {schools.map((s, idx) => {
-                    const saved = isFavoriteSchool(s.id);
-                    return (
-                      <th
-                        key={s.id}
-                        className={cn(
-                          "min-w-[260px] px-5 py-4 align-top font-normal",
-                          idx > 0 && "border-l-2 border-[#B8D0D4]",
-                        )}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <SchoolLogo school={s} size="sm" className="shrink-0" />
-                            <div className="min-w-0">
-                              <Link
-                                href={`/truong/${s.slug}`}
-                                className="block text-base leading-snug font-extrabold text-[#073A3B] hover:text-[#287E29] hover:underline"
+          {diffOnly && schools.length >= 2 && rowDiffs.diffCount === 0 ? (
+            <div className="p-10 text-center">
+              <p className="text-sm font-bold text-[#073A3B]">
+                Các trường đang chọn có thông tin giống nhau ở cả {rowDiffs.totalCount} tiêu chí
+              </p>
+              <button
+                type="button"
+                onClick={() => setDiffOnly(false)}
+                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-4 py-2 text-xs font-bold text-[#073A3B] hover:bg-[#F3F9FA]"
+              >
+                <LuRotateCcw className="size-3.5" aria-hidden />
+                <span>Hiện lại toàn bộ bảng đối chiếu</span>
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b-2 border-[#B8D0D4] bg-white">
+                    <th className="sticky left-0 z-10 w-[195px] border-r border-[#CFDFE2] bg-[#F3F9FA] px-4 py-4 align-middle text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase sm:w-[235px] sm:px-5">
+                      Tiêu chí đối chiếu
+                    </th>
+                    {schools.map((s, idx) => {
+                      const saved = isFavoriteSchool(s.id);
+                      const tone = COMPARE_TONES[idx % COMPARE_TONES.length];
+                      return (
+                        <th
+                          key={s.id}
+                          className={cn(
+                            "min-w-[260px] bg-white px-5 py-4 align-top font-normal",
+                            idx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                            tone.header,
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <SchoolLogo school={s} size="sm" className="shrink-0" />
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/truong/${s.slug}`}
+                                  className="block text-base leading-snug font-extrabold text-[#073A3B] hover:text-[#287E29] hover:underline"
+                                >
+                                  {s.name}
+                                </Link>
+                                <span className={cn("mt-1 inline-block rounded-md px-2 py-0.5 font-mono text-[11px]", tone.badge)}>
+                                  {s.code}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFavorite(s.id, s.shortName || s.name)}
+                                aria-label={saved ? `Bỏ lưu ${s.name}` : `Lưu ${s.name}`}
+                                className={cn(
+                                  "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border transition-colors",
+                                  saved
+                                    ? "border-rose-200 bg-rose-50 text-rose-500"
+                                    : "border-[#CFDFE2] bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500",
+                                )}
                               >
-                                {s.name}
-                              </Link>
-                              <span className="mt-1 inline-block rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">
-                                {s.code}
-                              </span>
+                                <LuHeart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveSchool(s.id, s.shortName || s.name)}
+                                aria-label={`Bỏ ${s.name} khỏi so sánh`}
+                                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                              >
+                                <LuX className="size-4" aria-hidden />
+                              </button>
                             </div>
                           </div>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
 
-                          <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleFavorite(s.id, s.shortName || s.name)}
-                              aria-label={saved ? `Bỏ lưu ${s.name}` : `Lưu ${s.name}`}
-                              className={cn(
-                                "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border transition-colors",
-                                saved
-                                  ? "border-rose-200 bg-rose-50 text-rose-500"
-                                  : "border-[#CFDFE2] bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500",
-                              )}
-                            >
-                              <LuHeart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveSchool(s.id, s.shortName || s.name)}
-                              aria-label={`Bỏ ${s.name} khỏi so sánh`}
-                              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                            >
-                              <LuX className="size-4" aria-hidden />
-                            </button>
-                          </div>
+                <tbody className="divide-y divide-[#D5E4E6]">
+                  {/* 1. Khu vực */}
+                  {(!diffOnly || rowDiffs.region.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-middle font-bold text-[#073A3B] sm:px-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span>Khu vực</span>
+                          {rowDiffs.region.hasDifference ? <DiffRowBadge /> : null}
                         </div>
                       </th>
-                    );
-                  })}
-                </tr>
-              </thead>
+                      {schools.map((s, idx) => {
+                        const assignment = rowDiffs.region.assignments[idx];
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 font-bold transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                              assignment?.kind === "diff"
+                                ? assignment.tone.diffText
+                                : assignment?.kind === "missing"
+                                  ? MISSING_DIFF_CELL_STYLE.text
+                                  : "text-[#073A3B]",
+                            )}
+                          >
+                            {s.city || REGION_LABELS[s.region]}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
 
-              <tbody className="divide-y divide-[#E8F1F2]">
-                {/* 1. Khu vực */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Khu vực
-                  </th>
-                  {schools.map((s, idx) => (
-                    <td
-                      key={s.id}
-                      className={cn(
-                        "px-5 py-4 font-bold text-[#073A3B]",
-                        idx > 0 && "border-l-2 border-[#B8D0D4]",
-                      )}
-                    >
-                      {s.city || REGION_LABELS[s.region]}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 2. Loại hình */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Loại hình
-                  </th>
-                  {schools.map((s, idx) => (
-                    <td
-                      key={s.id}
-                      className={cn(
-                        "px-5 py-4 font-semibold text-slate-800",
-                        idx > 0 && "border-l-2 border-[#B8D0D4]",
-                      )}
-                    >
-                      {SCHOOL_TYPE_LABELS[s.type] || "Công lập"}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 3. Học phí/năm */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Học phí/năm
-                  </th>
-                  {schools.map((s, idx) => (
-                    <td
-                      key={s.id}
-                      className={cn(
-                        "px-5 py-4 font-bold text-[#073A3B] tabular-nums",
-                        idx > 0 && "border-l-2 border-[#B8D0D4]",
-                      )}
-                    >
-                      {s.tuitionMinMillion != null && s.tuitionMaxMillion != null ? (
-                        formatTuition(s.tuitionMinMillion, s.tuitionMaxMillion)
-                      ) : (
-                        <span className="font-normal text-slate-500">Chưa cập nhật</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 4. Khoảng điểm chuẩn THPT (cả trường) */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Khoảng điểm chuẩn THPT {displayYear} (cả trường)
-                  </th>
-                  {schools.map((s, idx) => (
-                    <td
-                      key={s.id}
-                      className={cn(
-                        "px-5 py-4 align-top",
-                        idx > 0 && "border-l-2 border-[#B8D0D4]",
-                      )}
-                    >
-                      {s.thptCutoffMin != null && s.thptCutoffMax != null ? (
-                        <>
-                          <p className="font-extrabold text-[#073A3B] tabular-nums">
-                            {s.thptCutoffMin === s.thptCutoffMax
-                              ? formatScore(s.thptCutoffMin)
-                              : `${formatScore(s.thptCutoffMin)}–${formatScore(s.thptCutoffMax)}`}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            Điểm {s.thptCutoffYear ?? displayYear} THPT
-                          </p>
-                        </>
-                      ) : (
-                        <span className="text-slate-500">Chưa cập nhật</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 5. Ngành đào tạo tiêu biểu */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Ngành đào tạo tiêu biểu
-                  </th>
-                  {schools.map((s, idx) => {
-                    const list = s.featuredPrograms ?? [];
-                    const totalCount = s.programCount ?? list.length;
-                    return (
-                      <td
-                        key={s.id}
-                        className={cn(
-                          "px-5 py-4 align-top",
-                          idx > 0 && "border-l-2 border-[#B8D0D4]",
-                        )}
+                  {/* 2. Loại hình */}
+                  {(!diffOnly || rowDiffs.type.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-middle font-bold text-[#073A3B] sm:px-5"
                       >
-                        {list.length > 0 ? (
-                          <div className="space-y-3">
-                            {list.map((p) => {
-                              const metaParts = [
-                                p.admissionCode || null,
-                                p.latestScore !== null ? formatScore(p.latestScore) : null,
-                                p.combos.length > 0 ? p.combos.join(", ") : null,
-                              ].filter(Boolean);
-                              return (
-                                <div key={p.id}>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span>Loại hình</span>
+                          {rowDiffs.type.hasDifference ? <DiffRowBadge /> : null}
+                        </div>
+                      </th>
+                      {schools.map((s, idx) => {
+                        const assignment = rowDiffs.type.assignments[idx];
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                              assignment?.kind === "diff"
+                                ? cn("font-extrabold", assignment.tone.diffText)
+                                : "font-semibold text-slate-800",
+                            )}
+                          >
+                            {SCHOOL_TYPE_LABELS[s.type] || "Công lập"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+
+                  {/* 3. Học phí/năm */}
+                  {(!diffOnly || rowDiffs.tuition.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-middle font-bold text-[#073A3B] sm:px-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span>Học phí/năm</span>
+                          {rowDiffs.tuition.hasDifference ? <DiffRowBadge /> : null}
+                        </div>
+                      </th>
+                      {schools.map((s, idx) => {
+                        const assignment = rowDiffs.tuition.assignments[idx];
+                        const hasTuition = s.tuitionMinMillion != null && s.tuitionMaxMillion != null;
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 tabular-nums transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                              hasTuition
+                                ? cn(
+                                    "font-extrabold",
+                                    assignment?.kind === "diff" ? assignment.tone.diffText : "text-[#073A3B]",
+                                  )
+                                : MISSING_DIFF_CELL_STYLE.text,
+                            )}
+                          >
+                            {hasTuition ? (
+                              formatTuition(s.tuitionMinMillion!, s.tuitionMaxMillion!)
+                            ) : (
+                              <span>Chưa cập nhật</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+
+                  {/* 4. Khoảng điểm chuẩn THPT (cả trường) */}
+                  {(!diffOnly || rowDiffs.cutoff.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-1.5">
+                          <span>Khoảng điểm chuẩn THPT {displayYear} (cả trường)</span>
+                          {rowDiffs.cutoff.hasDifference ? <DiffRowBadge /> : null}
+                        </div>
+                      </th>
+                      {schools.map((s, idx) => {
+                        const assignment = rowDiffs.cutoff.assignments[idx];
+                        const hasCutoff = s.thptCutoffMin != null && s.thptCutoffMax != null;
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 align-top transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                            )}
+                          >
+                            {hasCutoff ? (
+                              <>
+                                <p
+                                  className={cn(
+                                    "font-extrabold tabular-nums",
+                                    assignment?.kind === "diff" ? assignment.tone.diffText : "text-[#073A3B]",
+                                  )}
+                                >
+                                  {s.thptCutoffMin === s.thptCutoffMax
+                                    ? formatScore(s.thptCutoffMin!)
+                                    : `${formatScore(s.thptCutoffMin!)}–${formatScore(s.thptCutoffMax!)}`}
+                                </p>
+                                <p
+                                  className={cn(
+                                    "mt-0.5 text-xs",
+                                    assignment?.kind === "diff" ? assignment.tone.diffSubText : "text-slate-500",
+                                  )}
+                                >
+                                  Điểm {s.thptCutoffYear ?? displayYear} THPT
+                                </p>
+                              </>
+                            ) : (
+                              <span className={MISSING_DIFF_CELL_STYLE.text}>Chưa cập nhật</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+
+                  {/* 5. Ngành đào tạo tiêu biểu */}
+                  {(!diffOnly || rowDiffs.featuredPrograms.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-1.5">
+                          <span>Ngành đào tạo tiêu biểu</span>
+                          {rowDiffs.featuredPrograms.hasDifference ? <DiffRowBadge /> : null}
+                        </div>
+                      </th>
+                      {schools.map((s, idx) => {
+                        const list = s.featuredPrograms ?? [];
+                        const totalCount = s.programCount ?? list.length;
+                        const assignment = rowDiffs.featuredPrograms.assignments[idx];
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 align-top transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                            )}
+                          >
+                            {list.length > 0 ? (
+                              <div className="space-y-3">
+                                {list.map((p) => {
+                                  const metaParts = [
+                                    p.admissionCode || null,
+                                    p.latestScore !== null ? formatScore(p.latestScore) : null,
+                                    p.combos.length > 0 ? p.combos.join(", ") : null,
+                                  ].filter(Boolean);
+                                  return (
+                                    <div key={p.id}>
+                                      <Link
+                                        href={`/chuong-trinh/${p.slug}`}
+                                        className={cn(
+                                          "block font-bold leading-snug hover:underline",
+                                          assignment?.kind === "diff"
+                                            ? assignment.tone.diffText
+                                            : "text-[#073A3B] hover:text-[#287E29]",
+                                        )}
+                                      >
+                                        {p.name}
+                                      </Link>
+                                      {metaParts.length > 0 ? (
+                                        <p
+                                          className={cn(
+                                            "mt-0.5 font-mono text-xs tabular-nums",
+                                            assignment?.kind === "diff"
+                                              ? assignment.tone.diffSubText
+                                              : "text-slate-500",
+                                          )}
+                                        >
+                                          {metaParts.join(" · ")}
+                                        </p>
+                                      ) : null}
+                                    </div>
+                                  );
+                                })}
+                                {totalCount > list.length ? (
                                   <Link
-                                    href={`/chuong-trinh/${p.slug}`}
-                                    className="block font-bold leading-snug text-[#073A3B] hover:text-[#287E29] hover:underline"
+                                    href={`/truong/${s.slug}`}
+                                    className={cn(
+                                      "inline-flex items-center gap-1 pt-1 text-xs font-bold hover:underline",
+                                      assignment?.kind === "diff" ? assignment.tone.diffText : "text-[#287E29]",
+                                    )}
                                   >
-                                    {p.name}
+                                    <span>Xem tất cả {totalCount} ngành</span>
+                                    <LuArrowRight className="size-3.5" aria-hidden />
                                   </Link>
-                                  {metaParts.length > 0 ? (
-                                    <p className="mt-0.5 font-mono text-xs text-slate-500 tabular-nums">
-                                      {metaParts.join(" · ")}
-                                    </p>
-                                  ) : null}
-                                </div>
-                              );
-                            })}
-                            {totalCount > list.length ? (
-                              <Link
-                                href={`/truong/${s.slug}`}
-                                className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#287E29] hover:underline"
-                              >
-                                <span>Xem tất cả {totalCount} ngành</span>
-                                <LuArrowRight className="size-3.5" aria-hidden />
-                              </Link>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <span className="text-slate-500">Đang cập nhật</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
+                                ) : null}
+                              </div>
+                            ) : (
+                              <span className={MISSING_DIFF_CELL_STYLE.text}>Đang cập nhật</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
 
-                {/* 6. Phương thức xét tuyển */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Phương thức xét tuyển {displayYear}
-                  </th>
-                  {schools.map((s, idx) => {
-                    const tags = s.admissionMethodTags ?? [];
-                    return (
-                      <td
-                        key={s.id}
-                        className={cn(
-                          "px-5 py-4 align-top",
-                          idx > 0 && "border-l-2 border-[#B8D0D4]",
-                        )}
+                  {/* 6. Phương thức xét tuyển */}
+                  {(!diffOnly || rowDiffs.admissionMethods.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-top font-bold text-[#073A3B] sm:px-5"
                       >
-                        {tags.length > 0 ? (
-                          <div className="flex flex-wrap gap-1.5">
-                            {tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="inline-flex items-center rounded-full border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 text-xs font-bold text-[#073A3B]"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-slate-500">Chưa cập nhật</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
+                        <div className="flex flex-wrap items-start justify-between gap-1.5">
+                          <span>Phương thức xét tuyển {displayYear}</span>
+                          {rowDiffs.admissionMethods.hasDifference ? <DiffRowBadge /> : null}
+                        </div>
+                      </th>
+                      {schools.map((s, idx) => {
+                        const tags = s.admissionMethodTags ?? [];
+                        const assignment = rowDiffs.admissionMethods.assignments[idx];
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 align-top transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                            )}
+                          >
+                            {tags.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {tags.map((tag) => {
+                                  const normTag = normalizeDiffSignature(tag) ?? "";
+                                  const isUniqueMethod =
+                                    assignment?.kind === "diff" && !sharedMethodNormalizedSet.has(normTag);
+                                  return (
+                                    <span
+                                      key={tag}
+                                      className={cn(
+                                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold",
+                                        assignment?.kind === "diff"
+                                          ? isUniqueMethod
+                                            ? assignment.tone.diffTag
+                                            : "border-slate-200/90 bg-white/85 text-slate-700"
+                                          : "border-[#CFDFE2] bg-[#F3F9FA] text-[#073A3B]",
+                                      )}
+                                    >
+                                      {isUniqueMethod && assignment?.kind === "diff" ? (
+                                        <span className={cn("size-1.5 rounded-full", assignment.tone.dot)} aria-hidden />
+                                      ) : null}
+                                      <span>{tag}</span>
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <span className={MISSING_DIFF_CELL_STYLE.text}>Chưa cập nhật</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
 
-                {/* 7. Số ngành đào tạo */}
-                <tr>
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F9FA]/75 px-4 py-4 font-bold text-[#073A3B] sm:px-5"
-                  >
-                    Số ngành đào tạo
-                  </th>
-                  {schools.map((s, idx) => (
-                    <td
-                      key={s.id}
-                      className={cn(
-                        "px-5 py-4 font-extrabold text-[#073A3B] tabular-nums",
-                        idx > 0 && "border-l-2 border-[#B8D0D4]",
-                      )}
-                    >
-                      {s.programCount ?? 0}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  {/* 7. Số ngành đào tạo */}
+                  {(!diffOnly || rowDiffs.programCount.hasDifference) && (
+                    <tr>
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-middle font-bold text-[#073A3B] sm:px-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span>Số ngành đào tạo</span>
+                          {rowDiffs.programCount.hasDifference ? <DiffRowBadge /> : null}
+                        </div>
+                      </th>
+                      {schools.map((s, idx) => {
+                        const count = s.programCount ?? 0;
+                        const assignment = rowDiffs.programCount.assignments[idx];
+                        return (
+                          <td
+                            key={s.id}
+                            className={cn(
+                              "px-5 py-4 tabular-nums transition-colors",
+                              getSchoolCellSurfaceClass(assignment, idx),
+                              count > 0
+                                ? cn(
+                                    "font-extrabold",
+                                    assignment?.kind === "diff" ? assignment.tone.diffText : "text-[#073A3B]",
+                                  )
+                                : MISSING_DIFF_CELL_STYLE.text,
+                            )}
+                          >
+                            {count > 0 ? `${count} ngành` : "Chưa cập nhật"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

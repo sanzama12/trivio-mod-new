@@ -1,37 +1,46 @@
 "use client";
 
 import { cn } from "@/lib/cn";
+import {
+  COMPARE_TONES,
+  MISSING_DIFF_CELL_STYLE,
+  normalizeDiffSignature,
+  resolveRowDiffTones,
+  signatureForComparisonCell,
+  type CellDiffToneAssignment,
+  type CompareTone,
+  type RowDiffResolution,
+} from "@/lib/compare-diff";
 
-export const COMPARE_TONES = [
-  {
-    chip: "border-[#BBE5C3] bg-[#F2FBF4]",
-    header: "border-t-4 border-t-[#287E29]",
-    badge: "border border-[#BBE5C3] bg-[#E8FAE8] text-[#1D6320] font-bold",
-    dot: "bg-[#287E29]",
-    bar: "bg-[#287E29]",
-  },
-  {
-    chip: "border-sky-200 bg-sky-50/70",
-    header: "border-t-4 border-t-sky-600",
-    badge: "border border-sky-200 bg-sky-50 text-sky-900 font-bold",
-    dot: "bg-sky-600",
-    bar: "bg-sky-600",
-  },
-  {
-    chip: "border-amber-200 bg-amber-50/70",
-    header: "border-t-4 border-t-amber-500",
-    badge: "border border-amber-200 bg-amber-50 text-amber-900 font-bold",
-    dot: "bg-amber-500",
-    bar: "bg-amber-500",
-  },
-  {
-    chip: "border-indigo-200 bg-indigo-50/70",
-    header: "border-t-4 border-t-indigo-600",
-    badge: "border border-indigo-200 bg-indigo-50 text-indigo-900 font-bold",
-    dot: "bg-indigo-600",
-    bar: "bg-indigo-600",
-  },
-] as const;
+export {
+  COMPARE_TONES,
+  MISSING_DIFF_CELL_STYLE,
+  normalizeDiffSignature,
+  resolveRowDiffTones,
+  signatureForComparisonCell,
+  type CellDiffToneAssignment,
+  type CompareTone,
+  type RowDiffResolution,
+};
+
+/** Nhãn báo hiệu hàng tiêu chí có thông tin khác nhau giữa các trường / ngành / chương trình đang đặt cạnh nhau. */
+export function DiffRowBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D0D4] bg-white px-2 py-0.5 text-[10px] font-extrabold tracking-tight text-[#0F4F50] shadow-2xs",
+        className,
+      )}
+    >
+      <span className="flex items-center -space-x-0.5" aria-hidden="true">
+        <span className="size-1.5 rounded-full bg-[#16A34A]" />
+        <span className="size-1.5 rounded-full bg-[#0284C7]" />
+        <span className="size-1.5 rounded-full bg-[#D97706]" />
+      </span>
+      <span>Khác biệt</span>
+    </span>
+  );
+}
 
 export function formatDurationRange(minYears: number | null, maxYears: number | null): string {
   if (minYears == null && maxYears == null) return "Chưa công bố";
