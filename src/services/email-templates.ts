@@ -108,7 +108,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
     title: "Xác nhận và cảm ơn bạn đã ủng hộ Trovio",
     greeting: "Xin chào {ten},",
     body:
-      "Đội ngũ Trovio chân thành cảm ơn bạn đã [[ủng hộ kinh phí]] giúp duy trì và phát triển cổng tra cứu tuyển sinh.\n\nKhoản đóng góp của bạn được sử dụng trực tiếp cho các hạng mục thiết thực:\n- Duy trì máy chủ và cơ sở dữ liệu hoạt động ổn định, tra cứu nhanh.\n- Cập nhật chính xác điểm chuẩn, học phí và thông tin hơn 600 trường Đại học, Cao đẳng.\n- Phát triển miễn phí các công cụ tính điểm xét tuyển và trắc nghiệm chọn ngành cho học sinh.",
+      "Đội ngũ Trovio chân thành cảm ơn bạn đã [[ủng hộ kinh phí]] giúp duy trì và phát triển cổng tra cứu tuyển sinh.\n\nKhoản đóng góp của bạn được sử dụng trực tiếp cho các hạng mục thiết thực:\n- Duy trì máy chủ và cơ sở dữ liệu hoạt động ổn định, tra cứu nhanh.\n- Cập nhật chính xác điểm chuẩn, học phí và thông tin hơn 600 trường Đại học, Cao đẳng.\n- Phát triển miễn phí các công cụ trắc nghiệm hướng nghiệp và so sánh trường, ngành cho học sinh.",
     defaultHighlightLabel: null,
     defaultHighlightValue: null,
     medallionTitle: "Trân trọng từng sự sẻ chia",
@@ -146,7 +146,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
     title: "Thông báo cập nhật dữ liệu tuyển sinh mới nhất",
     greeting: "Xin chào {ten},",
     body:
-      "Trovio vừa hoàn tất đợt [[cập nhật dữ liệu tuyển sinh]] mới trên hệ thống để hỗ trợ bạn tra cứu và so sánh nguyện vọng thuận tiện hơn.\n\nNội dung cập nhật chính:\n- Bổ sung và chuẩn hóa danh sách trường Đại học, Cao đẳng trên toàn quốc.\n- Cập nhật điểm chuẩn, tổ hợp xét tuyển và mức học phí tham khảo theo từng ngành.\n- Cải thiện tốc độ tìm kiếm, lọc khu vực và tính điểm xét tuyển trực tuyến.",
+      "Trovio vừa hoàn tất đợt [[cập nhật dữ liệu tuyển sinh]] mới trên hệ thống để hỗ trợ bạn tra cứu và đối chiếu trường, ngành thuận tiện hơn.\n\nNội dung cập nhật chính:\n- Bổ sung và chuẩn hóa danh sách trường Đại học, Cao đẳng trên toàn quốc.\n- Cập nhật điểm chuẩn, tổ hợp xét tuyển và mức học phí tham khảo theo từng ngành.\n- Cải thiện tốc độ tìm kiếm, lọc khu vực và so sánh trường, ngành trực tuyến.",
     defaultHighlightLabel: "Dữ liệu tra cứu hiện có",
     defaultHighlightValue: "600+ trường Đại học & Cao đẳng toàn quốc",
     medallionTitle: "Tra cứu chính xác & miễn phí",

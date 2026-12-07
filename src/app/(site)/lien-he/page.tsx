@@ -290,7 +290,7 @@ export default function ContactPage() {
                       Tìm lời giải nhanh trước khi gửi.
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#D6F5E3]/90 sm:text-sm">
-                      Các câu hỏi thường gặp về cách tính điểm, chọn tổ hợp và tra cứu giao dịch đã được tổng hợp sẵn.
+                      Các câu hỏi thường gặp về tra cứu điểm chuẩn, chọn tổ hợp và kiểm tra giao dịch đã được tổng hợp sẵn.
                     </p>
                   </div>
 
@@ -390,7 +390,7 @@ export default function ContactPage() {
             >
               <strong className="block text-base font-extrabold text-[#073A3B]">Trung tâm trợ giúp</strong>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Hướng dẫn sử dụng công cụ tính điểm, gợi ý RIASEC và giải đáp tài khoản.
+                Hướng dẫn tra cứu trường ngành, trắc nghiệm RIASEC & Big Five và giải đáp tài khoản.
               </p>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#287E29] group-hover:text-[#073A3B]">
                 Xem hướng dẫn <LuArrowUpRight className="h-3.5 w-3.5" aria-hidden />

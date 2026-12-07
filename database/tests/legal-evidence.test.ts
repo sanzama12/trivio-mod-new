@@ -1,23 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { admissionPolicyService } from "../../src/services/admission-policy.service";
 import { requiresPrimaryEvidence, isPrimaryDocumentUrl } from "../../src/services/chatbot-evidence";
 import { answerQuestion, chatbotService } from "../../src/services/chatbot.service";
 import { getTriovoKnowledge } from "../../src/services/ai-knowledge-base";
 import { repositories } from "../repositories";
-
-test("2026 priority boundaries, graduation eligibility and reduction follow Article 7", () => {
-  const compute = (raw: number, year?: number) => admissionPolicyService.computePriorityPoints("KV1", "UT1", raw, 30, 2026, year);
-  assert.equal(compute(22, 2026).appliedPriority, 2.75);
-  assert.equal(compute(22.5, 2025).appliedPriority, 2.75);
-  assert.equal(compute(27, 2026).appliedPriority, 1.10);
-  assert.equal(compute(30, 2026).appliedPriority, 0);
-  assert.equal(compute(22, 2024).rawPriority, 2);
-  assert.equal(compute(22).rawPriority, 2);
-  assert.throws(() => compute(31, 2026), RangeError);
-  assert.throws(() => admissionPolicyService.getPolicy(2027), RangeError);
-  assert.equal(admissionPolicyService.getOfficialPolicy(2026).effectiveTo, undefined);
-});
 
 test("business claims need a primary document, never a homepage or generic model answer", () => {
   assert.equal(requiresPrimaryEvidence("So sánh học phí và điểm cộng IELTS năm 2026"), true);

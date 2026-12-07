@@ -13,8 +13,6 @@ export { userDataService, mergeUserData, sanitizeUserData } from "./user-data.se
 export { buildGoogleAuthUrl, fetchGoogleProfile, isGoogleConfigured, GoogleOAuthError } from "./google-oauth.service";
 export * from "./password.rules";
 export * from "./scoring.service";
-export { recommendationService, FOCUS_WEIGHTS } from "./recommendation.service";
-export type { Recommendation, RecommendInput, RecommendFocus } from "./recommendation.service";
 export { majorRecommendationService } from "./major-recommendation.service";
 export type { MajorRecommendation, MajorRecommendationInput } from "./major-recommendation.service";
 export { adminService, validateProgramEdit } from "./admin.service";
@@ -25,7 +23,6 @@ export { interestService, validateInterest, validateCareerInfo, slugifyInterest 
 export { aiSourceService, matchAiSource, validateAiSource } from "./ai-source.service";
 export { trendService } from "./trend.service";
 export type { ProgramTrendRow, MajorTrendRow } from "./trend.service";
-export { quizPageService } from "./quiz-page.service";
 export { getRiasecMajorSuggestions } from "./riasec-major-suggestion.service";
 export { notificationService } from "./notification.service";
 export { donationService } from "./donation.service";

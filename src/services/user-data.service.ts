@@ -1,7 +1,7 @@
 /**
  * SERVICE LAYER — dữ liệu cá nhân đồng bộ theo tài khoản (trường/ngành yêu thích, so sánh đã lưu, kết quả trắc nghiệm).
  */
-import type { AcademicPerformance, Goal, RecommendationPreferences, Region, RiasecResult, RiasecType, UserData } from "../domain/types";
+import type { AcademicPerformance, RecommendationPreferences, Region, RiasecResult, RiasecType, UserData } from "../domain/types";
 import {
   DEFAULT_PRIVACY_SETTINGS,
   isGradeLevel,
@@ -19,7 +19,6 @@ import {
 } from "../domain/profile-hub";
 import { RIASEC_INFO, RIASEC_ORDER } from "../domain/riasec";
 import { repositories } from "@database/repositories";
-import { ADMISSION_METHODS, isMethodKey } from "./scoring.service";
 import { sanitizeRiasecResult } from "./riasec.service";
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
@@ -194,32 +193,12 @@ function sanitizePrivacySettings(input: unknown): UserPrivacySettings {
 export type UserDataInput = Omit<UserData, "updatedAt">;
 
 export const emptyUserData = (): UserData => ({
-  goal: null,
   preferences: null,
   updatedAt: new Date(0).toISOString(),
 });
 
 const REGIONS: Region[] = ["bac", "trung", "nam"];
 const COMBO_RE = /^[A-Z]\d{2}$/;
-
-/** Làm sạch mục tiêu (đặt qua hội thoại). Sai kiểu → bỏ trường đó, không làm hỏng cả mục tiêu. */
-export function sanitizeGoal(input: unknown): Goal | null {
-  if (!isObj(input) || typeof input.updatedAt !== "string" || Number.isNaN(Date.parse(input.updatedAt))) return null;
-  const method = isMethodKey(input.method) ? input.method : "thpt";
-  const max = ADMISSION_METHODS[method].max;
-  const score = typeof input.targetScore === "number" && Number.isFinite(input.targetScore) && input.targetScore > 0 && input.targetScore <= max ? Math.round(input.targetScore * 100) / 100 : null;
-  const budget = typeof input.budgetMax === "number" && Number.isFinite(input.budgetMax) && input.budgetMax > 0 && input.budgetMax < 10_000 ? Math.round(input.budgetMax) : null;
-  return {
-    majorId: typeof input.majorId === "string" && ID_RE.test(input.majorId) ? input.majorId : null,
-    method,
-    combo: ADMISSION_METHODS[method].needsCombo && typeof input.combo === "string" && COMBO_RE.test(input.combo) ? input.combo : null,
-    targetScore: score,
-    refProgramId: typeof input.refProgramId === "string" && ID_RE.test(input.refProgramId) ? input.refProgramId : null,
-    regions: Array.isArray(input.regions) ? Array.from(new Set(input.regions.filter((r): r is Region => REGIONS.includes(r as Region)))) : [],
-    budgetMax: budget,
-    updatedAt: new Date(Date.parse(input.updatedAt)).toISOString(),
-  };
-}
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -301,7 +280,7 @@ export function sanitizeUserData(input: unknown): UserDataInput {
   const savedComparisons = sanitizeSavedComparisons(src.savedComparisons);
   const privacySettings = src.privacySettings !== undefined ? sanitizePrivacySettings(src.privacySettings) : undefined;
 
-  const base: UserDataInput = { riasec, goal: sanitizeGoal(src.goal), preferences };
+  const base: UserDataInput = { riasec, preferences };
   if (phoneChecked.ok && phoneChecked.value) base.phone = phoneChecked.value;
   if (isGradeLevel(src.gradeLevel)) base.gradeLevel = src.gradeLevel;
   if (favoriteSchools.length) base.favoriteSchools = favoriteSchools;
@@ -323,7 +302,6 @@ const newer = <T>(a: T | null, b: T | null, at: (x: T) => string): T | null => {
  * - Hồ sơ điểm, kết quả trắc nghiệm, trường/ngành yêu thích và so sánh đã lưu: hợp nhất không trùng lặp.
  */
 export function mergeUserData(server: UserDataInput, local: UserDataInput): UserDataInput {
-  const goal = newer(server.goal ?? null, local.goal ?? null, (x) => x.updatedAt);
   const preferences = newer(server.preferences ?? null, local.preferences ?? null, (x) => x.updatedAt);
   const riasec = newer(server.riasec ?? null, local.riasec ?? null, (x) => x.completedAt);
 
@@ -339,7 +317,7 @@ export function mergeUserData(server: UserDataInput, local: UserDataInput): User
   ).slice(0, MAX_SAVED_COMPARISONS);
   const privacySettings = newer(server.privacySettings ?? null, local.privacySettings ?? null, (x) => x.updatedAt) ?? undefined;
 
-  const out: UserDataInput = { riasec, goal, preferences };
+  const out: UserDataInput = { riasec, preferences };
   if (server.phone ?? local.phone) out.phone = server.phone ?? local.phone;
   if (server.gradeLevel ?? local.gradeLevel) out.gradeLevel = server.gradeLevel ?? local.gradeLevel;
   if (favoriteSchools.length) out.favoriteSchools = favoriteSchools;

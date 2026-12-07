@@ -1522,3 +1522,29 @@ END
 $remove_scoring_data$;
 
 COMMIT;
+
+
+-- ==========================================================================
+-- MIGRATION 20261207_03: XÓA BẢNG HỌC LIỆU CŨ & TRƯỜNG GOAL KHÔNG SỬ DỤNG
+-- ==========================================================================
+BEGIN;
+
+DROP VIEW IF EXISTS trovio.v_tai_lieu_cong_khai CASCADE;
+DROP TABLE IF EXISTS trovio.su_kien_tai_lieu CASCADE;
+DROP TABLE IF EXISTS trovio.tai_lieu_hoc_tap CASCADE;
+DROP TABLE IF EXISTS trovio.tep_tai_lieu CASCADE;
+DROP FUNCTION IF EXISTS trovio.bao_ve_cap_nhat_tai_lieu() CASCADE;
+
+DO $remove_goal_and_materials$
+BEGIN
+  IF to_regclass('trovio.tai_lieu_ung_dung') IS NOT NULL THEN
+    UPDATE trovio.tai_lieu_ung_dung
+    SET noi_dung = noi_dung - 'profile' - 'goal',
+        ngay_cap_nhat = now()
+    WHERE bo_suu_tap = 'user-data'
+      AND (noi_dung ? 'profile' OR noi_dung ? 'goal');
+  END IF;
+END
+$remove_goal_and_materials$;
+
+COMMIT;

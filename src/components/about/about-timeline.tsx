@@ -29,10 +29,10 @@ const milestones = [
     year: "Hiện tại",
     icon: LuRocket,
     image: "/images/about/students-campus.webp",
-    alt: "Hệ sinh thái tra cứu, tính điểm và gợi ý nguyện vọng",
+    alt: "Hệ sinh thái tra cứu tuyển sinh, trắc nghiệm hướng nghiệp và so sánh trường ngành",
     title: "Hệ sinh thái định hướng & tâm lý chọn ngành minh bạch",
     description:
-      "Trang bị bài trắc nghiệm Holland RIASEC (O*NET 60 câu) chống hồ sơ phẳng, tra cứu điểm chuẩn nhiều năm, so sánh trường và ngành trực quan, cùng chia sẻ an toàn tới phụ huynh.",
+      "Trang bị bài trắc nghiệm Holland RIASEC (O*NET 60 câu) và Big Five OCEAN (50 câu), tra cứu điểm chuẩn nhiều năm, so sánh trường và ngành trực quan, cùng lưu mục yêu thích theo tài khoản.",
   },
   {
     year: "Tiếp theo",

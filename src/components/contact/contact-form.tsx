@@ -28,7 +28,7 @@ const ENTERPRISE_TYPES = [
 
 const STUDENT_TYPES = [
   { value: "TuVanChonNganh", label: "Tư vấn chọn ngành & trắc nghiệm RIASEC" },
-  { value: "DiemChuan", label: "Thắc mắc điểm chuẩn & cách tính điểm" },
+  { value: "DiemChuan", label: "Thắc mắc điểm chuẩn & học phí chương trình" },
   { value: "UngHo", label: "Ủng hộ & chuyển khoản" },
   { value: "NgonNgu", label: "Góp ý nội dung, dữ liệu chương trình" },
   { value: "HoTroKyThuat", label: "Hỗ trợ kỹ thuật & tài khoản" },

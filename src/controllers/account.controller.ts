@@ -69,15 +69,6 @@ export class AccountController {
     return NextResponse.json({ ok: true, data });
   }
 
-  static async mergeData(req: Request): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    const { body, error: tooBig } = await jsonBody(req, 256 * 1024);
-    if (tooBig) return tooBig;
-    const { data, added } = await userDataService.mergeLocal(user.id, body);
-    return NextResponse.json({ ok: true, data, added });
-  }
-
   static async unlinkGoogle(req?: Request): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
@@ -110,12 +101,5 @@ export class AccountController {
     });
     if (!result.ok) return NextResponse.json(result, { status: 400 });
     return await attachSession(NextResponse.json(result), user.id);
-  }
-
-  static async revokeOtherSessions(): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    await authService.revokeSessions(user.id);
-    return await attachSession(NextResponse.json({ ok: true }), user.id);
   }
 }

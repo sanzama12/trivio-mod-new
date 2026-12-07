@@ -33,7 +33,7 @@ const allocations = [
   },
   {
     title: "Công cụ định hướng miễn phí",
-    detail: "Mở rộng trắc nghiệm RIASEC, tính điểm và sắp xếp nguyện vọng cho sĩ tử.",
+    detail: "Phát triển miễn phí trắc nghiệm RIASEC, Big Five, so sánh trường ngành và Trợ lý AI cho sĩ tử.",
   },
 ];
 

@@ -21,11 +21,6 @@ export type FitLevel = "an-toan" | "vua-suc" | "thu-suc";
 export type AdmissionMethodKey = "thpt" | "hocba";
 export type AltMethodKey = Exclude<AdmissionMethodKey, "thpt">;
 
-/** Khu vực ưu tiên theo quy chế tuyển sinh. */
-export type PriorityRegion = "KV1" | "KV2-NT" | "KV2" | "KV3";
-/** Nhóm đối tượng ưu tiên. */
-export type PriorityGroup = "none" | "UT1" | "UT2";
-
 export interface Subject {
   id: string;
   name: string;
@@ -267,46 +262,6 @@ export const ACADEMIC_PERFORMANCE_LABELS: Record<AcademicPerformance, { label: s
   "trung-binh": { label: "Trung bình", desc: "Điểm trung bình 5.0 – 6.4" },
 };
 
-/** Hồ sơ điểm của học sinh (S07). */
-export interface ScoreProfile {
-  /** Phương thức chính; thiếu = "thpt" (hồ sơ tạo trước khi có tính năng này). */
-  method?: AdmissionMethodKey;
-  /** Tổ hợp đang chọn (THPT, học bạ). */
-  combo: string;
-  /** Điểm từng môn (thang 10). Dùng để tính tổ hợp mạnh, không chỉ 3 môn của một tổ hợp. */
-  scores: Record<string, number>;
-  /** Mùa quy chế dùng để tính; hồ sơ nhập mới hiện hỗ trợ mùa 2026. */
-  admissionSeason?: number;
-  graduationYear?: number;
-  /** Điểm THPT và học bạ tách riêng; không dùng điểm của phương thức này cho phương thức khác. */
-  scoresByMethod?: Partial<Record<AdmissionMethodKey, Record<string, number>>>;
-  combosByMethod?: Partial<Record<AdmissionMethodKey, string>>;
-  /** Điểm trung bình CẢ NĂM lớp 10, 11, 12, theo đúng học bạ. */
-  transcriptAnnualScores?: Record<string, [number, number, number]>;
-  priorityRegion: PriorityRegion;
-  priorityGroup: PriorityGroup;
-  regions: Region[];
-  budgetMax: number | null; // triệu/năm
-  schoolTypes: SchoolType[];
-  groupIds: string[];
-  /** Phương thức xét tuyển dự kiến (có thể nhiều). Thiếu = chỉ `method`. */
-  methods?: AdmissionMethodKey[];
-  /** Ngành cụ thể đang quan tâm (ngoài nhóm ngành). */
-  interestMajorIds?: string[];
-  /** Mức học lực tự đánh giá của học sinh. */
-  academicPerformance?: AcademicPerformance | null;
-  /** Điểm xét tuyển ước tính/dự kiến (thang 30). */
-  estimatedScore?: number | null;
-}
-
-export interface AdmissionScore {
-  rawTotal: number;
-  priorityPoints: number;
-  priorityApplied: number;
-  total: number;
-  reduced: boolean;
-}
-
 export interface RiasecResult {
   /** Điểm gốc 6 nhóm theo chuẩn O*NET Mini-IP (0–20) hoặc legacy 60 câu (0–40). */
   scores?: Record<RiasecType, number>;
@@ -359,12 +314,7 @@ export interface FaqGroup {
   items: FaqItem[];
 }
 
-export interface StoredQuiz {
-  result: RiasecResult;
-  savedToProfile: boolean;
-}
-
-/** Hồ sơ đầu vào cho luồng gợi ý ngành; tách khỏi hồ sơ điểm xét tuyển. */
+/** Hồ sơ đầu vào cho luồng gợi ý ngành. */
 export interface RecommendationPreferences {
   groupIds: string[];
   interestMajorIds: string[];
@@ -389,8 +339,6 @@ export interface RecommendationPreferences {
 /** Dữ liệu cá nhân được đồng bộ theo tài khoản (đa thiết bị). */
 export interface UserData {
   riasec?: RiasecResult | null;
-  /** Mục tiêu đặt qua hội thoại (/muc-tieu); thiếu = chưa đặt. */
-  goal?: Goal | null;
   /** Sở thích và môn thế mạnh do học sinh chủ động cung cấp cho bộ gợi ý ngành. */
   preferences?: RecommendationPreferences | null;
   /** Thông tin học sinh tuỳ chọn trên trung tâm hồ sơ cá nhân. */
@@ -405,21 +353,6 @@ export interface UserData {
   savedComparisons?: SavedComparisonRecord[];
   /** Cài đặt thông báo & quyền riêng tư cá nhân hoá AI. */
   privacySettings?: UserPrivacySettings;
-  updatedAt: string;
-}
-
-/** Mục tiêu chọn ngành của học sinh (đặt qua hội thoại). */
-export interface Goal {
-  majorId: string | null;
-  method: AdmissionMethodKey;
-  /** Tổ hợp (THPT/học bạ); null nếu chưa chọn hoặc ĐGNL. */
-  combo: string | null;
-  /** Điểm mục tiêu theo thang của phương thức. */
-  targetScore: number | null;
-  /** Chương trình dùng làm mốc so sánh điểm chuẩn 3 năm. */
-  refProgramId: string | null;
-  regions: Region[];
-  budgetMax: number | null;
   updatedAt: string;
 }
 

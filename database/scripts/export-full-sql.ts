@@ -84,8 +84,6 @@ const FILE_3_TABLES = [
   "xac_minh_truong_du_lieu",
   "ra_soat_ma_nganh",
   "moc_chuan_diem",
-  "tai_lieu_hoc_tap",
-  "tep_tai_lieu",
 ];
 
 function formatSqlValue(val: unknown): string {

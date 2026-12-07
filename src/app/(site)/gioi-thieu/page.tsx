@@ -185,7 +185,7 @@ const products: Array<{
     tone: "amber",
     title: "Tư vấn tuyển sinh & đối chiếu thông minh",
     description:
-      "Hỏi đáp trực tiếp quy chế Bộ GD&ĐT, quy đổi chứng chỉ ngoại ngữ, lưu trường & ngành yêu thích và quản lý các bộ so sánh chuyên sâu theo tài khoản.",
+      "Hỏi đáp trực tiếp quy chế Bộ GD&ĐT, gợi ý ngành học phù hợp, lưu trường & ngành yêu thích và quản lý các bộ so sánh chuyên sâu theo tài khoản.",
     href: "/tro-ly",
     label: "Mở Trợ lý AI Trovio",
   },
@@ -404,7 +404,7 @@ export default function AboutPage() {
           <SectionHeader
             kicker="Thấu hiểu người học"
             title="Giải quyết 4 bài toán chọn ngành, chọn trường đại học"
-            description="Mỗi công cụ tra cứu điểm chuẩn, tính điểm ưu tiên và xếp nguyện vọng trên Trovio đều bắt nguồn từ nhu cầu thực tế của sĩ tử."
+            description="Mỗi công cụ tra cứu điểm chuẩn, trắc nghiệm hướng nghiệp và so sánh trường ngành trên Trovio đều bắt nguồn từ nhu cầu thực tế của sĩ tử."
           />
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -457,7 +457,7 @@ export default function AboutPage() {
             <SectionHeader
               kicker="Hệ sinh thái công cụ"
               title="Bốn mảnh ghép cho một quyết định vững vàng"
-              description="Tra cứu đào tạo, tính điểm chuẩn quy chế, trắc nghiệm đa chiều và kiểm tra chiến lược nguyện vọng ở cùng một nơi."
+              description="Tra cứu đào tạo, theo dõi xu hướng điểm chuẩn, trắc nghiệm đa chiều và so sánh trường ngành trực quan ở cùng một nơi."
             />
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">

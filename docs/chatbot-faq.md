@@ -5,7 +5,7 @@ Mỗi mục dùng một tiêu đề câu hỏi, các cách hỏi tương đươn
 ## Trovio là gì?
 Aliases: TriOVO là gì?; Giới thiệu Trovio; Website Trovio làm gì?
 Source: [Giới thiệu Trovio](/gioi-thieu)
-> Trovio là cổng tra cứu trường, ngành và chương trình đào tạo. Bạn có thể tìm lựa chọn phù hợp, so sánh chương trình và lập danh sách nguyện vọng từ dữ liệu đang có trên website.
+> Trovio là cổng tra cứu trường, ngành và chương trình đào tạo. Bạn có thể tìm lựa chọn phù hợp, xem xu hướng điểm chuẩn, làm trắc nghiệm hướng nghiệp, so sánh trường/ngành và lưu danh sách yêu thích từ dữ liệu đang có trên website.
 
 ## Tìm trường đại học ở đâu?
 Aliases: Cách tìm trường đại học; Xem danh sách trường ở đâu?; Tìm trường trên Trovio

@@ -28,7 +28,6 @@ import { aiSourceService } from "./ai-source.service";
 import { findMarkdownAnswer } from "./chatbot-markdown";
 import type { ChatImageInput } from "../domain/chat-image";
 import { requiresPrimaryEvidence, isPrimaryDocumentUrl } from "./chatbot-evidence";
-import { OFFICIAL_POLICY_2026 } from "./admission-policy.service";
 import { detectPromptInjectionOrLeak, normalizeNaturalViChat, sanitizeConversationTurns } from "./chat-master-rules";
 import { extractStudentQuerySignals, runSmartCatalogRetrieval } from "./chat-smart-engine";
 
@@ -318,7 +317,11 @@ const I = {
 // ---------------------------------------------------------------------------
 
 const DATA_NOTE = "Thông tin phản ánh dữ liệu Trovio đang có; hãy đối chiếu đề án tuyển sinh chính thức của trường trước khi quyết định.";
-const OFFICIAL_PORTAL: ChatSource = { label: "Thông tư 06/2026/TT-BGDĐT — văn bản gốc", href: OFFICIAL_POLICY_2026.officialSourceUrl, external: true };
+const OFFICIAL_PORTAL: ChatSource = {
+  label: "Thông tư 06/2026/TT-BGDĐT — văn bản gốc",
+  href: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/06-bgddt.pdf",
+  external: true,
+};
 
 const vn = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
 
@@ -508,7 +511,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
         {
           context: ctx,
           note: "Quy chế có thể điều chỉnh theo từng năm — kiểm tra quy chế tuyển sinh năm bạn dự thi.",
-          sources: [{ label: "Cách Trovio tính điểm", href: "/cach-goi-y" }, OFFICIAL_PORTAL],
+          sources: [{ label: "Cách Trovio đối chiếu dữ liệu", href: "/cach-goi-y" }, OFFICIAL_PORTAL],
           suggestions: ["Thứ tự nguyện vọng quan trọng thế nào?", "Điểm chuẩn ngành Marketing"],
         },
       );
@@ -1242,12 +1245,12 @@ export const chatbotService = {
 
           const smartRetrieval = k
             ? runSmartCatalogRetrieval({
-                rawQuestion: expandedQ,
-                normQuestion: normExpanded,
-                catalog: k,
-                majorIds: [...mentionedMajors],
-                schoolIds: [...mentionedSchools],
-              })
+              rawQuestion: expandedQ,
+              normQuestion: normExpanded,
+              catalog: k,
+              majorIds: [...mentionedMajors],
+              schoolIds: [...mentionedSchools],
+            })
             : { signals: smartSignals, factsText: "", items: [] as ChatItem[], sources: [] as ChatSource[] };
 
           const [grounded, rules, externalEvidence] = await Promise.all([
@@ -1262,11 +1265,11 @@ export const chatbotService = {
             (!isWebsiteQuestion(expandedQ, ctx) ||
               (mentionedMajors.size === 0 && mentionedSchools.size === 0 && !smartRetrieval.factsText) ||
               needsCurrentSource(expandedQ)) &&
-            smartSignals.rawScore === null
+              smartSignals.rawScore === null
               ? Promise.race([
-                  findExternalEvidence(expandedQ).catch(() => null),
-                  new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_500).unref?.()),
-                ])
+                findExternalEvidence(expandedQ).catch(() => null),
+                new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_500).unref?.()),
+              ])
               : Promise.resolve(null),
           ]);
 

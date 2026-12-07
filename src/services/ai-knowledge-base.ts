@@ -44,4 +44,4 @@ export function buildLlmSystemPrompt(options?: BuildPromptOptions): string {
   ].filter(Boolean).join("\n\n");
 }
 
-const FALLBACK_TRIOVO_PROJECT_KNOWLEDGE = "Trovio supports school/program discovery, comparison, score calculation, saved wishes and RIASEC. Admissions figures require the relevant verified regulation and institution publication for the requested season. No universal certificate conversion, admission guarantee or probability is supplied.";
+const FALLBACK_TRIOVO_PROJECT_KNOWLEDGE = "Trovio supports school/major/program discovery, multi-year cutoff trends, school/major comparison, saved favorites/comparisons, and Holland RIASEC & Big Five OCEAN career assessments. Admissions figures require the relevant verified regulation and institution publication for the requested season. No universal certificate conversion, admission guarantee or probability is supplied.";

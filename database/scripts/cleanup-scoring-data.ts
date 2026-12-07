@@ -1,9 +1,6 @@
 /**
- * Dọn sạch dữ liệu & bảng/hàm SQL của chức năng Tính điểm xét tuyển & Quy đổi chứng chỉ không sử dụng:
- * - Xóa các hàm SQL `tinh_diem_xet_tuyen`, `tinh_diem_uu_tien_2023`, `phan_loai_muc_do_phu_hop`
- * - Xóa bảng `trovio.khu_vuc_uu_tien`, `trovio.doi_tuong_uu_tien`
- * - Gỡ trường `profile` (hồ sơ điểm cũ) khỏi `user-data` trong `trovio.tai_lieu_ung_dung`
- * - Xóa sự kiện `score_saved` khỏi `trovio.su_kien_phan_tich` và siết lại CHECK constraint
+ * Dọn sạch toàn bộ bảng, view, hàm SQL & dữ liệu JSON thừa của các chức năng không sử dụng
+ * (Tính điểm xét tuyển, Ưu tiên KV/UT, Mục tiêu /muc-tieu, Học liệu cũ):
  */
 import { config } from "dotenv";
 import { Client } from "pg";
@@ -33,12 +30,18 @@ async function cleanupScoringData() {
     await client.query(`DROP TABLE IF EXISTS trovio.khu_vuc_uu_tien CASCADE`);
     await client.query(`DROP TABLE IF EXISTS trovio.doi_tuong_uu_tien CASCADE`);
 
+    await client.query(`DROP VIEW IF EXISTS trovio.v_tai_lieu_cong_khai CASCADE`);
+    await client.query(`DROP TABLE IF EXISTS trovio.su_kien_tai_lieu CASCADE`);
+    await client.query(`DROP TABLE IF EXISTS trovio.tai_lieu_hoc_tap CASCADE`);
+    await client.query(`DROP TABLE IF EXISTS trovio.tep_tai_lieu CASCADE`);
+    await client.query(`DROP FUNCTION IF EXISTS trovio.bao_ve_cap_nhat_tai_lieu() CASCADE`);
+
     const userDataDocs = await client.query(
       `UPDATE trovio.tai_lieu_ung_dung
-       SET noi_dung = noi_dung - 'profile',
+       SET noi_dung = noi_dung - 'profile' - 'goal',
            ngay_cap_nhat = now()
        WHERE bo_suu_tap = 'user-data'
-         AND (noi_dung ? 'profile')`,
+         AND (noi_dung ? 'profile' OR noi_dung ? 'goal')`,
     );
 
     const funnelRows = await client.query(
@@ -52,13 +55,17 @@ async function cleanupScoringData() {
        CHECK (su_kien IN ('visit', 'chat_asked'))`,
     );
 
+    const faqRows = await client.query<{ ma: string; noi_dung: unknown }>(
+      `SELECT ma, noi_dung FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'faq'`,
+    );
+
     await client.query("COMMIT");
 
-    console.log("✅ Đã xóa sạch bảng, hàm & dữ liệu tính điểm / ưu tiên không dùng trong PostgreSQL:");
-    console.log(`   - Hồ sơ user-data đã gỡ trường profile : ${userDataDocs.rowCount ?? 0}`);
-    console.log(`   - Sự kiện score_saved đã xóa           : ${funnelRows.rowCount ?? 0}`);
-    console.log(`   - Bảng khu_vuc_uu_tien & doi_tuong_uu_tien : Đã xóa (DROP TABLE)`);
-    console.log(`   - Hàm tinh_diem_xet_tuyen / uu_tien    : Đã xóa (DROP FUNCTION)`);
+    console.log("✅ Đã đồng bộ & xóa sạch toàn bộ bảng/hàm/dữ liệu thừa trên PostgreSQL:");
+    console.log(`   - Hồ sơ user-data đã gỡ profile/goal    : ${userDataDocs.rowCount ?? 0}`);
+    console.log(`   - Sự kiện score_saved đã xóa            : ${funnelRows.rowCount ?? 0}`);
+    console.log(`   - Bảng học liệu (tai_lieu_hoc_tap...)   : Đã xóa (DROP TABLE/VIEW)`);
+    console.log(`   - Số bản ghi FAQ trong CSDL             : ${faqRows.rowCount ?? 0}`);
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;
@@ -69,6 +76,6 @@ async function cleanupScoringData() {
 
 cleanupScoringData().catch((err: unknown) => {
   const msg = err instanceof Error ? err.message : String(err);
-  console.error(`❌ Lỗi khi dọn dữ liệu tính điểm trên PostgreSQL: ${msg}`);
+  console.error(`❌ Lỗi khi dọn dữ liệu trên PostgreSQL: ${msg}`);
   process.exit(1);
 });
