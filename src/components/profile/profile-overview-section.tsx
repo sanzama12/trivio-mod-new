@@ -5,13 +5,10 @@ import {
   LuArrowRight,
   LuArrowUpRight,
   LuBookOpen,
-  LuBot,
   LuBrain,
   LuBuilding2,
-  LuChartSpline,
   LuClipboardCheck,
   LuClock,
-  LuGraduationCap,
   LuHandHeart,
   LuHeart,
   LuMessageSquare,
@@ -73,43 +70,6 @@ const ACTIVITY_META: Record<
   chat: { icon: LuMessageSquare, label: "Trợ lý AI", tone: "teal" },
   donation: { icon: LuHandHeart, label: "Ủng hộ", tone: "lime" },
 };
-
-const QUICK_TOOLS: ReadonlyArray<{
-  title: string;
-  desc: string;
-  href: string;
-  icon: PremiumIcon;
-  tone: MedallionTone;
-}> = [
-  {
-    title: "Tra cứu điểm chuẩn & học phí",
-    desc: "Lọc chương trình theo khu vực, tổ hợp môn và mức học phí",
-    href: "/chuong-trinh",
-    icon: LuGraduationCap,
-    tone: "forest",
-  },
-  {
-    title: "So sánh trường & ngành học",
-    desc: "Đặt song song các lựa chọn, tô màu trực quan điểm khác biệt",
-    href: "/so-sanh?tab=truong",
-    icon: LuScale,
-    tone: "amber",
-  },
-  {
-    title: "Xu hướng điểm chuẩn nhiều năm",
-    desc: "Theo dõi biến động điểm chuẩn THPT, học bạ & ĐGNL",
-    href: "/xu-huong-diem-chuan",
-    icon: LuChartSpline,
-    tone: "emerald",
-  },
-  {
-    title: "Tư vấn 1-1 cùng Trợ lý AI",
-    desc: "Giải đáp quy chế, quy đổi chứng chỉ và gợi ý ngành phù hợp",
-    href: "/tro-ly",
-    icon: LuBot,
-    tone: "teal",
-  },
-];
 
 export function ProfileOverviewSection({
   overview,
@@ -190,154 +150,121 @@ export function ProfileOverviewSection({
         ))}
       </section>
 
-      {/* Lưới 2 cột: Chân dung trắc nghiệm gần nhất + Công cụ tuyển sinh nhanh */}
-      <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
-        <ProfileCard className="flex flex-col justify-between">
-          <div>
-            <ProfileSectionHead
-              icon={latest?.kind === "bigfive" ? LuBrain : PhCompassRose}
-              tone={latest?.kind === "bigfive" ? "violet" : "emerald"}
-              title="Chân dung định hướng gần nhất"
-              description="Tóm tắt bài đánh giá sở thích nghề nghiệp hoặc tính cách mới nhất của bạn."
+      {/* Chân dung trắc nghiệm gần nhất */}
+      <ProfileCard className="flex flex-col justify-between">
+        <div>
+          <ProfileSectionHead
+            icon={latest?.kind === "bigfive" ? LuBrain : PhCompassRose}
+            tone={latest?.kind === "bigfive" ? "violet" : "emerald"}
+            title="Chân dung định hướng gần nhất"
+            description="Tóm tắt bài đánh giá sở thích nghề nghiệp hoặc tính cách mới nhất của bạn."
+            actions={
+              <button
+                type="button"
+                onClick={() => onNavigate("assessments")}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#CFDFE2] bg-[#F3F9FA] px-3 text-xs font-bold text-[#0F4F50] transition-colors hover:border-[#57D061] hover:bg-[#EEF9EE] hover:text-[#073A3B]"
+              >
+                <span>Lịch sử bài làm</span>
+                <LuArrowRight className="size-3.5" aria-hidden />
+              </button>
+            }
+          />
+
+          {latest ? (
+            <div className="mt-4 space-y-4">
+              <div className="rounded-2xl border border-[#D3E5E7] bg-gradient-to-br from-[#F4FAFA] to-[#ECF7F4] p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50] ring-1 ring-[#CFDFE2]">
+                      {latest.title}
+                    </span>
+                    {latest.kind === "bigfive" ? (
+                      <>
+                        <p className="mt-2 text-lg font-extrabold text-[#073A3B] sm:text-xl">
+                          Hồ sơ tính cách Big Five OCEAN
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#426062]">{latest.summary}</p>
+                      </>
+                    ) : latest.status === "INVALID_PROFILE" ? (
+                      <>
+                        <p className="mt-2 text-lg font-extrabold text-amber-800">Hồ sơ chưa phân hóa</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#426062]">{latest.summary}</p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <p className="text-lg font-extrabold text-[#073A3B] sm:text-xl">
+                            Mã Holland nổi trội:
+                          </p>
+                          <span className="rounded-lg border border-[#7ED886] bg-[#E6FAE8] px-2.5 py-0.5 font-mono text-base font-extrabold tracking-wider text-[#18601C]">
+                            {latest.code.join("")}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs font-semibold text-[#2E5557]">
+                          {latest.code.map((c) => RIASEC_INFO[c].label).join(" · ")}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#486769] ring-1 ring-[#CFDFE2] tabular-nums">
+                    {formatShortDateTime(latest.completedAt)}
+                  </span>
+                </div>
+              </div>
+
+              {latest.recommendedMajors.length > 0 && (
+                <div>
+                  <p className="text-xs font-extrabold tracking-wide text-[#335658] uppercase">
+                    Ngành đào tạo gợi ý tiêu biểu
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {latest.recommendedMajors.slice(0, 6).map((m) => (
+                      <Link
+                        key={m.id}
+                        href={`/nganh/${m.slug}`}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-bold text-[#073A3B] transition-all hover:border-[#57D061] hover:bg-[#F3FCF2] hover:text-[#1D6821]"
+                      >
+                        <span>{m.name}</span>
+                        <LuArrowUpRight className="size-3 text-[#41A336]" aria-hidden />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <ProfileEmptyBlock
+              icon={PhCompassRose}
+              tone="emerald"
+              title="Bạn chưa thực hiện bài trắc nghiệm nào"
+              description="Khám phá bản đồ 6 nhóm sở thích Holland RIASEC (60 câu) hoặc 5 chiều tính cách Big Five OCEAN để nhận gợi ý ngành đại học sát nhất."
               actions={
-                <button
-                  type="button"
-                  onClick={() => onNavigate("assessments")}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#CFDFE2] bg-[#F3F9FA] px-3 text-xs font-bold text-[#0F4F50] transition-colors hover:border-[#57D061] hover:bg-[#EEF9EE] hover:text-[#073A3B]"
-                >
-                  <span>Lịch sử bài làm</span>
-                  <LuArrowRight className="size-3.5" aria-hidden />
-                </button>
+                <>
+                  <Link
+                    href="/trac-nghiem"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
+                  >
+                    <span>Làm Holland RIASEC</span>
+                    <LuArrowRight className="size-3.5 text-[#96D962]" aria-hidden />
+                  </Link>
+                  <Link
+                    href="/trac-nghiem/big-five"
+                    className="inline-flex h-9 items-center rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#F4FCF4]"
+                  >
+                    Big Five OCEAN
+                  </Link>
+                </>
               }
             />
-
-            {latest ? (
-              <div className="mt-4 space-y-4">
-                <div className="rounded-2xl border border-[#D3E5E7] bg-gradient-to-br from-[#F4FAFA] to-[#ECF7F4] p-4 sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50] ring-1 ring-[#CFDFE2]">
-                        {latest.title}
-                      </span>
-                      {latest.kind === "bigfive" ? (
-                        <>
-                          <p className="mt-2 text-lg font-extrabold text-[#073A3B] sm:text-xl">
-                            Hồ sơ tính cách Big Five OCEAN
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-[#426062]">{latest.summary}</p>
-                        </>
-                      ) : latest.status === "INVALID_PROFILE" ? (
-                        <>
-                          <p className="mt-2 text-lg font-extrabold text-amber-800">Hồ sơ chưa phân hóa</p>
-                          <p className="mt-1 text-xs leading-relaxed text-[#426062]">{latest.summary}</p>
-                        </>
-                      ) : (
-                        <>
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <p className="text-lg font-extrabold text-[#073A3B] sm:text-xl">
-                              Mã Holland nổi trội:
-                            </p>
-                            <span className="rounded-lg border border-[#7ED886] bg-[#E6FAE8] px-2.5 py-0.5 font-mono text-base font-extrabold tracking-wider text-[#18601C]">
-                              {latest.code.join("")}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs font-semibold text-[#2E5557]">
-                            {latest.code.map((c) => RIASEC_INFO[c].label).join(" · ")}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#486769] ring-1 ring-[#CFDFE2] tabular-nums">
-                      {formatShortDateTime(latest.completedAt)}
-                    </span>
-                  </div>
-                </div>
-
-                {latest.recommendedMajors.length > 0 && (
-                  <div>
-                    <p className="text-xs font-extrabold tracking-wide text-[#335658] uppercase">
-                      Ngành đào tạo gợi ý tiêu biểu
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {latest.recommendedMajors.slice(0, 6).map((m) => (
-                        <Link
-                          key={m.id}
-                          href={`/nganh/${m.slug}`}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-bold text-[#073A3B] transition-all hover:border-[#57D061] hover:bg-[#F3FCF2] hover:text-[#1D6821]"
-                        >
-                          <span>{m.name}</span>
-                          <LuArrowUpRight className="size-3 text-[#41A336]" aria-hidden />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <ProfileEmptyBlock
-                icon={PhCompassRose}
-                tone="emerald"
-                title="Bạn chưa thực hiện bài trắc nghiệm nào"
-                description="Khám phá bản đồ 6 nhóm sở thích Holland RIASEC (60 câu) hoặc 5 chiều tính cách Big Five OCEAN để nhận gợi ý ngành đại học sát nhất."
-                actions={
-                  <>
-                    <Link
-                      href="/trac-nghiem"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
-                    >
-                      <span>Làm Holland RIASEC</span>
-                      <LuArrowRight className="size-3.5 text-[#96D962]" aria-hidden />
-                    </Link>
-                    <Link
-                      href="/trac-nghiem/big-five"
-                      className="inline-flex h-9 items-center rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#F4FCF4]"
-                    >
-                      Big Five OCEAN
-                    </Link>
-                  </>
-                }
-              />
-            )}
-          </div>
-
-          {latest && (
-            <p className="mt-4 border-t border-[#EBF2F3] pt-3 text-[11.5px] leading-relaxed text-[#5C7A7C]">
-              Kết quả mang tính hỗ trợ định hướng tham khảo, kết hợp cùng điểm chuẩn và điều kiện học tập thực tế.
-            </p>
           )}
-        </ProfileCard>
+        </div>
 
-        {/* Lối tắt công cụ tuyển sinh chuyên nghiệp */}
-        <ProfileCard>
-          <ProfileSectionHead
-            icon={LuGraduationCap}
-            tone="forest"
-            title="Công cụ tuyển sinh nhanh"
-            description="Lối tắt đến các phân hệ tra cứu và đối chiếu dữ liệu trên Trovio."
-          />
-          <div className="mt-4 grid gap-2.5">
-            {QUICK_TOOLS.map((tool) => (
-              <Link
-                key={tool.href}
-                href={tool.href}
-                className="group flex items-center gap-3 rounded-xl border border-[#DCEAEB] bg-[#F8FCFC] p-3 transition-all hover:border-[#57D061] hover:bg-white hover:shadow-xs"
-              >
-                <IconMedallion icon={tool.icon} tone={tool.tone} size="sm" className="size-9 rounded-xl" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-[#073A3B] group-hover:text-[#1D6821]">
-                    {tool.title}
-                  </p>
-                  <p className="truncate text-xs text-[#547274]">{tool.desc}</p>
-                </div>
-                <LuArrowUpRight
-                  className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#287E29]"
-                  aria-hidden
-                />
-              </Link>
-            ))}
-          </div>
-        </ProfileCard>
-      </div>
+        {latest && (
+          <p className="mt-4 border-t border-[#EBF2F3] pt-3 text-[11.5px] leading-relaxed text-[#5C7A7C]">
+            Kết quả mang tính hỗ trợ định hướng tham khảo, kết hợp cùng điểm chuẩn và điều kiện học tập thực tế.
+          </p>
+        )}
+      </ProfileCard>
 
       {/* Nhật ký hoạt động gần đây */}
       <ProfileCard>
