@@ -21,7 +21,6 @@ import {
   LuHandHeart,
   LuMenu,
   LuSparkles,
-  LuMessageCircleQuestion,
   LuShieldCheck,
   LuUsers,
   LuX,
@@ -44,7 +43,6 @@ const DATA_ITEMS: Item[] = [
   { key: "users", href: "/quan-tri/nguoi-dung", label: "Người dùng", Icon: LuUsers },
 ];
 const OPS_ITEMS: Item[] = [
-  { key: "qa", href: "/quan-tri/hoi-dap", label: "Hỏi đáp sinh viên", Icon: LuMessageCircleQuestion },
   { key: "chatbot", href: "/quan-tri/chatbot", label: "Chatbot", Icon: LuBot },
   { key: "notifications", href: "/quan-tri/thong-bao", label: "Thông báo người dùng", Icon: LuBellRing },
   { key: "donations", href: "/quan-tri/ung-ho", label: "Giao dịch ủng hộ", Icon: LuHandHeart },

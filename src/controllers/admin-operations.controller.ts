@@ -1,6 +1,6 @@
 /**
  * CONTROLLER LAYER (MVC Architecture) — AdminOperationsController
- * Quản lý tài khoản người dùng, kiểm duyệt hỏi đáp, nguồn AI, từ đồng nghĩa chatbot và xuất khảo sát SUS.
+ * Quản lý tài khoản người dùng, nguồn AI, từ đồng nghĩa chatbot và xuất khảo sát SUS.
  */
 import { NextResponse } from "next/server";
 import { appOrigin, requireAdmin } from "@/lib/auth";
@@ -9,7 +9,6 @@ import { rateLimit } from "@/lib/rate-limit";
 import { aiSourceService } from "@/services";
 import { analyticsService, SUS_ROLES } from "@/services/analytics.service";
 import { chatbotService } from "@/services/chatbot.service";
-import { qaService } from "@/services/community.service";
 import { userAdminService } from "@/services/user-admin.service";
 
 const sanitizeCsvCell = (value: unknown) => {
@@ -60,23 +59,6 @@ export class AdminOperationsController {
       (token) => `${origin}/quen-mat-khau?token=${encodeURIComponent(token)}`,
     );
     return NextResponse.json(res, { status: res.ok ? 200 : res.status });
-  }
-
-  /** GET /api/admin/qa */
-  static async listPendingQa(): Promise<Response> {
-    const { error } = await requireAdmin();
-    if (error) return error;
-    return NextResponse.json({ ok: true, items: await qaService.pending() });
-  }
-
-  /** POST /api/admin/qa */
-  static async moderateQa(req: Request): Promise<Response> {
-    const { user, error } = await requireAdmin();
-    if (error) return error;
-    const { body, error: tooBig } = await jsonBody(req, 2 * 1024);
-    if (tooBig) return tooBig;
-    const res = await qaService.moderate(user, body ?? {});
-    return res.ok ? NextResponse.json(res) : NextResponse.json(res, { status: res.status });
   }
 
   /** POST /api/admin/ai-sources */

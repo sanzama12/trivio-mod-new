@@ -3,14 +3,13 @@
 /** Chuông thông báo cho hoạt động cộng đồng. */
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { LuBell, LuBellRing, LuMessageCircleQuestion, LuRoute, LuSchool } from "@/components/ui/icons";
+import { LuBell, LuBellRing, LuRoute, LuSchool } from "@/components/ui/icons";
 import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import type { AppNotification } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
 const ICON: Record<AppNotification["kind"], { Icon: typeof LuRoute; tone: MedallionTone }> = {
   supplementary: { Icon: LuRoute, tone: "forest" },
-  "qa-answer": { Icon: LuMessageCircleQuestion, tone: "emerald" },
   "school-submission": { Icon: LuSchool, tone: "teal" },
   "admin-announcement": { Icon: LuBellRing, tone: "amber" },
 };

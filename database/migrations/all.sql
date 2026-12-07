@@ -1420,11 +1420,16 @@ BEGIN
     DROP TABLE IF EXISTS trovio_archive.share_comments CASCADE;
     DROP TABLE IF EXISTS trovio_archive.wishlist_items CASCADE;
     DROP TABLE IF EXISTS trovio_archive.saved_programs CASCADE;
+    DROP TABLE IF EXISTS trovio_archive.qa_answer_helpful_votes CASCADE;
+    DROP TABLE IF EXISTS trovio_archive.qa_answer_reports CASCADE;
+    DROP TABLE IF EXISTS trovio_archive.qa_answers CASCADE;
+    DROP TABLE IF EXISTS trovio_archive.qa_questions CASCADE;
   END IF;
 
   IF to_regclass('trovio.tai_lieu_ung_dung') IS NOT NULL THEN
     DELETE FROM trovio.tai_lieu_ung_dung
-    WHERE bo_suu_tap IN ('share', 'share-comment');
+    WHERE bo_suu_tap IN ('share', 'share-comment', 'qa-question')
+       OR (bo_suu_tap = 'notification' AND noi_dung->>'kind' = 'qa-answer');
 
     UPDATE trovio.tai_lieu_ung_dung
     SET noi_dung = noi_dung - 'saved' - 'wishlist' - 'myChoices',
@@ -1435,7 +1440,8 @@ BEGIN
 
   IF to_regclass('trovio.app_documents') IS NOT NULL THEN
     DELETE FROM trovio.app_documents
-    WHERE collection IN ('share', 'share-comment');
+    WHERE collection IN ('share', 'share-comment', 'qa-question')
+       OR (collection = 'notification' AND payload->>'kind' = 'qa-answer');
 
     UPDATE trovio.app_documents
     SET payload = payload - 'saved' - 'wishlist' - 'myChoices',

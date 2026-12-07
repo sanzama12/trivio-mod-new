@@ -423,14 +423,14 @@ test("notificationService.notify honors user privacy notification and admission 
     // All notifications disabled -> suppressed
     const blockedAll = await notificationService.notify({
       userId: "u-priv-1",
-      kind: "qa-answer",
-      title: "Có phản hồi mới",
-      body: "Câu hỏi của bạn đã được trả lời.",
+      kind: "admin-announcement",
+      title: "Thông báo hệ thống",
+      body: "Cập nhật danh mục mới.",
     });
     assert.equal(blockedAll, null);
     assert.equal(addedCount, 0);
 
-    // Notifications enabled, admission alerts disabled -> blocks supplementary, allows qa-reply
+    // Notifications enabled, admission alerts disabled -> blocks supplementary, allows general announcement
     privacySettings = { ...privacySettings, notificationsEnabled: true, admissionAlertsEnabled: false };
     const blockedAdmission = await notificationService.notify({
       userId: "u-priv-1",
@@ -441,13 +441,13 @@ test("notificationService.notify honors user privacy notification and admission 
     assert.equal(blockedAdmission, null);
     assert.equal(addedCount, 0);
 
-    const allowedQa = await notificationService.notify({
+    const allowedGeneral = await notificationService.notify({
       userId: "u-priv-1",
-      kind: "qa-answer",
-      title: "Có phản hồi mới",
-      body: "Câu hỏi của bạn đã được trả lời.",
+      kind: "admin-announcement",
+      title: "Thông báo hệ thống",
+      body: "Cập nhật danh mục mới.",
     });
-    assert.ok(allowedQa);
+    assert.ok(allowedGeneral);
     assert.equal(addedCount, 1);
   } finally {
     repositories.users.findById = original.findById;

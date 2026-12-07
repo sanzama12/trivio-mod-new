@@ -61,18 +61,9 @@ export const postgresAdminDashboardRepository = {
     return { programs, schoolCount: Number(rows[0]?.schoolCount ?? 0) };
   },
   async badges() {
-    const [row] = await query<{ qa: string | number; overview: string | number; users: string | number }>(`
-      SELECT
-        (SELECT COALESCE(sum(CASE WHEN noi_dung->>'status' = 'pending' THEN 1 ELSE 0 END
-          + COALESCE((SELECT count(*) FROM jsonb_array_elements(COALESCE(noi_dung->'answers', '[]'::jsonb)) a WHERE a->>'status' = 'pending'), 0)), 0)
-          FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'qa-question') AS qa,
-        0 AS overview,
-        0 AS users
-    `);
     return {
-      qa: Number(row?.qa ?? 0),
-      overview: Number(row?.overview ?? 0),
-      users: Number(row?.users ?? 0),
+      overview: 0,
+      users: 0,
     };
   },
 };

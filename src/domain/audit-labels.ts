@@ -13,7 +13,6 @@ export const ACTION_LABEL: Record<AuditEntry["action"], string> = {
 };
 export const TARGET_LABEL: Record<NonNullable<AuditEntry["targetType"]>, string> = {
   program: "Chương trình",
-  qa: "Hỏi đáp",
   "chat-alias": "Từ khoá chatbot",
   school: "Trường",
   major: "Ngành",

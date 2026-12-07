@@ -9,7 +9,6 @@ export type AdminSection =
   | "scores"
   | "import"
   | "users"
-  | "qa"
   | "chatbot"
   | "notifications"
   | "donations"

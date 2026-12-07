@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { LuCircleCheck, LuLandmark, LuShieldCheck, LuTriangleAlert } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
 import { dataOpsService } from "@/services/data-ops.service";
@@ -14,8 +13,7 @@ export const metadata: Metadata = { title: "Tổng quan dữ liệu", robots: { 
 const DOT: Record<string, string> = { import: "bg-success-500", program: "bg-primary-500", school: "bg-primary-500", rules: "bg-accent-500", user: "bg-accent-500" };
 
 export default async function AdminOverviewPage() {
-  const user = await adminPage("/quan-tri");
-  if (!user.admin) redirect("/quan-tri/hoi-dap");
+  await adminPage("/quan-tri");
   const data = await dataOpsService.overview();
   const { stats, progress } = data;
   const total = progress.verified + progress.pending + progress.missing || 1;

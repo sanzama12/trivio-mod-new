@@ -28,7 +28,9 @@ async function cleanupWishlistData() {
     await client.query("BEGIN");
 
     const shareDocs = await client.query(
-      `DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap IN ('share', 'share-comment')`,
+      `DELETE FROM trovio.tai_lieu_ung_dung
+       WHERE bo_suu_tap IN ('share', 'share-comment', 'qa-question')
+          OR (bo_suu_tap = 'notification' AND noi_dung->>'kind' = 'qa-answer')`,
     );
 
     const userDataDocs = await client.query(

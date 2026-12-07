@@ -18,7 +18,6 @@ import type {
   ImportBatchRepository,
   NotificationRepository,
   PasswordResetCodeRepository,
-  QaRepository,
   BigFiveDraftDocument,
   BigFiveDraftRepository,
   RiasecDraftDocument,
@@ -35,7 +34,6 @@ import type {
   ChatLog,
   FunnelEvent,
   ImportBatch,
-  QaQuestion,
   SusResponse,
   SupplementaryRound,
   UserData,
@@ -184,7 +182,9 @@ export function purgeRetiredWishlistDataOnce(): Promise<void> {
     retiredWishlistPurgePromise = (async () => {
       try {
         await query(
-          `DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap IN ('share', 'share-comment')`,
+          `DELETE FROM trovio.tai_lieu_ung_dung
+           WHERE bo_suu_tap IN ('share', 'share-comment', 'qa-question')
+              OR (bo_suu_tap = 'notification' AND noi_dung->>'kind' = 'qa-answer')`,
         );
         await query(
           `UPDATE trovio.tai_lieu_ung_dung
@@ -526,14 +526,6 @@ export const postgresAnalyticsRepository: AnalyticsRepository = {
 export const postgresSurveyRepository: SurveyRepository = {
   add: (response) => putDocument("sus-response", response.id, response, { status: response.role }).then(() => undefined),
   list: () => listDocuments<SusResponse>("sus-response"),
-};
-
-export const postgresQaRepository: QaRepository = {
-  create: (question) => putDocument("qa-question", question.id, question, { ownerId: question.userId, parentId: question.programId, status: question.status }),
-  update: (id, transform) => updateDocument<QaQuestion>("qa-question", id, transform, (value) => ({ ownerId: value.userId, parentId: value.programId, status: value.status })),
-  findById: (id) => getDocument<QaQuestion>("qa-question", id),
-  listByProgram: (programId) => listDocuments<QaQuestion>("qa-question", { parentId: programId }),
-  list: () => listDocuments<QaQuestion>("qa-question"),
 };
 
 export const postgresImportBatchRepository: ImportBatchRepository = {

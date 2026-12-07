@@ -440,7 +440,7 @@ export interface AuditEntry {
   /** id đối tượng bị thay đổi (tên trường giữ nguyên để tương thích nhật ký cũ). */
   programId: string;
   /** Loại đối tượng; thiếu = chương trình. */
-  targetType?: "program" | "qa" | "chat-alias" | "school" | "major" | "import" | "user" | "school-submission" | "notification";
+  targetType?: "program" | "chat-alias" | "school" | "major" | "import" | "user" | "school-submission" | "notification";
   action: "update" | "verify" | "reset" | "approve" | "reject" | "delete" | "create" | "read";
   changes: { field: string; before: string; after: string }[];
 }
@@ -463,7 +463,7 @@ export interface ChatLog {
 // Thông báo, từ khoá chatbot, thống kê, khảo sát
 // ---------------------------------------------------------------------------
 
-export type NotificationKind = "supplementary" | "qa-answer" | "school-submission" | "admin-announcement";
+export type NotificationKind = "supplementary" | "school-submission" | "admin-announcement";
 
 /** Đợt xét tuyển bổ sung được quản trị và lưu trong PostgreSQL. */
 export interface SupplementaryRound {
@@ -549,35 +549,6 @@ export interface SusResponse {
   score: number;
   role: string | null;
   comment: string | null;
-}
-
-/** Câu hỏi của học sinh gửi sinh viên đang học (hỏi đáp theo chương trình). */
-export interface QaAnswer {
-  id: string;
-  userId: string;
-  /** Tên hiển thị rút gọn (VD "Linh N."). */
-  displayName: string;
-  /** Email trường (.edu.vn) đã dùng để xác thực — chỉ lưu tên miền, không lưu email đầy đủ. */
-  schoolDomain: string;
-  text: string;
-  createdAt: string;
-  status: "pending" | "approved" | "rejected";
-  helpful: number;
-  /** Tài khoản đã bấm "Hữu ích" / "Báo cáo" (mỗi tài khoản 1 lần). 3 báo cáo → ẩn, quay lại hàng chờ duyệt. */
-  helpfulBy?: string[];
-  reportedBy?: string[];
-}
-
-export interface QaQuestion {
-  id: string;
-  programId: string;
-  /** null = khách ẩn danh. */
-  userId: string | null;
-  text: string;
-  createdAt: string;
-  status: "pending" | "approved" | "rejected";
-  answers: QaAnswer[];
-  demo?: boolean;
 }
 
 // ---------------------------------------------------------------------------

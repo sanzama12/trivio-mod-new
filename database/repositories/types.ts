@@ -7,7 +7,6 @@ import type { EmailChangeRecord } from "@/domain/profile-hub";
 import type {
   ImportBatch,
   AppNotification,
-  QaQuestion,
   ChatAlias,
   FunnelEvent,
   SusResponse,
@@ -230,18 +229,6 @@ export interface SupplementaryRepository {
   list(): Promise<SupplementaryRound[]>;
 }
 
-/** Hỏi đáp với sinh viên đang học (câu hỏi + câu trả lời, đều qua kiểm duyệt). */
-export interface QaRepository {
-  create(q: QaQuestion): Promise<QaQuestion>;
-  update(id: string, fn: (q: QaQuestion) => QaQuestion): Promise<QaQuestion | null>;
-  findById(id: string): Promise<QaQuestion | null>;
-  listByProgram(programId: string): Promise<QaQuestion[]>;
-  list(): Promise<QaQuestion[]>;
-}
-
-/** Lớp của giáo viên chủ nhiệm. */
-
-/** Xác minh danh tính giáo viên (quy trình kiểm duyệt). */
 /** Quản trị danh mục (A02–A04): đọc cả bản ghi đang ẩn, thêm/sửa trường-ngành-chương trình. */
 export type ClearCatalogScope = "programs" | "majors" | "schools" | "all";
 
