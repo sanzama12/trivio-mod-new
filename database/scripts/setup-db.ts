@@ -47,6 +47,11 @@ async function setupDatabase() {
       console.log(`   ✅ Hoàn tất ${name} trong ${(performance.now() - start).toFixed(0)}ms`);
     }
 
+    await client.query(`
+      SELECT setval(pg_get_serial_sequence('trovio.co_so_dao_tao', 'ma'), COALESCE((SELECT MAX(ma) FROM trovio.co_so_dao_tao), 1), true);
+      SELECT setval(pg_get_serial_sequence('trovio.chuong_trinh_phuong_thuc', 'ma'), COALESCE((SELECT MAX(ma) FROM trovio.chuong_trinh_phuong_thuc), 1), true);
+    `);
+
     const { rows: stats } = await client.query<{ table_name: string }>(`
       SELECT table_name
       FROM information_schema.tables

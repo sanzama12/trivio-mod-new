@@ -14,7 +14,7 @@ export const getCurrentUser = cache(async () => {
   const store = await cookies();
   const session = readSessionToken(store.get(SESSION_COOKIE)?.value);
   if (!session) return null;
-  return authService.getUserForSession(session.uid, session.sv);
+  return authService.getUserForSession(session.uid, session.sv).catch(() => null);
 });
 
 /** Dùng trong route handler: trả user hoặc response 401. */

@@ -34,7 +34,9 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const [groups, schools, majors] = await Promise.all([
-    catalogService.getGroupsWithCounts(), catalogService.listSchools(), catalogService.getMajors(),
+    catalogService.getGroupsWithCounts().catch(() => []),
+    catalogService.listSchools().catch(() => []),
+    catalogService.getMajors().catch(() => []),
   ]);
   const groupNames = new Map(groups.map(({ group }) => [group.id, group.name]));
   const priorityCodes = ["BKA", "QSB", "KSA", "QST", "TCT", "VGU", "QSC", "QSY", "SPK", "SPS", "IUH", "DCT", "NTT", "DKC", "VLU", "HSU", "UEF", "TDM", "QSA", "SPD", "UMT", "EIU", "DNC", "TTU"];

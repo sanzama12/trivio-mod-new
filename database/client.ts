@@ -19,10 +19,11 @@ export function getPool(): Pool {
     const dbUrl = serverEnvironment().databaseUrl;
     global.__pgPool = new Pool({
       ...databaseConnection(dbUrl),
-      // Kích thước Pool chuẩn cho Node.js + Serverless
-      max: Number(process.env.PG_POOL_MAX) || (process.env.NODE_ENV === "production" ? 5 : 10),
-      min: Number(process.env.PG_POOL_MIN) || 2, // Duy trì kết nối ấm tránh cold-start 150ms
-      idleTimeoutMillis: 30000,
+      // Kích thước Pool chuẩn cho Serverless PostgreSQL (Neon): min=0 để DB tự động auto-suspend khi nhàn rỗi, không đốt cạn hạn mức CU-hours
+      max: Number(process.env.PG_POOL_MAX) || (process.env.NODE_ENV === "production" ? 5 : 8),
+      min: Number(process.env.PG_POOL_MIN ?? 0),
+      idleTimeoutMillis: 10000,
+      allowExitOnIdle: true,
       connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 15000,
 
       // Ngắt truy vấn/khóa treo để pool không bị giữ cạn tài nguyên.
