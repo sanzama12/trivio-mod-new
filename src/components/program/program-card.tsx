@@ -11,7 +11,7 @@ import type { ProgramView } from "@/services/program.service";
 import { formatTuition } from "@/lib/format";
 import { ADMISSION_METHODS, formatMethodScore } from "@/services/scoring.service";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
-import { CompareButton, SaveButton } from "./program-actions";
+import { CompareButton } from "./program-actions";
 import { FitBadge } from "./fit-badge";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { IconMedallion } from "@/components/ui/icon-medallion";
@@ -179,15 +179,19 @@ export function ProgramCard({ view }: { view: ProgramView }) {
         </div>
       )}
 
-      {/* 3. Chân thẻ (Thanh nút thao tác dưới đáy: So sánh & Yêu thích) */}
+      {/* 3. Chân thẻ (Thanh nút thao tác dưới đáy) */}
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
         <div className="flex items-center gap-2.5">
           <CompareButton id={program.id} variant="pill" />
           {fit && <FitBadge fit={fit} />}
         </div>
-        <div className="flex items-center gap-3">
-          <SaveButton id={program.id} variant="text" />
-        </div>
+        <Link
+          href={`/chuong-trinh/${program.slug}`}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#0F4F50] transition-colors hover:text-[#287E29] sm:text-sm"
+        >
+          <span>Xem chi tiết</span>
+          <LuArrowUpRight className="size-3.5" aria-hidden />
+        </Link>
       </div>
     </div>
   );

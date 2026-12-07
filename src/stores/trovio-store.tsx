@@ -5,17 +5,17 @@
  *
  * - Tuyệt đối KHÔNG lưu dữ liệu JSON vào localStorage hay sessionStorage của trình duyệt.
  * - Các mục đang chọn tạm để so sánh nhanh (compare, schoolCompare, majorCompare) chỉ giữ trong RAM của phiên mở trang.
- * - Mọi dữ liệu cá nhân (đã lưu, nguyện vọng, trường/ngành yêu thích, so sánh đã lưu, hồ sơ điểm, kết quả trắc nghiệm)
+ * - Mọi dữ liệu cá nhân (trường/ngành yêu thích, so sánh đã lưu, hồ sơ điểm, kết quả trắc nghiệm)
  *   đều đọc/ghi trực tiếp trên PostgreSQL.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Goal, RecommendationPreferences, RiasecResult, StoredProfile, UserData, WishlistItem } from "@/domain/types";
+import type { Goal, RecommendationPreferences, RiasecResult, StoredProfile, UserData } from "@/domain/types";
 import type { FavoriteEntityRecord, SavedComparisonRecord } from "@/domain/profile-hub";
 import { sanitizeRiasecResult } from "@/services/riasec.service";
 import { track, trackUsage } from "@/lib/track";
 import { useToast } from "@/components/ui/toast";
 
-export type { Goal, StoredProfile, WishlistItem } from "@/domain/types";
+export type { Goal, StoredProfile } from "@/domain/types";
 
 export const MAX_COMPARE = 4;
 export const MAX_SCHOOL_COMPARE = 3;
@@ -45,8 +45,6 @@ export interface SessionUser {
 
 /** Thao tác khách định làm trước khi được mời đăng nhập — tự thực hiện lại sau khi đăng nhập xong. */
 export type PendingIntent =
-  | { kind: "wishlist"; id: string }
-  | { kind: "save"; id: string }
   | { kind: "favorite-school"; id: string }
   | { kind: "favorite-major"; id: string };
 
@@ -71,8 +69,6 @@ export interface SavedMajorComparison {
 }
 
 interface State {
-  saved: string[];
-  wishlist: WishlistItem[];
   favoriteSchools: FavoriteEntityRecord[];
   favoriteMajors: FavoriteEntityRecord[];
   compare: string[];
@@ -88,8 +84,6 @@ interface State {
 }
 
 const initialState: State = {
-  saved: [],
-  wishlist: [],
   favoriteSchools: [],
   favoriteMajors: [],
   compare: [],
@@ -108,14 +102,6 @@ interface Store extends Omit<State, "owner"> {
   hydrated: boolean;
   user: SessionUser | null;
   sync: SyncStatus;
-  isSaved: (id: string) => boolean;
-  toggleSaved: (id: string) => boolean;
-  inWishlist: (id: string) => boolean;
-  addWishlist: (id: string) => void;
-  removeWishlist: (id: string) => void;
-  moveWishlist: (id: string, dir: -1 | 1) => void;
-  reorderWishlist: (ids: string[]) => void;
-  setWishlistNote: (id: string, note: string) => void;
   inCompare: (id: string) => boolean;
   toggleCompare: (id: string) => "added" | "removed" | "full";
   clearCompare: () => void;
@@ -191,7 +177,7 @@ function takeIntentCookie(): PendingIntent | null {
   const kind = rawValue.slice(0, sep);
   const id = rawValue.slice(sep + 1);
   if (!id) return null;
-  if (kind === "wishlist" || kind === "save" || kind === "favorite-school" || kind === "favorite-major") {
+  if (kind === "favorite-school" || kind === "favorite-major") {
     return { kind, id };
   }
   return null;
@@ -216,8 +202,6 @@ function mapSavedComparisons(records: SavedComparisonRecord[] | undefined) {
 }
 
 const syncedPart = (s: State) => ({
-  saved: s.saved,
-  wishlist: s.wishlist,
   favoriteSchools: s.favoriteSchools,
   favoriteMajors: s.favoriteMajors,
   profile: s.profile,
@@ -304,21 +288,7 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     (intent: PendingIntent | null) => {
       if (!intent) return;
       const now = new Date().toISOString();
-      if (intent.kind === "wishlist") {
-        update((s) =>
-          s.wishlist.some((w) => w.id === intent.id)
-            ? s
-            : { ...s, wishlist: [...s.wishlist, { id: intent.id, note: "" }], saved: s.saved.includes(intent.id) ? s.saved : [intent.id, ...s.saved] },
-        );
-        toast("Đã thêm vào nguyện vọng dự kiến", "success");
-        track("wishlist_added");
-        trackUsage("wishlist_add", intent.id);
-      } else if (intent.kind === "save") {
-        update((s) => (s.saved.includes(intent.id) ? s : { ...s, saved: [intent.id, ...s.saved] }));
-        toast("Đã lưu chương trình vào tài khoản", "success");
-        track("program_saved");
-        trackUsage("program_save", intent.id);
-      } else if (intent.kind === "favorite-school") {
+      if (intent.kind === "favorite-school") {
         update((s) =>
           s.favoriteSchools.some((f) => f.id === intent.id)
             ? s
@@ -376,8 +346,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         syncedFor.current = uid;
         serverVersion.current = data.updatedAt;
         acknowledged.current = JSON.stringify({
-          saved: data.saved,
-          wishlist: data.wishlist,
           favoriteSchools: data.favoriteSchools ?? [],
           favoriteMajors: data.favoriteMajors ?? [],
           profile: data.profile,
@@ -394,8 +362,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
           savedSchoolComparisons: mappedComparisons.schools,
           majorCompare: s.majorCompare,
           savedMajorComparisons: mappedComparisons.majors,
-          saved: data.saved,
-          wishlist: data.wishlist,
           favoriteSchools: data.favoriteSchools ?? [],
           favoriteMajors: data.favoriteMajors ?? [],
           profile: data.profile,
@@ -425,8 +391,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
     return () => clearTimeout(timer);
   }, [
     uid,
-    state.saved,
-    state.wishlist,
     state.favoriteSchools,
     state.favoriteMajors,
     state.profile,
@@ -452,8 +416,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
 
   const store = useMemo<Store>(
     () => ({
-      saved: state.saved,
-      wishlist: state.wishlist,
       favoriteSchools: state.favoriteSchools,
       favoriteMajors: state.favoriteMajors,
       compare: state.compare,
@@ -468,49 +430,6 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       hydrated,
       user,
       sync,
-      isSaved: (id) => state.saved.includes(id),
-      toggleSaved: (id) => {
-        const willSave = !state.saved.includes(id);
-        update((s) => ({ ...s, saved: willSave ? [id, ...s.saved] : s.saved.filter((x) => x !== id) }));
-        if (willSave) {
-          if (id.startsWith("school:")) trackUsage("school_save", id.slice(7));
-          else {
-            track("program_saved");
-            trackUsage("program_save", id);
-          }
-        }
-        return willSave;
-      },
-      inWishlist: (id) => state.wishlist.some((w) => w.id === id),
-      addWishlist: (id) => {
-        if (!state.wishlist.some((w) => w.id === id)) {
-          track("wishlist_added");
-          trackUsage("wishlist_add", id);
-        }
-        update((s) =>
-          s.wishlist.some((w) => w.id === id)
-            ? s
-            : { ...s, wishlist: [...s.wishlist, { id, note: "" }], saved: s.saved.includes(id) ? s.saved : [id, ...s.saved] },
-        );
-      },
-      removeWishlist: (id) => update((s) => ({ ...s, wishlist: s.wishlist.filter((w) => w.id !== id) })),
-      moveWishlist: (id, dir) =>
-        update((s) => {
-          const i = s.wishlist.findIndex((w) => w.id === id);
-          const j = i + dir;
-          if (i < 0 || j < 0 || j >= s.wishlist.length) return s;
-          const next = [...s.wishlist];
-          [next[i], next[j]] = [next[j], next[i]];
-          return { ...s, wishlist: next };
-        }),
-      reorderWishlist: (ids) =>
-        update((s) => {
-          const byId = new Map(s.wishlist.map((w) => [w.id, w]));
-          const ordered = ids.map((id) => byId.get(id)).filter((w): w is WishlistItem => !!w);
-          const rest = s.wishlist.filter((w) => !ids.includes(w.id));
-          return { ...s, wishlist: [...ordered, ...rest] };
-        }),
-      setWishlistNote: (id, note) => update((s) => ({ ...s, wishlist: s.wishlist.map((w) => (w.id === id ? { ...w, note } : w)) })),
       inCompare: (id) => state.compare.includes(id),
       toggleCompare: (id) => {
         if (state.compare.includes(id)) {
@@ -704,16 +623,14 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
       setRiasec: (result) => update((s) => ({ ...s, riasec: sanitizeRiasecResult(result) })),
       setGoal: (goal) => update((s) => ({ ...s, goal })),
       setRecommendationPreferences: (preferences) => update((s) => ({ ...s, preferences })),
-      isFavoriteSchool: (id) =>
-        state.favoriteSchools.some((f) => f.id === id) || state.saved.includes(`school:${id}`),
+      isFavoriteSchool: (id) => state.favoriteSchools.some((f) => f.id === id),
       toggleFavoriteSchool: (id) => {
-        const exists = state.favoriteSchools.some((f) => f.id === id) || state.saved.includes(`school:${id}`);
+        const exists = state.favoriteSchools.some((f) => f.id === id);
         const added = !exists;
         if (added) trackUsage("school_save", id);
         const now = new Date().toISOString();
         update((s) => ({
           ...s,
-          saved: s.saved.filter((x) => x !== `school:${id}`),
           favoriteSchools: added
             ? [{ id, savedAt: now }, ...s.favoriteSchools.filter((f) => f.id !== id)].slice(0, 100)
             : s.favoriteSchools.filter((f) => f.id !== id),

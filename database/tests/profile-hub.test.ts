@@ -64,8 +64,6 @@ test("sanitizeUserData & mergeUserData preserve assessment history, migrate lega
   assert.deepEqual(server.savedComparisons?.find((c) => c.kind === "school")?.itemIds, ["s1", "s2", "s3"]);
 
   const local = sanitizeUserData({
-    saved: [],
-    wishlist: [],
     profile: null,
     riasec: newerRun,
   });
@@ -76,7 +74,7 @@ test("sanitizeUserData & mergeUserData preserve assessment history, migrate lega
   assert.equal(merged.assessmentHistory?.[1].completedAt, olderRun.completedAt);
 });
 
-test("profileHubService validates school-major pairing for personal choices, prevents duplicates, renumbers priorities, and exports safely", async () => {
+test("profileHubService validates favorites & saved comparisons, prevents duplicates, and exports safely", async () => {
   const original = {
     userDataGet: repositories.userData.get,
     userDataCas: repositories.userData.compareAndSwap,
@@ -92,8 +90,6 @@ test("profileHubService validates school-major pairing for personal choices, pre
   };
 
   let stored: UserData = {
-    saved: [],
-    wishlist: [],
     profile: null,
     updatedAt: new Date(0).toISOString(),
   };
@@ -224,38 +220,31 @@ test("profileHubService validates school-major pairing for personal choices, pre
       },
     ];
 
-    // 1. Rejects major NOT taught at that school
-    const invalidPair = await profileHubService.addChoice("u-test-1", {
-      schoolId: "sch-bka",
-      majorId: "maj-ykhoa",
-      admissionYear: 2026,
-    });
-    assert.equal(invalidPair.ok, false);
+    // 1. Rejects non-existent school in toggleFavorite
+    const invalidFav = await profileHubService.toggleFavorite("u-test-1", "school", "sch-unknown", "add");
+    assert.equal(invalidFav.ok, false);
 
-    // 2. Accepts valid (school, major) pair
-    const valid = await profileHubService.addChoice("u-test-1", {
-      schoolId: "sch-bka",
-      majorId: "maj-cntt",
-      admissionYear: 2026,
-      note: "NV1 mục tiêu",
-    });
-    assert.equal(valid.ok, true);
+    // 2. Accepts valid favorite school & major
+    const favSchool = await profileHubService.toggleFavorite("u-test-1", "school", "sch-bka", "add");
+    assert.equal(favSchool.ok, true);
+    const favMajor = await profileHubService.toggleFavorite("u-test-1", "major", "maj-cntt", "add");
+    assert.equal(favMajor.ok, true);
 
-    // 3. Rejects duplicate (school, major) pair
-    const dup = await profileHubService.addChoice("u-test-1", {
-      schoolId: "sch-bka",
-      majorId: "maj-cntt",
-      admissionYear: 2026,
+    // 3. Saves comparison with cap enforcement
+    const savedCmp = await profileHubService.saveComparison("u-test-1", {
+      kind: "major",
+      name: "Đối chiếu CNTT & Y khoa",
+      itemIds: ["maj-cntt", "maj-ykhoa"],
     });
-    assert.equal(dup.ok, false);
+    assert.equal(savedCmp.ok, true);
 
-    // 4. Safe export never leaks passwordHash or googleId
+    // 4. Safe export never leaks passwordHash, googleId, or ipAddress
     const exported = await profileHubService.exportPersonalData("u-test-1");
     const serialized = JSON.stringify(exported);
     assert.equal(serialized.includes("secret-scrypt-hash"), false);
     assert.equal(serialized.includes("google-sub-secret"), false);
     assert.match(serialized, /an@example\.com/);
-    assert.match(serialized, /NV1 mục tiêu/);
+    assert.match(serialized, /Đối chiếu CNTT & Y khoa/);
     assert.match(serialized, /TS20260401001/);
     assert.equal(serialized.includes("127.0.0.1"), false);
   } finally {
@@ -384,8 +373,6 @@ test("notificationService.notify honors user privacy notification and admission 
       onboarded: true,
     });
     repositories.userData.get = async () => ({
-      saved: [],
-      wishlist: [],
       profile: null,
       privacySettings,
       updatedAt: "2026-04-01T00:00:00.000Z",

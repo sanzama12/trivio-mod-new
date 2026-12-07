@@ -1,8 +1,7 @@
 /**
- * SERVICE LAYER — dữ liệu cá nhân đồng bộ theo tài khoản (đã lưu, nguyện vọng, hồ sơ điểm, kết quả RIASEC).
- * Khách dùng localStorage; khi đăng nhập, dữ liệu trên máy được GỘP vào tài khoản (không ghi đè).
+ * SERVICE LAYER — dữ liệu cá nhân đồng bộ theo tài khoản (trường/ngành yêu thích, so sánh đã lưu, hồ sơ điểm, kết quả trắc nghiệm).
  */
-import type { AcademicPerformance, AdmissionMethodKey, Goal, RecommendationPreferences, Region, RiasecResult, RiasecType, StoredProfile, UserData, WishlistItem } from "../domain/types";
+import type { AcademicPerformance, Goal, RecommendationPreferences, Region, RiasecResult, RiasecType, StoredProfile, UserData } from "../domain/types";
 import {
   DEFAULT_PRIVACY_SETTINGS,
   isGradeLevel,
@@ -10,13 +9,11 @@ import {
   MAX_FAVORITE_MAJORS,
   MAX_FAVORITE_SCHOOLS,
   MAX_MAJOR_COMPARE_ITEMS,
-  MAX_PERSONAL_CHOICES,
   MAX_SAVED_COMPARISONS,
   MAX_SCHOOL_COMPARE_ITEMS,
   normalizeVnPhone,
   type AssessmentHistoryRecord,
   type FavoriteEntityRecord,
-  type PersonalChoiceRecord,
   type SavedComparisonRecord,
   type UserPrivacySettings,
 } from "../domain/profile-hub";
@@ -25,10 +22,6 @@ import { repositories } from "@database/repositories";
 import { ADMISSION_METHODS, isMethodKey, isValidSubjectScore, computeAdmissionScore, transcriptScores } from "./scoring.service";
 import { sanitizeRiasecResult } from "./riasec.service";
 
-export const MAX_SAVED = 200;
-/** Giới hạn tối đa 15 nguyện vọng theo Thông tư 06/2026/TT-BGDĐT */
-export const MAX_WISHLIST = 15;
-const MAX_NOTE = 300;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const RECORD_ID_RE = /^[a-zA-Z0-9_-]{4,80}$/;
 
@@ -188,39 +181,6 @@ function sanitizeSavedComparisons(input: unknown): SavedComparisonRecord[] {
   return out.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
 
-function sanitizePersonalChoices(input: unknown): PersonalChoiceRecord[] {
-  if (!Array.isArray(input)) return [];
-  const now = new Date().toISOString();
-  const currentYear = new Date().getFullYear();
-  const seenPair = new Set<string>();
-  const rawList: PersonalChoiceRecord[] = [];
-  for (const item of input) {
-    if (!isObj(item) || typeof item.schoolId !== "string" || typeof item.majorId !== "string") continue;
-    if (!ID_RE.test(item.schoolId) || !ID_RE.test(item.majorId)) continue;
-    const pairKey = `${item.schoolId}|${item.majorId}`;
-    if (seenPair.has(pairKey)) continue;
-    seenPair.add(pairKey);
-    const yearRaw = Number(item.admissionYear);
-    const admissionYear = Number.isInteger(yearRaw) && yearRaw >= 2024 && yearRaw <= 2035 ? yearRaw : currentYear;
-    const createdAt = validIso(item.createdAt, now);
-    rawList.push({
-      id: typeof item.id === "string" && RECORD_ID_RE.test(item.id) ? item.id : `choice-${rawList.length + 1}`,
-      schoolId: item.schoolId,
-      majorId: item.majorId,
-      programId: typeof item.programId === "string" && ID_RE.test(item.programId) ? item.programId : null,
-      priority: Number.isInteger(Number(item.priority)) && Number(item.priority) > 0 ? Number(item.priority) : rawList.length + 1,
-      admissionYear,
-      note: typeof item.note === "string" ? item.note.trim().slice(0, MAX_NOTE) : "",
-      createdAt,
-      updatedAt: validIso(item.updatedAt, createdAt),
-    });
-    if (rawList.length >= MAX_PERSONAL_CHOICES) break;
-  }
-  return rawList
-    .sort((a, b) => a.priority - b.priority)
-    .map((c, index) => ({ ...c, priority: index + 1 }));
-}
-
 function sanitizePrivacySettings(input: unknown): UserPrivacySettings {
   if (!isObj(input)) return { ...DEFAULT_PRIVACY_SETTINGS };
   return {
@@ -233,8 +193,12 @@ function sanitizePrivacySettings(input: unknown): UserPrivacySettings {
 
 export type UserDataInput = Omit<UserData, "updatedAt">;
 
-
-export const emptyUserData = (): UserData => ({ saved: [], wishlist: [], profile: null, goal: null, preferences: null, updatedAt: new Date(0).toISOString() });
+export const emptyUserData = (): UserData => ({
+  profile: null,
+  goal: null,
+  preferences: null,
+  updatedAt: new Date(0).toISOString(),
+});
 
 const REGIONS: Region[] = ["bac", "trung", "nam"];
 const COMBO_RE = /^[A-Z]\d{2}$/;
@@ -372,10 +336,10 @@ const uniq = <T>(arr: T[], key: (x: T) => string) => {
   return arr.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
 };
 
-/** Kiểm tra & làm sạch dữ liệu client gửi lên (không tin client). */
+/** Kiểm tra & làm sạch dữ liệu client gửi lên (không tin client, tự loại bỏ các trường đã ngừng hỗ trợ). */
 export function sanitizeUserData(input: unknown): UserDataInput {
   const src = isObj(input) ? input : {};
-  // Hỗ trợ tách các mục legacy dạng "school:<id>" khỏi `saved` sang `favoriteSchools`.
+  // Hỗ trợ chuyển tiếp các mục legacy dạng "school:<id>" sang `favoriteSchools`.
   const legacySchoolFavs: FavoriteEntityRecord[] = [];
   const rawSaved = Array.isArray(src.saved) ? src.saved : [];
   for (const entry of rawSaved) {
@@ -384,16 +348,6 @@ export function sanitizeUserData(input: unknown): UserDataInput {
       if (ID_RE.test(sid)) legacySchoolFavs.push({ id: sid, savedAt: new Date().toISOString() });
     }
   }
-  const saved = uniq(
-    rawSaved.filter((x): x is string => typeof x === "string" && ID_RE.test(x)),
-    (x) => x,
-  ).slice(0, MAX_SAVED);
-  const wishlist = uniq(
-    (Array.isArray(src.wishlist) ? src.wishlist : [])
-      .filter((w): w is WishlistItem => isObj(w) && typeof w.id === "string" && ID_RE.test(w.id))
-      .map((w) => ({ id: w.id, note: typeof w.note === "string" ? w.note.slice(0, MAX_NOTE) : "" })),
-    (w) => w.id,
-  ).slice(0, MAX_WISHLIST);
   const profile = sanitizeProfile(src.profile);
   const riasec = sanitizeRiasecResult(src.riasec);
   const preferences = sanitizeRecommendationPreferences(src.preferences);
@@ -412,17 +366,15 @@ export function sanitizeUserData(input: unknown): UserDataInput {
   ).slice(0, MAX_FAVORITE_MAJORS);
   const assessmentHistory = sanitizeAssessmentHistory(src.assessmentHistory, riasec);
   const savedComparisons = sanitizeSavedComparisons(src.savedComparisons);
-  const myChoices = sanitizePersonalChoices(src.myChoices);
   const privacySettings = src.privacySettings !== undefined ? sanitizePrivacySettings(src.privacySettings) : undefined;
 
-  const base: UserDataInput = { saved, wishlist, profile, riasec, goal: sanitizeGoal(src.goal), preferences };
+  const base: UserDataInput = { profile, riasec, goal: sanitizeGoal(src.goal), preferences };
   if (phoneChecked.ok && phoneChecked.value) base.phone = phoneChecked.value;
   if (isGradeLevel(src.gradeLevel)) base.gradeLevel = src.gradeLevel;
   if (favoriteSchools.length) base.favoriteSchools = favoriteSchools;
   if (favoriteMajors.length) base.favoriteMajors = favoriteMajors;
   if (assessmentHistory.length) base.assessmentHistory = assessmentHistory;
   if (savedComparisons.length) base.savedComparisons = savedComparisons;
-  if (myChoices.length) base.myChoices = myChoices;
   if (privacySettings) base.privacySettings = privacySettings;
   return base;
 }
@@ -435,20 +387,10 @@ const newer = <T>(a: T | null, b: T | null, at: (x: T) => string): T | null => {
 
 /**
  * Gộp dữ liệu trên máy (khách) vào dữ liệu tài khoản:
- * - Đã lưu / nguyện vọng: hợp nhất, giữ thứ tự của tài khoản, mục mới từ máy nối vào cuối.
- * - Ghi chú: giữ ghi chú của tài khoản, chỉ lấy từ máy nếu tài khoản đang trống.
- * - Hồ sơ điểm, kết quả trắc nghiệm, yêu thích, so sánh đã lưu, nguyện vọng cá nhân: hợp nhất không trùng lặp.
+ * - Hồ sơ điểm, kết quả trắc nghiệm, trường/ngành yêu thích và so sánh đã lưu: hợp nhất không trùng lặp.
  */
 export function mergeUserData(server: UserDataInput, local: UserDataInput): UserDataInput {
-  const saved = uniq([...server.saved, ...local.saved], (x) => x).slice(0, MAX_SAVED);
-  const localNotes = new Map(local.wishlist.map((w) => [w.id, w.note]));
-  const wishlist = uniq(
-    [...server.wishlist.map((w) => ({ ...w, note: w.note || localNotes.get(w.id) || "" })), ...local.wishlist],
-    (w) => w.id,
-  ).slice(0, MAX_WISHLIST);
   const profile = newer(server.profile, local.profile, (x) => x.updatedAt);
-  // Mục trong nguyện vọng luôn nằm trong danh sách đã lưu.
-  for (const w of wishlist) if (!saved.includes(w.id)) saved.push(w.id);
   const goal = newer(server.goal ?? null, local.goal ?? null, (x) => x.updatedAt);
   const preferences = newer(server.preferences ?? null, local.preferences ?? null, (x) => x.updatedAt);
   const riasec = newer(server.riasec ?? null, local.riasec ?? null, (x) => x.completedAt);
@@ -463,30 +405,17 @@ export function mergeUserData(server: UserDataInput, local: UserDataInput): User
     [...(server.savedComparisons ?? []), ...(local.savedComparisons ?? [])],
     (x) => `${x.kind}:${x.itemIds.join(",")}`,
   ).slice(0, MAX_SAVED_COMPARISONS);
-  const myChoices = uniq(
-    [...(server.myChoices ?? []), ...(local.myChoices ?? [])],
-    (x) => `${x.schoolId}|${x.majorId}`,
-  )
-    .slice(0, MAX_PERSONAL_CHOICES)
-    .map((c, idx) => ({ ...c, priority: idx + 1 }));
   const privacySettings = newer(server.privacySettings ?? null, local.privacySettings ?? null, (x) => x.updatedAt) ?? undefined;
 
-  const out: UserDataInput = { saved, wishlist, profile, riasec, goal, preferences };
+  const out: UserDataInput = { profile, riasec, goal, preferences };
   if (server.phone ?? local.phone) out.phone = server.phone ?? local.phone;
   if (server.gradeLevel ?? local.gradeLevel) out.gradeLevel = server.gradeLevel ?? local.gradeLevel;
   if (favoriteSchools.length) out.favoriteSchools = favoriteSchools;
   if (favoriteMajors.length) out.favoriteMajors = favoriteMajors;
   if (assessmentHistory.length) out.assessmentHistory = assessmentHistory;
   if (savedComparisons.length) out.savedComparisons = savedComparisons;
-  if (myChoices.length) out.myChoices = myChoices;
   if (privacySettings) out.privacySettings = privacySettings;
   return out;
-}
-
-async function onlyExistingPrograms(data: UserDataInput): Promise<UserDataInput> {
-  const ids = Array.from(new Set([...data.saved, ...data.wishlist.map((w) => w.id)]));
-  const existing = new Set((await repositories.programs.findByIds(ids)).map((p) => p.id));
-  return { ...data, saved: data.saved.filter((id) => existing.has(id)), wishlist: data.wishlist.filter((w) => existing.has(w.id)) };
 }
 
 export const userDataService = {
@@ -498,7 +427,7 @@ export const userDataService = {
   async replace(userId: string, input: unknown, expectedUpdatedAt: string): Promise<UserData | null> {
     const raw = isObj(input) ? input : {};
     const server = await this.get(userId);
-    const clean = await onlyExistingPrograms(sanitizeUserData(input));
+    const clean = sanitizeUserData(input);
     // Bảo toàn các trường Trung tâm Hồ sơ Cá nhân nếu client sync payload không gửi kèm (tránh ghi đè mất dữ liệu).
     const preservedHistory = sanitizeAssessmentHistory(
       [...(server.assessmentHistory ?? []), ...(clean.assessmentHistory ?? [])],
@@ -517,9 +446,6 @@ export const userDataService = {
       ...(preservedHistory.length ? { assessmentHistory: preservedHistory } : {}),
       ...(raw.savedComparisons === undefined && server.savedComparisons?.length
         ? { savedComparisons: server.savedComparisons }
-        : {}),
-      ...(raw.myChoices === undefined && server.myChoices?.length
-        ? { myChoices: server.myChoices }
         : {}),
       ...(raw.privacySettings === undefined && server.privacySettings
         ? { privacySettings: server.privacySettings }
@@ -547,8 +473,10 @@ export const userDataService = {
   async mergeLocal(userId: string, local: unknown): Promise<{ data: UserData; added: number }> {
     for (let attempt = 0; attempt < 5; attempt++) {
       const server = await this.get(userId);
-      const merged = await onlyExistingPrograms(mergeUserData(server, sanitizeUserData(local)));
-      const added = merged.saved.filter((id) => !server.saved.includes(id)).length + merged.wishlist.filter((w) => !server.wishlist.some((s) => s.id === w.id)).length;
+      const merged = mergeUserData(server, sanitizeUserData(local));
+      const added =
+        (merged.favoriteSchools ?? []).filter((f) => !(server.favoriteSchools ?? []).some((s) => s.id === f.id)).length +
+        (merged.favoriteMajors ?? []).filter((f) => !(server.favoriteMajors ?? []).some((s) => s.id === f.id)).length;
       const data = await repositories.userData.compareAndSwap(userId, { ...merged, updatedAt: new Date().toISOString() }, server.updatedAt);
       if (data) return { data, added };
     }

@@ -519,7 +519,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
       "Thí sinh đăng ký nguyện vọng theo thứ tự ưu tiên trên hệ thống của Bộ GD&ĐT (số lượng tối đa theo quy chế từng năm). Mỗi thí sinh chỉ trúng tuyển MỘT nguyện vọng — nguyện vọng có thứ tự cao nhất mà bạn đủ điều kiện. Vì vậy nên xếp nguyện vọng khó (Thử sức) lên trước, An toàn xuống cuối, và luôn có ít nhất một nguyện vọng An toàn.",
       {
         context: ctx,
-        sources: [{ label: "Kiểm tra danh sách nguyện vọng của bạn", href: "/da-luu" }, OFFICIAL_PORTAL],
+        sources: [{ label: "Tra cứu điểm chuẩn các chương trình", href: "/chuong-trinh" }, OFFICIAL_PORTAL],
         suggestions: ["Khi nào đăng ký nguyện vọng?", "Điểm ưu tiên khu vực tính thế nào?"],
       },
     );
@@ -542,7 +542,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
           interestMajorIds: preferences?.interestMajorIds.length ? preferences.interestMajorIds : (data.profile?.interestMajorIds ?? []),
           strongSubjectIds,
           interestIds: preferences?.interestIds ?? [],
-          behaviorProgramIds: preferences?.useSavedBehavior ? Array.from(new Set([...data.saved, ...data.wishlist.map((item) => item.id)])) : [],
+          behaviorProgramIds: [],
         }, 5)
         : [];
       if (recommendations.length) {

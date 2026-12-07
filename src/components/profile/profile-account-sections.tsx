@@ -620,7 +620,7 @@ export function ProfilePrivacySection({
             <div className="max-w-lg">
               <p className="text-sm font-extrabold text-[#073A3B]">Tải xuống bản sao dữ liệu cá nhân</p>
               <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">
-                Xuất tệp JSON chuẩn hoá chứa toàn bộ hồ sơ học tập, kết quả trắc nghiệm, danh sách yêu thích, bản so sánh, nguyện vọng và lịch sử tư vấn của bạn.
+                Xuất tệp JSON chuẩn hoá chứa toàn bộ hồ sơ học tập, kết quả trắc nghiệm, danh sách yêu thích, bản so sánh đã lưu và lịch sử tư vấn của bạn.
               </p>
             </div>
           </div>
@@ -646,7 +646,7 @@ export function ProfilePrivacySection({
               </p>
               <h3 className="mt-0.5 text-base font-extrabold text-slate-900">Xoá vĩnh viễn tài khoản Trovio</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Toàn bộ tài khoản, kết quả trắc nghiệm hướng nghiệp, trường & ngành yêu thích, bản so sánh đã lưu, nguyện vọng cá nhân và lịch sử trò chuyện AI sẽ bị xoá vĩnh viễn khỏi máy chủ.
+                Toàn bộ tài khoản, kết quả trắc nghiệm hướng nghiệp, trường & ngành yêu thích, bản so sánh đã lưu và lịch sử trò chuyện AI sẽ bị xoá vĩnh viễn khỏi máy chủ.
               </p>
             </div>
           </div>
@@ -685,7 +685,7 @@ export function ProfilePrivacySection({
         onConfirm={() => void handleConfirmDelete()}
       >
         <p>
-          Tài khoản <strong>{user.email}</strong> cùng toàn bộ kết quả trắc nghiệm, yêu thích, bản so sánh, nguyện vọng và lịch sử tư vấn AI sẽ bị xoá vĩnh viễn và không thể khôi phục.
+          Tài khoản <strong>{user.email}</strong> cùng toàn bộ kết quả trắc nghiệm, yêu thích, bản so sánh và lịch sử tư vấn AI sẽ bị xoá vĩnh viễn và không thể khôi phục.
         </p>
         <div className="mt-4">
           <label htmlFor="del-reauth" className="block text-xs font-bold text-slate-700">

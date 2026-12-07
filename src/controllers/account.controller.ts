@@ -1,24 +1,13 @@
 /**
  * CONTROLLER LAYER — AccountController
- * Hồ sơ, đổi mật khẩu, phiên làm việc, liên kết Google, đồng bộ dữ liệu và chia sẻ phụ huynh.
+ * Hồ sơ, đổi mật khẩu, phiên làm việc, liên kết Google và đồng bộ dữ liệu tài khoản.
  */
-import { NextResponse, type NextRequest } from "next/server";
-import { authService, shareService, type ProfilePatch } from "@/services";
+import { NextResponse } from "next/server";
+import { authService, type ProfilePatch } from "@/services";
 import { userDataService } from "@/services/user-data.service";
-import { appOrigin, attachSession, clearSession, requireUser } from "@/lib/auth";
+import { attachSession, clearSession, requireUser } from "@/lib/auth";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-
-const serializeShare = (req: Request, share: Awaited<ReturnType<typeof shareService.getActive>>) =>
-  share
-    ? {
-        id: share.id,
-        url: `${appOrigin(req)}/chia-se/${share.id}`,
-        expiresAt: share.expiresAt,
-        showNotes: share.showNotes,
-        showScore: share.showScore,
-      }
-    : null;
 
 export class AccountController {
   static async getProfile(): Promise<Response> {
@@ -141,50 +130,5 @@ export class AccountController {
     if (error) return error;
     await authService.revokeSessions(user.id);
     return await attachSession(NextResponse.json({ ok: true }), user.id);
-  }
-
-  static async getShare(req: Request): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    return NextResponse.json({ ok: true, share: serializeShare(req, await shareService.getActive(user.id)) });
-  }
-
-  static async createShare(req: Request): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    const parsed = await jsonBody(req, 2 * 1024);
-    if (parsed.error) return parsed.error;
-    const b = parsed.body ?? {};
-    const share = await shareService.create(user.id, {
-      days: Number(b.days),
-      showNotes: b.showNotes === true,
-      showScore: b.showScore === true,
-    });
-    return NextResponse.json({ ok: true, share: serializeShare(req, share) }, { status: 201 });
-  }
-
-  static async revokeShare(): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    await shareService.revoke(user.id);
-    return NextResponse.json({ ok: true });
-  }
-
-  static async listShareComments(req: NextRequest): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    const comments = await shareService.listComments(user.id);
-    if (req.nextUrl.searchParams.get("markRead") === "1" && comments.some((c) => !c.read)) {
-      await shareService.markRead(user.id);
-    }
-    return NextResponse.json({ ok: true, comments, unread: comments.filter((c) => !c.read).length });
-  }
-
-  static async deleteShareComment(req: NextRequest): Promise<Response> {
-    const { user, error } = await requireUser();
-    if (error) return error;
-    const id = req.nextUrl.searchParams.get("id") ?? "";
-    const ok = await shareService.deleteComment(user.id, id);
-    return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
   }
 }

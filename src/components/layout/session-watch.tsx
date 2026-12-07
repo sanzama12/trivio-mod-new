@@ -14,7 +14,7 @@ import { useTrovio } from "@/stores/trovio-store";
 const WARN_MS = 5 * 60_000;
 const HEARTBEAT_MS = 60_000;
 const AUTO_LOGOUT_COOKIE = "trovio_auto_logged_out";
-const PROTECTED_PREFIXES = ["/ho-so", "/da-luu", "/quan-tri", "/khao-sat", "/trac-nghiem"];
+const PROTECTED_PREFIXES = ["/ho-so", "/quan-tri", "/khao-sat", "/trac-nghiem"];
 
 export function SessionWatch() {
   const toast = useToast();

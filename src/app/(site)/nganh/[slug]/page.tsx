@@ -8,7 +8,6 @@ import { catalogService, interestService, programService } from "@/services";
 import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
 import { buttonClass } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
-import { SaveButton } from "@/components/program/program-actions";
 import { MajorCompareBar, MajorCompareDetailButton } from "@/components/catalog/major-compare-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
 
@@ -220,7 +219,6 @@ export default async function MajorPage({ params }: Props) {
                 </span>
               </div>
               <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
-                <SaveButton id={program.id} />
                 <Link href={`/truong/${school.slug}`} className={buttonClass({ variant: "outline", size: "sm" })}>
                   Xem chi tiết trường
                 </Link>

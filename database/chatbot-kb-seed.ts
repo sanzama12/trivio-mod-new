@@ -365,9 +365,9 @@ export const CURATED_ENCYCLOPEDIA_ENTRIES: ChatbotKbSeedRow[] = [
     keywords: ["nghi dinh 116", "mien hoc phi su pham", "sinh hoat phi su pham", "su pham", "dao tao giao vien"],
     answerSummary:
       "Sinh viên trúng tuyển các ngành đào tạo giáo viên (Sư phạm) thuộc chỉ tiêu đặt hàng/giao nhiệm vụ theo Nghị định 116/2020/NĐ-CP được Nhà nước hỗ trợ 100% học phí theo mức thu của trường và hỗ trợ 3,63 triệu đồng/tháng chi phí sinh hoạt trong thời gian học tập (tối đa 10 tháng/năm học), đi kèm cam kết công tác trong ngành giáo dục sau tốt nghiệp. Lưu ý theo Thông tư 06/2026/TT-BGDĐT (Khoản 3 Điều 14), các ngành đào tạo giáo viên chỉ xét tuyển đối với các nguyện vọng đặt ở thứ tự từ NV01 đến NV05.",
-    structuredFacts: { relatedPaths: ["/da-luu", "/nganh"] },
-    sourceLabel: "Kiểm tra thứ tự nguyện vọng Sư phạm",
-    sourceHref: "/da-luu",
+    structuredFacts: { relatedPaths: ["/chuong-trinh", "/nganh"] },
+    sourceLabel: "Tra cứu các ngành Sư phạm trên Trovio",
+    sourceHref: "/nganh",
     priority: 9,
   },
   {

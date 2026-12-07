@@ -41,7 +41,7 @@ export function SiteFooter() {
         <div>
           <Logo tone="white" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#B0D0CC]">
-            Tra cứu tuyển sinh, khám phá sở thích nghề nghiệp và lập kế hoạch nguyện vọng.
+            Tra cứu tuyển sinh, so sánh trường &amp; ngành học và khám phá sở thích nghề nghiệp.
           </p>
         </div>
         {cols.map((c) => (

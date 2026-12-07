@@ -75,14 +75,7 @@ export function proxy(req: NextRequest) {
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
-  if (pathname.startsWith("/chia-se/")) {
-    // Link chia sẻ chứa mã bí mật: không gửi URL sang trang khác, không cho máy tìm kiếm lập chỉ mục.
-    res.headers.set("Referrer-Policy", "no-referrer");
-    res.headers.set("X-Robots-Tag", "noindex, nofollow");
-    res.headers.set("Cache-Control", "private, no-store");
-  } else {
-    res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  }
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (pathname.startsWith("/quan-tri") || pathname.startsWith("/api/admin")) res.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (/^\/(?:api\/(?:account|admin|auth|chat|notifications)(?:\/|$)|quan-tri(?:\/|$)|ho-so(?:\/|$))/.test(pathname)) {
     res.headers.set("Cache-Control", "private, no-store");

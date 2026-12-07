@@ -2,17 +2,16 @@
 
 /**
  * Lộ trình 4 bước ở trang chủ: cho người mới biết nên làm gì tiếp theo.
- * Trạng thái lấy từ dữ liệu đã lưu (trình duyệt hoặc tài khoản) — không cần đăng nhập để thấy tiến độ.
+ * Trạng thái lấy trực tiếp từ dữ liệu tài khoản đang đồng bộ.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import {
   LuArrowRight,
   LuBookOpen,
+  LuBot,
   LuCircleCheck,
-  LuListChecks,
   LuScale,
-  LuShare2,
+  PhCompassRose,
   type PremiumIcon,
 } from "@/components/ui/icons";
 import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
@@ -32,26 +31,57 @@ type Step = {
 };
 
 export function JourneySteps() {
-  const { saved, wishlist, hydrated, user } = useTrovio();
-  const [shared, setShared] = useState(false);
-
-  useEffect(() => {
-    if (!user) return setShared(false);
-    let alive = true;
-    fetch("/api/account/share")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => alive && setShared(!!d?.share))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [user]);
+  const {
+    riasec,
+    favoriteSchools,
+    favoriteMajors,
+    savedSchoolComparisons,
+    savedMajorComparisons,
+    hydrated,
+    user,
+  } = useTrovio();
 
   const steps: Step[] = [
-    { key: "explore", title: "Xem ngành học", desc: "Tra cứu ngành và chương trình đào tạo.", href: "/nganh", cta: "Xem ngành", done: saved.length > 0, icon: LuBookOpen, tone: "forest" },
-    { key: "save", title: "So sánh chương trình", desc: "Đối chiếu học phí, chỉ tiêu và điểm chuẩn nhiều năm.", href: "/chuong-trinh", cta: "Xem chương trình", done: saved.length > 0, icon: LuScale, tone: "amber" },
-    { key: "wishlist", title: "Lập nguyện vọng", desc: "Sắp xếp các chương trình đã lưu.", href: "/da-luu", cta: "Lập nguyện vọng", done: wishlist.length > 0, icon: LuListChecks, tone: "teal" },
-    { key: "share", title: "Trao đổi với gia đình", desc: "Chia sẻ danh sách chỉ xem để nhận góp ý.", href: "/da-luu", cta: "Chia sẻ", done: shared, icon: LuShare2, tone: "violet" },
+    {
+      key: "quiz",
+      title: "Khám phá sở thích",
+      desc: "Làm trắc nghiệm Holland RIASEC hoặc Big Five OCEAN.",
+      href: "/trac-nghiem",
+      cta: "Làm trắc nghiệm",
+      done: Boolean(riasec),
+      icon: PhCompassRose,
+      tone: "emerald",
+    },
+    {
+      key: "explore",
+      title: "Lưu trường & ngành",
+      desc: "Đánh dấu các trường đại học và ngành đào tạo quan tâm.",
+      href: "/nganh",
+      cta: "Xem ngành",
+      done: favoriteSchools.length + favoriteMajors.length > 0,
+      icon: LuBookOpen,
+      tone: "forest",
+    },
+    {
+      key: "compare",
+      title: "So sánh trực quan",
+      desc: "Đối chiếu học phí, chỉ tiêu và điểm chuẩn nhiều năm.",
+      href: "/so-sanh",
+      cta: "Mở so sánh",
+      done: savedSchoolComparisons.length + savedMajorComparisons.length > 0,
+      icon: LuScale,
+      tone: "amber",
+    },
+    {
+      key: "ai",
+      title: "Tư vấn cùng Trợ lý AI",
+      desc: "Giải đáp quy chế tuyển sinh và gợi ý ngành sát hồ sơ.",
+      href: "/tro-ly",
+      cta: "Hỏi Trợ lý AI",
+      done: Boolean(user),
+      icon: LuBot,
+      tone: "teal",
+    },
   ];
   const totalSteps = steps.length;
   const doneCount = hydrated ? steps.filter((s) => s.done).length : 0;
@@ -67,7 +97,11 @@ export function JourneySteps() {
               Lộ trình chọn ngành của bạn
             </h2>
             <p className="mt-0.5 text-sm text-slate-600" aria-live="polite">
-              {!hydrated ? "Đang tải tiến độ…" : next ? `Bước ${nextIndex + 1}/${totalSteps}: ${next.title.toLowerCase()}` : `Đã hoàn thành ${totalSteps} bước. Hãy kiểm tra lại nguyện vọng trước khi đăng ký.`}
+              {!hydrated
+                ? "Đang tải tiến độ…"
+                : next
+                  ? `Bước ${nextIndex + 1}/${totalSteps}: ${next.title.toLowerCase()}`
+                  : `Đã hoàn thành ${totalSteps} bước định hướng cốt lõi trên Trovio.`}
             </p>
           </div>
           {next && (
@@ -76,8 +110,18 @@ export function JourneySteps() {
             </Link>
           )}
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Tiến độ lộ trình" aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={doneCount}>
-          <div className="h-full rounded-full bg-primary-600 transition-[width]" style={{ width: `${(doneCount / totalSteps) * 100}%` }} />
+        <div
+          className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"
+          role="progressbar"
+          aria-label="Tiến độ lộ trình"
+          aria-valuemin={0}
+          aria-valuemax={totalSteps}
+          aria-valuenow={doneCount}
+        >
+          <div
+            className="h-full rounded-full bg-primary-600 transition-[width]"
+            style={{ width: `${(doneCount / totalSteps) * 100}%` }}
+          />
         </div>
         <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => {
@@ -89,7 +133,9 @@ export function JourneySteps() {
                   aria-current={current ? "step" : undefined}
                   className={cn(
                     "group flex h-full gap-3 rounded-xl border p-3.5 transition-all",
-                    current ? "border-primary-600 bg-primary-50/70 shadow-xs" : "border-slate-200 hover:border-primary-300 hover:shadow-xs",
+                    current
+                      ? "border-primary-600 bg-primary-50/70 shadow-xs"
+                      : "border-slate-200 hover:border-primary-300 hover:shadow-xs",
                   )}
                 >
                   <IconMedallion

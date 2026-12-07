@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LuBadgeCheck,
-  LuBookmark,
   LuCalendar,
   LuCircleAlert,
   LuClipboardCheck,
@@ -32,8 +31,6 @@ import type { PublicUser } from "@/domain/types";
 import type { ProfileHubPayload, UserPrivacySettings } from "@/domain/profile-hub";
 import { Avatar } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/toast";
-import { SavedView, type SavedViewSubTab } from "@/components/program/saved-view";
-import { useTrovio } from "@/stores/trovio-store";
 import { formatDateVi } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ProfileOverviewSection, type ProfileTabKey } from "./profile-overview-section";
@@ -41,7 +38,6 @@ import { ProfilePersonalSection } from "./profile-personal-section";
 import { ProfileAssessmentsSection } from "./profile-assessments-section";
 import { ProfileFavoritesSection } from "./profile-favorites-section";
 import { ProfileComparisonsSection } from "./profile-comparisons-section";
-import { ProfileChoicesSection } from "./profile-choices-section";
 import { ProfileChatHistorySection } from "./profile-chat-history-section";
 import { ProfileDonationsSection } from "./profile-donations-section";
 import {
@@ -62,9 +58,7 @@ const VALID_TABS: readonly ProfileTabKey[] = [
   "personal",
   "assessments",
   "favorites",
-  "saved",
   "comparisons",
-  "choices",
   "chat-history",
   "donations",
   "security",
@@ -76,12 +70,9 @@ function isTabKey(value: string | undefined | null): value is ProfileTabKey {
   return Boolean(value && (VALID_TABS as readonly string[]).includes(value));
 }
 
-function resolveTabRoute(raw: string | undefined | null): { tab: ProfileTabKey; savedSubTab?: SavedViewSubTab } {
-  if (raw === "wishlist") return { tab: "saved", savedSubTab: "wish" };
-  if (raw === "choices") return { tab: "saved", savedSubTab: "choices" };
-  if (raw === "saved") return { tab: "saved", savedSubTab: "saved" };
-  if (isTabKey(raw)) return { tab: raw };
-  return { tab: "overview" };
+function resolveTabRoute(raw: string | undefined | null): ProfileTabKey {
+  if (isTabKey(raw)) return raw;
+  return "overview";
 }
 
 export interface ProfileClientProps {
@@ -101,24 +92,19 @@ export function ProfileClient({
 }: ProfileClientProps) {
   const router = useRouter();
   const toast = useToast();
-  const store = useTrovio();
 
   const [user, setUser] = useState<PublicUser>(initialUser);
   const [hub, setHub] = useState<ProfileHubPayload | null>(initialHub);
   const [loading, setLoading] = useState(!initialHub);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const initialRoute = resolveTabRoute(initialTab);
   const [activeTab, setActiveTab] = useState<ProfileTabKey>(() => {
     if (notice?.linked === "google" || notice?.error) return "connected";
-    return initialRoute.tab;
+    return resolveTabRoute(initialTab);
   });
-  const [savedSubTab, setSavedSubTab] = useState<SavedViewSubTab>(initialRoute.savedSubTab ?? "saved");
 
   useEffect(() => {
     if (!initialTab) return;
-    const resolved = resolveTabRoute(initialTab);
-    setActiveTab(resolved.tab);
-    if (resolved.savedSubTab) setSavedSubTab(resolved.savedSubTab);
+    setActiveTab(resolveTabRoute(initialTab));
   }, [initialTab]);
 
   useEffect(() => {
@@ -162,12 +148,11 @@ export function ProfileClient({
 
   const selectTab = useCallback((tab: ProfileTabKey) => {
     const resolved = resolveTabRoute(tab);
-    setActiveTab(resolved.tab);
-    if (resolved.savedSubTab) setSavedSubTab(resolved.savedSubTab);
+    setActiveTab(resolved);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      if (tab === "overview") url.searchParams.delete("tab");
-      else url.searchParams.set("tab", tab);
+      if (resolved === "overview") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", resolved);
       window.history.replaceState(null, "", `${url.pathname}${url.search}`);
     }
   }, []);
@@ -216,11 +201,10 @@ export function ProfileClient({
     const hasVerifiedEmail = Boolean(user.verified);
     const hasAcademicMeta = Boolean(user.province || user.gradYear || hub?.personal.gradeLevel);
     const hasQuiz = (hub?.overview.completedAssessmentsCount ?? 0) > 0;
-    const hasSavedOrChoices =
+    const hasFavoritesOrComparisons =
       (hub?.overview.savedSchoolsCount ?? 0) +
         (hub?.overview.savedMajorsCount ?? 0) +
-        (hub?.overview.choicesCount ?? 0) +
-        (store.hydrated ? store.saved.length + store.wishlist.length : 0) >
+        (hub?.overview.savedComparisonsCount ?? 0) >
       0;
 
     const checks = [
@@ -228,13 +212,13 @@ export function ProfileClient({
       { done: hasVerifiedEmail, label: "Xác minh email bảo mật", target: "security" as ProfileTabKey },
       { done: hasAcademicMeta, label: "Tỉnh/thành & năm tuyển sinh", target: "personal" as ProfileTabKey },
       { done: hasQuiz, label: "Trắc nghiệm định hướng", target: "assessments" as ProfileTabKey },
-      { done: hasSavedOrChoices, label: "Lưu trường, ngành hoặc nguyện vọng", target: "saved" as ProfileTabKey },
+      { done: hasFavoritesOrComparisons, label: "Lưu trường, ngành yêu thích hoặc so sánh", target: "favorites" as ProfileTabKey },
     ];
     const doneCount = checks.filter((c) => c.done).length;
     const pct = Math.round((doneCount / checks.length) * 100);
     const nextHint = checks.find((c) => !c.done) ?? null;
     return { pct, doneCount, total: checks.length, nextHint };
-  }, [user, hub, store.hydrated, store.saved.length, store.wishlist.length]);
+  }, [user, hub]);
 
   const navGroups: Array<{ title: string; items: NavItem[] }> = [
     {
@@ -258,14 +242,6 @@ export function ProfileClient({
           label: "Trường & ngành yêu thích",
           icon: LuHeart,
           badge: hub ? hub.overview.savedSchoolsCount + hub.overview.savedMajorsCount : undefined,
-        },
-        {
-          key: "saved",
-          label: "Đã lưu & nguyện vọng",
-          icon: LuBookmark,
-          badge:
-            (store.hydrated ? store.saved.length + store.wishlist.length : 0) +
-            (hub?.overview.choicesCount ?? 0),
         },
         {
           key: "comparisons",
@@ -597,22 +573,6 @@ export function ProfileClient({
               )}
               {activeTab === "comparisons" && (
                 <ProfileComparisonsSection comparisons={hub.savedComparisons} onRefresh={refreshHub} />
-              )}
-              {activeTab === "saved" && (
-                <SavedView
-                  embedded
-                  initialTab={savedSubTab}
-                  choicesCount={hub.choices.length}
-                  choicesSlot={
-                    <ProfileChoicesSection
-                      embedded
-                      choices={hub.choices}
-                      choiceCatalog={hub.choiceCatalog}
-                      defaultYear={user.gradYear ?? new Date().getFullYear()}
-                      onRefresh={refreshHub}
-                    />
-                  }
-                />
               )}
               {activeTab === "chat-history" && (
                 <ProfileChatHistorySection

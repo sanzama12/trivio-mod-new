@@ -11,7 +11,6 @@ export const MAX_FAVORITE_MAJORS = 100;
 export const MAX_SAVED_COMPARISONS = 24;
 export const MAX_SCHOOL_COMPARE_ITEMS = 3;
 export const MAX_MAJOR_COMPARE_ITEMS = 3;
-export const MAX_PERSONAL_CHOICES = 15;
 export const MAX_ASSESSMENT_HISTORY = 30;
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -64,19 +63,6 @@ export interface SavedComparisonRecord {
   name: string;
   itemIds: string[];
   savedAt: string;
-  updatedAt: string;
-}
-
-/** Nguyện vọng cá nhân tham khảo — không phải đăng ký xét tuyển chính thức. */
-export interface PersonalChoiceRecord {
-  id: string;
-  schoolId: string;
-  majorId: string;
-  programId: string | null;
-  priority: number;
-  admissionYear: number;
-  note: string;
-  createdAt: string;
   updatedAt: string;
 }
 
@@ -179,28 +165,6 @@ export interface ResolvedSavedComparison {
   openHref: string;
 }
 
-export interface ResolvedPersonalChoice {
-  id: string;
-  priority: number;
-  admissionYear: number;
-  note: string;
-  createdAt: string;
-  updatedAt: string;
-  schoolId: string;
-  schoolName: string;
-  schoolShortName: string;
-  schoolSlug?: string;
-  schoolAvailable: boolean;
-  majorId: string;
-  majorName: string;
-  majorCode?: string;
-  majorSlug?: string;
-  majorAvailable: boolean;
-  programId: string | null;
-  programSlug?: string;
-  programAvailable: boolean;
-}
-
 export interface ResolvedAssessmentResult extends AssessmentHistoryRecord {
   recommendedMajors: Array<{ id: string; slug: string; name: string }>;
   detailHref: string;
@@ -220,7 +184,7 @@ export interface ProfileDonationItem {
 
 export interface ProfileRecentActivity {
   id: string;
-  kind: "assessment" | "favorite-school" | "favorite-major" | "comparison" | "choice" | "chat" | "donation";
+  kind: "assessment" | "favorite-school" | "favorite-major" | "comparison" | "chat" | "donation";
   title: string;
   subtitle: string;
   at: string;
@@ -232,24 +196,10 @@ export interface ProfileHubOverview {
   savedMajorsCount: number;
   completedAssessmentsCount: number;
   savedComparisonsCount: number;
-  choicesCount: number;
   chatConversationsCount: number;
   donationsCount: number;
   latestAssessment: ResolvedAssessmentResult | null;
   recentActivities: ProfileRecentActivity[];
-}
-
-export interface ChoiceCatalogOption {
-  schoolId: string;
-  schoolName: string;
-  schoolShortName: string;
-  schoolCode: string;
-  majors: Array<{
-    majorId: string;
-    majorName: string;
-    majorCode: string;
-    programId: string;
-  }>;
 }
 
 export interface ProfileHubPayload {
@@ -263,8 +213,6 @@ export interface ProfileHubPayload {
   favoriteSchools: ResolvedFavoriteSchool[];
   favoriteMajors: ResolvedFavoriteMajor[];
   savedComparisons: ResolvedSavedComparison[];
-  choices: ResolvedPersonalChoice[];
   donations: ProfileDonationItem[];
   privacy: UserPrivacySettings;
-  choiceCatalog: ChoiceCatalogOption[];
 }

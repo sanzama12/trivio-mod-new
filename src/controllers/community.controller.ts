@@ -6,7 +6,6 @@ import { NextResponse } from "next/server";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import { shareService } from "@/services";
 import { qaService } from "@/services/community.service";
 import { analyticsService } from "@/services/analytics.service";
 
@@ -64,19 +63,5 @@ export class CommunityController {
     if (typeof body?.website === "string" && body.website.trim()) return NextResponse.json({ ok: true, score: 0, grade: "" });
     const result = await analyticsService.submitSurvey(body ?? {});
     return NextResponse.json(result, { status: result.ok ? 201 : 400 });
-  }
-
-  /** POST /api/share/[id]/comments */
-  static async addShareComment(req: Request, id: string): Promise<Response> {
-    const { body, error } = await jsonBody<{ name?: unknown; message?: unknown; programId?: unknown; website?: unknown }>(req, 4 * 1024);
-    if (error) return error;
-    if (body?.website) return NextResponse.json({ ok: true });
-    const wait = Math.max(
-      ...(await Promise.all([rateLimit(`comment:ip:${clientIp(req)}`, 10, 600), rateLimit(`comment:share:${id}`, 15, 600)])),
-    );
-    if (wait) return tooMany(wait);
-    const result = await shareService.addComment(id, body ?? {});
-    if (!result.ok) return NextResponse.json(result, { status: result.status });
-    return NextResponse.json({ ok: true }, { status: 201 });
   }
 }

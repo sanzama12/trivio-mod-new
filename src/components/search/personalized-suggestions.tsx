@@ -25,8 +25,8 @@ export function PersonalizedSuggestions({ query, limit = 4 }: { query?: string; 
   const groupIds = store.preferences?.groupIds?.length ? store.preferences.groupIds : (store.profile?.groupIds ?? []);
   const interestMajorIds = store.preferences?.interestMajorIds?.length ? store.preferences.interestMajorIds : (store.profile?.interestMajorIds ?? []);
   const interestIds = store.preferences?.interestIds ?? [];
-  const useSavedBehavior = store.preferences?.useSavedBehavior ?? false;
-  const behaviorProgramIds = useSavedBehavior ? Array.from(new Set([...store.saved, ...store.wishlist.map((item) => item.id)])) : [];
+  const useSavedBehavior = false;
+  const behaviorProgramIds: string[] = [];
   const hasSignal = Boolean(store.riasec || query?.trim() || groupIds.length || interestMajorIds.length || interestIds.length || strongSubjectIds.length || behaviorProgramIds.length || browsing.views.length);
   const requestBody = JSON.stringify({
     query, groupIds, interestMajorIds, interestIds, strongSubjectIds, useSavedBehavior, behaviorProgramIds,
@@ -58,14 +58,6 @@ export function PersonalizedSuggestions({ query, limit = 4 }: { query?: string; 
     return () => controller.abort();
   }, [store.hydrated, hasSignal, requestBody, retry]);
 
-  const changeSavedBehavior = (enabled: boolean) => {
-    store.setRecommendationPreferences({
-      ...store.preferences,
-      groupIds, interestMajorIds, strongSubjectIds, interestIds,
-      useSavedBehavior: enabled, updatedAt: new Date().toISOString(),
-    });
-  };
-
   if (!store.hydrated) return null;
 
   // Chỉ ẩn giao diện; giữ component được gắn để logic cá nhân hóa tiếp tục chạy.
@@ -79,9 +71,6 @@ export function PersonalizedSuggestions({ query, limit = 4 }: { query?: string; 
         <Link href="/trac-nghiem" className="text-sm font-semibold text-primary-700 hover:underline">{store.riasec ? "Xem kết quả RIASEC" : "Làm trắc nghiệm RIASEC"}</Link>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-slate-600">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={useSavedBehavior} onChange={(event) => changeSavedBehavior(event.target.checked)} className="size-4 accent-primary-700" />Dùng mục đã lưu
-        </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={browsing.enabled} disabled={!browsing.allowed} onChange={(event) => browsing.setEnabled(event.target.checked)} className="size-4 accent-primary-700" />Cá nhân hóa theo lượt xem
         </label>

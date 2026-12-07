@@ -91,34 +91,6 @@ export class ProfileHubController {
           const res = await profileHubService.deleteComparison(user.id, id);
           return NextResponse.json(res, { status: res.ok ? 200 : 400, headers: NO_STORE });
         }
-        case "add-choice": {
-          const schoolId = typeof body.schoolId === "string" ? body.schoolId : "";
-          const majorId = typeof body.majorId === "string" ? body.majorId : "";
-          const admissionYear = Number(body.admissionYear);
-          const note = typeof body.note === "string" ? body.note : "";
-          const res = await profileHubService.addChoice(user.id, { schoolId, majorId, admissionYear, note });
-          return NextResponse.json(res, { status: res.ok ? 200 : 400, headers: NO_STORE });
-        }
-        case "update-choice": {
-          const id = typeof body.id === "string" ? body.id : "";
-          const res = await profileHubService.updateChoice(user.id, id, {
-            ...(body.admissionYear !== undefined ? { admissionYear: Number(body.admissionYear) } : {}),
-            ...(typeof body.note === "string" ? { note: body.note } : {}),
-          });
-          return NextResponse.json(res, { status: res.ok ? 200 : 400, headers: NO_STORE });
-        }
-        case "reorder-choices": {
-          const orderedIds = Array.isArray(body.orderedIds)
-            ? body.orderedIds.filter((x): x is string => typeof x === "string")
-            : [];
-          const res = await profileHubService.reorderChoices(user.id, orderedIds);
-          return NextResponse.json(res, { status: res.ok ? 200 : 400, headers: NO_STORE });
-        }
-        case "delete-choice": {
-          const id = typeof body.id === "string" ? body.id : "";
-          const res = await profileHubService.deleteChoice(user.id, id);
-          return NextResponse.json(res, { status: res.ok ? 200 : 400, headers: NO_STORE });
-        }
         case "update-privacy": {
           const res = await profileHubService.updatePrivacySettings(user.id, {
             ...(typeof body.notificationsEnabled === "boolean" ? { notificationsEnabled: body.notificationsEnabled } : {}),

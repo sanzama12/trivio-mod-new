@@ -7,7 +7,6 @@ import type {
   AssessmentHistoryRecord,
   FavoriteEntityRecord,
   GradeLevel,
-  PersonalChoiceRecord,
   SavedComparisonRecord,
   UserPrivacySettings,
 } from "./profile-hub";
@@ -362,12 +361,6 @@ export interface FaqGroup {
   items: FaqItem[];
 }
 
-/** Một dòng trong danh sách nguyện vọng dự kiến. */
-export interface WishlistItem {
-  id: string;
-  note: string;
-}
-
 export interface StoredProfile extends ScoreProfile {
   admission: AdmissionScore;
   updatedAt: string;
@@ -402,8 +395,6 @@ export interface RecommendationPreferences {
 
 /** Dữ liệu cá nhân được đồng bộ theo tài khoản (đa thiết bị). */
 export interface UserData {
-  saved: string[];
-  wishlist: WishlistItem[];
   profile: StoredProfile | null;
   riasec?: RiasecResult | null;
   /** Mục tiêu đặt qua hội thoại (/muc-tieu); thiếu = chưa đặt. */
@@ -420,8 +411,6 @@ export interface UserData {
   assessmentHistory?: AssessmentHistoryRecord[];
   /** Các bản so sánh trường/ngành người dùng chủ động lưu. */
   savedComparisons?: SavedComparisonRecord[];
-  /** Danh sách nguyện vọng cá nhân tham khảo (không phải đăng ký xét tuyển chính thức). */
-  myChoices?: PersonalChoiceRecord[];
   /** Cài đặt thông báo & quyền riêng tư cá nhân hoá AI. */
   privacySettings?: UserPrivacySettings;
   updatedAt: string;

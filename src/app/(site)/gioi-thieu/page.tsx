@@ -128,10 +128,10 @@ const psychologyInsights: Array<{
   },
   {
     step: "04",
-    title: "Khoảng cách trao đổi với phụ huynh",
-    pain: "Học sinh thường ngại đưa mật khẩu tài khoản cho gia đình nhưng vẫn cần người thân góp ý cho lựa chọn quan trọng.",
+    title: "Khó tổng hợp quy chế & đối chiếu nhiều phương án",
+    pain: "Học sinh phải tự đọc hàng chục trang đề án tuyển sinh rời rạc khi muốn đối chiếu học phí, tổ hợp môn và điểm chuẩn giữa các trường.",
     solution:
-      "Liên kết chia sẻ chỉ xem 7 hoặc 30 ngày (/chia-se) thu hồi được bất cứ lúc nào; phụ huynh xem được mức độ an toàn và gửi lời khuyên mà không cần tài khoản.",
+      "Bảng so sánh trực quan tô màu điểm khác biệt giữa tối đa 3 trường hoặc 3 ngành, kết hợp Trợ lý AI giải đáp quy chế có trích dẫn nguồn.",
   },
 ];
 
@@ -179,15 +179,15 @@ const products: Array<{
     label: "Làm bài trắc nghiệm",
   },
   {
-    tag: "Chiến lược NV",
+    tag: "Trợ lý AI",
     tagClass: "bg-[#FDF6EA] text-[#8F5314]",
     icon: LuListChecks,
     tone: "amber",
-    title: "Kế hoạch & ma trận nguyện vọng",
+    title: "Tư vấn tuyển sinh & đối chiếu thông minh",
     description:
-      "Lưu, sắp xếp thứ tự mong muốn, kiểm tra xung đột ngân sách/ngành Sư phạm, cân nhắc bằng Ma trận đa tiêu chí (SAW) và chia sẻ an toàn tới gia đình.",
-    href: "/da-luu",
-    label: "Lập danh sách nguyện vọng",
+      "Hỏi đáp trực tiếp quy chế Bộ GD&ĐT, quy đổi chứng chỉ ngoại ngữ, lưu trường & ngành yêu thích và quản lý các bộ so sánh chuyên sâu theo tài khoản.",
+    href: "/tro-ly",
+    label: "Mở Trợ lý AI Trovio",
   },
 ];
 

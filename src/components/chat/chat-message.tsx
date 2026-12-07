@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/icons";
 import { safeChatHref, type ChatAnswer } from "@/domain/chat";
 import { cn } from "@/lib/cn";
-import { SaveButton } from "@/components/program/program-actions";
 import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import type { ChatMsg } from "./use-chat-session";
@@ -418,7 +417,6 @@ function BotMessage({
                   )}
                   {pid && (
                     <span className="flex shrink-0 items-center gap-1" aria-label={`Thao tác với ${it.title}`} role="group">
-                      <SaveButton id={pid} />
                       <ChatCompareButton id={pid} name={it.title} />
                     </span>
                   )}

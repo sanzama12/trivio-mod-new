@@ -13,7 +13,6 @@ import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/misc";
-import { WishlistButton } from "./program-actions";
 import { useProgramViews } from "./use-program-views";
 import { useProgramYears } from "./use-program-years";
 import { safeChatHref } from "@/domain/chat";
@@ -329,11 +328,10 @@ export function CompareView() {
               <td
                 key={v.program.id}
                 className={cn(
-                  "space-y-2 p-4",
+                  "p-4",
                   idx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
                 )}
               >
-                <WishlistButton id={v.program.id} />
                 <Link href={`/chuong-trinh/${v.program.slug}`} className="block text-center text-[13px] font-semibold text-primary-600 hover:underline">
                   Xem chi tiết →
                 </Link>

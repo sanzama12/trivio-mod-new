@@ -15,19 +15,15 @@ import {
   MAX_FAVORITE_MAJORS,
   MAX_FAVORITE_SCHOOLS,
   MAX_MAJOR_COMPARE_ITEMS,
-  MAX_PERSONAL_CHOICES,
   MAX_SAVED_COMPARISONS,
   MAX_SCHOOL_COMPARE_ITEMS,
   normalizeVnPhone,
-  type ChoiceCatalogOption,
   type GradeLevel,
-  type PersonalChoiceRecord,
   type ProfileHubPayload,
   type ProfileRecentActivity,
   type ResolvedAssessmentResult,
   type ResolvedFavoriteMajor,
   type ResolvedFavoriteSchool,
-  type ResolvedPersonalChoice,
   type ResolvedSavedComparison,
   type SavedComparisonKind,
   type SavedComparisonRecord,
@@ -67,11 +63,9 @@ export const profileHubService = {
     const schoolMap = new Map(visibleSchools.map((s) => [s.id, s]));
     const majorMap = new Map(visibleMajors.map((m) => [m.id, m]));
     const groupMap = new Map(groups.map((g) => [g.id, g]));
-    const programMap = new Map(visiblePrograms.map((p) => [p.id, p]));
 
     // Đếm số trường đào tạo mỗi ngành (tính trực tiếp từ danh mục thật)
     const schoolSetByMajor = new Map<string, Set<string>>();
-    const majorsBySchool = new Map<string, Map<string, string>>(); // schoolId -> (majorId -> programId)
     for (const p of visiblePrograms) {
       if (!schoolMap.has(p.schoolId) || !majorMap.has(p.majorId)) continue;
       let sSet = schoolSetByMajor.get(p.majorId);
@@ -80,13 +74,6 @@ export const profileHubService = {
         schoolSetByMajor.set(p.majorId, sSet);
       }
       sSet.add(p.schoolId);
-
-      let mMap = majorsBySchool.get(p.schoolId);
-      if (!mMap) {
-        mMap = new Map<string, string>();
-        majorsBySchool.set(p.schoolId, mMap);
-      }
-      if (!mMap.has(p.majorId)) mMap.set(p.majorId, p.id);
     }
 
     // 1. Trường yêu thích (hydrating từ danh mục gốc, xử lý gracefully trường đã bị xoá/ẩn)
@@ -263,33 +250,7 @@ export const profileHubService = {
       })
       .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 
-    // 5. Nguyện vọng cá nhân (ưu tiên dữ liệu mới nhất từ danh mục gốc)
-    const choices: ResolvedPersonalChoice[] = (data.myChoices ?? [])
-      .slice()
-      .sort((a, b) => a.priority - b.priority)
-      .map((choice, idx) => {
-        const s = schoolMap.get(choice.schoolId);
-        const m = majorMap.get(choice.majorId);
-        const matchedProgramId = choice.programId ?? majorsBySchool.get(choice.schoolId)?.get(choice.majorId) ?? null;
-        const p = matchedProgramId ? programMap.get(matchedProgramId) : undefined;
-        return {
-          ...choice,
-          priority: idx + 1,
-          schoolName: s?.name ?? "Trường không còn hiển thị",
-          schoolShortName: s?.shortName ?? s?.name ?? choice.schoolId,
-          schoolSlug: s?.slug,
-          schoolAvailable: Boolean(s),
-          majorName: m?.name ?? "Ngành không còn hiển thị",
-          majorCode: m?.code,
-          majorSlug: m?.slug,
-          majorAvailable: Boolean(m),
-          programId: p?.id ?? null,
-          programSlug: p?.slug,
-          programAvailable: Boolean(p),
-        };
-      });
-
-    // 6. Hoạt động gần đây (tổng hợp thực tế từ dữ liệu thật, không tạo giả)
+    // 5. Hoạt động gần đây (tổng hợp thực tế từ dữ liệu thật, không tạo giả)
     const recentActivities: ProfileRecentActivity[] = [
       ...assessments.slice(0, 3).map((a) => ({
         id: `act-assess-${a.id}`,
@@ -328,14 +289,6 @@ export const profileHubService = {
         at: c.updatedAt,
         href: c.openHref,
       })),
-      ...choices.slice(0, 2).map((ch) => ({
-        id: `act-ch-${ch.id}`,
-        kind: "choice" as const,
-        title: `Nguyện vọng #${ch.priority}: ${ch.majorName}`,
-        subtitle: `${ch.schoolShortName} · Năm ${ch.admissionYear}`,
-        at: ch.updatedAt,
-        href: ch.programSlug ? `/chuong-trinh/${ch.programSlug}` : undefined,
-      })),
       ...chatConversations.slice(0, 2).map((conv) => ({
         id: `act-chat-${conv.id}`,
         kind: "chat" as const,
@@ -359,27 +312,6 @@ export const profileHubService = {
       .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
       .slice(0, 8);
 
-    // 7. Danh mục Trường → Ngành thực tế đào tạo tại trường đó (cho modal thêm nguyện vọng)
-    const choiceCatalog: ChoiceCatalogOption[] = visibleSchools
-      .filter((s) => (majorsBySchool.get(s.id)?.size ?? 0) > 0)
-      .sort((a, b) => a.name.localeCompare(b.name, "vi"))
-      .map((s) => {
-        const mMap = majorsBySchool.get(s.id)!;
-        const mList = [...mMap.entries()]
-          .map(([majorId, programId]) => {
-            const m = majorMap.get(majorId)!;
-            return { majorId: m.id, majorName: m.name, majorCode: m.code ?? "", programId };
-          })
-          .sort((a, b) => a.majorName.localeCompare(b.majorName, "vi"));
-        return {
-          schoolId: s.id,
-          schoolName: s.name,
-          schoolShortName: s.shortName || s.name,
-          schoolCode: s.code,
-          majors: mList,
-        };
-      });
-
     const pendingEmailValid =
       pendingEmailRec && Date.parse(pendingEmailRec.expiresAt) > Date.now()
         ? pendingEmailRec.newEmail
@@ -396,7 +328,6 @@ export const profileHubService = {
         savedMajorsCount: favoriteMajors.length,
         completedAssessmentsCount: assessments.length,
         savedComparisonsCount: savedComparisons.length,
-        choicesCount: choices.length,
         chatConversationsCount: chatConversations.length,
         donationsCount: donations.length,
         latestAssessment: assessments[0] ?? null,
@@ -406,10 +337,8 @@ export const profileHubService = {
       favoriteSchools,
       favoriteMajors,
       savedComparisons,
-      choices,
       donations,
       privacy: data.privacySettings ?? { ...DEFAULT_PRIVACY_SETTINGS },
-      choiceCatalog,
     };
   },
 
@@ -620,128 +549,6 @@ export const profileHubService = {
     return found ? { ok: true } : { ok: false, message: "Không tìm thấy bản so sánh cần xoá." };
   },
 
-  /** Thêm nguyện vọng cá nhân (kiểm tra trường có thực sự đào tạo ngành này + chống trùng). */
-  async addChoice(
-    userId: string,
-    input: { schoolId: string; majorId: string; admissionYear: number; note?: string },
-  ): Promise<{ ok: true; choice: PersonalChoiceRecord } | ActionFail> {
-    const schoolId = input.schoolId.trim();
-    const majorId = input.majorId.trim();
-    const year = Number(input.admissionYear);
-    if (!schoolId || !majorId) return { ok: false, message: "Vui lòng chọn đầy đủ trường đại học và ngành học." };
-    if (!Number.isInteger(year) || year < 2024 || year > 2035) {
-      return { ok: false, field: "admissionYear", message: "Năm tuyển sinh phải từ 2024 đến 2035." };
-    }
-
-    const programs = await repositories.programs.findAll();
-    const matchingProgram = programs.find((p) => !p.hidden && p.schoolId === schoolId && p.majorId === majorId);
-    if (!matchingProgram) {
-      return {
-        ok: false,
-        field: "majorId",
-        message: "Ngành này hiện không có trong danh mục đào tạo của trường đã chọn trên Trovio.",
-      };
-    }
-
-    const currentData = await userDataService.get(userId);
-    const existing = currentData.myChoices ?? [];
-    if (existing.length >= MAX_PERSONAL_CHOICES) {
-      return { ok: false, message: `Bạn chỉ có thể tạo tối đa ${MAX_PERSONAL_CHOICES} nguyện vọng cá nhân.` };
-    }
-    if (existing.some((c) => c.schoolId === schoolId && c.majorId === majorId)) {
-      return { ok: false, message: "Trường và ngành này đã có trong danh sách nguyện vọng của bạn." };
-    }
-
-    const now = new Date().toISOString();
-    const created: PersonalChoiceRecord = {
-      id: `ch-${randomUUID().slice(0, 12)}`,
-      schoolId,
-      majorId,
-      programId: matchingProgram.id,
-      priority: existing.length + 1,
-      admissionYear: year,
-      note: (input.note ?? "").trim().slice(0, 300),
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    await userDataService.mutate(userId, (current) => ({
-      ...current,
-      myChoices: [...(current.myChoices ?? []), created].map((c, idx) => ({ ...c, priority: idx + 1 })),
-    }));
-    return { ok: true, choice: created };
-  },
-
-  /** Cập nhật năm tuyển sinh / ghi chú cá nhân của một nguyện vọng. */
-  async updateChoice(
-    userId: string,
-    choiceId: string,
-    input: { admissionYear?: number; note?: string },
-  ): Promise<{ ok: true } | ActionFail> {
-    const year = input.admissionYear !== undefined ? Number(input.admissionYear) : undefined;
-    if (year !== undefined && (!Number.isInteger(year) || year < 2024 || year > 2035)) {
-      return { ok: false, field: "admissionYear", message: "Năm tuyển sinh phải từ 2024 đến 2035." };
-    }
-    let found = false;
-    const now = new Date().toISOString();
-    await userDataService.mutate(userId, (current) => ({
-      ...current,
-      myChoices: (current.myChoices ?? []).map((item) => {
-        if (item.id !== choiceId) return item;
-        found = true;
-        return {
-          ...item,
-          ...(year !== undefined ? { admissionYear: year } : {}),
-          ...(input.note !== undefined ? { note: input.note.trim().slice(0, 300) } : {}),
-          updatedAt: now,
-        };
-      }),
-    }));
-    return found ? { ok: true } : { ok: false, message: "Không tìm thấy nguyện vọng cần sửa." };
-  },
-
-  /** Sắp xếp lại thứ tự ưu tiên nguyện vọng (tự động đánh số lại 1..N). */
-  async reorderChoices(userId: string, orderedIds: string[]): Promise<{ ok: true } | ActionFail> {
-    if (!orderedIds.length) return { ok: false, message: "Danh sách sắp xếp không hợp lệ." };
-    const now = new Date().toISOString();
-    await userDataService.mutate(userId, (current) => {
-      const list = current.myChoices ?? [];
-      const byId = new Map(list.map((c) => [c.id, c]));
-      const next: PersonalChoiceRecord[] = [];
-      for (const id of orderedIds) {
-        const hit = byId.get(id);
-        if (hit) {
-          next.push(hit);
-          byId.delete(id);
-        }
-      }
-      for (const rest of byId.values()) next.push(rest);
-      return {
-        ...current,
-        myChoices: next.map((c, idx) => ({ ...c, priority: idx + 1, updatedAt: now })),
-      };
-    });
-    return { ok: true };
-  },
-
-  /** Xoá một nguyện vọng và tự động dồn thứ tự ưu tiên. */
-  async deleteChoice(userId: string, choiceId: string): Promise<{ ok: true } | ActionFail> {
-    let found = false;
-    await userDataService.mutate(userId, (current) => ({
-      ...current,
-      myChoices: (current.myChoices ?? [])
-        .filter((c) => {
-          if (c.id === choiceId) {
-            found = true;
-            return false;
-          }
-          return true;
-        })
-        .map((c, idx) => ({ ...c, priority: idx + 1 })),
-    }));
-    return found ? { ok: true } : { ok: false, message: "Không tìm thấy nguyện vọng cần xoá." };
-  },
-
   /** Cập nhật cài đặt thông báo và quyền riêng tư cá nhân hoá AI. */
   async updatePrivacySettings(
     userId: string,
@@ -777,7 +584,7 @@ export const profileHubService = {
     const user = toPublicUser(rawUser);
     return {
       exportedAt: new Date().toISOString(),
-      platform: "TriOVO — Cổng định hướng đại học & nghề nghiệp",
+      platform: "Trovio — Cổng định hướng đại học & nghề nghiệp",
       account: {
         name: user.name,
         email: user.email,
@@ -841,13 +648,6 @@ export const profileHubService = {
         name: c.name,
         items: c.items.map((i) => i.name),
         savedAt: c.savedAt,
-      })),
-      personalChoices: hub.choices.map((ch) => ({
-        priority: ch.priority,
-        school: ch.schoolName,
-        major: ch.majorName,
-        admissionYear: ch.admissionYear,
-        note: ch.note,
       })),
       aiChatHistory: chatHistory.map((conv) => ({
         title: conv.title,

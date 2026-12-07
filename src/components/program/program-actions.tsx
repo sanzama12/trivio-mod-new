@@ -1,74 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { LuArrowLeftRight, LuCheck, LuHeart, LuListChecks, LuScale, LuX } from "@/components/ui/icons";
+import { LuArrowLeftRight, LuCheck, LuScale, LuX } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { MAX_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
 import { buttonClass } from "@/components/ui/button";
-import { useLoginGate } from "@/components/auth/login-gate";
-
-export function SaveButton({ id, variant = "icon" }: { id: string; variant?: "icon" | "full" | "text" }) {
-  const { isSaved, toggleSaved, hydrated } = useTrovio();
-  const { requireLogin } = useLoginGate();
-  const toast = useToast();
-  const saved = hydrated && isSaved(id);
-  const onClick = () => {
-    requireLogin(
-      {
-        title: "Đăng nhập để lưu chương trình",
-        reason: "Chương trình đã lưu được ghi trực tiếp vào cơ sở dữ liệu tài khoản để bạn tra cứu trên mọi thiết bị.",
-        intent: { kind: "save", id },
-      },
-      () => {
-        const added = toggleSaved(id);
-        toast(added ? "Đã lưu chương trình" : "Đã bỏ lưu chương trình", "success");
-      },
-    );
-  };
-
-  if (variant === "text") {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-pressed={saved}
-        className={cn(
-          "inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
-          saved ? "text-danger-600 font-bold" : "text-slate-600 hover:text-danger-600"
-        )}
-      >
-        <LuHeart className={cn("size-4 transition-transform", saved && "fill-current text-danger-500")} aria-hidden />
-        <span>{saved ? "Đã yêu thích" : "Yêu thích"}</span>
-      </button>
-    );
-  }
-
-  if (variant === "full") {
-    return (
-      <button type="button" onClick={onClick} aria-pressed={saved} className={buttonClass({ variant: "outline", full: true })}>
-        <LuHeart className={cn("size-4", saved && "fill-current")} aria-hidden />
-        {saved ? "Đã lưu chương trình" : "Lưu chương trình học"}
-      </button>
-    );
-  }
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={saved}
-      aria-label={saved ? "Bỏ lưu chương trình" : "Lưu chương trình"}
-      title={saved ? "Bỏ lưu" : "Lưu"}
-      className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
-        saved ? "border-danger-100 bg-danger-50 text-danger-500" : "border-slate-200 text-slate-500 hover:border-danger-100 hover:text-danger-500",
-      )}
-    >
-      <LuHeart className={cn("size-4", saved && "fill-current")} aria-hidden />
-    </button>
-  );
-}
+import { CompareModal } from "./compare-modal";
 
 export function CompareButton({ id, full = false, variant = "default" }: { id: string; full?: boolean; variant?: "default" | "pill" }) {
   const { inCompare, toggleCompare, hydrated } = useTrovio();
@@ -111,44 +50,6 @@ export function CompareButton({ id, full = false, variant = "default" }: { id: s
     </button>
   );
 }
-
-export function WishlistButton({ id }: { id: string }) {
-  const { inWishlist, addWishlist, removeWishlist, hydrated } = useTrovio();
-  const { requireLogin } = useLoginGate();
-  const toast = useToast();
-  const active = hydrated && inWishlist(id);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        if (active) {
-          removeWishlist(id);
-          toast("Đã bỏ khỏi nguyện vọng dự kiến", "info");
-          return;
-        }
-        requireLogin(
-          {
-            title: "Đăng nhập để lập nguyện vọng",
-            reason: "Danh sách nguyện vọng dự kiến được lưu theo tài khoản để bạn sắp xếp, ghi chú và xem lại trên mọi thiết bị.",
-            intent: { kind: "wishlist", id },
-          },
-          () => {
-            addWishlist(id);
-            toast("Đã thêm vào nguyện vọng dự kiến", "success");
-          },
-        );
-      }}
-      aria-pressed={active}
-      className={buttonClass({ variant: active ? "secondary" : "primary", full: true })}
-    >
-      <LuListChecks className="size-4" aria-hidden />
-      {active ? "Đã có trong nguyện vọng" : "Thêm vào nguyện vọng"}
-    </button>
-  );
-}
-
-import { useState } from "react";
-import { CompareModal } from "./compare-modal";
 
 /** Thanh nổi cuối trang khi đang chọn chương trình để so sánh. */
 const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai"];

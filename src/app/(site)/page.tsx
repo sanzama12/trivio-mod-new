@@ -103,7 +103,7 @@ export default async function HomePage() {
       </section>
       <CommunityTestimonials />
       <PersonalizedSuggestions />
-      <div className={`container-page ${styles.progress}`}><details><summary>Xem quy trình 4 bước lập nguyện vọng đại học <LuArrowRight aria-hidden /></summary><JourneySteps /></details></div>
+      <div className={`container-page ${styles.progress}`}><details><summary>Xem quy trình 4 bước chọn ngành &amp; trường đại học <LuArrowRight aria-hidden /></summary><JourneySteps /></details></div>
 
       <div className="container-page pb-12">
         <SchoolSeoArticle

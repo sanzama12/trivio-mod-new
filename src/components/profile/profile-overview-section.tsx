@@ -14,7 +14,6 @@ import {
   LuGraduationCap,
   LuHandHeart,
   LuHeart,
-  LuListOrdered,
   LuMessageSquare,
   LuScale,
   PhCompassRose,
@@ -31,9 +30,7 @@ export type ProfileTabKey =
   | "personal"
   | "assessments"
   | "favorites"
-  | "saved"
   | "comparisons"
-  | "choices"
   | "chat-history"
   | "donations"
   | "security"
@@ -73,7 +70,6 @@ const ACTIVITY_META: Record<
   "favorite-school": { icon: LuBuilding2, label: "Trường yêu thích", tone: "forest" },
   "favorite-major": { icon: LuBookOpen, label: "Ngành yêu thích", tone: "rose" },
   comparison: { icon: LuScale, label: "So sánh", tone: "violet" },
-  choice: { icon: LuListOrdered, label: "Nguyện vọng", tone: "amber" },
   chat: { icon: LuMessageSquare, label: "Trợ lý AI", tone: "teal" },
   donation: { icon: LuHandHeart, label: "Ủng hộ", tone: "lime" },
 };
@@ -156,12 +152,12 @@ export function ProfileOverviewSection({
       tab: "assessments",
     },
     {
-      label: "Nguyện vọng cá nhân",
-      sub: "Thứ tự ưu tiên dự kiến",
-      value: overview.choicesCount,
-      icon: LuListOrdered,
-      tone: "amber",
-      tab: "choices",
+      label: "So sánh đã lưu",
+      sub: "Bộ đối chiếu trường & ngành",
+      value: overview.savedComparisonsCount,
+      icon: LuScale,
+      tone: "violet",
+      tab: "comparisons",
     },
   ];
 
@@ -358,7 +354,7 @@ export function ProfileOverviewSection({
               )}
             </span>
           }
-          description="Tự động đồng bộ lịch sử lưu trường, ngành, so sánh, nguyện vọng và trắc nghiệm từ tài khoản của bạn."
+          description="Tự động đồng bộ lịch sử lưu trường, ngành, so sánh và trắc nghiệm từ tài khoản của bạn."
         />
 
         {overview.recentActivities.length > 0 ? (
@@ -411,7 +407,7 @@ export function ProfileOverviewSection({
             icon={LuClock}
             tone="forest"
             title="Chưa có hoạt động nào được ghi nhận"
-            description="Khi bạn lưu trường, quan tâm ngành học, làm trắc nghiệm hoặc lập nguyện vọng, dòng thời gian hoạt động sẽ hiển thị tại đây."
+            description="Khi bạn lưu trường, quan tâm ngành học, lưu bản so sánh hoặc làm trắc nghiệm, dòng thời gian hoạt động sẽ hiển thị tại đây."
             actions={
               <>
                 <Link

@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Breadcrumb, StatTile } from "@/components/ui/misc";
 import { FitPanel } from "@/components/program/fit-panel";
-import { CompareButton, SaveButton, WishlistButton } from "@/components/program/program-actions";
+import { CompareButton } from "@/components/program/program-actions";
 import { YearDataTable } from "@/components/program/year-data-table";
 import { CutoffTrend } from "@/components/program/cutoff-trend";
 import { SchoolLogo } from "@/components/school/school-logo";
@@ -192,8 +192,6 @@ export default async function ProgramDetailPage({ params }: Props) {
           </div>
           <Card className="order-1 space-y-3 p-5">
             <p className="text-lg font-semibold text-slate-900">Hành động của bạn</p>
-            <WishlistButton id={program.id} />
-            <SaveButton id={program.id} variant="full" />
             <CompareButton id={program.id} full />
           </Card>
           <Card className="order-3 p-5">

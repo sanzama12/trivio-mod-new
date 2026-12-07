@@ -74,8 +74,8 @@ export const userAdminService = {
     return {
       user: toPublicUser(user),
       usage: {
-        saved: data?.saved.length ?? 0,
-        wishlist: data?.wishlist.length ?? 0,
+        favoriteSchools: data?.favoriteSchools?.length ?? 0,
+        favoriteMajors: data?.favoriteMajors?.length ?? 0,
         hasScores: !!data?.profile,
       },
     };
