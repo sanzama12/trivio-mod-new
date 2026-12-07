@@ -4,6 +4,7 @@
 import type { Major, MajorGroup, Program, Region, School, SchoolType } from "../domain/types";
 import { repositories } from "@database/repositories";
 import { isPrimaryDocumentUrl } from "./chatbot-evidence";
+import { computeAverageTuition } from "../lib/format";
 import { firstLetterVi, matchesQuery } from "../lib/text";
 
 import { countBy } from '../lib/collections';
@@ -92,6 +93,30 @@ export const catalogService = {
         schoolCount: stats.schoolCountByMajor?.[major.id] ?? stats.programCountByMajor[major.id] ?? 0,
       }))
       .sort((a, b) => a.major.name.localeCompare(b.major.name, "vi"));
+  },
+
+  async searchMajorsPaginated(opts: {
+    group?: string;
+    q?: string;
+    letter?: string;
+    page?: number;
+    limit?: number;
+  } = {}) {
+    const all = await this.listMajors(opts);
+    const total = all.length;
+    const limit = Number.isInteger(opts.limit) && (opts.limit ?? 0) > 0 ? (opts.limit as number) : 0;
+    const page = Number.isInteger(opts.page) && (opts.page ?? 0) > 0 ? (opts.page as number) : 1;
+    return {
+      items: limit > 0 ? all.slice((page - 1) * limit, page * limit) : all,
+      total,
+      page: limit > 0 ? page : 1,
+      pageCount: limit > 0 ? Math.ceil(total / limit) : 1,
+    };
+  },
+
+  async getMajorByIdOrSlug(idOrSlug: string): Promise<Major | null> {
+    const majors = await repositories.majors.findAll();
+    return majors.find((item) => item.id === idOrSlug || item.slug === idOrSlug) ?? null;
   },
 
   async getMajorBySlug(slug: string) {
@@ -217,10 +242,7 @@ export const catalogService = {
         (p) => !(isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt),
       ).length;
 
-      const tuitionMins = rawPrograms.map((p) => p.tuitionMin).filter((t) => t > 0);
-      const tuitionMaxs = rawPrograms.map((p) => p.tuitionMax).filter((t) => t > 0);
-      const tuitionMin = tuitionMins.length ? Math.min(...tuitionMins) : 0;
-      const tuitionMax = tuitionMaxs.length ? Math.max(...tuitionMaxs) : 0;
+      const tuitionAvg = computeAverageTuition(rawPrograms);
 
       const latestThptScores: number[] = [];
       const latestHocbaScores: number[] = [];
@@ -318,8 +340,7 @@ export const catalogService = {
         admissionCode: p.admissionCode,
         majorId: p.majorId,
         majorName: majorMap.get(p.majorId)?.name ?? p.name,
-        tuitionMin: p.tuitionMin,
-        tuitionMax: p.tuitionMax,
+        tuitionAvg: p.tuitionAvg,
         combos: p.combos ?? [],
         methods: (p.methods ?? []).map((m) => ({ name: m.name, tag: m.tag })),
         cutoffs: [...(p.cutoffs ?? [])]
@@ -331,8 +352,7 @@ export const catalogService = {
       result.push({
         school,
         unverifiedProgramCount,
-        tuitionMin,
-        tuitionMax,
+        tuitionAvg,
         cutoffMin: latestThptScores.length ? Math.min(...latestThptScores) : null,
         cutoffMax: latestThptScores.length ? Math.max(...latestThptScores) : null,
         hocbaMin: latestHocbaScores.length ? Math.min(...latestHocbaScores) : null,
@@ -386,10 +406,7 @@ export const catalogService = {
       const group = groupMap.get(major.groupId) ?? defaultGroup;
       const careerInfo = careerMap.get(major.id);
 
-      const tuitionMins = rawPrograms.map((p) => p.tuitionMin).filter((t) => t > 0);
-      const tuitionMaxs = rawPrograms.map((p) => p.tuitionMax).filter((t) => t > 0);
-      const tuitionMin = tuitionMins.length ? Math.min(...tuitionMins) : 0;
-      const tuitionMax = tuitionMaxs.length ? Math.max(...tuitionMaxs) : 0;
+      const tuitionAvg = computeAverageTuition(rawPrograms);
 
       // Điểm chuẩn THPT & các thuộc tính học thuật thực tế
       const thptScores: number[] = [];
@@ -400,6 +417,7 @@ export const catalogService = {
       const durations: number[] = [];
       let totalQuota = 0;
       const yearScoresMap = new Map<number, number[]>();
+      const schoolProgramsDict = new Map<string, Program[]>();
       const schoolsDict = new Map<
         string,
         {
@@ -411,8 +429,7 @@ export const catalogService = {
           region: Region;
           type: SchoolType;
           latestCutoff: number | null;
-          tuitionMin: number;
-          tuitionMax: number;
+          tuitionAvg: number | null;
         }
       >();
 
@@ -449,6 +466,10 @@ export const catalogService = {
 
         const school = schoolMap.get(p.schoolId);
         if (school) {
+          const listForSchool = schoolProgramsDict.get(school.id) ?? [];
+          listForSchool.push(p);
+          schoolProgramsDict.set(school.id, listForSchool);
+
           const existing = schoolsDict.get(school.id);
           if (!existing) {
             schoolsDict.set(school.id, {
@@ -460,19 +481,13 @@ export const catalogService = {
               region: school.region,
               type: school.type,
               latestCutoff: latestThpt,
-              tuitionMin: p.tuitionMin,
-              tuitionMax: p.tuitionMax,
+              tuitionAvg: computeAverageTuition(listForSchool),
             });
           } else {
             if (latestThpt != null && (existing.latestCutoff == null || latestThpt > existing.latestCutoff)) {
               existing.latestCutoff = latestThpt;
             }
-            if (p.tuitionMin > 0 && (existing.tuitionMin === 0 || p.tuitionMin < existing.tuitionMin)) {
-              existing.tuitionMin = p.tuitionMin;
-            }
-            if (p.tuitionMax > existing.tuitionMax) {
-              existing.tuitionMax = p.tuitionMax;
-            }
+            existing.tuitionAvg = computeAverageTuition(listForSchool);
           }
         }
       }
@@ -514,8 +529,7 @@ export const catalogService = {
         schoolCount: schools.length,
         publicSchoolCount,
         regionCounts,
-        tuitionMin,
-        tuitionMax,
+        tuitionAvg,
         cutoffMin: thptScores.length ? Math.min(...thptScores) : null,
         cutoffMax: thptScores.length ? Math.max(...thptScores) : null,
         hocbaMin: hocbaScores.length ? Math.min(...hocbaScores) : null,

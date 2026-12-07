@@ -23,9 +23,8 @@ export const TARGET_LABEL: Record<NonNullable<AuditEntry["targetType"]>, string>
 };
 export const FIELD_LABEL: Record<string, string> = {
   cutoffs: "Điểm chuẩn THPT",
-  altCutoffs: "Điểm chuẩn học bạ/ĐGNL",
-  tuitionMin: "Học phí tối thiểu",
-  tuitionMax: "Học phí tối đa",
+  altCutoffs: "Điểm chuẩn học bạ",
+  tuitionAvg: "Học phí trung bình",
   quota: "Chỉ tiêu",
   source: "Nguồn",
   updatedAt: "Ngày cập nhật",

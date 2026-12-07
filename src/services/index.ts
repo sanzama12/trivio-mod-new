@@ -27,7 +27,6 @@ export { getRiasecMajorSuggestions } from "./riasec-major-suggestion.service";
 export { notificationService } from "./notification.service";
 export { donationService } from "./donation.service";
 export { schoolComparisonService, sanitizeSchoolCompareIds, invalidateSchoolComparisonCache } from "./school-comparison.service";
-export { schoolComparisonAiService, buildDeterministicFallbackInsight } from "./school-comparison-ai.service";
 export { buildUniversityComparisonReport, COMPARISON_ENGINE_VERSION } from "./school-comparison.engine";
 export { majorComparisonService, sanitizeMajorCompareIds, invalidateMajorComparisonCache } from "./major-comparison.service";
 export { majorComparisonAiService, buildDeterministicMajorFallbackInsight } from "./major-comparison-ai.service";

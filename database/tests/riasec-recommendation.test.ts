@@ -121,7 +121,7 @@ const major = (id: string, type: RiasecType, groupId = group.id): Major => ({
 });
 const program = (id: string, majorId: string): Program => ({
   id, majorId, schoolId: "school", slug: id, name: id, admissionCode: id, trainingType: "Chính quy",
-  campus: "", combos: [], cutoffs: [], altCutoffs: [], tuitionMin: 0, tuitionMax: 0, durationYears: 4,
+  campus: "", combos: [], cutoffs: [], altCutoffs: [], tuitionAvg: 0, durationYears: 4,
   quota: 0, competition: "Trung bình", methods: [], overview: "", updatedAt: "", source: "",
 });
 

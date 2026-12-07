@@ -8,7 +8,7 @@ import { parseProgramFilters, serializeProgramFilters } from "../../src/services
 
 const school = (id: string, region: School["region"] = "bac"): School => ({
   id, region, slug:id, code:id.toUpperCase(), name:`Trường ${id}`, shortName:id, type:"cong-lap", city:"Hà Nội",
-  campuses:[], founded:0, students:0, highlight:"", website:"", logoUrl:null, description:"", scholarships:"",
+  campuses:[], highlight:"", website:"", logoUrl:null, description:"", scholarships:"",
 });
 
 test("score filters exclude higher and unknown cutoffs and match all conditions on one program", async (t) => {
@@ -50,7 +50,7 @@ test("filter URLs preserve comma decimal scores and combined selections", () => 
 const major: Major = {id:"it",slug:"it",code:"7480201",name:"Công nghệ thông tin",groupId:"cntt",riasec:[],summary:"",description:""};
 const program = (id: string, schoolId: string, patch: Partial<Program> = {}): Program => ({
   id, schoolId, slug:id, majorId:major.id, name:"Công nghệ thông tin",admissionCode:id,trainingType:"Chính quy",campus:"",
-  combos:["A00"],cutoffs:[{year:2026,score:24}],altCutoffs:[],tuitionMin:20,tuitionMax:25,durationYears:4,
+  combos:["A00"],cutoffs:[{year:2026,score:24}],altCutoffs:[],tuitionAvg:22.5,durationYears:4,
   quota:100,competition:"Trung bình",methods:[],overview:"",updatedAt:"2026-11",source:"",...patch,
 });
 
@@ -58,7 +58,7 @@ test("school filters use one matching program and paginate distinct schools", as
   const schools = [school("a"),school("b"),school("c"),school("d","nam")];
   schools[2].code = "NOCOURSES";
   const programs = [program("a1","a"),program("a2","a"),
-    program("b1","b",{combos:["B00"]}),program("b2","b",{tuitionMin:60,tuitionMax:70}),
+    program("b1","b",{combos:["B00"]}),program("b2","b",{tuitionAvg:65}),
     program("d1","d")];
   t.mock.method(repositories.schools,"findAll",async()=>schools);
   t.mock.method(repositories.majors,"findAll",async()=>[major]);

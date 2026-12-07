@@ -51,8 +51,6 @@ const mkSchool = (id: string, name: string, patch: Partial<School> = {}): School
   region: "bac",
   city: "Hà Nội",
   campuses: ["Hà Nội"],
-  founded: 1960,
-  students: 20000,
   highlight: "",
   website: `https://${id}.edu.vn`,
   logoUrl: null,
@@ -73,8 +71,7 @@ const mkProgram = (id: string, schoolId: string, majorId: string, patch: Partial
   combos: ["A00", "A01"],
   cutoffs: [{ year: 2025, score: 26.5 }],
   altCutoffs: [],
-  tuitionMin: 20,
-  tuitionMax: 32,
+  tuitionAvg: 26,
   durationYears: 4,
   quota: 200,
   competition: "Trung bình",
@@ -91,31 +88,10 @@ const mkProfile = (
 ): MajorComparisonProfileRecord => ({
   majorId,
   englishName: null,
-  trainingObjective: null,
-  typicalSubjects: [],
-  trainedSkills: [],
-  theoryPracticeBalance: null,
-  aptitudeTraits: [],
-  studyPrerequisites: null,
-  challengingSubjects: null,
-  selfStudyPracticeDemand: null,
-  tuitionCostFactors: null,
   specialAdmissionNotes: null,
-  workDomains: null,
-  workEnvironment: null,
-  employerTypes: null,
-  entrySalaryMinVnd: null,
-  entrySalaryMaxVnd: null,
-  expSalaryMinVnd: null,
-  expSalaryMaxVnd: null,
-  salaryFactors: null,
-  salarySurveyRegion: null,
-  salarySurveyYear: null,
-  marketDemandSummary: null,
-  careerTrendsSummary: null,
   prosSummary: [],
   consSummary: [],
-  sourceLabel: "Báo cáo thị trường lao động",
+  sourceLabel: "Danh mục ngành Bộ GD&ĐT",
   sourceUrl: null,
   verificationStatus: "verified",
   updatedAt: "2026-03-01",
@@ -143,7 +119,7 @@ test("MBR-01: sanitizeMajorCompareIds deduplicates, preserves order, and caps at
   );
 });
 
-test("MBR-02 & MBR-03 & MBR-04: 4 core priority groups (tuition_duration, admission_info, pros_cons, training_schools), VND/year tuition range, and estimated total course tuition only when both exist", () => {
+test("MBR-02 & MBR-03 & MBR-04: 4 core priority groups (tuition_duration, admission_info, pros_cons, training_schools), VND/year tuition, and estimated total course tuition", () => {
   const gIt = mkGroup("cntt", "Công nghệ thông tin");
   const gMed = mkGroup("y-duoc", "Sức khỏe & Y Dược");
   const mIt = mkMajor("cong-nghe-thong-tin", { name: "Công nghệ thông tin", code: "7480201", groupId: "cntt" });
@@ -165,19 +141,23 @@ test("MBR-02 & MBR-03 & MBR-04: 4 core priority groups (tuition_duration, admiss
         group: gIt,
         career: mkCareer(mIt.id),
         programs: [
-          mkProgram("p1", "s1", mIt.id, { tuitionMin: 20, tuitionMax: 35, durationYears: 4 }),
-          mkProgram("p2", "s2", mIt.id, { tuitionMin: 18, tuitionMax: 30, durationYears: 4 }),
+          mkProgram("p1", "s1", mIt.id, { tuitionAvg: 28, durationYears: 4, quota: 200 }),
+          mkProgram("p2", "s2", mIt.id, { tuitionAvg: 22, durationYears: 4, quota: 200 }),
         ],
         schoolsMap,
         combosMap,
         subjectsMap,
+        profile: mkProfile(mIt.id, {
+          prosSummary: ["Nhu cầu chuyển đổi số rộng mở", "Lộ trình kỹ thuật rõ ràng"],
+          consSummary: ["Cần tự học công nghệ liên tục"],
+        }),
       },
       {
         major: mMed,
         group: gMed,
         career: mkCareer(mMed.id, { careers: ["Bác sĩ đa khoa", "Nghiên cứu y học"] }),
         programs: [
-          mkProgram("p3", "s1", mMed.id, { tuitionMin: 0, tuitionMax: 0, durationYears: 6, combos: ["B00"] }),
+          mkProgram("p3", "s1", mMed.id, { tuitionAvg: 0, durationYears: 6, combos: ["B00"] }),
         ],
         schoolsMap,
         combosMap,
@@ -186,7 +166,6 @@ test("MBR-02 & MBR-03 & MBR-04: 4 core priority groups (tuition_duration, admiss
     ],
   });
 
-  // 4 nhóm tiêu chí trọng tâm theo thứ tự ưu tiên (6, 8, 10, 11)
   assert.equal(report.groups.length, 4);
   assert.deepEqual(
     report.groups.map((g) => g.id),
@@ -198,135 +177,31 @@ test("MBR-02 & MBR-03 & MBR-04: 4 core priority groups (tuition_duration, admiss
     ],
   );
 
-  // Học phí VNĐ/năm giữ nguyên khoảng (18–35 triệu) và tuyệt đối trung lập (không gán advantage)
   const tuitionRow = report.rows.find((r) => r.config.code === "tuition_annual_reference")!;
-  assert.equal(tuitionRow.cells[0].numericMin, 18_000_000);
-  assert.equal(tuitionRow.cells[0].numericMax, 35_000_000);
+  assert.equal(tuitionRow.cells[0].numericMin, 25_000_000);
+  assert.equal(tuitionRow.cells[0].numericMax, 25_000_000);
   assert.equal(tuitionRow.cells[0].evaluation, "neutral");
   assert.equal(tuitionRow.cells[1].status, "no_data");
   assert.equal(tuitionRow.cells[1].evaluation, "missing");
 
-  // Tổng học phí toàn khoá CHỈ tính khi đủ cả học phí & thời gian đào tạo, và phải gắn status "estimated"
   const totalCourseRow = report.rows.find((r) => r.config.code === "tuition_total_course_estimate")!;
-  assert.equal(totalCourseRow.cells[0].numericMin, 72_000_000);
-  assert.equal(totalCourseRow.cells[0].numericMax, 140_000_000);
+  assert.equal(totalCourseRow.cells[0].numericMin, 100_000_000);
+  assert.equal(totalCourseRow.cells[0].numericMax, 100_000_000);
   assert.equal(totalCourseRow.cells[0].status, "estimated");
   assert.equal(totalCourseRow.cells[1].numericMin, null);
   assert.equal(totalCourseRow.cells[1].evaluation, "missing");
 
-  // Danh sách trường đào tạo sắp xếp trung lập theo tên chữ cái (Đại học A trước Đại học B), không xếp hạng
+  const prosRow = report.rows.find((r) => r.config.code === "major_advantages")!;
+  assert.equal(prosRow.cells[0].listItems?.length, 2);
+  assert.equal(prosRow.cells[1].evaluation, "missing");
+
   assert.deepEqual(
     report.majors[0].trainingSchools.map((s) => s.name),
     ["Trường Đại học A", "Trường Đại học B"],
   );
 });
 
-test("MBR-05 & MBR-06: salary enforces survey year & region compatibility and never fabricates missing salary", () => {
-  const g = mkGroup("cntt", "Công nghệ thông tin");
-  const m1 = mkMajor("khoa-hoc-may-tinh", { name: "Khoa học máy tính", code: "7480101" });
-  const m2 = mkMajor("ky-thuat-phan-mem", { name: "Kỹ thuật phần mềm", code: "7480103" });
-  const schoolsMap = new Map<string, School>();
-
-  // 1. Khác năm hoặc khác khu vực khảo sát -> comparable: false, charts.salaryComparable: false
-  const mismatch = buildMajorComparisonReport({
-    requestedIds: [m1.id, m2.id],
-    missingIds: [],
-    inputs: [
-      {
-        major: m1,
-        group: g,
-        career: null,
-        programs: [],
-        schoolsMap,
-        combosMap,
-        subjectsMap,
-        profile: mkProfile(m1.id, {
-          entrySalaryMinVnd: 12_000_000,
-          entrySalaryMaxVnd: 18_000_000,
-          salarySurveyYear: 2025,
-          salarySurveyRegion: "TP.HCM",
-        }),
-      },
-      {
-        major: m2,
-        group: g,
-        career: null,
-        programs: [],
-        schoolsMap,
-        combosMap,
-        subjectsMap,
-        profile: mkProfile(m2.id, {
-          entrySalaryMinVnd: 10_000_000,
-          entrySalaryMaxVnd: 15_000_000,
-          salarySurveyYear: 2023,
-          salarySurveyRegion: "Hà Nội",
-        }),
-      },
-    ],
-  });
-
-  assert.equal(mismatch.charts.salaryComparable, false);
-  assert.match(mismatch.charts.salaryNote, /Không thể so sánh trực tiếp/);
-
-  // 2. Cùng năm & cùng khu vực -> comparable: true, vẫn giữ trung lập (không gán advantage)
-  const compatible = buildMajorComparisonReport({
-    requestedIds: [m1.id, m2.id],
-    missingIds: [],
-    inputs: [
-      {
-        major: m1,
-        group: g,
-        career: null,
-        programs: [],
-        schoolsMap,
-        combosMap,
-        subjectsMap,
-        profile: mkProfile(m1.id, {
-          entrySalaryMinVnd: 12_000_000,
-          entrySalaryMaxVnd: 18_000_000,
-          expSalaryMinVnd: 25_000_000,
-          expSalaryMaxVnd: 45_000_000,
-          salarySurveyYear: 2025,
-          salarySurveyRegion: "Toàn quốc",
-        }),
-      },
-      {
-        major: m2,
-        group: g,
-        career: null,
-        programs: [],
-        schoolsMap,
-        combosMap,
-        subjectsMap,
-        profile: mkProfile(m2.id, {
-          entrySalaryMinVnd: 11_000_000,
-          entrySalaryMaxVnd: 17_000_000,
-          expSalaryMinVnd: 24_000_000,
-          expSalaryMaxVnd: 42_000_000,
-          salarySurveyYear: 2025,
-          salarySurveyRegion: "Toàn quốc",
-        }),
-      },
-    ],
-  });
-
-  assert.equal(compatible.charts.salaryComparable, true);
-  assert.equal(compatible.charts.salaries.length, 2);
-
-  // 3. Không có dữ liệu lương -> không bao giờ bịa số hay quy đổi thành 0
-  const noSalary = buildMajorComparisonReport({
-    requestedIds: [m1.id, m2.id],
-    missingIds: [],
-    inputs: [
-      { major: m1, group: g, career: null, programs: [], schoolsMap, combosMap, subjectsMap },
-      { major: m2, group: g, career: null, programs: [], schoolsMap, combosMap, subjectsMap },
-    ],
-  });
-  assert.equal(noSalary.charts.salaryComparable, false);
-  assert.equal(noSalary.charts.salaries.length, 0);
-});
-
-test("MBR-09: English name resolution and accent-insensitive search rank code > Vietnamese/English > partial", () => {
+test("MBR-05: English name resolution and accent-insensitive search rank code > Vietnamese/English > partial", () => {
   const it = mkMajor("cong-nghe-thong-tin", { name: "Công nghệ thông tin", code: "7480201" });
   const law = mkMajor("luat", { name: "Luật", code: "7380101" });
 
@@ -339,7 +214,7 @@ test("MBR-09: English name resolution and accent-insensitive search rank code > 
   assert.equal(scoreMajorSearchMatch(law, "7480201"), 0);
 });
 
-test("MBR-10: majorComparisonService handles missingIds/codes and AI fallback produces neutral URL-free insight offline", async (t) => {
+test("MBR-06: majorComparisonService handles missingIds/codes and AI fallback produces neutral URL-free insight offline", async (t) => {
   invalidateMajorComparisonCache();
   const gIt = mkGroup("cntt", "Công nghệ thông tin");
   const gBiz = mkGroup("kinh-te", "Kinh tế & Quản trị");
@@ -349,24 +224,23 @@ test("MBR-10: majorComparisonService handles missingIds/codes and AI fallback pr
 
   t.mock.method(repositories.majors, "findAll", async () => [m1, m2]);
   t.mock.method(repositories.majors, "findGroups", async () => [gIt, gBiz]);
-  t.mock.method(repositories.majorCareers, "getMany", async () => [mkCareer(m1.id), mkCareer(m2.id)]);
-  t.mock.method(repositories.programs, "findByMajor", async (id: string) => [mkProgram(`${id}-p1`, "hust", id)]);
+  t.mock.method(repositories.programs, "findByMajor", async (id: string) => [
+    mkProgram(`${id}-p1`, "hust", id, { tuitionAvg: id === "marketing" ? 24 : 30 }),
+  ]);
   t.mock.method(repositories.schools, "findAll", async () => [s1]);
   t.mock.method(repositories.catalog, "findCombos", async () => [...combosMap.values()]);
   t.mock.method(repositories.catalog, "findSubjects", async () => [...subjectsMap.values()]);
-  t.mock.method(repositories.majorComparisonProfiles, "findByMajorIds", async () => new Map());
+  t.mock.method(repositories.majorCareers, "getMany", async () => [mkCareer(m1.id), mkCareer(m2.id)]);
+  t.mock.method(repositories.majorComparisonProfiles, "findByMajorIds", async () => new Map([
+    [m1.id, mkProfile(m1.id, { prosSummary: ["Cơ hội việc làm rộng"], consSummary: ["Đòi hỏi tư duy thuật toán"] })],
+  ]));
 
-  // Hỗ trợ giải mã cả mã ngành 7 chữ số ("7340115") và báo thiếu mã không tồn tại
-  const report = await majorComparisonService.compare(["cong-nghe-thong-tin", "deleted-major-id", "7340115", "cong-nghe-thong-tin"]);
-  assert.deepEqual(
-    report.majors.map((m) => m.id),
-    ["cong-nghe-thong-tin", "marketing"],
-  );
+  const report = await majorComparisonService.compare(["7480201", "deleted-major-id", "marketing", "cong-nghe-thong-tin"]);
+  assert.deepEqual(report.majors.map((m) => m.id), ["cong-nghe-thong-tin", "marketing"]);
   assert.deepEqual(report.missingIds, ["deleted-major-id"]);
 
-  const fallback = buildDeterministicMajorFallbackInsight(report);
-  assert.equal(fallback.generatedBy, "deterministic-fallback");
-  assert.equal(fallback.majorBreakdowns.length, 2);
-  assert.ok(fallback.majorBreakdowns.every((b) => b.bestFitProfile.length > 10));
-  assert.equal(/https?:\/\//i.test(fallback.overview + fallback.conclusion), false);
+  const insight = buildDeterministicMajorFallbackInsight(report);
+  assert.equal(insight.generatedBy, "deterministic-fallback");
+  assert.equal(insight.majorBreakdowns.length, 2);
+  assert.equal(/https?:\/\//i.test(insight.overview + insight.conclusion), false);
 });

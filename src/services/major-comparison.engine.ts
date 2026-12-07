@@ -1,12 +1,11 @@
 /**
  * SERVICE LAYER — Independent Deterministic Major Comparison Engine
  *
- * Bộ máy so sánh cấp ngành học độc lập tại backend (KHÔNG gộp so sánh trường, KHÔNG phụ thuộc AI):
- * - Chuẩn hóa học phí về VNĐ/năm (từ chương trình thực tế, giữ nguyên khoảng giá).
- * - Chuẩn hóa thời gian đào tạo về số năm và ước tính tổng học phí khoá học (khi đủ cả hai dữ liệu).
- * - Chuẩn hóa mức lương khảo sát về VNĐ/tháng (kiểm tra tương thích năm & khu vực khảo sát; không bịa số lương).
- * - Tuyệt đối trung lập: không mặc định học phí thấp hơn, lương cao hơn hay thời gian học ngắn hơn là ngành tốt hơn.
- * - Danh sách trường đào tạo sắp xếp trung lập theo tên — không xếp hạng chất lượng trường.
+ * Bộ máy so sánh cấp ngành học độc lập tại backend trên 4 nhóm trọng tâm:
+ * - Học phí trung bình/năm (tính theo công thức thuật toán chuẩn từ chương trình thực tế) & Thời gian đào tạo.
+ * - Tổ hợp xét tuyển phổ biến & lưu ý xét tuyển đặc thù.
+ * - Ưu điểm & hạn chế của ngành.
+ * - Danh sách trường đào tạo sắp xếp trung lập theo tên (không xếp hạng trường).
  */
 
 import type { Combo, Major, MajorCareerInfo, MajorGroup, Program, Region, School, Subject } from "@/domain/types";
@@ -22,17 +21,17 @@ import {
   type MajorComparisonReport,
   type MajorComparisonRow,
   type MajorDurationChartItem,
-  type MajorSalaryChartItem,
   type MajorTrainingSchoolRef,
   type MajorTuitionChartItem,
 } from "@/domain/major-comparison";
 import { REGION_LABELS } from "./program.filters";
 import { isPrimaryDocumentUrl } from "./chatbot-evidence";
-import { formatVndRange, millionToVnd } from "./school-comparison.engine";
+import { formatVnd, millionToVnd } from "./school-comparison.engine";
+import { computeAverageTuition, hasTuitionData } from "@/lib/format";
 import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
 import { normalizeVi } from "@/lib/text";
 
-export const MAJOR_COMPARISON_ENGINE_VERSION = "1.0.0";
+export const MAJOR_COMPARISON_ENGINE_VERSION = "2.0.0";
 
 export interface MajorComparisonRawInput {
   major: Major;
@@ -83,12 +82,12 @@ interface NormalizedMajorMetrics {
   career: MajorCareerInfo | null;
   profile: MajorComparisonProfileRecord | null;
   englishName: string | null;
-  tuitionMinVnd: number | null;
-  tuitionMaxVnd: number | null;
+  tuitionAvgVnd: number | null;
   tuitionProgramCount: number;
   tuitionStatus: DataVerificationStatus;
   durationMinYears: number | null;
   durationMaxYears: number | null;
+  durationAvgYears: number | null;
   combosFormatted: string[];
   comboCodes: string[];
   trainingSchools: MajorTrainingSchoolRef[];
@@ -103,21 +102,15 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
   const visiblePrograms = programs.filter((p) => !p.hidden);
   const englishName = resolveMajorEnglishName(major, profile?.englishName);
 
-  // 1. Khoảng học phí tham khảo từ các chương trình đào tạo thực tế (VNĐ/năm)
-  const validTuitions = visiblePrograms.filter(
-    (p) => typeof p.tuitionMin === "number" && typeof p.tuitionMax === "number" && p.tuitionMin > 0 && p.tuitionMax >= p.tuitionMin,
-  );
-  const tuitionMinVnd = validTuitions.length
-    ? millionToVnd(Math.min(...validTuitions.map((p) => p.tuitionMin)))
-    : null;
-  const tuitionMaxVnd = validTuitions.length
-    ? millionToVnd(Math.max(...validTuitions.map((p) => p.tuitionMax)))
-    : null;
+  // 1. Học phí trung bình tham khảo từ các chương trình đào tạo thực tế (VNĐ/năm)
+  const validTuitions = visiblePrograms.filter((p) => hasTuitionData(p.tuitionAvg));
+  const tuitionAvgMillion = computeAverageTuition(visiblePrograms);
+  const tuitionAvgVnd = tuitionAvgMillion !== null ? millionToVnd(tuitionAvgMillion) : null;
   const verifiedTuitionCount = validTuitions.filter(
     (p) => Boolean(p.verifiedFields?.tuition || p.schoolVerifiedAt || (isPrimaryDocumentUrl(p.sourceUrl) && p.sourceCheckedAt)),
   ).length;
   const tuitionStatus: DataVerificationStatus =
-    tuitionMinVnd == null || tuitionMaxVnd == null
+    tuitionAvgVnd == null
       ? "no_data"
       : verifiedTuitionCount > 0
         ? "verified"
@@ -129,6 +122,9 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
     .filter((d): d is number => typeof d === "number" && d > 0 && d <= 8);
   const durationMinYears = durations.length ? Math.min(...durations) : null;
   const durationMaxYears = durations.length ? Math.max(...durations) : null;
+  const durationAvgYears = durations.length
+    ? Math.round((durations.reduce((s, d) => s + d, 0) / durations.length) * 100) / 100
+    : null;
 
   // 3. Tổ hợp xét tuyển phổ biến (sắp theo mức phổ biến)
   const comboCounts = new Map<string, number>();
@@ -149,7 +145,7 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
     return `${code} (${names})`;
   });
 
-  // 4. Danh sách trường đào tạo ngành này — SẮP XẾP TRUNG LẬP THEO TÊN (KHÔNG XẾP HẠNG TRƯỜNG!)
+  // 4. Danh sách trường đào tạo ngành này — sắp xếp trung lập theo tên
   const schoolMap = new Map<string, MajorTrainingSchoolRef>();
   for (const p of visiblePrograms) {
     const s = schoolsMap.get(p.schoolId);
@@ -187,12 +183,12 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
     career,
     profile,
     englishName,
-    tuitionMinVnd,
-    tuitionMaxVnd,
+    tuitionAvgVnd,
     tuitionProgramCount: validTuitions.length,
     tuitionStatus,
     durationMinYears,
     durationMaxYears,
+    durationAvgYears,
     combosFormatted,
     comboCodes,
     trainingSchools,
@@ -225,23 +221,20 @@ function buildMajorCriterionRow(
   config: MajorComparisonCriterionConfig,
   list: NormalizedMajorMetrics[],
 ): MajorComparisonRow {
-  let comparable = true;
-  let incompatibilityReason: string | null = null;
   let cells: ComparisonCell[] = [];
 
   switch (config.code) {
-    // --- 01. HỌC PHÍ & THỜI GIAN ĐÀO TẠO ---
     case "tuition_annual_reference": {
       cells = list.map((m) => {
-        if (m.tuitionMinVnd == null || m.tuitionMaxVnd == null) {
+        if (m.tuitionAvgVnd == null) {
           return missingMajorCell(m.major.id, "no_data", "Chưa có dữ liệu học phí thực tế");
         }
         return {
           schoolId: m.major.id,
-          displayValue: formatVndRange(m.tuitionMinVnd, m.tuitionMaxVnd, "/ năm"),
-          subText: `Tổng hợp từ ${m.tuitionProgramCount} chương trình đào tạo`,
-          numericMin: m.tuitionMinVnd,
-          numericMax: m.tuitionMaxVnd,
+          displayValue: `${formatVnd(m.tuitionAvgVnd)} / năm`,
+          subText: `Trung bình từ ${m.tuitionProgramCount} chương trình đào tạo`,
+          numericMin: m.tuitionAvgVnd,
+          numericMax: m.tuitionAvgVnd,
           status: m.tuitionStatus,
           evaluation: "neutral",
           updatedAt: m.updatedAt,
@@ -272,35 +265,28 @@ function buildMajorCriterionRow(
 
     case "tuition_total_course_estimate": {
       cells = list.map((m) => {
-        if (
-          m.tuitionMinVnd == null ||
-          m.tuitionMaxVnd == null ||
-          m.durationMinYears == null ||
-          m.durationMaxYears == null
-        ) {
+        if (m.tuitionAvgVnd == null || m.durationAvgYears == null || m.durationMinYears == null || m.durationMaxYears == null) {
           return missingMajorCell(
             m.major.id,
             "no_data",
             "Không tính khi thiếu học phí hoặc thời gian học",
           );
         }
-        const totalMin = Math.round(m.tuitionMinVnd * m.durationMinYears);
-        const totalMax = Math.round(m.tuitionMaxVnd * m.durationMaxYears);
+        const totalAvg = Math.round(m.tuitionAvgVnd * m.durationAvgYears);
         return {
           schoolId: m.major.id,
-          displayValue: formatVndRange(totalMin, totalMax, "/ khoá"),
+          displayValue: `${formatVnd(totalAvg)} / khoá`,
           subText: `Ước tính trên ${formatDurationYears(m.durationMinYears, m.durationMaxYears)}`,
-          numericMin: totalMin,
-          numericMax: totalMax,
+          numericMin: totalAvg,
+          numericMax: totalAvg,
           status: "estimated",
           evaluation: "neutral",
-          assumption: "Học phí/năm × Thời gian đào tạo (chưa gồm sinh hoạt phí).",
+          assumption: "Học phí trung bình/năm × Thời gian đào tạo trung bình (chưa gồm sinh hoạt phí).",
         };
       });
       break;
     }
 
-    // --- 02. THÔNG TIN XÉT TUYỂN ---
     case "admission_common_combos": {
       cells = list.map((m) => {
         if (m.combosFormatted.length === 0) {
@@ -356,7 +342,6 @@ function buildMajorCriterionRow(
       break;
     }
 
-    // --- 03. ƯU ĐIỂM & HẠN CHẾ ---
     case "major_advantages": {
       cells = list.map((m) => {
         const pros = (m.profile?.prosSummary ?? []).slice(0, 5);
@@ -395,7 +380,6 @@ function buildMajorCriterionRow(
       break;
     }
 
-    // --- 04. CÁC TRƯỜNG ĐÀO TẠO ---
     case "training_schools_count_regions": {
       cells = list.map((m) => {
         if (m.trainingSchools.length === 0) {
@@ -426,8 +410,8 @@ function buildMajorCriterionRow(
     config,
     cells,
     hasDifference: detectMajorRowDifference(cells),
-    comparable,
-    incompatibilityReason,
+    comparable: true,
+    incompatibilityReason: null,
   };
 }
 
@@ -463,15 +447,13 @@ export function buildMajorComparisonReport(params: {
     };
   });
 
-  // Biểu đồ định lượng có căn cứ (KHÔNG biểu đồ radar giả định hay điểm số chủ quan!)
-  const tuitionRanges: MajorTuitionChartItem[] = normalizedList
+  const tuitionAverages: MajorTuitionChartItem[] = normalizedList
     .map((m) => {
-      if (m.tuitionMinVnd == null || m.tuitionMaxVnd == null) return null;
+      if (m.tuitionAvgVnd == null) return null;
       return {
         majorId: m.major.id,
         name: m.major.name,
-        minVnd: m.tuitionMinVnd,
-        maxVnd: m.tuitionMaxVnd,
+        avgVnd: m.tuitionAvgVnd,
         programCount: m.tuitionProgramCount,
         status: m.tuitionStatus,
       };
@@ -490,48 +472,6 @@ export function buildMajorComparisonReport(params: {
     })
     .filter((x): x is MajorDurationChartItem => x !== null);
 
-  const withSalary = normalizedList.filter(
-    (m) =>
-      (m.profile?.entrySalaryMinVnd != null && m.profile?.entrySalaryMaxVnd != null) ||
-      (m.profile?.expSalaryMinVnd != null && m.profile?.expSalaryMaxVnd != null),
-  );
-  const salaryKeys = new Set(
-    withSalary.map(
-      (m) =>
-        `${m.profile?.salarySurveyYear ?? "unknown"}|${normalizeVi(m.profile?.salarySurveyRegion ?? "unknown").toLowerCase()}`,
-    ),
-  );
-  const salariesCompatible =
-    withSalary.length < 2 ||
-    (salaryKeys.size <= 1 && withSalary.every((m) => Boolean(m.profile?.salarySurveyYear && m.profile?.salarySurveyRegion)));
-
-  const salaries: MajorSalaryChartItem[] = normalizedList
-    .map((m) => {
-      const hasEntry = m.profile?.entrySalaryMinVnd != null && m.profile?.entrySalaryMaxVnd != null;
-      const hasExp = m.profile?.expSalaryMinVnd != null && m.profile?.expSalaryMaxVnd != null;
-      if (!hasEntry && !hasExp) return null;
-      return {
-        majorId: m.major.id,
-        name: m.major.name,
-        entryMinVnd: m.profile?.entrySalaryMinVnd ?? null,
-        entryMaxVnd: m.profile?.entrySalaryMaxVnd ?? null,
-        expMinVnd: m.profile?.expSalaryMinVnd ?? null,
-        expMaxVnd: m.profile?.expSalaryMaxVnd ?? null,
-        surveyYear: m.profile?.salarySurveyYear ?? null,
-        surveyRegion: m.profile?.salarySurveyRegion ?? null,
-      };
-    })
-    .filter((x): x is MajorSalaryChartItem => x !== null);
-
-  const salaryComparable = salaries.length >= 2 && salariesCompatible;
-  const salaryNote =
-    salaries.length < 2
-      ? "Chưa đủ từ 2 ngành có dữ liệu khảo sát lương xác minh cùng phạm vi để vẽ biểu đồ đối chiếu (hệ thống không tự tạo mức lương ước đoán)."
-      : salaryComparable
-        ? "Biểu đồ thể hiện khoảng thu nhập tham khảo (VNĐ/tháng) theo khảo sát cùng năm và khu vực — không cam kết thu nhập sau tốt nghiệp."
-        : "Khảo sát thu nhập giữa các ngành khác năm hoặc khu vực — Không thể so sánh trực tiếp.";
-
-  // Điểm tóm tắt trung lập (KHÔNG khẳng định ngành nào tốt hơn / dễ hơn)
   const highlights: MajorComparisonHighlight[] = [];
   if (majors.length >= 2) {
     if (params.quizHighlight) {
@@ -577,7 +517,7 @@ export function buildMajorComparisonReport(params: {
       headline: `${diffCount}/${rows.length} tiêu chí có điểm khác biệt`,
       detail:
         missingAny > 0
-          ? `${missingAny} tiêu chí còn ngành chưa có dữ liệu khảo sát xác minh — hệ thống hiển thị rõ trạng thái và không bịa số liệu.`
+          ? `${missingAny} tiêu chí còn ngành chưa có dữ liệu xác minh — hệ thống hiển thị rõ trạng thái và không bịa số liệu.`
           : "Toàn bộ tiêu chí đã có dữ liệu đầy đủ để đối chiếu.",
       tone: missingAny > 0 ? "amber" : "emerald",
       status: "verified",
@@ -600,13 +540,10 @@ export function buildMajorComparisonReport(params: {
     rows,
     highlights,
     charts: {
-      tuitionRanges,
+      tuitionAverages,
       tuitionNote:
-        "Khoảng học phí tổng hợp từ các chương trình đào tạo thực tế trên Trovio (VNĐ/năm) — thay đổi theo từng trường công lập/tư thục/quốc tế và không phải mức chung cố định của toàn ngành.",
+        "Học phí trung bình tính từ các chương trình đào tạo thực tế trên Trovio (VNĐ/năm) — thay đổi theo từng trường công lập/tư thục/quốc tế và không phải mức chung cố định của toàn ngành.",
       durations,
-      salaries,
-      salaryComparable,
-      salaryNote,
     },
     missingDataSummary,
   };

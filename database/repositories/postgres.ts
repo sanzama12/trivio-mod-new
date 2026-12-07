@@ -101,8 +101,7 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
       admissionCode: string;
       trainingType: Program["trainingType"];
       campus: string;
-      tuitionMin: string | number;
-      tuitionMax: string | number;
+      tuitionAvg: string | number;
       durationYears: string | number;
       quota: string | number;
       competition: Program["competition"];
@@ -123,11 +122,11 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
     cutoffs: Array<{ programId: string; method: string; year: string | number; score: string | number; estimated: boolean }>;
     verified: Array<{ programId: string; field: VerifyField; verifiedAt: string }>;
   }>(`
-    WITH matched AS (
+    WITH matched AS MATERIALIZED (
       SELECT
         p.ma AS id, p.duong_dan_tinh AS slug, p.ma_truong_id AS "schoolId", p.ma_nganh_id AS "majorId",
         p.ten AS name, p.ma_xet_tuyen AS "admissionCode", p.he_dao_tao AS "trainingType",
-        p.co_so AS campus, p.hoc_phi_toi_thieu AS "tuitionMin", p.hoc_phi_toi_da AS "tuitionMax",
+        p.co_so AS campus, p.hoc_phi_trung_binh AS "tuitionAvg",
         p.so_nam_dao_tao AS "durationYears", p.chi_tieu AS quota, p.muc_do_canh_tranh AS competition,
         p.tong_quan AS overview, p.ky_cap_nhat AS "updatedAt", p.nguon_du_lieu AS source,
         p.duong_dan_nguon AS "sourceUrl", p.ghi_chu_nguon AS "sourceNote", p.da_an AS hidden, p.tu_tao AS "custom",
@@ -143,7 +142,7 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
       COALESCE((
         SELECT json_agg(json_build_object('programId', c.ma_chuong_trinh, 'comboCode', c.ma_to_hop))
         FROM trovio.chuong_trinh_to_hop c
-        WHERE c.ma_chuong_trinh IN (SELECT id FROM matched)
+        JOIN matched m ON m.id = c.ma_chuong_trinh
       ), '[]'::json) AS combos,
       COALESCE((
         SELECT json_agg(json_build_object(
@@ -151,7 +150,7 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
           'desc', am.mo_ta, 'requirement', am.yeu_cau, 'tag', am.nhan
         ) ORDER BY am.ma_chuong_trinh, am.vi_tri)
         FROM trovio.chuong_trinh_phuong_thuc am
-        WHERE am.ma_chuong_trinh IN (SELECT id FROM matched)
+        JOIN matched m ON m.id = am.ma_chuong_trinh
       ), '[]'::json) AS methods,
       COALESCE((
         SELECT json_agg(json_build_object(
@@ -159,14 +158,15 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
           'score', cu.diem, 'estimated', cu.la_uoc_tinh
         ))
         FROM trovio.diem_chuan cu
-        WHERE cu.ma_chuong_trinh IN (SELECT id FROM matched) ${includeHidden ? "" : "AND NOT cu.la_uoc_tinh"}
+        JOIN matched m ON m.id = cu.ma_chuong_trinh
+        ${includeHidden ? "" : "WHERE NOT cu.la_uoc_tinh"}
       ), '[]'::json) AS cutoffs,
       COALESCE((
         SELECT json_agg(json_build_object(
           'programId', vf.ma_chuong_trinh, 'field', vf.truong_du_lieu, 'verifiedAt', vf.ngay_xac_minh::text
         ))
         FROM trovio.xac_minh_truong_du_lieu vf
-        WHERE vf.ma_chuong_trinh IN (SELECT id FROM matched)
+        JOIN matched m ON m.id = vf.ma_chuong_trinh
       ), '[]'::json) AS verified
   `, params);
   const rows = bundle?.programs ?? [];
@@ -219,8 +219,7 @@ export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" },
     combos: combos.get(r.id) ?? [],
     cutoffs: (thpt.get(r.id) ?? []).sort((a, b) => b.year - a.year),
     altCutoffs: (alt.get(r.id) ?? []).sort((a, b) => b.year - a.year),
-    tuitionMin: Number(r.tuitionMin) || 0,
-    tuitionMax: Number(r.tuitionMax) || 0,
+    tuitionAvg: Number(r.tuitionAvg) || 0,
     durationYears: Number(r.durationYears) || 4,
     quota: Number(r.quota) || 0,
     competition: r.competition || "Trung bình",
@@ -267,42 +266,57 @@ async function loadScopedPrograms(key: string, scope: ProgramScope): Promise<Pro
 
 async function refreshCoreCatalogCache(): Promise<void> {
   const epoch = catalogEpoch;
-  // Đọc tuần tự để tái sử dụng một kết nối Neon thay vì tạo burst kết nối lúc cold start.
-  const schools = await query<any>(`
-        SELECT 
-          s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
-          s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
-          s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
-          NULLIF(to_jsonb(s)->>'anh_logo', '') AS "logoUrl",
-          NULLIF(to_jsonb(s)->>'anh_bia', '') AS "coverUrl", s.mo_ta AS description,
-          s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
-          COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
-        FROM trovio.truong_dai_hoc s
-        LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
-        WHERE NOT s.da_an
-        GROUP BY s.ma
-        ORDER BY s.ten
-      `);
-  const majors = await query<any>(`
-        SELECT 
-          m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
-          m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
-          m.tu_tao AS "custom",
-          COALESCE(to_jsonb(m)->'riasec', '[]'::jsonb) AS riasec
-        FROM trovio.nganh_dao_tao m
-        WHERE NOT m.da_an
-        ORDER BY m.ten
-      `);
-  const groups = await query<MajorGroup>(`
-        SELECT
-          g.ma AS id, g.duong_dan_tinh AS slug, g.ten AS name, g.bieu_tuong AS icon, g.tong_mau AS tone,
-          COALESCE(to_jsonb(g)->>'mo_ta', '') AS description,
-          COALESCE((to_jsonb(g)->>'vi_tri')::smallint, 0) AS position,
-          COALESCE((to_jsonb(g)->>'noi_bat')::boolean, true) AS featured
-        FROM trovio.nhom_nganh g
-        WHERE NOT COALESCE((to_jsonb(g)->>'da_an')::boolean, false)
-        ORDER BY position, name
-      `);
+  // Gộp toàn bộ danh mục nền (trường + ngành + nhóm ngành) vào đúng 1 round-trip CTE duy nhất,
+  // đọc cột trực tiếp để tận dụng Partial B-Tree Index (0 tốn chi phí to_jsonb(row) lúc đọc).
+  const [bundle] = await query<{
+    schools: School[];
+    majors: Array<Omit<Major, "riasec">>;
+    groups: MajorGroup[];
+  }>(`
+    SELECT
+      COALESCE((
+        SELECT json_agg(sch ORDER BY sch.name)
+        FROM (
+          SELECT
+            s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
+            s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city,
+            s.diem_noi_bat AS highlight, s.trang_web AS website,
+            NULLIF(s.anh_logo, '') AS "logoUrl",
+            NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
+            s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+            COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
+          FROM trovio.truong_dai_hoc s
+          LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+          WHERE NOT s.da_an
+          GROUP BY s.ma
+        ) sch
+      ), '[]'::json) AS schools,
+      COALESCE((
+        SELECT json_agg(maj ORDER BY maj.name)
+        FROM (
+          SELECT
+            m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
+            m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
+            m.tu_tao AS "custom"
+          FROM trovio.nganh_dao_tao m
+          WHERE NOT m.da_an
+        ) maj
+      ), '[]'::json) AS majors,
+      COALESCE((
+        SELECT json_agg(grp ORDER BY grp.position, grp.name)
+        FROM (
+          SELECT
+            g.ma AS id, g.duong_dan_tinh AS slug, g.ten AS name, g.bieu_tuong AS icon, g.tong_mau AS tone,
+            g.mo_ta AS description, g.vi_tri AS position, g.noi_bat AS featured
+          FROM trovio.nhom_nganh g
+          WHERE NOT g.da_an
+        ) grp
+      ), '[]'::json) AS groups
+  `);
+
+  const schools = bundle?.schools ?? [];
+  const majors = bundle?.majors ?? [];
+  const groups = bundle?.groups ?? [];
 
   if (!schools.length || !majors.length) {
     console.warn("[PostgreSQL] Danh mục trường/ngành đang rỗng — chờ import dữ liệu mới.");
@@ -310,7 +324,7 @@ async function refreshCoreCatalogCache(): Promise<void> {
 
   if (epoch !== catalogEpoch) return;
   cachedSchools = schools;
-  cachedMajors = majors.map((row: any) => ({
+  cachedMajors = majors.map((row) => ({
     ...row,
     riasec: inferCuratedMajorRiasec(row),
   }));

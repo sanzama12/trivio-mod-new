@@ -52,10 +52,10 @@ export default async function AdminProgramPage({ params }: Props) {
         <ProgramEditor
           id={p.id}
           edited={edited}
-          initial={{ cutoffs: p.cutoffs, altCutoffs: p.altCutoffs, tuitionMin: p.tuitionMin, tuitionMax: p.tuitionMax, quota: p.quota, source: p.source, schoolVerifiedAt: p.schoolVerifiedAt ?? null, schoolVerifiedNote: p.schoolVerifiedNote ?? null }}
+          initial={{ cutoffs: p.cutoffs, altCutoffs: p.altCutoffs, tuitionAvg: p.tuitionAvg, quota: p.quota, source: p.source, schoolVerifiedAt: p.schoolVerifiedAt ?? null, schoolVerifiedNote: p.schoolVerifiedNote ?? null }}
           history={audit}
         />
-        <ProgramYearEditor programId={p.id} initial={years} fallback={{ tuitionMin: p.tuitionMin, tuitionMax: p.tuitionMax, quota: p.quota }} />
+        <ProgramYearEditor programId={p.id} initial={years} fallback={{ tuitionAvg: p.tuitionAvg, quota: p.quota }} />
       </AdminBody>
     </>
   );

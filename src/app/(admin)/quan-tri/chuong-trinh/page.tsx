@@ -41,8 +41,7 @@ export default async function AdminProgramsPage({ searchParams }: { searchParams
             major: view.major.name,
             trainingType: view.program.trainingType,
             cutoff: view.program.cutoffs[0] ?? null,
-            tuitionMin: view.program.tuitionMin,
-            tuitionMax: view.program.tuitionMax,
+            tuitionAvg: view.program.tuitionAvg,
             hidden: !!view.program.hidden,
             edited,
           }))}

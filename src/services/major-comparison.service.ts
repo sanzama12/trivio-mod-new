@@ -8,6 +8,7 @@ import {
   evaluateComparedMajorsQuizFit,
   type MajorQuizFitEvaluation,
 } from "./comparison-quiz-fit";
+import { majorComparisonAiService } from "./major-comparison-ai.service";
 
 const MAX_COMPARE_MAJORS = 3;
 const REPORT_CACHE_TTL_MS = 120_000;
@@ -177,5 +178,41 @@ export const majorComparisonService = {
       occupations,
       mappings,
     });
+  },
+
+  /**
+   * Điều phối trọn gói luồng phân tích AI So sánh ngành (kiểm tra số lượng ngành hợp lệ,
+   * đối chiếu RIASEC O*NET nếu có và gọi động cơ phân tích AI/fallback).
+   */
+  async analyzeWithAi(rawIds: string[], options?: MajorCompareOptions) {
+    const ids = sanitizeMajorCompareIds(rawIds);
+    if (ids.length < 2) {
+      return {
+        ok: false as const,
+        status: 400 as const,
+        message: "Cần chọn ít nhất 2 ngành học để phân tích so sánh.",
+      };
+    }
+    const riasecScores = options?.riasecScores ?? null;
+    const report = await this.compare(ids, { riasecScores });
+    if (report.majors.length < 2) {
+      return {
+        ok: false as const,
+        status: 404 as const,
+        message: "Không đủ 2 ngành học tồn tại trong hệ thống để phân tích.",
+        missingIds: report.missingIds,
+      };
+    }
+    const quizEvaluations = riasecScores
+      ? await this.evaluateQuizFitForMajors(
+          report.majors.map((m) => m.id),
+          riasecScores,
+        )
+      : [];
+    const insight = await majorComparisonAiService.analyze(report, {
+      riasecScores,
+      quizEvaluations,
+    });
+    return { ok: true as const, insight };
   },
 };

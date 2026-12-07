@@ -1,6 +1,6 @@
 /**
- * Idempotent migration cho bảng dùng chung `trovio.ket_qua_trac_nghiem` (bổ sung Big Five IPIP-BFM-50).
- * Không phá hủy dữ liệu Holland cũ; có thể chạy lặp lại an toàn.
+ * Đồng bộ lược đồ chuẩn doanh nghiệp từ `database/01_schema_logic_algorithms.sql`
+ * (bao gồm bảng dùng chung `trovio.ket_qua_trac_nghiem` cho Holland RIASEC & Big Five IPIP-BFM-50).
  */
 import { config } from "dotenv";
 import fs from "node:fs";
@@ -14,7 +14,7 @@ async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error("Thiếu DATABASE_URL trong .env.local");
   }
-  const sql = fs.readFileSync(path.resolve("database/08_ipip_bigfive_standardization.sql"), "utf8");
+  const sql = fs.readFileSync(path.resolve("database/01_schema_logic_algorithms.sql"), "utf8");
   const client = new Client({
     ...databaseConnection(process.env.DATABASE_URL),
     connectionTimeoutMillis: 15000,
@@ -30,7 +30,7 @@ async function main() {
        ORDER BY loai_trac_nghiem`,
     );
     await client.query("COMMIT");
-    console.log(JSON.stringify({ ok: true, migration: "08_ipip_bigfive_standardization", rowsByKind: stats.rows }, null, 2));
+    console.log(JSON.stringify({ ok: true, schema: "01_schema_logic_algorithms.sql", rowsByKind: stats.rows }, null, 2));
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;

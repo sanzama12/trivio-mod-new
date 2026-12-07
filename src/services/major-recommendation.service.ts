@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { Major, MajorGroup, RiasecResult } from '@/domain/types';
-import type { ContentView } from '@/domain/browsing';
+import { sanitizeContentViews, type ContentView } from '@/domain/browsing';
 import { sanitizeRiasec, matchMajor } from './riasec.service';
 import { buildBrowsingAffinities, browsingBoost } from './behavior-recommendation';
 import { riasecForMajor } from './major-mapping.service';
@@ -33,6 +33,42 @@ export interface MajorRecommendation {
 }
 
 const unique = (values: string[]) => new Set(values);
+const SLUG_ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+function sanitizeIdList(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return Array.from(
+    new Set(value.filter((id): id is string => typeof id === 'string' && SLUG_ID_RE.test(id))),
+  ).slice(0, max);
+}
+
+/**
+ * Chuẩn hóa yêu cầu gợi ý ngành đa tiêu chí từ client/controller.
+ * Đặt quy tắc giới hạn ID, cờ hành vi đã lưu và lịch sử duyệt ở tầng Business.
+ */
+export function normalizeMajorRecommendationRequest(source: Record<string, unknown>): {
+  input: MajorRecommendationInput;
+  limit: number;
+  usedSavedBehavior: boolean;
+} {
+  const usedSavedBehavior = source.useSavedBehavior === true;
+  const limit =
+    typeof source.limit === 'number' && Number.isInteger(source.limit) ? source.limit : 8;
+  return {
+    usedSavedBehavior,
+    limit,
+    input: {
+      groupIds: sanitizeIdList(source.groupIds, 12),
+      interestMajorIds: sanitizeIdList(source.interestMajorIds, 20),
+      strongSubjectIds: sanitizeIdList(source.strongSubjectIds, 12),
+      interestIds: sanitizeIdList(source.interestIds, 20),
+      behaviorProgramIds: usedSavedBehavior ? sanitizeIdList(source.behaviorProgramIds, 200) : [],
+      riasec: sanitizeRiasec(source.riasec),
+      contentViews: source.useBrowsingBehavior === true ? sanitizeContentViews(source.contentViews) : [],
+      query: typeof source.query === 'string' ? source.query.trim().slice(0, 100) : undefined,
+    },
+  };
+}
 
 export const majorRecommendationService = {
   async recommend(input: MajorRecommendationInput, limit = 8): Promise<MajorRecommendation[]> {

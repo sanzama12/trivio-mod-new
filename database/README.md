@@ -1,14 +1,14 @@
-# Database PostgreSQL (Kiến trúc 3 File SQL Tổng Hợp)
+# Kiến Trúc Database PostgreSQL Tinh Gọn Chuẩn Doanh Nghiệp (Đúng 3 File SQL Duy Nhất)
 
-Toàn bộ dữ liệu của TriOVO lưu trữ và vận hành trực tiếp trên **PostgreSQL** (`schema trovio`), không dùng file JSON làm kho dữ liệu hoặc bản demo tĩnh.
+Toàn bộ lược đồ, chỉ mục tốc độ cao, thuật toán cốt lõi và dữ liệu tuyển sinh của **Trovio** được đóng gói tự chứa (**100% self-contained**) trong **đúng 3 file SQL duy nhất** tại thư mục `database/`, không phát sinh file migration lẻ hay file JSON tạm.
 
-## 3 File SQL Tổng Hợp Chuẩn Tốc Độ Cao
+## Cấu Trúc 3 File SQL Duy Nhất
 
-| Thứ tự | Đường dẫn | Nội dung |
-| :--- | :--- | :--- |
-| 1 | `database/01_schema_logic_algorithms.sql` | Toàn bộ DDL (37+ bảng, Views, Triggers), các hàm thuật toán SQL (`normalize_vi`, `calc_priority_score_2023`, `classify_admission_fit`), bảng `expired_donations`, ràng buộc donate ≥ 5.000 VNĐ, và hệ thống Partial + Covering + GIN Trigram Indexes. |
-| 2 | `database/02_reference_schools_majors.sql` | Dữ liệu danh mục nền (tham chiếu quy chế Bộ GD&ĐT, hướng nghiệp RIASEC, danh sách trường, cơ sở đào tạo, ngành học, nguồn dữ liệu — hoàn toàn không chứa thông tin cá nhân người dùng). |
-| 3 | `database/03_programs_cutoffs_and_analytics.sql` | Toàn bộ dữ liệu đào tạo & tuyển sinh (hơn 3.400 chương trình, tổ hợp xét tuyển, phương thức, điểm chuẩn nhiều năm, học liệu, và lệnh `ANALYZE` tối ưu Query Planner). |
+| Thứ tự | Đường dẫn | Nội dung & Thuật toán Doanh nghiệp |
+| :---: | :--- | :--- |
+| **1/3** | `database/01_schema_logic_algorithms.sql` | **Lược đồ tinh gọn 35 bảng** (`31` bảng `trovio` + `4` bảng `trovio_chatbot`), **3 View**, hệ thống **ESR + Partial + Covering (`INCLUDE`) + GIN Trigram (`pg_trgm`) Indexes** đạt Index-Only Scan, cùng **6 nhóm thuật toán SQL chạy trực tiếp trong C-Engine của PostgreSQL**:<br>1. `trovio.chuan_hoa_tieng_viet` — Khử dấu tiếng Việt $O(N)$ một lượt (`IMMUTABLE PARALLEL SAFE`).<br>2. `trovio.tinh_hoc_phi_trung_binh_truong` / `tinh_hoc_phi_trung_binh_nganh` — Học phí trung bình kép (Gia quyền chỉ tiêu / Trung bình cộng).<br>3. `trovio.tinh_diem_uu_tien_thpt` & `trovio.phan_tang_co_hoi_trung_tuyen` — Khấu hao tuyến tính điểm ưu tiên $\ge 22,5$ theo quy chế Bộ GD&ĐT & Phân tầng cơ hội.<br>4. `trovio.tuong_quan_pearson_riasec` & `trovio.goi_y_nghe_onet_pearson` — Tương quan Pearson 6 chiều & Xếp hạng 923 nghề O*NET 31.0 an toàn hồ sơ phẳng.<br>5. `trovio.tim_kiem_chuong_trinh_nhanh` — Tìm kiếm đa tiêu chí Set-Based dùng `LATERAL` Index-Only Scan + Trigram.<br>6. `trovio_chatbot.truy_xuat_tri_thuc_hybrid` & `trovio.luu_ban_sua_chuong_trinh` — Truy xuất RAG lai ghép & Copy-on-Write JSONB Snapshot (`FOR UPDATE`). |
+| **2/3** | `database/02_reference_schools_majors.sql` | **Dữ liệu danh mục nền PII-free** (17 bảng: khu vực, 2 phương thức `thpt`/`hocba`, môn học, tổ hợp, nhóm ngành, sở thích, 923 nghề chuẩn O*NET 31.0 đầy đủ mô tả tiếng Việt, 153 trường, cơ sở đào tạo, 362 ngành, hồ sơ so sánh ngành tinh gọn 9 cột, ánh xạ ngành–nghề xác minh, nguồn FAQ AI). |
+| **3/3** | `database/03_programs_cutoffs_and_analytics.sql` | **Dữ liệu đào tạo, điểm chuẩn & Kho tri thức Chatbot RAG** (10 bảng: 3.427 chương trình đào tạo với `hoc_phi_trung_binh`, tổ hợp, phương thức, 5.052 điểm chuẩn nhiều năm, trạng thái xác minh, cùng toàn bộ `quy_tac_chuyen_mon`, `kho_tri_thuc`, `tu_dien_thuc_the` của `trovio_chatbot` và lệnh `ANALYZE` tối ưu Query Planner). |
 
 ## Lệnh Quản Trị CSDL
 
@@ -16,8 +16,7 @@ Chạy từ thư mục `triovo-main` (yêu cầu `DATABASE_URL` trong `.env.loca
 
 | Lệnh | Thao tác |
 | :--- | :--- |
-| `npm run db:dump` | Trích xuất dữ liệu thực tế từ PostgreSQL thành 3 file SQL tổng hợp ở trên (`--optimize-db` để áp dụng ngay Index + `ANALYZE` lên DB đang kết nối). |
-| `npm run db:setup` | Nạp tuần tự 3 file SQL (`01` → `02` → `03`) vào database PostgreSQL mới hoặc phục hồi toàn bộ catalog. |
-| `npm run db:audit` | Kiểm tra tính toàn vẹn dữ liệu, mã trùng, khóa ngoại và index. |
-| `npm run db:status` | Kiểm tra trạng thái các bản migration trong `schema trovio`. |
-| `npm run db:migrate` | Áp dụng các migration trong `migrations/all.sql`. |
+| `npm run db:dump -- --optimize-db` | Áp dụng toàn bộ thuật toán & chỉ mục từ File `01` + `ANALYZE` lên PostgreSQL và trích xuất dữ liệu mới nhất ra File `02` và `03`. |
+| `npm run db:setup` | Nạp tuần tự trọn vẹn 3 file (`01` → `02` → `03`) lên database PostgreSQL mới và khởi tạo tài khoản Admin mặc định. |
+| `npm run db:audit` | Kiểm tra tính toàn vẹn dữ liệu, mã trùng, khóa ngoại và hiệu lực chỉ mục. |
+| `npm run db:smoke` | Kiểm tra tốc độ đọc RAM cache $O(1)$, truy vấn danh mục và xác nhận 0 bảng thừa. |

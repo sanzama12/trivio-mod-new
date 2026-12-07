@@ -9,7 +9,7 @@ import { parseSpreadsheetBuffer } from "../../src/lib/client-sheet";
 import type { Major, Program, PublicUser, School } from "../../src/domain/types";
 
 const actor = { id: "actor", email: "actor@example.test", name: "Actor" } as PublicUser;
-const school: School = {id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],founded:0,students:0,highlight:'',website:'',logoUrl:null,description:'',scholarships:''};
+const school: School = {id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],highlight:'',website:'',logoUrl:null,description:'',scholarships:''};
 const major: Major = {id:'major-old',slug:'it',code:'7480201',name:'Công nghệ thông tin',groupId:'cntt',riasec:['I','R','C'],summary:'',description:''};
 
 test('import preview and publish agree for school codes, suffixes, ordinals and uncoded catalog majors', async (t) => {

@@ -18,8 +18,7 @@ const YEARS = [currentYear, currentYear - 1, currentYear - 2];
 interface Initial {
   cutoffs: CutoffScore[];
   altCutoffs: MethodCutoff[];
-  tuitionMin: number;
-  tuitionMax: number;
+  tuitionAvg: number;
   quota: number;
   source: string;
   schoolVerifiedAt?: string | null;
@@ -42,8 +41,7 @@ export function ProgramEditor({ id, initial, edited, history }: { id: string; in
       }),
     ) as Record<AltMethodKey, { year: string; score: string }>,
   );
-  const [tMin, setTMin] = useState(str(initial.tuitionMin));
-  const [tMax, setTMax] = useState(str(initial.tuitionMax));
+  const [tAvg, setTAvg] = useState(str(initial.tuitionAvg));
   const [quota, setQuota] = useState(str(initial.quota));
   const [source, setSource] = useState(initial.source);
   const [error, setError] = useState<{ field: string; message: string } | null>(null);
@@ -64,8 +62,7 @@ export function ProgramEditor({ id, initial, edited, history }: { id: string; in
       body: JSON.stringify({
         cutoffs: years.map((y) => ({ year: y, score: n(cut[y] ?? "") })),
         altCutoffs: ALT.map((k) => ({ method: k, year: n(alt[k].year), score: n(alt[k].score) })),
-        tuitionMin: n(tMin),
-        tuitionMax: n(tMax),
+        tuitionAvg: n(tAvg),
         quota: n(quota),
         source,
       }),
@@ -154,22 +151,18 @@ export function ProgramEditor({ id, initial, edited, history }: { id: string; in
         </Card>
 
         <Card className="p-6">
-          <h2 className="font-bold">Học phí, chỉ tiêu & nguồn</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <h2 className="font-bold">Học phí trung bình, chỉ tiêu & nguồn</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="t-min">Học phí từ (triệu/năm)</Label>
-              <Input id="t-min" inputMode="decimal" value={tMin} onChange={(e) => setTMin(e.target.value)} invalid={!!errFor("tuitionMin")} />
-            </div>
-            <div>
-              <Label htmlFor="t-max">Đến (triệu/năm)</Label>
-              <Input id="t-max" inputMode="decimal" value={tMax} onChange={(e) => setTMax(e.target.value)} invalid={!!errFor("tuitionMax")} />
+              <Label htmlFor="t-avg">Học phí trung bình (triệu/năm)</Label>
+              <Input id="t-avg" inputMode="decimal" value={tAvg} onChange={(e) => setTAvg(e.target.value)} invalid={!!errFor("tuitionAvg")} />
             </div>
             <div>
               <Label htmlFor="quota">Chỉ tiêu</Label>
               <Input id="quota" inputMode="numeric" value={quota} onChange={(e) => setQuota(e.target.value)} invalid={!!errFor("quota")} />
             </div>
           </div>
-          <FieldError>{errFor("tuitionMin") ?? errFor("tuitionMax") ?? errFor("quota")}</FieldError>
+          <FieldError>{errFor("tuitionAvg") ?? errFor("quota")}</FieldError>
           <div className="mt-4">
             <Label htmlFor="source">Nguồn dữ liệu</Label>
             <Input id="source" maxLength={200} value={source} onChange={(e) => setSource(e.target.value)} invalid={!!errFor("source")} placeholder="VD: Đề án tuyển sinh 2026 – Trường ĐH…" />
@@ -177,7 +170,7 @@ export function ProgramEditor({ id, initial, edited, history }: { id: string; in
           </div>
         </Card>
 
-        {error && !["cutoffs", "altCutoffs", "tuitionMin", "tuitionMax", "quota", "source"].includes(error.field) && <FieldError>{error.message}</FieldError>}
+        {error && !["cutoffs", "altCutoffs", "tuitionAvg", "quota", "source"].includes(error.field) && <FieldError>{error.message}</FieldError>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>
             <LuSave className="size-4" aria-hidden /> {busy ? "Đang lưu…" : "Lưu thay đổi"}

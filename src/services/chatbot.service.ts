@@ -14,7 +14,7 @@ import { ADMISSION_STATUS_LABELS, type ChatAlias, type Major, type Program, type
 import { MAX_QUESTION, cleanChatAnswer, cleanChatText, type ChatAnswer, type ChatConversationView, type ChatHistoryMessage, type ChatItem, type ChatKind, type ChatSource } from "../domain/chat";
 import { RIASEC_INFO } from "../domain/riasec";
 import { repositories } from "@database/repositories";
-import { hasTuitionData } from "../lib/format";
+import { computeAverageTuition, hasTuitionData } from "../lib/format";
 import { normalizeVi } from "../lib/text";
 import { ADMISSION_METHODS, cutoffFor, formatMethodScore } from "./scoring.service";
 import { SCHOOL_TYPE_LABELS } from "./program.filters";
@@ -567,7 +567,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   }
 
   if (has(n, I.methods) && !major && !school && !has(n, I.cutoff) && has(n, I.schoolsFor) && !has(n, ["xet tuyen thang"])) {
-    // "Trường nào xét ĐGNL HCM / học bạ?" → liệt kê trường có điểm chuẩn theo phương thức đó (chỉ dữ liệu đã có).
+    // "Trường nào xét điểm thi THPT / học bạ?" → liệt kê trường có điểm chuẩn theo phương thức đó (chỉ dữ liệu đã có).
     const method = methodAsked(n);
     const cfg = ADMISSION_METHODS[method];
     const bySchool = new Map<string, number>();
@@ -646,15 +646,15 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
           const s = k.schools.find((x) => x.id === id)!;
           const ps = programsOfAll(k, null, id);
           const cut = ps.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0].score] : []));
-          const fees = ps.flatMap((p) => hasTuitionData(p.tuitionMin, p.tuitionMax) ? [p.tuitionMin, p.tuitionMax] : []);
-          return { title: s.name, meta: `${ps.length} chương trình · điểm chuẩn THPT ${range(cut, (x) => formatMethodScore(x))} · học phí ${fees.length ? `${range(fees)} triệu/năm` : "chưa có dữ liệu"}`, href: `/truong/${s.slug}` };
+          const avgFee = computeAverageTuition(ps);
+          return { title: s.name, meta: `${ps.length} chương trình · điểm chuẩn THPT ${range(cut, (x) => formatMethodScore(x))} · học phí TB ${avgFee != null ? `${vn(avgFee)} triệu/năm` : "chưa có dữ liệu"}`, href: `/truong/${s.slug}` };
         })
         : mIds.map((id) => {
           const m = k.majors.find((x) => x.id === id)!;
           const ps = programsOfAll(k, id, null);
           const cut = ps.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0].score] : []));
-          const fees = ps.flatMap((p) => hasTuitionData(p.tuitionMin, p.tuitionMax) ? [p.tuitionMin, p.tuitionMax] : []);
-          return { title: `Ngành ${m.name}`, meta: `${ps.length} chương trình · điểm chuẩn THPT ${range(cut, (x) => formatMethodScore(x))} · học phí ${fees.length ? `${range(fees)} triệu/năm` : "chưa có dữ liệu"}`, href: `/nganh/${m.slug}` };
+          const avgFee = computeAverageTuition(ps);
+          return { title: `Ngành ${m.name}`, meta: `${ps.length} chương trình · điểm chuẩn THPT ${range(cut, (x) => formatMethodScore(x))} · học phí TB ${avgFee != null ? `${vn(avgFee)} triệu/năm` : "chưa có dữ liệu"}`, href: `/nganh/${m.slug}` };
         });
       return base("compare", "answer", "So sánh nhanh theo dữ liệu trên Trovio (điểm chuẩn năm gần nhất đã công bố):", {
         context: ctx,
@@ -761,19 +761,19 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
   if (has(n, I.tuition)) {
     if (!major && !school) return base("tuition", "clarify", "Bạn muốn xem học phí của ngành hoặc trường nào?", { suggestions: ["Học phí ngành Y khoa", "Học phí Đại học FPT"] });
     const list = programsOf(major?.id, school?.id)
-      .filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax))
-      .sort((a, b) => a.tuitionMin - b.tuitionMin);
+      .filter((p) => hasTuitionData(p.tuitionAvg))
+      .sort((a, b) => a.tuitionAvg - b.tuitionAvg);
     if (list.length === 0) return base("tuition", "unknown", "Trovio chưa có dữ liệu học phí cho lựa chọn này.", { context: ctx });
     const tuitionYears = await repositories.programYears.listByPrograms(list.slice(0, 6).map((p) => p.id));
-    return base("tuition", "answer", `Học phí đang có dữ liệu (triệu đồng/năm) của ${subjectOf(major, school)}:`, {
+    const overallAvg = computeAverageTuition(list);
+    return base("tuition", "answer", `Học phí trung bình đang có dữ liệu (${overallAvg != null ? `trung bình chung ${vn(overallAvg)} triệu đồng/năm` : "triệu đồng/năm"}) của ${subjectOf(major, school)}:`, {
       context: ctx,
       items: list.slice(0, 6).map((p) => {
-        const y = tuitionYears.find((r) => r.programId === p.id && r.tuitionMin != null);
-        const lo = y ? y.tuitionMin! : p.tuitionMin;
-        const hi = y ? (y.tuitionMax ?? y.tuitionMin!) : p.tuitionMax;
+        const y = tuitionYears.find((r) => r.programId === p.id && r.tuitionAvg != null);
+        const avg = y ? y.tuitionAvg! : p.tuitionAvg;
         return {
           title: `${p.name} – ${schoolName(p.schoolId)}`,
-          meta: `${lo === hi ? `${vn(lo)} triệu/năm` : `${vn(lo)}–${vn(hi)} triệu/năm`}${y ? ` (năm ${y.year})` : ""}`,
+          meta: `${vn(avg)} triệu/năm${y ? ` (năm ${y.year})` : ""}`,
           href: `/chuong-trinh/${p.slug}`, programId: p.id,
         };
       }),
@@ -828,7 +828,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     const riasec = sanitizeRiasec(ctxIn.riasec);
     const ps = programsOf(major.id, null);
     const cut = ps.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0].score] : []));
-    const fees = ps.flatMap((p) => [p.tuitionMin, p.tuitionMax]).filter((x) => x > 0);
+    const avgFee = computeAverageTuition(ps);
     const mine = riasec ? matchMajor(riasec, major) : null;
     const items: ChatItem[] = [
       {
@@ -839,7 +839,7 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     if (ps.length) {
       items.push({
         title: `Đào tạo tại ${new Set(ps.map((p) => p.schoolId)).size} trường trên Trovio`,
-        meta: `${cut.length ? `điểm chuẩn THPT ${formatMethodScore(Math.min(...cut))}–${formatMethodScore(Math.max(...cut))}` : "chưa có điểm chuẩn chính thức"}${fees.length ? ` · học phí ${vn(Math.min(...fees))}–${vn(Math.max(...fees))} triệu/năm` : ""}`,
+        meta: `${cut.length ? `điểm chuẩn THPT ${formatMethodScore(Math.min(...cut))}–${formatMethodScore(Math.max(...cut))}` : "chưa có điểm chuẩn chính thức"}${avgFee != null ? ` · học phí TB ${vn(avgFee)} triệu/năm` : ""}`,
         href: `/nganh/${major.slug}`,
       });
     }
@@ -929,15 +929,15 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
     const displayPrograms = exactPrograms.length > 0 ? exactPrograms : relatedPrograms;
     if (exactPrograms.length > 0) {
       const cutoffs = exactPrograms.flatMap((p) => (p.cutoffs[0] ? [p.cutoffs[0]] : []));
-      const fees = exactPrograms.filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax)).flatMap((p) => [p.tuitionMin, p.tuitionMax]);
+      const avgFee = computeAverageTuition(exactPrograms);
       const combos = [...new Set(exactPrograms.flatMap((p) => p.combos))].slice(0, 6);
       const latestYear = cutoffs.length ? Math.max(...cutoffs.map((c) => c.year)) : null;
       const latestScores = latestYear ? cutoffs.filter((c) => c.year === latestYear).map((c) => c.score) : [];
       const cutoffText = latestYear && latestScores.length
         ? `điểm chuẩn THPT năm ${latestYear}: ${Math.min(...latestScores) === Math.max(...latestScores) ? formatMethodScore(latestScores[0]) : `${formatMethodScore(Math.min(...latestScores))}–${formatMethodScore(Math.max(...latestScores))}`} điểm`
         : "chưa có điểm chuẩn THPT chính thức";
-      const feeText = fees.length
-        ? `, học phí ${Math.min(...fees) === Math.max(...fees) ? `${vn(fees[0])}` : `${vn(Math.min(...fees))}–${vn(Math.max(...fees))}`} triệu/năm`
+      const feeText = avgFee != null
+        ? `, học phí TB ${vn(avgFee)} triệu/năm`
         : "";
       const comboText = combos.length ? `, tổ hợp: ${combos.join(", ")}` : "";
       programSummaryLine = `• **Tại ${school.shortName}:** Có ${exactPrograms.length} chương trình ngành ${major.name} (${cutoffText}${feeText}${comboText}).`;
@@ -952,8 +952,8 @@ export async function answerQuestion(question: string, ctxIn: ChatContextIn = {}
         title: `${p.name} – ${school.shortName}`,
         meta: [
           p.cutoffs[0] ? `Điểm chuẩn ${p.cutoffs[0].year}: ${formatMethodScore(p.cutoffs[0].score)}` : null,
-          hasTuitionData(p.tuitionMin, p.tuitionMax)
-            ? `Học phí ${p.tuitionMin === p.tuitionMax ? vn(p.tuitionMin) : `${vn(p.tuitionMin)}–${vn(p.tuitionMax)}`} triệu/năm`
+          hasTuitionData(p.tuitionAvg)
+            ? `Học phí ${vn(p.tuitionAvg)} triệu/năm`
             : null,
           p.combos.length ? `Tổ hợp: ${p.combos.slice(0, 4).join(", ")}` : null,
           p.trainingType || null,

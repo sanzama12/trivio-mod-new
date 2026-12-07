@@ -157,22 +157,11 @@ export class BigFiveAssessmentController {
         return res;
       }
       const identity = await quizDraftIdentity(user.id);
-      const items = await bigFiveAssessmentService.listHistory({
+      const summaries = await bigFiveAssessmentService.listHistorySummaries({
         userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });
-
-      const summaries = items.map((item) => ({
-        id: item.resultId!,
-        rawScores: item.rawScores,
-        oceanRaw: item.oceanRaw,
-        oceanNormalized: item.oceanNormalized,
-        status: item.validity.status,
-        completedAt: item.completedAt,
-        assessmentVersion: item.assessmentVersion,
-        scoringModelVersion: item.scoringModelVersion,
-      }));
 
       const res = apiOk({ items: summaries }, { headers: NO_STORE_HEADERS });
       return attachQuizGuestCookie(res, identity.guestToken);

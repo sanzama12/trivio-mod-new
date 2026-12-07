@@ -69,8 +69,7 @@ export interface ScoreRow {
   durationYears: number;
   scores: Record<number, number | null>;
   diff: number | null;
-  tuitionMin: number;
-  tuitionMax: number;
+  tuitionAvg: number;
   quota: number;
   source: string;
   sourceUrl: string | null;
@@ -100,8 +99,7 @@ function toRow(p: Program, names: Map<string, string>): ScoreRow {
     durationYears: p.durationYears,
     scores,
     diff: a != null && b != null ? Math.round((a - b) * 100) / 100 : null,
-    tuitionMin: p.tuitionMin,
-    tuitionMax: p.tuitionMax,
+    tuitionAvg: p.tuitionAvg,
     quota: p.quota,
     source: p.source,
     sourceUrl: p.sourceUrl ?? null,
@@ -275,9 +273,9 @@ export const dataOpsService = {
       if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
       return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const head = ["ma_xet_tuyen", "ten_chuong_trinh", "truong", ...YEARS.map((y) => `diem_${y}`), "chenh_lech", "hoc_phi_min", "hoc_phi_max", "chi_tieu", "nguon", "nguon_url", "ngay_kiem_tra", "trang_thai"];
+    const head = ["ma_xet_tuyen", "ten_chuong_trinh", "truong", ...YEARS.map((y) => `diem_${y}`), "chenh_lech", "hoc_phi_trung_binh", "chi_tieu", "nguon", "nguon_url", "ngay_kiem_tra", "trang_thai"];
     const lines = rows.map((r) =>
-      [r.admissionCode, r.name, r.school, ...YEARS.map((y) => r.scores[y]), r.diff, r.tuitionMin, r.tuitionMax, r.quota, r.source, r.sourceUrl, r.sourceCheckedAt, DATA_STATUS_LABELS[r.status]].map(esc).join(","),
+      [r.admissionCode, r.name, r.school, ...YEARS.map((y) => r.scores[y]), r.diff, r.tuitionAvg, r.quota, r.source, r.sourceUrl, r.sourceCheckedAt, DATA_STATUS_LABELS[r.status]].map(esc).join(","),
     );
     return `﻿${head.join(",")}\n${lines.join("\n")}\n`;
   },

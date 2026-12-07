@@ -8,7 +8,7 @@
  * - Không tạo số liệu thống kê giả: mọi bộ đếm và hoạt động gần đây tính trực tiếp từ dữ liệu thật.
  */
 import { randomUUID } from "node:crypto";
-import { repositories } from "@database/repositories";
+import { purgeRetiredWishlistDataOnce, repositories } from "@database/repositories";
 import {
   DEFAULT_PRIVACY_SETTINGS,
   isGradeLevel,
@@ -43,6 +43,7 @@ type ActionFail = { ok: false; field?: string; message: string };
 export const profileHubService = {
   /** Tổng hợp toàn bộ dữ liệu thực tế cho Trung tâm Hồ sơ Cá nhân của `userId`. */
   async getHub(userId: string): Promise<ProfileHubPayload> {
+    void purgeRetiredWishlistDataOnce();
     const [data, pendingEmailRec, chatConversations, donations, dbAssessments, dbBigFive, schools, majors, groups, programs] = await Promise.all([
       userDataService.get(userId),
       repositories.emailChanges.get(userId).catch(() => null),

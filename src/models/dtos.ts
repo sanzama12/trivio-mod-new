@@ -38,8 +38,7 @@ export interface MajorGroupSummary {
 export interface SchoolCompareItem {
   school: School;
   unverifiedProgramCount?: number;
-  tuitionMin: number;
-  tuitionMax: number;
+  tuitionAvg: number | null;
   cutoffMin: number | null;
   cutoffMax: number | null;
   hocbaMin: number | null;
@@ -61,8 +60,7 @@ export interface SchoolCompareItem {
     sourceCheckedAt?: string | null;
     majorId: string;
     majorName: string;
-    tuitionMin: number;
-    tuitionMax: number;
+    tuitionAvg: number;
     combos: string[];
     methods: { name: string; tag: string }[];
     cutoffs: { year: number; score: number }[];
@@ -76,8 +74,7 @@ export interface MajorCompareItem {
   schoolCount: number;
   publicSchoolCount: number;
   regionCounts: Record<Region, number>;
-  tuitionMin: number;
-  tuitionMax: number;
+  tuitionAvg: number | null;
   cutoffMin: number | null;
   cutoffMax: number | null;
   hocbaMin: number | null;
@@ -101,8 +98,7 @@ export interface MajorCompareItem {
     region: Region;
     type: SchoolType;
     latestCutoff: number | null;
-    tuitionMin: number;
-    tuitionMax: number;
+    tuitionAvg: number | null;
   }[];
 }
 
@@ -148,8 +144,7 @@ export interface ProgramSearchResult {
 
 export interface SchoolSearchSummary {
   programCount: number;
-  tuitionMin: number | null;
-  tuitionMax: number | null;
+  tuitionAvg: number | null;
   cutoffMin: number | null;
   cutoffMax: number | null;
   method: AdmissionMethodKey;

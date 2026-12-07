@@ -223,6 +223,20 @@ export const bigFiveAssessmentService = {
     return rows.map(bigFiveRecordToResult);
   },
 
+  async listHistorySummaries(owner: BigFiveOwner, limit = 30) {
+    const items = await this.listHistory(owner, limit);
+    return items.map((item) => ({
+      id: item.resultId!,
+      rawScores: item.rawScores,
+      oceanRaw: item.oceanRaw,
+      oceanNormalized: item.oceanNormalized,
+      status: item.validity.status,
+      completedAt: item.completedAt,
+      assessmentVersion: item.assessmentVersion,
+      scoringModelVersion: item.scoringModelVersion,
+    }));
+  },
+
   async getResultDetail(
     resultId: string,
     owner: BigFiveOwner,

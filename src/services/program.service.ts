@@ -1,14 +1,20 @@
 /**
  * SERVICE LAYER — nghiệp vụ tìm kiếm, gợi ý và so sánh chương trình đào tạo.
- * Chỉ phụ thuộc repository (qua `repositories`) và domain types.
+ * Chỉ phụ thuộc repository (qua `repositories`) và các module nghiệp vụ thuần.
  */
 import type { AdmissionMethodKey, Major, MajorGroup, Program, School } from "../domain/types";
 import { repositories } from "@database/repositories";
 import { matchesQuery } from "../lib/text";
-import { hasTuitionData } from "../lib/format";
+import { computeAverageTuition, hasTuitionData } from "../lib/format";
 import { isCollegeInstitution } from "../lib/school-compare-utils";
-import { computeFit, cutoffFor, type FitInfo } from "./scoring.service";
-import { TUITION_RANGES, type EducationLevel, type ProgramFilters, type ProgramSort, type TuitionRange } from "./program.filters";
+import { computeFit, cutoffFor } from "./scoring.service";
+import {
+  matchesTuitionRange,
+  type EducationLevel,
+  type ProgramFilters,
+  type ProgramSort,
+  type TuitionRange,
+} from "./program.filters";
 export type { EducationLevel, ProgramFilters, ProgramSort, TuitionRange } from "./program.filters";
 import type { MajorListItem, ProgramSearchResult, ProgramView, SchoolSearchSummary, SearchSuggestion } from "../models/dtos";
 export type { ProgramSearchResult, ProgramView, SearchSuggestion };
@@ -23,8 +29,6 @@ const fallbackSchool: School = {
   region: "bac",
   city: "Toàn quốc",
   campuses: [],
-  founded: 2000,
-  students: 10000,
   highlight: "",
   website: "",
   logoUrl: null,
@@ -43,6 +47,38 @@ const fallbackMajor: Major = {
   description: "",
 };
 
+function paginateSlice<T>(
+  items: readonly T[],
+  requestedPage: number | undefined,
+  pageSize: number,
+): { pageItems: T[]; total: number; page: number; pageCount: number; pageSize: number } {
+  const total = items.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, requestedPage ?? 1), pageCount);
+  const pageItems = items.slice((page - 1) * pageSize, page * pageSize);
+  return { pageItems, total, page, pageCount, pageSize };
+}
+
+function matchesSchoolAttributes(
+  school: School,
+  filters: Pick<ProgramFilters, "regions" | "types" | "level" | "q">,
+  options?: { includeCampuses?: boolean },
+): boolean {
+  if (filters.regions?.length && !filters.regions.includes(school.region)) return false;
+  if (filters.types?.length && !filters.types.includes(school.type)) return false;
+  if (filters.level) {
+    const isCol = isCollegeInstitution(school);
+    if (filters.level === "cao-dang" ? !isCol : isCol) return false;
+  }
+  if (filters.q) {
+    const extra = options?.includeCampuses ? (school.campuses ?? []) : [];
+    if (!matchesQuery(filters.q, school.name, school.shortName, school.code, school.city, ...extra)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 async function buildViews(programs: Program[], score?: number | null, method: AdmissionMethodKey = "thpt", admin = false): Promise<ProgramView[]> {
   const [schools, majors] = admin
     ? await Promise.all([repositories.catalogAdmin.listSchools(), repositories.catalogAdmin.listMajors()])
@@ -59,25 +95,14 @@ async function buildViews(programs: Program[], score?: number | null, method: Ad
   }));
 }
 
-function inTuitionRange(p: Program, range: TuitionRange): boolean {
-  const r = TUITION_RANGES[range];
-  // Chương trình phù hợp nếu mức học phí tối thiểu nằm trong khoảng lựa chọn.
-  return hasTuitionData(p.tuitionMin, p.tuitionMax) && p.tuitionMin >= r.min && p.tuitionMin < r.max;
-}
-
 function applyFilters(views: ProgramView[], f: ProgramFilters): ProgramView[] {
   return views.filter(({ program, school, major, latestCutoff }) => {
     if (f.method && f.method !== "thpt" && !cutoffFor(program, f.method)) return false;
     if (f.score != null && (latestCutoff == null || latestCutoff > f.score)) return false;
     if (f.q && !matchesQuery(f.q, program.name, major.name, school.name, school.shortName, school.code, program.admissionCode)) return false;
     if (f.combos?.length && !program.combos.some((c) => f.combos!.includes(c))) return false;
-    if (f.tuition && !inTuitionRange(program, f.tuition)) return false;
-    if (f.regions?.length && !f.regions.includes(school.region)) return false;
-    if (f.types?.length && !f.types.includes(school.type)) return false;
-    if (f.level) {
-      const isCol = isCollegeInstitution(school);
-      if (f.level === "cao-dang" ? !isCol : isCol) return false;
-    }
+    if (f.tuition && !matchesTuitionRange(program.tuitionAvg, f.tuition)) return false;
+    if (!matchesSchoolAttributes(school, { regions: f.regions, types: f.types, level: f.level })) return false;
     if (f.groups?.length && !f.groups.includes(major.groupId)) return false;
     if (f.majors?.length && !f.majors.includes(major.id)) return false;
     return true;
@@ -92,10 +117,10 @@ function sortViews(views: ProgramView[], sort: ProgramSort, score?: number): Pro
       return copy.sort(byCutoffDesc);
     case "hoc-phi-tang":
       return copy.sort((a, b) => {
-        const aKnown = hasTuitionData(a.program.tuitionMin, a.program.tuitionMax);
-        const bKnown = hasTuitionData(b.program.tuitionMin, b.program.tuitionMax);
+        const aKnown = hasTuitionData(a.program.tuitionAvg);
+        const bKnown = hasTuitionData(b.program.tuitionAvg);
         if (aKnown !== bKnown) return aKnown ? -1 : 1;
-        return a.program.tuitionMin - b.program.tuitionMin || byCutoffDesc(a, b);
+        return a.program.tuitionAvg - b.program.tuitionAvg || byCutoffDesc(a, b);
       });
     case "ten":
       return copy.sort((a, b) => a.program.name.localeCompare(b.program.name, "vi"));
@@ -113,11 +138,11 @@ export const programService = {
   /** Apply admissions filters, then count and paginate distinct schools. When `schoolOnly` is true, filters strictly at school level (never matching major/group). */
   async searchSchools(filters: ProgramFilters, options?: { schoolOnly?: boolean }) {
     const [schools, programs] = await Promise.all([
-      repositories.schools.findAll(), repositories.programs.findAll(),
+      repositories.schools.findAll(),
+      repositories.programs.findAll(),
     ]);
 
     if (options?.schoolOnly) {
-      const range = filters.tuition ? TUITION_RANGES[filters.tuition] : null;
       const programsBySchool = new Map<string, Program[]>();
       for (const p of programs) {
         if (p.hidden) continue;
@@ -127,22 +152,11 @@ export const programService = {
       }
 
       const items = schools.filter((school) => {
-        if (filters.regions?.length && !filters.regions.includes(school.region)) return false;
-        if (filters.types?.length && !filters.types.includes(school.type)) return false;
-        if (filters.level) {
-          const isCol = isCollegeInstitution(school);
-          if (filters.level === "cao-dang" ? !isCol : isCol) return false;
-        }
-        if (
-          filters.q &&
-          !matchesQuery(filters.q, school.name, school.shortName, school.code, school.city, ...(school.campuses ?? []))
-        ) {
-          return false;
-        }
-        if (range) {
+        if (!matchesSchoolAttributes(school, filters, { includeCampuses: true })) return false;
+        if (filters.tuition) {
           const sp = programsBySchool.get(school.id) ?? [];
-          const hasMatchingTuition = sp.some(
-            (p) => hasTuitionData(p.tuitionMin, p.tuitionMax) && p.tuitionMin <= range.max && p.tuitionMax >= range.min,
+          const hasMatchingTuition = sp.some((p) =>
+            matchesTuitionRange(p.tuitionAvg, filters.tuition!, { inclusiveMax: true }),
           );
           if (!hasMatchingTuition) return false;
         }
@@ -150,28 +164,24 @@ export const programService = {
       });
 
       if (filters.sort === "ten") items.sort((a, b) => a.name.localeCompare(b.name, "vi"));
-      const pageSize = filters.pageSize ?? 24;
-      const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
-      const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
-      const pageItems = items.slice((page - 1) * pageSize, page * pageSize);
+      const { pageItems, total, page, pageCount, pageSize } = paginateSlice(items, filters.page, filters.pageSize ?? 24);
       const summaries: Record<string, SchoolSearchSummary> = {};
       for (const school of pageItems) {
         const sp = programsBySchool.get(school.id) ?? [];
-        const tuitions = sp.filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax));
         const cutoffs = sp
           .map((p) => p.cutoffs[0]?.score)
           .filter((score): score is number => typeof score === "number" && Number.isFinite(score) && score > 0);
         summaries[school.id] = {
           programCount: sp.length,
-          tuitionMin: tuitions.length ? Math.min(...tuitions.map((p) => p.tuitionMin)) : null,
-          tuitionMax: tuitions.length ? Math.max(...tuitions.map((p) => p.tuitionMax)) : null,
+          tuitionAvg: computeAverageTuition(sp),
           cutoffMin: cutoffs.length ? Math.min(...cutoffs) : null,
           cutoffMax: cutoffs.length ? Math.max(...cutoffs) : null,
           method: "thpt",
         };
       }
-      return { items: pageItems, summaries, total: items.length, page, pageCount, pageSize };
+      return { items: pageItems, summaries, total, page, pageCount, pageSize };
     }
+
     const views = await buildViews(programs, filters.score, filters.method);
     const matching = sortViews(applyFilters(views, filters), filters.sort ?? "phu-hop", filters.score);
     const visibleSchools = new Map(schools.map((school) => [school.id, school]));
@@ -186,53 +196,49 @@ export const programService = {
       matchesBySchool.set(school.id, matches);
     }
     // School-only searches also include schools whose programs have not been entered yet.
-    const needsProgram = filters.score != null || filters.method || filters.combos?.length || filters.tuition || filters.groups?.length || filters.majors?.length;
+    const needsProgram = Boolean(
+      filters.score != null ||
+        filters.method ||
+        filters.combos?.length ||
+        filters.tuition ||
+        filters.groups?.length ||
+        filters.majors?.length,
+    );
     if (!needsProgram) {
       for (const school of schools) {
-        if (filters.regions?.length && !filters.regions.includes(school.region)) continue;
-        if (filters.types?.length && !filters.types.includes(school.type)) continue;
-        if (filters.level) {
-          const isCol = isCollegeInstitution(school);
-          if (filters.level === "cao-dang" ? !isCol : isCol) continue;
-        }
-        if (filters.q && !matchesQuery(filters.q, school.name, school.shortName, school.code, school.city)) continue;
+        if (!matchesSchoolAttributes(school, filters)) continue;
         if (!distinct.has(school.id)) distinct.set(school.id, school);
       }
     }
     const items = [...distinct.values()];
     if (filters.sort === "ten") items.sort((a, b) => a.name.localeCompare(b.name, "vi"));
-    const pageSize = filters.pageSize ?? 24;
-    const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
-    const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
-    const pageItems = items.slice((page - 1) * pageSize, page * pageSize);
+    const { pageItems, total, page, pageCount, pageSize } = paginateSlice(items, filters.page, filters.pageSize ?? 24);
     const summaries: Record<string, SchoolSearchSummary> = {};
     for (const school of pageItems) {
       const matches = matchesBySchool.get(school.id) ?? [];
-      const tuitions = matches.map(({ program }) => program).filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax));
       const cutoffs = matches.map((view) => view.latestCutoff).filter((score): score is number => score != null);
       summaries[school.id] = {
         programCount: matches.length,
-        tuitionMin: tuitions.length ? Math.min(...tuitions.map((p) => p.tuitionMin)) : null,
-        tuitionMax: tuitions.length ? Math.max(...tuitions.map((p) => p.tuitionMax)) : null,
+        tuitionAvg: computeAverageTuition(matches.map(({ program }) => program)),
         cutoffMin: cutoffs.length ? Math.min(...cutoffs) : null,
         cutoffMax: cutoffs.length ? Math.max(...cutoffs) : null,
         method: filters.method ?? "thpt",
       };
     }
-    return { items: pageItems, summaries, total: items.length, page, pageCount, pageSize };
+    return { items: pageItems, summaries, total, page, pageCount, pageSize };
   },
 
   /** Lọc danh sách ngành học theo bộ lọc tuyển sinh dùng chung (điểm, phương thức, tổ hợp, nhóm ngành, khu vực, học phí, loại hình trường). */
   async searchMajors(filters: ProgramFilters): Promise<MajorListItem[]> {
     const needsProgram = Boolean(
       filters.score != null ||
-      filters.method ||
-      filters.combos?.length ||
-      filters.tuition ||
-      filters.regions?.length ||
-      filters.types?.length ||
-      filters.level ||
-      filters.majors?.length,
+        filters.method ||
+        filters.combos?.length ||
+        filters.tuition ||
+        filters.regions?.length ||
+        filters.types?.length ||
+        filters.level ||
+        filters.majors?.length,
     );
     const { groups, majors, stats } = await repositories.catalog.findDiscoveryCatalog();
     const groupMap = new Map(groups.map((g) => [g.id, g]));
@@ -283,9 +289,7 @@ export const programService = {
     }
     const all = await buildViews(list, filters.score, filters.method);
     const filtered = sortViews(applyFilters(all, filters), filters.sort ?? "phu-hop", filters.score);
-    const pageSize = filters.pageSize ?? 6;
-    const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-    const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
+    const { pageItems, total, page, pageCount, pageSize } = paginateSlice(filtered, filters.page, filters.pageSize ?? 6);
 
     const suggestions: SearchSuggestion[] = [];
     if (filtered.length === 0) {
@@ -307,8 +311,8 @@ export const programService = {
     }
 
     return {
-      items: filtered.slice((page - 1) * pageSize, page * pageSize),
-      total: filtered.length,
+      items: pageItems,
+      total,
       page,
       pageCount,
       pageSize,

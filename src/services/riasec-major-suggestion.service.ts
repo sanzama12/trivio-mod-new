@@ -57,6 +57,40 @@ function normalizeFitTiers(raw?: MatchedFitTier[]): MatchedFitTier[] {
   return Array.from(new Set(raw.filter((t): t is MatchedFitTier => valid.includes(t))));
 }
 
+/**
+ * Chuẩn hóa tham số tùy chọn báo cáo RIASEC/O*NET từ query string hoặc JSON body.
+ * Nguồn chân lý duy nhất cho QuizAssessmentController và RecommendationController.
+ */
+export function parseRiasecRecommendationOptions(raw: {
+  jobZones?: unknown;
+  fitTiers?: unknown;
+  override200Cap?: unknown;
+}): RiasecRecommendationOptions {
+  const rawZones =
+    typeof raw.jobZones === "string"
+      ? raw.jobZones.split(",").map((s) => Number(s.trim()))
+      : Array.isArray(raw.jobZones)
+        ? raw.jobZones.map((v) => Number(v))
+        : [];
+  const jobZones = rawZones.filter((n) => Number.isInteger(n) && n >= 1 && n <= 5);
+
+  const validTiers: readonly MatchedFitTier[] = ["BEST", "GOOD", "OKAY"];
+  const rawTiers =
+    typeof raw.fitTiers === "string"
+      ? raw.fitTiers.split(",").map((s) => s.trim().toUpperCase())
+      : Array.isArray(raw.fitTiers)
+        ? raw.fitTiers
+        : [];
+  const fitTiers = rawTiers.filter(
+    (v): v is MatchedFitTier => typeof v === "string" && (validTiers as readonly string[]).includes(v),
+  );
+
+  const override200Cap =
+    raw.override200Cap === true || raw.override200Cap === "1" || raw.override200Cap === "true";
+
+  return { jobZones, fitTiers, override200Cap };
+}
+
 function resolveTargetTierFromJobZones(jobZones: readonly number[]): MajorEducationTier | "all" {
   if (jobZones.length === 0) return "all";
   if (jobZones.every((z) => z <= 3)) return "cao-dang";

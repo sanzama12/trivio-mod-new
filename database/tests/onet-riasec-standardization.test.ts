@@ -71,17 +71,22 @@ function makeAllUniformAnswers(value: number): Record<string, number> {
 
 let cachedSqlOccupations: OnetOccupationRecord[] | null = null;
 
-/** Đọc trực tiếp 923 nghề O*NET 31.0 từ file SQL chuẩn (không dùng file JSON). */
+/** Đọc trực tiếp 923 nghề O*NET 31.0 từ File 2 SQL chuẩn (`02_reference_schools_majors.sql`, không dùng file JSON). */
 function loadOnetOccupationsFromSql(): OnetOccupationRecord[] {
   if (cachedSqlOccupations) return cachedSqlOccupations;
-  const sqlPath = path.resolve(process.cwd(), "database/07_onet_riasec_standardization.sql");
+  const sqlPath = path.resolve(process.cwd(), "database/02_reference_schools_majors.sql");
   const sql = fs.readFileSync(sqlPath, "utf8");
-  const marker = "INSERT INTO trovio.nghe_nghiep_onet";
-  const startIdx = sql.indexOf(marker);
-  assert.ok(startIdx >= 0, "Không tìm thấy câu lệnh INSERT INTO trovio.nghe_nghiep_onet trong SQL");
-  const valuesIdx = sql.indexOf(") VALUES", startIdx);
-  const conflictIdx = sql.indexOf("ON CONFLICT (ma_onet_soc)", valuesIdx);
-  const block = sql.slice(valuesIdx + ") VALUES".length, conflictIdx).trim();
+  const sectionIdx = sql.indexOf("-- Bảng: trovio.nghe_nghiep_onet");
+  assert.ok(sectionIdx >= 0, "Không tìm thấy mục trovio.nghe_nghiep_onet trong 02_reference_schools_majors.sql");
+  const nextSectionIdx = sql.indexOf("\n-- Bảng: ", sectionIdx + 10);
+  const sectionSql = nextSectionIdx >= 0 ? sql.slice(sectionIdx, nextSectionIdx) : sql.slice(sectionIdx);
+
+  const insertBlocks = [
+    ...sectionSql.matchAll(
+      /INSERT INTO trovio\."?nghe_nghiep_onet"?\s*\(([^)]+)\)\s*VALUES\r?\n([\s\S]*?)\r?\nON CONFLICT[^\n]*;/g,
+    ),
+  ];
+  assert.ok(insertBlocks.length > 0, "Không tìm thấy câu lệnh INSERT INTO trovio.nghe_nghiep_onet trong SQL");
 
   const parseSqlTuple = (tupleLine: string): string[] => {
     let s = tupleLine.trim();
@@ -134,7 +139,7 @@ function loadOnetOccupationsFromSql(): OnetOccupationRecord[] {
 
   const parseHighPoints = (raw: string): RiasecType[] => {
     if (raw.startsWith("'{}'")) return [];
-    const m = raw.match(/^ARRAY\[(.*)\]::text\[\]$/);
+    const m = raw.match(/^ARRAY\[(.*)\](?:::text\[\])?$/);
     if (!m || !m[1].trim()) return [];
     return m[1]
       .split(",")
@@ -142,30 +147,60 @@ function loadOnetOccupationsFromSql(): OnetOccupationRecord[] {
       .filter((c): c is RiasecType => c !== null && RIASEC_ORDER.includes(c as RiasecType));
   };
 
-  const lines = block.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  cachedSqlOccupations = lines.map((line) => {
-    const f = parseSqlTuple(line);
-    assert.equal(f.length, 14, `Mỗi dòng nghề O*NET phải có đủ 14 cột SQL, nhận ${f.length}`);
-    return {
-      code: unquote(f[0])!,
-      titleEn: unquote(f[1])!,
-      titleVi: unquote(f[2]),
-      descriptionEn: unquote(f[3]) ?? "",
-      descriptionVi: null,
-      scores: {
-        R: Number(f[4]),
-        I: Number(f[5]),
-        A: Number(f[6]),
-        S: Number(f[7]),
-        E: Number(f[8]),
-        C: Number(f[9]),
-      },
-      jobZone: f[10] === "NULL" ? null : Number(f[10]),
-      highPointCodes: parseHighPoints(f[11]),
-      dataVersion: unquote(f[12])!,
-      sourceUpdatedAt: unquote(f[13]),
+  const records: OnetOccupationRecord[] = [];
+  for (const [, rawCols, block] of insertBlocks) {
+    const colNames = rawCols
+      .split(",")
+      .map((c) => c.trim().replace(/^"|"$/g, ""));
+    const colIdx = (name: string) => {
+      const idx = colNames.indexOf(name);
+      assert.ok(idx >= 0, `Thiếu cột ${name} trong INSERT nghe_nghiep_onet`);
+      return idx;
     };
-  });
+
+    const iCode = colIdx("ma_onet_soc");
+    const iTitleEn = colIdx("ten_tieng_anh");
+    const iTitleVi = colIdx("ten_tieng_viet");
+    const iDescEn = colIdx("mo_ta_tieng_anh");
+    const iDescVi = colNames.indexOf("mo_ta_tieng_viet");
+    const iR = colIdx("diem_r");
+    const iI = colIdx("diem_i");
+    const iA = colIdx("diem_a");
+    const iS = colIdx("diem_s");
+    const iE = colIdx("diem_e");
+    const iC = colIdx("diem_c");
+    const iJobZone = colIdx("job_zone");
+    const iHighPoints = colIdx("high_point_codes");
+    const iVersion = colIdx("phien_ban_du_lieu");
+    const iSourceDate = colIdx("ngay_cap_nhat_goc");
+
+    const lines = block.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    for (const line of lines) {
+      const f = parseSqlTuple(line);
+      assert.equal(f.length, colNames.length, `Số cột dòng O*NET (${f.length}) không khớp header (${colNames.length})`);
+      records.push({
+        code: unquote(f[iCode])!,
+        titleEn: unquote(f[iTitleEn])!,
+        titleVi: unquote(f[iTitleVi]),
+        descriptionEn: unquote(f[iDescEn]) ?? "",
+        descriptionVi: iDescVi >= 0 ? unquote(f[iDescVi]) : null,
+        scores: {
+          R: Number(unquote(f[iR])),
+          I: Number(unquote(f[iI])),
+          A: Number(unquote(f[iA])),
+          S: Number(unquote(f[iS])),
+          E: Number(unquote(f[iE])),
+          C: Number(unquote(f[iC])),
+        },
+        jobZone: f[iJobZone] === "NULL" ? null : Number(unquote(f[iJobZone])),
+        highPointCodes: parseHighPoints(f[iHighPoints]),
+        dataVersion: unquote(f[iVersion])!,
+        sourceUpdatedAt: unquote(f[iSourceDate]),
+      });
+    }
+  }
+
+  cachedSqlOccupations = records;
   return cachedSqlOccupations;
 }
 

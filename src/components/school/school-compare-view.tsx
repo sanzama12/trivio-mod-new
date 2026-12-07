@@ -102,8 +102,8 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
     );
     const tuition = resolveRowDiffTones(
       schools.map((s) =>
-        s.tuitionMinMillion != null && s.tuitionMaxMillion != null
-          ? `${s.tuitionMinMillion}:${s.tuitionMaxMillion}`
+        s.tuitionAvgMillion != null && s.tuitionAvgMillion > 0
+          ? `${s.tuitionAvgMillion}`
           : null,
       ),
     );
@@ -525,13 +525,13 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                         className="sticky left-0 z-10 border-r border-[#CFDFE2] bg-[#F3F8F9] px-4 py-4 align-middle font-bold text-[#073A3B] sm:px-5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span>Học phí/năm</span>
+                          <span>Học phí trung bình/năm</span>
                           {rowDiffs.tuition.hasDifference ? <DiffRowBadge /> : null}
                         </div>
                       </th>
                       {schools.map((s, idx) => {
                         const assignment = rowDiffs.tuition.assignments[idx];
-                        const hasTuition = s.tuitionMinMillion != null && s.tuitionMaxMillion != null;
+                        const hasTuition = s.tuitionAvgMillion != null && s.tuitionAvgMillion > 0;
                         return (
                           <td
                             key={s.id}
@@ -547,7 +547,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                             )}
                           >
                             {hasTuition ? (
-                              formatTuition(s.tuitionMinMillion!, s.tuitionMaxMillion!)
+                              formatTuition(s.tuitionAvgMillion!)
                             ) : (
                               <span>Chưa cập nhật</span>
                             )}

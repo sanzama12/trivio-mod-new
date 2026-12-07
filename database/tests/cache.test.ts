@@ -6,7 +6,7 @@ import { invalidatePostgresCache, postgresProgramRepository } from "../repositor
 test('an old in-flight read cannot repopulate cache after a committed edit',async()=>{
   let finishOld!: (value: any) => void;
   let calls=0;
-  const bundle=(name:string)=>({rows:[{programs:[{id:'p',slug:'p',schoolId:'s',majorId:'m',name,source:'',tuitionMin:0,tuitionMax:0}],combos:[],methods:[],cutoffs:[],verified:[]}]});
+  const bundle=(name:string)=>({rows:[{programs:[{id:'p',slug:'p',schoolId:'s',majorId:'m',name,source:'',tuitionAvg:0}],combos:[],methods:[],cutoffs:[],verified:[]}]});
   global.__pgPool={query:async()=>{
     calls++;
     if(calls===1) return new Promise(resolve=>{finishOld=resolve;});

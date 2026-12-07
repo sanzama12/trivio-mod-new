@@ -89,17 +89,9 @@ function buildFallbackSnapshot(): ChatbotRamSnapshot {
   };
 }
 
-async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
-  await ensureChatbotDatabaseSchema();
-  const countRows = await chatbotQuery<{ total: number }>(
-    `SELECT COUNT(*)::int AS total FROM trovio_chatbot.kho_tri_thuc WHERE kich_hoat = TRUE`,
-  );
-  if ((countRows[0]?.total ?? 0) === 0) {
-    await syncMassiveChatbotDatabase();
-  }
-
-  const [entryRows, lexiconRows, ruleRows] = await Promise.all([
-    chatbotQuery<{
+async function readChatbotBundleOnce() {
+  const [bundle] = await chatbotQuery<{
+    entries: Array<{
       id: string;
       category: ChatbotKbCategory;
       entityKind: string | null;
@@ -113,48 +105,85 @@ async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
       sourceHref: string | null;
       priority: number;
       hits: number;
-    }>(
-      `SELECT
-         ma AS id,
-         danh_muc AS category,
-         loai_thuc_the AS "entityKind",
-         ma_thuc_the AS "entityId",
-         tieu_de AS title,
-         mau_cau_hoi AS "questionPatterns",
-         tu_khoa AS keywords,
-         noi_dung_tra_loi AS "answerSummary",
-         du_lieu_cau_truc AS "structuredFacts",
-         ten_nguon AS "sourceLabel",
-         duong_dan_nguon AS "sourceHref",
-         do_uu_tien::int AS priority,
-         luot_truy_cap::int AS hits
-       FROM trovio_chatbot.kho_tri_thuc
-       WHERE kich_hoat = TRUE
-       ORDER BY do_uu_tien DESC, ma ASC`,
-    ),
-    chatbotQuery<ChatbotLexiconEntry>(
-      `SELECT
-         ten_goi_chuan_hoa AS "aliasNorm",
-         ten_goi_goc AS "aliasRaw",
-         loai_thuc_the AS "entityKind",
-         ma_thuc_the AS "entityId",
-         trong_so::int AS weight
-       FROM trovio_chatbot.tu_dien_thuc_the
-       ORDER BY char_length(ten_goi_chuan_hoa) DESC, trong_so DESC`,
-    ),
-    chatbotQuery<ChatbotDomainRuleRow>(
-      `SELECT
-         ma_quy_tac AS "ruleCode",
-         cap_do AS tier,
-         tieu_de AS title,
-         tu_khoa_kich_hoat AS "triggerKeywords",
-         chi_dan_he_thong AS "systemInstruction",
-         do_uu_tien::int AS priority
-       FROM trovio_chatbot.quy_tac_chuyen_mon
-       WHERE kich_hoat = TRUE
-       ORDER BY do_uu_tien DESC, ma_quy_tac ASC`,
-    ),
-  ]);
+    }>;
+    lexicon: ChatbotLexiconEntry[];
+    rules: ChatbotDomainRuleRow[];
+  }>(`
+    SELECT
+      COALESCE((
+        SELECT json_agg(e ORDER BY e.priority DESC, e.id ASC)
+        FROM (
+          SELECT
+            ma AS id,
+            danh_muc AS category,
+            loai_thuc_the AS "entityKind",
+            ma_thuc_the AS "entityId",
+            tieu_de AS title,
+            mau_cau_hoi AS "questionPatterns",
+            tu_khoa AS keywords,
+            noi_dung_tra_loi AS "answerSummary",
+            du_lieu_cau_truc AS "structuredFacts",
+            ten_nguon AS "sourceLabel",
+            duong_dan_nguon AS "sourceHref",
+            do_uu_tien::int AS priority,
+            luot_truy_cap::int AS hits
+          FROM trovio_chatbot.kho_tri_thuc
+          WHERE kich_hoat = TRUE
+        ) e
+      ), '[]'::json) AS entries,
+      COALESCE((
+        SELECT json_agg(l ORDER BY char_length(l."aliasNorm") DESC, l.weight DESC)
+        FROM (
+          SELECT
+            ten_goi_chuan_hoa AS "aliasNorm",
+            ten_goi_goc AS "aliasRaw",
+            loai_thuc_the AS "entityKind",
+            ma_thuc_the AS "entityId",
+            trong_so::int AS weight
+          FROM trovio_chatbot.tu_dien_thuc_the
+        ) l
+      ), '[]'::json) AS lexicon,
+      COALESCE((
+        SELECT json_agg(r ORDER BY r.priority DESC, r."ruleCode" ASC)
+        FROM (
+          SELECT
+            ma_quy_tac AS "ruleCode",
+            cap_do AS tier,
+            tieu_de AS title,
+            tu_khoa_kich_hoat AS "triggerKeywords",
+            chi_dan_he_thong AS "systemInstruction",
+            do_uu_tien::int AS priority
+          FROM trovio_chatbot.quy_tac_chuyen_mon
+          WHERE kich_hoat = TRUE
+        ) r
+      ), '[]'::json) AS rules
+  `);
+  return {
+    entryRows: bundle?.entries ?? [],
+    lexiconRows: bundle?.lexicon ?? [],
+    ruleRows: bundle?.rules ?? [],
+  };
+}
+
+async function fetchSnapshotFromDb(): Promise<ChatbotRamSnapshot> {
+  // Đọc toàn bộ kho tri thức Chatbot trong đúng 1 round-trip CTE duy nhất; chỉ chạy DDL/seed khi bảng trống hoặc chưa khởi tạo.
+  let loaded: Awaited<ReturnType<typeof readChatbotBundleOnce>>;
+  try {
+    loaded = await readChatbotBundleOnce();
+  } catch (err) {
+    const code = (err as { code?: string } | null)?.code;
+    if (code !== "42P01" && code !== "3F000") throw err;
+    await ensureChatbotDatabaseSchema();
+    await syncMassiveChatbotDatabase();
+    loaded = await readChatbotBundleOnce();
+  }
+
+  if (loaded.entryRows.length === 0) {
+    await syncMassiveChatbotDatabase();
+    loaded = await readChatbotBundleOnce();
+  }
+
+  const { entryRows, lexiconRows, ruleRows } = loaded;
 
   const entries: ChatbotKbRecord[] = entryRows.map((r) => ({
     ...r,

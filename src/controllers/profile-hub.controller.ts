@@ -4,13 +4,11 @@
  * yêu thích, so sánh đã lưu, lịch sử trắc nghiệm, quyền riêng tư và xuất dữ liệu.
  */
 import { NextResponse } from "next/server";
-import sharp from "sharp";
-import { purgeRetiredWishlistDataOnce } from "@database/repositories";
 import { authService, profileHubService } from "@/services";
+import { processAvatarUploadFile } from "@/services/image-upload.service";
 import { attachSession, requireUser } from "@/lib/auth";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import { isChatImageMime, matchesChatImageSignature } from "@/domain/chat-image";
 import { MAX_AVATAR_BYTES } from "@/domain/profile-hub";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -20,7 +18,6 @@ export class ProfileHubController {
   static async getHub(): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
-    void purgeRetiredWishlistDataOnce();
     try {
       const hub = await profileHubService.getHub(user.id);
       return NextResponse.json({ ok: true, user, hub }, { headers: NO_STORE });
@@ -130,34 +127,12 @@ export class ProfileHubController {
     }
 
     const form = await req.formData().catch(() => null);
-    const file = form?.get("avatar");
-    if (!(file instanceof File) || file.size === 0) {
-      return NextResponse.json({ ok: false, message: "Chưa chọn ảnh đại diện." }, { status: 400 });
-    }
-    if (file.size > MAX_AVATAR_BYTES) {
-      return NextResponse.json({ ok: false, message: "Ảnh đại diện vượt quá giới hạn 2 MB." }, { status: 413 });
-    }
-    if (!isChatImageMime(file.type)) {
-      return NextResponse.json({ ok: false, message: "Chỉ hỗ trợ định dạng JPG, PNG hoặc WebP." }, { status: 400 });
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!matchesChatImageSignature(bytes, file.type)) {
-      return NextResponse.json({ ok: false, message: "Nội dung tệp ảnh không hợp lệ." }, { status: 400 });
+    const processed = await processAvatarUploadFile(form?.get("avatar"));
+    if (!processed.ok) {
+      return NextResponse.json({ ok: false, message: processed.message }, { status: processed.status });
     }
 
-    let webpBuf: Buffer;
-    try {
-      webpBuf = await sharp(bytes, { limitInputPixels: 25_000_000, failOn: "error" })
-        .rotate()
-        .resize({ width: 256, height: 256, fit: "cover", position: "center" })
-        .webp({ quality: 82 })
-        .toBuffer();
-    } catch {
-      return NextResponse.json({ ok: false, message: "Không đọc được ảnh này. Hãy chọn tệp khác." }, { status: 400 });
-    }
-
-    const dataUrl = `data:image/webp;base64,${webpBuf.toString("base64")}`;
-    const result = await authService.updateAvatar(user.id, dataUrl);
+    const result = await authService.updateAvatar(user.id, processed.dataUrl);
     return NextResponse.json(result, { status: result.ok ? 200 : 400, headers: NO_STORE });
   }
 

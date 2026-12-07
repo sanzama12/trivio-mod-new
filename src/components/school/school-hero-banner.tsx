@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { KageTemple3DBackdrop } from "@/components/ui/kage-temple-3d-backdrop";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   LuCheck,
@@ -52,17 +52,6 @@ function PixelStar({ className }: { className?: string }) {
       <rect x="6" y="11" width="4" height="2" />
       <rect x="3" y="6" width="2" height="4" />
       <rect x="11" y="6" width="2" height="4" />
-    </svg>
-  );
-}
-
-/** Biểu tượng kim cương lấp lánh Pixel 8-bit */
-function PixelSparkle({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 10 10" className={className} fill="currentColor" aria-hidden="true">
-      <rect x="4" y="1" width="2" height="8" />
-      <rect x="1" y="4" width="8" height="2" />
-      <rect x="3" y="3" width="4" height="4" />
     </svg>
   );
 }
@@ -203,58 +192,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
 
   return (
     <section className="relative isolate z-10 mt-2 overflow-visible rounded-[24px] border-2 border-[#CFDFE2] bg-[#073A3B] text-white shadow-[0_6px_0_#CFDFE2]">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-        {/* ẢNH MINH HOẠ KHUÔN VIÊN ĐẠI HỌC HOẠT HÌNH PIXEL ART 16-BIT */}
-        <Image
-          src="/images/schools/hero-pixel-campus.webp"
-          alt="Khuôn viên học viện đại học phong cách hoạt hình pixel retro RPG ấm áp, tráng lệ"
-          fill
-          priority
-          sizes="(max-width: 1440px) 100vw, 1440px"
-          className="object-cover object-[75%_center] lg:object-[68%_42%] brightness-110 saturate-75 transition-all duration-700"
-        />
-
-        {/* LỚP PHỦ GRADIENT CHIẾN THUẬT: Giữ chữ siêu nét bên trái, toả sáng toà lâu đài pixel bên phải */}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-r from-[#073A3B] via-[#073A3B]/90 to-transparent lg:w-[62%]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-[#0F4F50]/65 via-transparent to-[#073A3B]/20"
-        />
-
-        {/* HIỆU ỨNG PIXEL GRID SCANLINE RETRO TINH TẾ */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px]"
-        />
-
-        {/* CÁC NGÔI SAO PIXEL 8-BIT (✦) TOẢ SÁNG TRÊN BẦU TRỜI HOẠT HÌNH */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
-          {/* Ngôi sao Pixel Vàng Hoàng Gia 1 */}
-          <div className="absolute top-8 right-[33%] hidden lg:block animate-pulse duration-1000">
-            <PixelStar className="size-6 text-amber-300 drop-shadow-[0_0_10px_#f59e0b]" />
-          </div>
-          {/* Ngôi sao Pixel Xanh Ngọc 2 */}
-          <div className="absolute top-16 right-[18%] hidden lg:block animate-pulse duration-700 delay-300">
-            <PixelStar className="size-5 text-cyan-300 drop-shadow-[0_0_8px_#06b6d4]" />
-          </div>
-          {/* Ngôi sao Pixel Hồng Anh Đào 3 */}
-          <div className="absolute top-28 right-[42%] hidden lg:block animate-pulse duration-1000 delay-500">
-            <PixelSparkle className="size-4 text-pink-300 drop-shadow-[0_0_8px_#f472b6]" />
-          </div>
-          {/* Ngôi sao Pixel Bạc 4 */}
-          <div className="absolute top-36 right-[24%] hidden lg:block animate-pulse duration-1000 delay-700">
-            <PixelSparkle className="size-3 text-white drop-shadow-[0_0_6px_#ffffff]" />
-          </div>
-          {/* Ngôi sao Pixel Vàng 5 gần lâu đài */}
-          <div className="absolute bottom-24 right-[40%] hidden lg:block animate-pulse duration-1000 delay-200">
-            <PixelStar className="size-4 text-amber-400 drop-shadow-[0_0_8px_#fbbf24]" />
-          </div>
-        </div>
-
-      </div>
+      <KageTemple3DBackdrop variant="schools" className="rounded-[inherit]" />
 
       {/* NỘI DUNG CHÍNH: NGẮN GỌN, SÁT Ô TRƯỜNG */}
       <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-5">

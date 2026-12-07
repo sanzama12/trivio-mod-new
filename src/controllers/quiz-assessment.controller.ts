@@ -1,7 +1,7 @@
 /**
  * CONTROLLER LAYER (MVC Architecture) — QuizAssessmentController
  *
- * Điều phối toàn bộ API trắc nghiệm Holland Mini-IP 30 câu & đối chiếu O*NET 31.0:
+ * Điều phối toàn bộ API trắc nghiệm Holland RIASEC 60 câu (O*NET Interest Profiler Short Form) & đối chiếu O*NET 31.0:
  * - POST   /api/v1/quiz/submit          : chỉ nhận `{ answers }`, backend tự chấm điểm & lưu lịch sử mới.
  * - GET    /api/v1/quiz/results         : lấy lịch sử kết quả của người dùng / phiên khách hiện tại.
  * - GET    /api/v1/quiz/results/[id]    : xem lại báo cáo cụ thể (kiểm tra quyền sở hữu).
@@ -9,42 +9,26 @@
  * - POST   /api/v1/quiz/recommendations : tính lại báo cáo theo bộ lọc Job Zone / mở rộng >200 nghề,
  *                                         hoặc khám phá tách biệt theo nhóm sở thích (Scale ID = IH).
  */
+import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { apiError, apiOk, withApiErrors } from "@/lib/api-response";
 import { jsonBody } from "@/lib/http";
 import { attachQuizGuestCookie, quizDraftIdentity } from "@/lib/quiz-guest";
 import { RIASEC_ORDER } from "@/domain/riasec";
 import type { RiasecType } from "@/domain/types";
-import type { MatchedFitTier } from "@/domain/onet-riasec";
+import { getVietnameseOccupationDetail } from "@/services/onet-occupation-detail.service";
 import { sanitizeRiasecResult } from "@/services/riasec.service";
 import { riasecAssessmentService } from "@/services/riasec-assessment.service";
 import {
   exploreOnetByTopInterest,
   getRiasecRecommendationReport,
+  parseRiasecRecommendationOptions,
 } from "@/services/riasec-major-suggestion.service";
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
-const VALID_TIERS: readonly MatchedFitTier[] = ["BEST", "GOOD", "OKAY"];
-
-function parseJobZonesParam(raw: unknown): number[] {
-  if (typeof raw === "string") {
-    return raw
-      .split(",")
-      .map((s) => Number(s.trim()))
-      .filter((n) => Number.isInteger(n) && n >= 1 && n <= 5);
-  }
-  if (Array.isArray(raw)) {
-    return raw
-      .map((v) => Number(v))
-      .filter((n) => Number.isInteger(n) && n >= 1 && n <= 5);
-  }
-  return [];
-}
-
-function parseFitTiersParam(raw: unknown): MatchedFitTier[] {
-  const list = typeof raw === "string" ? raw.split(",").map((s) => s.trim().toUpperCase()) : Array.isArray(raw) ? raw : [];
-  return list.filter((v): v is MatchedFitTier => typeof v === "string" && (VALID_TIERS as readonly string[]).includes(v));
-}
+const OCCUPATION_DETAIL_CACHE_HEADERS = {
+  "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+};
 
 export class QuizAssessmentController {
   /** POST /api/v1/quiz/submit — Chỉ tiếp nhận `{ answers }`, tuyệt đối không tin điểm do client gửi. */
@@ -99,28 +83,11 @@ export class QuizAssessmentController {
         return res;
       }
       const identity = await quizDraftIdentity(user.id);
-      const rows = await riasecAssessmentService.listHistory({
+      const items = await riasecAssessmentService.listHistorySummaries({
         userId: user.id,
         subject: identity.subject,
         guestSubject: identity.guestSubject,
       });
-
-      const items = rows.map((row) => ({
-        id: row.id,
-        scores: row.scores,
-        maxScore: row.maxScore,
-        answered: row.answered,
-        status: row.status,
-        invalidReason: row.invalidReason,
-        code: row.summarySnapshot?.code ?? null,
-        ranking: row.summarySnapshot?.ranking ?? null,
-        topMajorNames: row.summarySnapshot?.topMajorNames ?? [],
-        completedAt: row.completedAt,
-        assessmentVersion: row.assessmentVersion,
-        scoringModelVersion: row.scoringModelVersion,
-        onetDataVersion: row.onetDataVersion,
-        mappingVersion: row.mappingVersion,
-      }));
 
       const res = apiOk({ items }, { headers: NO_STORE_HEADERS });
       return attachQuizGuestCookie(res, identity.guestToken);
@@ -138,9 +105,11 @@ export class QuizAssessmentController {
       }
       const identity = await quizDraftIdentity(user.id);
       const url = new URL(request.url);
-      const jobZones = parseJobZonesParam(url.searchParams.get("jobZones"));
-      const fitTiers = parseFitTiersParam(url.searchParams.get("fitTiers"));
-      const override200Cap = url.searchParams.get("override200Cap") === "1" || url.searchParams.get("override200Cap") === "true";
+      const reportOptions = parseRiasecRecommendationOptions({
+        jobZones: url.searchParams.get("jobZones"),
+        fitTiers: url.searchParams.get("fitTiers"),
+        override200Cap: url.searchParams.get("override200Cap"),
+      });
 
       const loaded = await riasecAssessmentService.getResultReport(
         resultId,
@@ -149,7 +118,7 @@ export class QuizAssessmentController {
           subject: identity.subject,
           guestSubject: identity.guestSubject,
         },
-        { jobZones, fitTiers, override200Cap },
+        reportOptions,
       );
 
       if (!loaded) {
@@ -218,9 +187,11 @@ export class QuizAssessmentController {
       }>(request, 16 * 1024);
       if (error) return error;
 
-      const jobZones = parseJobZonesParam(body?.jobZones);
-      const fitTiers = parseFitTiersParam(body?.fitTiers);
-      const override200Cap = body?.override200Cap === true;
+      const { jobZones, fitTiers, override200Cap } = parseRiasecRecommendationOptions({
+        jobZones: body?.jobZones,
+        fitTiers: body?.fitTiers,
+        override200Cap: body?.override200Cap,
+      });
 
       if (typeof body?.exploreByInterest === "string") {
         const interest = body.exploreByInterest.trim().toUpperCase() as RiasecType;
@@ -280,5 +251,26 @@ export class QuizAssessmentController {
       });
       return apiOk({ result, report }, { headers: NO_STORE_HEADERS });
     });
+  }
+
+  /** GET /api/v1/quiz/occupation-detail?code=53-2021.00 — Trả về Mô tả nghề & Công việc thường làm tiếng Việt. */
+  static async getOccupationDetail(req: NextRequest): Promise<Response> {
+    const code = req.nextUrl.searchParams.get("code")?.trim() ?? "";
+    if (!code) {
+      return NextResponse.json(
+        { error: { code: "MISSING_CODE", message: "Thiếu mã nghề O*NET." } },
+        { status: 400 },
+      );
+    }
+
+    const detail = await getVietnameseOccupationDetail(code);
+    if (!detail) {
+      return NextResponse.json(
+        { error: { code: "NOT_FOUND", message: "Không tìm thấy thông tin nghề nghiệp này." } },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({ data: detail }, { headers: OCCUPATION_DETAIL_CACHE_HEADERS });
   }
 }

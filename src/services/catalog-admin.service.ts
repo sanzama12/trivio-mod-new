@@ -141,8 +141,6 @@ export const catalogAdminService = {
       region: PROVINCE_REGION[city as keyof typeof PROVINCE_REGION],
       city,
       campuses: [city],
-      founded: 0,
-      students: 0,
       highlight: "",
       website: web.url,
       logoUrl: logo.url,
@@ -276,9 +274,8 @@ export const catalogAdminService = {
     const n = (v: unknown) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
     const quota = n(input.quota);
     if (quota == null || !Number.isInteger(quota) || quota < 1 || quota > 100000) return { ok: false, status: 400, field: "quota", message: "Chỉ tiêu là số nguyên từ 1." };
-    const tMin = n(input.tuitionMin);
-    const tMax = n(input.tuitionMax) ?? tMin;
-    if (tMin == null || !Number.isFinite(tMin) || tMin < 0 || tMin > 2000 || tMax == null || tMax < tMin || tMax > 2000) return { ok: false, status: 400, field: "tuitionMin", message: "Học phí (triệu/năm) không hợp lệ — tối thiểu ≤ tối đa ≤ 2000." };
+    const tAvg = n(input.tuitionAvg);
+    if (tAvg == null || !Number.isFinite(tAvg) || tAvg < 0 || tAvg > 2000) return { ok: false, status: 400, field: "tuitionAvg", message: "Học phí trung bình (triệu/năm) không hợp lệ — phải từ 0 đến 2000." };
     const years = n(input.durationYears) ?? 4;
     if (!Number.isFinite(years) || years < 2 || years > 7) return { ok: false, status: 400, field: "durationYears", message: "Thời gian đào tạo 2–7 năm." };
     const cutoffs: Program["cutoffs"] = [];
@@ -309,8 +306,7 @@ export const catalogAdminService = {
       combos: comboList,
       cutoffs,
       altCutoffs: [],
-      tuitionMin: Math.round(tMin * 10) / 10,
-      tuitionMax: Math.round(tMax * 10) / 10,
+      tuitionAvg: Math.round(tAvg * 100) / 100,
       durationYears: Math.round(years * 2) / 2,
       quota,
       competition: latest === undefined ? "Trung bình" : latest >= 27 || quota <= 100 ? "Cao" : latest >= 24 ? "Trung bình" : "Thấp",

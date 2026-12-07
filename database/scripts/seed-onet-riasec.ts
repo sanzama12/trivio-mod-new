@@ -1,7 +1,6 @@
 /**
- * Idempotent SQL importer cho dữ liệu O*NET 31.0 (923 nghề Scale ID = OI + tên tiếng Việt).
- * Toàn bộ dữ liệu được lưu và nạp trực tiếp từ SQL chuẩn (`database/07_onet_riasec_standardization.sql`),
- * hoàn toàn không dùng file JSON làm kho dữ liệu.
+ * Idempotent SQL importer cho dữ liệu O*NET 31.0 (923 nghề Scale ID = OI + ánh xạ ngành Việt Nam).
+ * Đọc trực tiếp từ kiến trúc 3 file SQL chuẩn (`01_schema_logic_algorithms.sql` + `02_reference_schools_majors.sql`).
  */
 import { config } from "dotenv";
 import fs from "node:fs";
@@ -39,13 +38,30 @@ export function validateOnetOccupationSeed(occ: OnetOccupationSeed, min = 1, max
   return null;
 }
 
+function extractTableSection(file2Sql: string, tableName: string): string {
+  const headerRe = new RegExp(`-- Bảng: trovio\\.${tableName} \\(\\d+ dòng\\)`);
+  const match = headerRe.exec(file2Sql);
+  if (!match) return "";
+  const after = file2Sql.slice(match.index);
+  const nextIdx = after.indexOf("\n-- Bảng: ", 10);
+  const commitIdx = after.indexOf("\nCOMMIT;");
+  const end = nextIdx >= 0 ? nextIdx : commitIdx >= 0 ? commitIdx : after.length;
+  return after.slice(0, end);
+}
+
 async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error("Thiếu DATABASE_URL trong .env.local");
   }
 
-  const sqlPath = path.resolve("database", "07_onet_riasec_standardization.sql");
-  const fullSql = fs.readFileSync(sqlPath, "utf8");
+  const schemaSql = fs.readFileSync(path.resolve("database", "01_schema_logic_algorithms.sql"), "utf8");
+  const file2Sql = fs.readFileSync(path.resolve("database", "02_reference_schools_majors.sql"), "utf8");
+  const onetSql = [
+    extractTableSection(file2Sql, "nghe_nghiep_onet"),
+    extractTableSection(file2Sql, "lien_ket_nganh_nghe"),
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const client = new Client({
     ...databaseConnection(process.env.DATABASE_URL),
@@ -55,7 +71,8 @@ async function main() {
   await client.connect();
   try {
     await client.query("BEGIN");
-    await client.query(fullSql);
+    await client.query(schemaSql);
+    if (onetSql) await client.query(onetSql);
 
     const summary = await client.query<{
       occ_count: string;
@@ -73,7 +90,7 @@ async function main() {
     `);
 
     await client.query("COMMIT");
-    console.log("[onet:seed] Nạp thành công từ 07_onet_riasec_standardization.sql:", summary.rows[0]);
+    console.log("[onet:seed] Nạp thành công từ 02_reference_schools_majors.sql:", summary.rows[0]);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

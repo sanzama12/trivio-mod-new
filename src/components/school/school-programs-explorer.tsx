@@ -19,15 +19,19 @@ import {
 } from "@/components/ui/icons";
 import type { MajorGroup } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
-import { TUITION_RANGES, type TuitionRange } from "@/services/program.filters";
+import {
+  filterAndSortSchoolExplorerPrograms,
+  latestOfficialProgramCutoff,
+  TUITION_RANGES,
+  type SchoolExplorerScoreBracket as ScoreBracket,
+  type SchoolExplorerSortKey as SortKey,
+  type TuitionRange,
+} from "@/services/program.filters";
 import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
-import { normalizeVi } from "@/lib/text";
 import { GroupGlyph } from "@/components/ui/group-icon";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-type SortKey = "cutoff-desc" | "cutoff-asc" | "tuition-asc" | "name-asc";
-type ScoreBracket = "all" | "under-20" | "20-24" | "24-27" | "over-27";
 type DropdownKey = "group" | "method" | "combo" | "score" | "tuition" | "training" | "sort";
 
 interface SchoolProgramsExplorerProps {
@@ -61,31 +65,6 @@ const SORT_LABELS: Record<SortKey, string> = {
   "tuition-asc": "Học phí thấp → cao",
   "name-asc": "Tên ngành A → Z",
 };
-
-function latestRealCutoff(program: ProgramView["program"]): { year: number; score: number } | null {
-  const real = (program.cutoffs || [])
-    .filter((c) => !c.estimated && c.score > 0)
-    .sort((a, b) => b.year - a.year);
-  return real[0] ?? null;
-}
-
-function matchesTuitionRange(program: ProgramView["program"], range: TuitionRange): boolean {
-  if (!hasTuitionData(program.tuitionMin, program.tuitionMax)) return false;
-  const { min, max } = TUITION_RANGES[range];
-  const avg = (program.tuitionMin + program.tuitionMax) / 2;
-  if (min != null && avg < min) return false;
-  if (max != null && avg > max) return false;
-  return true;
-}
-
-function matchesScoreBracket(score: number | null, bracket: ScoreBracket): boolean {
-  if (bracket === "all") return true;
-  if (score === null) return false;
-  if (bracket === "under-20") return score < 20;
-  if (bracket === "20-24") return score >= 20 && score < 24;
-  if (bracket === "24-27") return score >= 24 && score < 27;
-  return score >= 27;
-}
 
 export function SchoolProgramsExplorer({
   programs,
@@ -203,70 +182,39 @@ export function SchoolProgramsExplorer({
   }, [programs]);
 
   const hasAnyTuition = useMemo(
-    () => programs.some(({ program }) => hasTuitionData(program.tuitionMin, program.tuitionMax)),
+    () => programs.some(({ program }) => hasTuitionData(program.tuitionAvg)),
     [programs],
   );
   const hasAnyCutoff = useMemo(
-    () => programs.some(({ program }) => latestRealCutoff(program) !== null),
+    () => programs.some(({ program }) => latestOfficialProgramCutoff(program) !== null),
     [programs],
   );
 
-  // Lọc & sắp xếp chương trình
-  const filteredPrograms = useMemo(() => {
-    const normQ = normalizeVi(query.trim());
-    const list = programs.filter(({ program, major }) => {
-      if (selectedGroups.length > 0 && !selectedGroups.includes(major.groupId || "khac")) return false;
-      if (selectedMethods.length > 0) {
-        const names = new Set((program.methods || []).map((m) => m.name));
-        if (!selectedMethods.some((m) => names.has(m))) return false;
-      }
-      if (selectedCombos.length > 0) {
-        const cbs = new Set((program.combos || []).map((c) => c.trim().toUpperCase()));
-        if (!selectedCombos.some((c) => cbs.has(c))) return false;
-      }
-      if (selectedTraining) {
-        const label = program.trainingType?.trim() || "Chương trình chuẩn";
-        if (label !== selectedTraining) return false;
-      }
-      if (selectedTuition && !matchesTuitionRange(program, selectedTuition)) return false;
-      if (scoreBracket !== "all") {
-        const latest = latestRealCutoff(program);
-        if (!matchesScoreBracket(latest ? latest.score : null, scoreBracket)) return false;
-      }
-      if (!normQ) return true;
-      const hay = normalizeVi(
-        `${program.name} ${program.admissionCode || ""} ${major.name} ${(program.combos || []).join(" ")} ${program.trainingType || ""}`,
-      );
-      return hay.includes(normQ);
-    });
-
-    return [...list].sort((a, b) => {
-      const ca = latestRealCutoff(a.program)?.score ?? null;
-      const cb = latestRealCutoff(b.program)?.score ?? null;
-      if (sortBy === "cutoff-desc") {
-        return (cb ?? -1) - (ca ?? -1) || a.program.name.localeCompare(b.program.name, "vi");
-      }
-      if (sortBy === "cutoff-asc") {
-        return (ca ?? 999) - (cb ?? 999) || a.program.name.localeCompare(b.program.name, "vi");
-      }
-      if (sortBy === "tuition-asc") {
-        const ta = hasTuitionData(a.program.tuitionMin, a.program.tuitionMax) ? a.program.tuitionMin : 9999;
-        const tb = hasTuitionData(b.program.tuitionMin, b.program.tuitionMax) ? b.program.tuitionMin : 9999;
-        return ta - tb || a.program.name.localeCompare(b.program.name, "vi");
-      }
-      return a.program.name.localeCompare(b.program.name, "vi");
-    });
-  }, [
-    programs,
-    query,
-    selectedGroups,
-    selectedMethods,
-    selectedCombos,
-    selectedTraining,
-    selectedTuition,
-    scoreBracket,
-    sortBy,
-  ]);
+  // Lọc & sắp xếp chương trình (uỷ quyền quy tắc nghiệp vụ cho tầng Business `program.filters`)
+  const filteredPrograms = useMemo(
+    () =>
+      filterAndSortSchoolExplorerPrograms(programs, {
+        query,
+        selectedGroups,
+        selectedMethods,
+        selectedCombos,
+        selectedTraining,
+        selectedTuition,
+        scoreBracket,
+        sortBy,
+      }),
+    [
+      programs,
+      query,
+      selectedGroups,
+      selectedMethods,
+      selectedCombos,
+      selectedTraining,
+      selectedTuition,
+      scoreBracket,
+      sortBy,
+    ],
+  );
 
   const toggleGroup = (gId: string) => {
     setSelectedGroups((prev) => (prev.includes(gId) ? prev.filter((x) => x !== gId) : [...prev, gId]));
@@ -882,14 +830,14 @@ export function SchoolProgramsExplorer({
                           </span>
                         ))
                       ) : (
-                        <span className="text-slate-600">Xét học bạ / ĐGNL</span>
+                        <span className="text-slate-600">Xét học bạ / theo đề án</span>
                       )}
                     </div>
 
                     <div className="text-xs sm:border-l sm:border-[#CFDFE2] sm:pl-3">
-                      <span className="text-slate-500">Học phí: </span>
+                      <span className="text-slate-500">Học phí TB: </span>
                       <span className="font-bold text-[#073A3B] tabular-nums">
-                        {formatTuition(program.tuitionMin, program.tuitionMax)}
+                        {formatTuition(program.tuitionAvg)}
                       </span>
                     </div>
                   </div>

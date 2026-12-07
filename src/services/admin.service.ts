@@ -11,8 +11,7 @@ import { ADMISSION_METHODS } from "./scoring.service";
 export interface ProgramEditInput {
   cutoffs?: { year: unknown; score: unknown }[];
   altCutoffs?: { method: unknown; year: unknown; score: unknown }[];
-  tuitionMin?: unknown;
-  tuitionMax?: unknown;
+  tuitionAvg?: unknown;
   quota?: unknown;
   source?: unknown;
 }
@@ -62,12 +61,12 @@ export function validateProgramEdit(input: ProgramEditInput): { ok: true; patch:
     }
     patch.altCutoffs = out;
   }
-  const tMin = input.tuitionMin !== undefined ? num(input.tuitionMin) : undefined;
-  const tMax = input.tuitionMax !== undefined ? num(input.tuitionMax) : undefined;
-  for (const [field, v] of [["tuitionMin", tMin], ["tuitionMax", tMax]] as const) {
-    if (v === undefined) continue;
-    if (v === null || !Number.isFinite(v) || v < 0 || v > 2000) return { ok: false, field, message: "Học phí phải từ 0 đến 2000 triệu/năm." };
-    patch[field] = Math.round(v * 10) / 10;
+  if (input.tuitionAvg !== undefined) {
+    const tAvg = num(input.tuitionAvg);
+    if (tAvg === null || !Number.isFinite(tAvg) || tAvg < 0 || tAvg > 2000) {
+      return { ok: false, field: "tuitionAvg", message: "Học phí trung bình phải từ 0 đến 2000 triệu/năm." };
+    }
+    patch.tuitionAvg = Math.round(tAvg * 100) / 100;
   }
   if (input.quota !== undefined) {
     const q = num(input.quota);
@@ -126,9 +125,6 @@ export const adminService = {
     if (!current) return { ok: false, field: "id", message: "Không tìm thấy chương trình." };
     const v = validateProgramEdit(input);
     if (!v.ok) return v;
-    const tMin = v.patch.tuitionMin ?? current.tuitionMin;
-    const tMax = v.patch.tuitionMax ?? current.tuitionMax;
-    if (tMin > tMax) return { ok: false, field: "tuitionMax", message: "Học phí tối đa phải lớn hơn hoặc bằng học phí tối thiểu." };
 
     const changes: AuditEntry["changes"] = [];
     for (const [field, after] of Object.entries(v.patch) as [keyof ProgramPatch, unknown][]) {

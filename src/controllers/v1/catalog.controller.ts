@@ -55,14 +55,15 @@ export class V1CatalogController {
       const params = request.nextUrl.searchParams;
       const page = positiveInteger(params.get("page"), 1);
       const limit = positiveInteger(params.get("limit"), 20);
-      const items = await catalogService.listMajors({
+      const result = await catalogService.searchMajorsPaginated({
         group: params.get("group") || undefined,
         q: params.get("q") || undefined,
         letter: params.get("letter") || undefined,
+        page,
+        limit,
       });
-      const data = items.slice((page - 1) * limit, page * limit);
-      return apiOk(data, {
-        meta: { page, limit, total: items.length, totalPages: Math.max(1, Math.ceil(items.length / limit)) },
+      return apiOk(result.items, {
+        meta: { page, limit, total: result.total, totalPages: Math.max(1, result.pageCount) },
         headers: { "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=600" },
       });
     });
@@ -97,15 +98,14 @@ export class V1CatalogController {
 
   static school(idOrSlug: string): Promise<Response> {
     return withApiErrors(async () => {
-      const school = (await catalogService.listSchools()).find((item) => item.id === idOrSlug || item.slug === idOrSlug);
+      const school = await catalogService.getSchoolByIdOrSlug(idOrSlug);
       return school ? apiOk(school) : apiError(404, "NOT_FOUND", "Không tìm thấy trường.");
     });
   }
 
   static major(idOrSlug: string): Promise<Response> {
     return withApiErrors(async () => {
-      const majors = await catalogService.getMajors();
-      const major = majors.find((item) => item.id === idOrSlug || item.slug === idOrSlug);
+      const major = await catalogService.getMajorByIdOrSlug(idOrSlug);
       return major ? apiOk(major) : apiError(404, "NOT_FOUND", "Không tìm thấy ngành.");
     });
   }

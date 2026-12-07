@@ -9,23 +9,23 @@ import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 
-type Row = { year: string; tuitionMin: string; tuitionMax: string; quota: string; status: AdmissionStatus; note: string };
+type Row = { year: string; tuitionAvg: string; quota: string; status: AdmissionStatus; note: string };
 const str = (n: number | null | undefined) => (n == null ? "" : String(n));
-const toRow = (r: ProgramYearData): Row => ({ year: String(r.year), tuitionMin: str(r.tuitionMin), tuitionMax: str(r.tuitionMax), quota: str(r.quota), status: r.status, note: r.note });
+const toRow = (r: ProgramYearData): Row => ({ year: String(r.year), tuitionAvg: str(r.tuitionAvg), quota: str(r.quota), status: r.status, note: r.note });
 const cell = "h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-900 focus:border-primary-600 focus:ring-2 focus:ring-primary-100 focus:outline-none";
 
 /**
- * Dữ liệu tuyển sinh theo từng năm: trạng thái, chỉ tiêu, học phí. Mỗi năm có một dòng riêng và được
+ * Dữ liệu tuyển sinh theo từng năm: trạng thái, chỉ tiêu, học phí trung bình. Mỗi năm có một dòng riêng và được
  * lưu cả khi không đổi so với năm trước, để lịch sử các năm luôn đầy đủ.
  */
-export function ProgramYearEditor({ programId, initial, fallback }: { programId: string; initial: ProgramYearData[]; fallback: { tuitionMin: number; tuitionMax: number; quota: number } }) {
+export function ProgramYearEditor({ programId, initial, fallback }: { programId: string; initial: ProgramYearData[]; fallback: { tuitionAvg: number; quota: number } }) {
   const router = useRouter();
   const toast = useToast();
   const thisYear = new Date().getFullYear();
   const [rows, setRows] = useState<Row[]>(
     initial.length
       ? initial.map(toRow)
-      : [thisYear, thisYear - 1, thisYear - 2].map((y) => ({ year: String(y), tuitionMin: str(fallback.tuitionMin), tuitionMax: str(fallback.tuitionMax), quota: str(fallback.quota), status: "chua-cong-bo" as AdmissionStatus, note: "" })),
+      : [thisYear, thisYear - 1, thisYear - 2].map((y) => ({ year: String(y), tuitionAvg: str(fallback.tuitionAvg), quota: str(fallback.quota), status: "chua-cong-bo" as AdmissionStatus, note: "" })),
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,13 +34,13 @@ export function ProgramYearEditor({ programId, initial, fallback }: { programId:
   const addYear = () => {
     const years = rows.map((r) => Number(r.year)).filter(Number.isFinite);
     const next = years.length ? Math.max(...years) + 1 : thisYear;
-    setRows((cur) => [{ year: String(next), tuitionMin: "", tuitionMax: "", quota: "", status: "chua-cong-bo", note: "" }, ...cur]);
+    setRows((cur) => [{ year: String(next), tuitionAvg: "", quota: "", status: "chua-cong-bo", note: "" }, ...cur]);
   };
   /** Giữ nguyên số liệu của năm liền trước (dòng bên dưới), dùng khi năm mới không thay đổi. */
   const copyFromPrevious = (i: number) => {
     const prev = rows[i + 1];
     if (!prev) return;
-    patch(i, { tuitionMin: prev.tuitionMin, tuitionMax: prev.tuitionMax, quota: prev.quota, status: prev.status });
+    patch(i, { tuitionAvg: prev.tuitionAvg, quota: prev.quota, status: prev.status });
   };
 
   const save = async () => {
@@ -84,8 +84,7 @@ export function ProgramYearEditor({ programId, initial, fallback }: { programId:
               <th scope="col" className="w-20 py-2 pr-2 font-medium">Năm</th>
               <th scope="col" className="w-48 py-2 pr-2 font-medium">Trạng thái tuyển sinh</th>
               <th scope="col" className="w-24 py-2 pr-2 font-medium">Chỉ tiêu</th>
-              <th scope="col" className="w-28 py-2 pr-2 font-medium">Học phí từ</th>
-              <th scope="col" className="w-28 py-2 pr-2 font-medium">Học phí đến</th>
+              <th scope="col" className="w-36 py-2 pr-2 font-medium">Học phí TB (tr/năm)</th>
               <th scope="col" className="py-2 pr-2 font-medium">Ghi chú</th>
               <th scope="col" className="w-12 py-2 font-medium"><span className="sr-only">Thao tác</span></th>
             </tr>
@@ -100,8 +99,7 @@ export function ProgramYearEditor({ programId, initial, fallback }: { programId:
                   </select>
                 </td>
                 <td className="py-2 pr-2"><input aria-label={`Chỉ tiêu năm ${r.year}`} inputMode="numeric" className={cell} value={r.quota} onChange={(e) => patch(i, { quota: e.target.value })} /></td>
-                <td className="py-2 pr-2"><input aria-label={`Học phí từ năm ${r.year}`} inputMode="decimal" className={cell} value={r.tuitionMin} onChange={(e) => patch(i, { tuitionMin: e.target.value })} placeholder="triệu/năm" /></td>
-                <td className="py-2 pr-2"><input aria-label={`Học phí đến năm ${r.year}`} inputMode="decimal" className={cell} value={r.tuitionMax} onChange={(e) => patch(i, { tuitionMax: e.target.value })} placeholder="triệu/năm" /></td>
+                <td className="py-2 pr-2"><input aria-label={`Học phí trung bình năm ${r.year}`} inputMode="decimal" className={cell} value={r.tuitionAvg} onChange={(e) => patch(i, { tuitionAvg: e.target.value })} placeholder="triệu/năm" /></td>
                 <td className="py-2 pr-2"><input aria-label={`Ghi chú năm ${r.year}`} maxLength={300} className={cell} value={r.note} onChange={(e) => patch(i, { note: e.target.value })} /></td>
                 <td className="py-2">
                   <div className="flex gap-1">

@@ -145,8 +145,7 @@ const BULK_IMPORT_COLUMNS: { key: keyof ImportRowData; label: string; required?:
   { key: "nam", label: "Năm dữ liệu" },
   { key: "diem_rieng", label: "Điểm chuẩn gốc (Theo PT)" },
   { key: "diem_chuan", label: "Điểm chuẩn (Thang 30)" },
-  { key: "hoc_phi_min", label: "Học phí min" },
-  { key: "hoc_phi_max", label: "Học phí max" },
+  { key: "hoc_phi_trung_binh", label: "Học phí trung bình" },
   { key: "ghi_chu", label: "Ghi chú thang điểm" },
   { key: "nguon", label: "Link nguồn" },
 ];
@@ -172,8 +171,7 @@ const BULK_IMPORT_EXAMPLES: ImportRowData[] = [
     nam: "2026",
     diem_rieng: "15",
     diem_chuan: "15",
-    hoc_phi_min: "",
-    hoc_phi_max: "",
+    hoc_phi_trung_binh: "",
     ghi_chu: "Thang điểm 30",
     nguon: "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-phan-thiet-DPT.html",
     trang_thai: "",
@@ -198,8 +196,7 @@ const BULK_IMPORT_EXAMPLES: ImportRowData[] = [
     nam: "2026",
     diem_rieng: "22.5",
     diem_chuan: "22.5",
-    hoc_phi_min: "12",
-    hoc_phi_max: "15",
+    hoc_phi_trung_binh: "13.5",
     ghi_chu: "Thang điểm 30 (Hệ Cao đẳng)",
     nguon: "https://caothang.edu.vn",
     trang_thai: "",
@@ -317,8 +314,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
     majorCode: "",
     admissionCode: "",
     score: "",
-    tuitionMin: "",
-    tuitionMax: "",
+    tuitionAvg: "",
     combos: "",
     quota: "",
     source: "",
@@ -434,8 +430,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       majorCode: "",
       admissionCode: "",
       score: "",
-      tuitionMin: "",
-      tuitionMax: "",
+      tuitionAvg: "",
       combos: "",
       quota: "",
       source: "",
@@ -469,8 +464,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       majorCode: form.majorCode.trim() || undefined,
       admissionCode: form.admissionCode.trim() || undefined,
       score: form.score.trim() ? Number(form.score.replace(",", ".")) : null,
-      tuitionMin: form.tuitionMin.trim() ? Number(form.tuitionMin.replace(",", ".")) : null,
-      tuitionMax: form.tuitionMax.trim() ? Number(form.tuitionMax.replace(",", ".")) : null,
+      tuitionAvg: form.tuitionAvg.trim() ? Number(form.tuitionAvg.replace(",", ".")) : null,
       combos: form.combos.trim() ? form.combos.split(/[\s,;/]+/).filter(Boolean) : undefined,
       quota: form.quota.trim() ? Number(form.quota) : null,
       source: form.source.trim() || undefined,
@@ -527,8 +521,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
         body.score = val.trim() === "" ? null : Number(val.replace(",", "."));
       } else {
         const num = val.trim() === "" ? 0 : Number(val.replace(",", "."));
-        body.tuitionMin = num;
-        body.tuitionMax = num;
+        body.tuitionAvg = num;
       }
 
       const res = await fetch("/api/admin/unified-entry", {
@@ -564,8 +557,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
       majorCode: r.majorCode === "—" ? "" : r.majorCode,
       admissionCode: r.admissionCode === "—" ? "" : r.admissionCode,
       score: r.latestScore != null ? String(r.latestScore) : "",
-      tuitionMin: r.tuitionMin > 0 ? String(r.tuitionMin) : "",
-      tuitionMax: r.tuitionMax > 0 ? String(r.tuitionMax) : "",
+      tuitionAvg: r.tuitionAvg > 0 ? String(r.tuitionAvg) : "",
       combos: r.combos.join(" "),
       quota: r.quota > 0 ? String(r.quota) : "",
       source: "",
@@ -1157,29 +1149,15 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
 
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Học phí tối thiểu (Tr/năm)
+                    Học phí trung bình (Tr/năm)
                   </label>
                   <input
                     type="number"
                     step="0.5"
                     className={inputCls}
                     placeholder="VD: 25"
-                    value={form.tuitionMin}
-                    onChange={(e) => setForm((prev) => ({ ...prev, tuitionMin: e.target.value }))}
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Học phí tối đa (Tr/năm)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    className={inputCls}
-                    placeholder="VD: 35"
-                    value={form.tuitionMax}
-                    onChange={(e) => setForm((prev) => ({ ...prev, tuitionMax: e.target.value }))}
+                    value={form.tuitionAvg}
+                    onChange={(e) => setForm((prev) => ({ ...prev, tuitionAvg: e.target.value }))}
                   />
                 </div>
 
@@ -1281,7 +1259,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
               <ul className="mt-2.5 space-y-1 text-xs text-slate-600">
                 <li>• <strong>Đọc thẳng file cào dữ liệu:</strong> Tự động ưu tiên sheet <code className="font-semibold">Tat_Ca_Data_4_Mien</code> (không bị nhân đôi với các sheet vùng miền con) và chuẩn hóa cả 63 tỉnh cũ / 34 tỉnh mới.</li>
                 <li>• <strong>Trường, Ngành &amp; Tổ hợp mới:</strong> Tự động khởi tạo đầy đủ trường (Công lập / Ngoài công lập / Quốc tế, Đại học / Cao đẳng, Website), ngành đào tạo và toàn bộ mã tổ hợp xét tuyển vào PostgreSQL.</li>
-                <li>• <strong>Đa phương thức &amp; Thang điểm:</strong> Hỗ trợ Điểm thi THPT, Học bạ, ĐGNL V-ACT (1200), HSA (150), ĐGTD TSA (100), V-SAT, Chứng chỉ quốc tế, Xét tuyển kết hợp và các ngành mới chưa có điểm chuẩn.</li>
+                <li>• <strong>Phương thức &amp; Học phí chuẩn hóa:</strong> Hỗ trợ Điểm thi tốt nghiệp THPT &amp; Xét học bạ THPT (thang điểm 30), học phí trung bình năm và các chương trình mới chờ công bố điểm chuẩn.</li>
               </ul>
             </div>
 
@@ -1664,7 +1642,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                   <th className={th}>Trường & Cơ sở</th>
                   <th className={th}>Ngành & Mã xét tuyển</th>
                   <th className={th}>Điểm chuẩn (Thang 30)</th>
-                  <th className={th}>Học phí (Tr/năm)</th>
+                  <th className={th}>Học phí TB (Tr/năm)</th>
                   <th className={th}>Tổ hợp</th>
                   <th className={th}>Trạng thái</th>
                   <th className={`${th} text-right`}>Thao tác</th>
@@ -1727,10 +1705,10 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                           <input
                             type="number"
                             step="0.5"
-                            defaultValue={r.tuitionMin > 0 ? String(r.tuitionMin) : ""}
+                            defaultValue={r.tuitionAvg > 0 ? String(r.tuitionAvg) : ""}
                             placeholder="0"
                             onBlur={(e) => {
-                              if (e.target.value !== (r.tuitionMin > 0 ? String(r.tuitionMin) : "")) {
+                              if (e.target.value !== (r.tuitionAvg > 0 ? String(r.tuitionAvg) : "")) {
                                 handleQuickInPlaceSave(r.id, "tuition", e.target.value);
                               }
                             }}
@@ -1739,7 +1717,7 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
                             }}
                             className={cn(
                               "w-20 rounded border px-2 py-1 text-center font-semibold text-xs focus:ring-1 focus:ring-primary-500",
-                              r.tuitionMin > 0
+                              r.tuitionAvg > 0
                                 ? "border-slate-300 bg-white text-slate-900"
                                 : "border-amber-300 bg-amber-50 text-amber-700",
                             )}
@@ -1945,29 +1923,16 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block font-bold text-slate-700">Học phí tối thiểu (Tr/năm)</label>
-              <input
-                type="number"
-                step="0.5"
-                placeholder="0"
-                className={inputCls}
-                value={form.tuitionMin}
-                onChange={(e) => setForm((prev) => ({ ...prev, tuitionMin: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block font-bold text-slate-700">Học phí tối đa (Tr/năm)</label>
-              <input
-                type="number"
-                step="0.5"
-                placeholder="0"
-                className={inputCls}
-                value={form.tuitionMax}
-                onChange={(e) => setForm((prev) => ({ ...prev, tuitionMax: e.target.value }))}
-              />
-            </div>
+          <div>
+            <label className="mb-1 block font-bold text-slate-700">Học phí trung bình (Tr/năm)</label>
+            <input
+              type="number"
+              step="0.5"
+              placeholder="0"
+              className={inputCls}
+              value={form.tuitionAvg}
+              onChange={(e) => setForm((prev) => ({ ...prev, tuitionAvg: e.target.value }))}
+            />
           </div>
           <div>
             <label className="mb-1 block font-bold text-slate-700">Chỉ tiêu</label>

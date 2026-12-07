@@ -25,7 +25,7 @@ import {
 import type { MajorGroup, School } from "@/domain/types";
 import type { ProgramView } from "@/services/program.service";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
-import { formatNumber, formatScore, formatTuition, hasTuitionData } from "@/lib/format";
+import { computeAverageTuition, formatScore, formatTuition, hasTuitionData } from "@/lib/format";
 import { classifySchoolInstitution } from "@/lib/school-compare-utils";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { SchoolProgramsExplorer } from "@/components/school/school-programs-explorer";
@@ -188,13 +188,15 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
       .sort((a, b) => b.count - a.count);
   }, [programs]);
 
-  // Khung học phí
+  // Học phí trung bình toàn trường theo công thức thuật toán chuẩn
   const tuitionPrograms = useMemo(
-    () => programs.filter(({ program }) => hasTuitionData(program.tuitionMin, program.tuitionMax)),
+    () => programs.filter(({ program }) => hasTuitionData(program.tuitionAvg)),
     [programs],
   );
-  const minTuition = tuitionPrograms.length > 0 ? Math.min(...tuitionPrograms.map((p) => p.program.tuitionMin)) : null;
-  const maxTuition = tuitionPrograms.length > 0 ? Math.max(...tuitionPrograms.map((p) => p.program.tuitionMax)) : null;
+  const avgTuition = useMemo(
+    () => computeAverageTuition(programs.map(({ program }) => program)),
+    [programs],
+  );
 
   // Năm điểm chuẩn THPT & học bạ thực tế
   const thptYears = useMemo(() => {
@@ -330,7 +332,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 </h1>
                 <p className="mt-0.5 text-sm font-semibold text-slate-600">
                   Tên viết tắt: <span className="text-slate-800">{school.shortName}</span>
-                  {school.founded > 0 ? ` · Thành lập năm ${school.founded}` : ""}
                 </p>
               </div>
             </div>
@@ -447,7 +448,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-700">
               {school.description?.trim()
                 ? school.description
-                : `${school.name} (mã trường: ${school.code}) là ${schoolType === "Công lập" ? "trường công lập" : schoolType.toLowerCase()} tại ${school.city || regionLabel}. Trường hiện đào tạo ${majorCount} ngành với ${programs.length} chương trình tuyển sinh${minTuition !== null && maxTuition !== null ? `, mức học phí tham khảo ${formatTuition(minTuition, maxTuition)}` : ""}.`}
+                : `${school.name} (mã trường: ${school.code}) là ${schoolType === "Công lập" ? "trường công lập" : schoolType.toLowerCase()} tại ${school.city || regionLabel}. Trường hiện đào tạo ${majorCount} ngành với ${programs.length} chương trình tuyển sinh${avgTuition !== null ? `, mức học phí trung bình tham khảo ${formatTuition(avgTuition)}` : ""}.`}
             </p>
 
             {school.highlight?.trim() ? (
@@ -559,10 +560,10 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
               <div className="flex items-start justify-between gap-4 py-3.5">
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">Học phí tham khảo</dt>
+                  <dt className="text-xs font-semibold text-slate-500">Học phí trung bình</dt>
                   <dd className="mt-0.5 text-base font-extrabold text-[#073A3B] tabular-nums">
-                    {minTuition !== null && maxTuition !== null
-                      ? formatTuition(minTuition, maxTuition)
+                    {avgTuition !== null
+                      ? formatTuition(avgTuition)
                       : "Theo đề án"}
                   </dd>
                 </div>
@@ -902,19 +903,19 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8">
               <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
                 <LuCoins className="size-5 text-amber-600" aria-hidden />
-                <span>Khung học phí tham khảo</span>
+                <span>Học phí trung bình tham khảo</span>
               </h2>
               <p className="mt-2 text-sm text-slate-600">
-                Mức học phí thay đổi theo số tín chỉ đăng ký và loại hình chương trình (chuẩn, chất lượng cao, liên kết).
+                Mức học phí trung bình được tính theo công thức thuật toán chuẩn từ các chương trình đào tạo đã công bố học phí của trường.
               </p>
 
               <div className="mt-5 rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-5">
                 <span className="text-xs font-bold tracking-wide text-[#0F4F50] uppercase">
-                  Học phí dao động / năm học
+                  Học phí trung bình / năm học
                 </span>
                 <p className="mt-1 text-2xl font-extrabold text-[#073A3B] tabular-nums sm:text-3xl">
-                  {minTuition !== null && maxTuition !== null
-                    ? formatTuition(minTuition, maxTuition)
+                  {avgTuition !== null
+                    ? formatTuition(avgTuition)
                     : "Đang cập nhật theo đề án mới nhất"}
                 </p>
                 <p className="mt-2 text-xs text-slate-600">
@@ -954,7 +955,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     <tr className="border-b border-[#CFDFE2] bg-[#F3F9FA] text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
                       <th className="px-5 py-3">Chương trình đào tạo</th>
                       <th className="px-5 py-3">Hệ đào tạo</th>
-                      <th className="px-5 py-3 text-right">Học phí / năm</th>
+                      <th className="px-5 py-3 text-right">Học phí TB / năm</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E8F1F2]">
@@ -972,7 +973,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                           {program.trainingType || "Chương trình chuẩn"}
                         </td>
                         <td className="px-5 py-3 text-right font-bold text-[#073A3B] tabular-nums">
-                          {formatTuition(program.tuitionMin, program.tuitionMax)}
+                          {formatTuition(program.tuitionAvg)}
                         </td>
                       </tr>
                     ))}
@@ -1020,18 +1021,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 <dt className="text-slate-600">Phân loại đơn vị</dt>
                 <dd className="font-bold text-[#073A3B]">{institution.label}</dd>
               </div>
-              {school.founded > 0 ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <dt className="text-slate-600">Năm thành lập</dt>
-                  <dd className="font-bold text-[#073A3B] tabular-nums">{school.founded}</dd>
-                </div>
-              ) : null}
-              {school.students > 0 ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <dt className="text-slate-600">Quy mô sinh viên</dt>
-                  <dd className="font-bold text-[#073A3B] tabular-nums">{formatNumber(school.students)}+</dd>
-                </div>
-              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <dt className="text-slate-600">Địa phương & khu vực</dt>
                 <dd className="font-bold text-[#073A3B]">

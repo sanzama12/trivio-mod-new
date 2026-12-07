@@ -23,10 +23,14 @@ import { repositories } from "../repositories";
 
 function loadOnetCodesFromSql(): Set<string> {
   const sql = fs.readFileSync(
-    path.resolve(process.cwd(), "database/07_onet_riasec_standardization.sql"),
+    path.resolve(process.cwd(), "database/02_reference_schools_majors.sql"),
     "utf8",
   );
-  return new Set([...sql.matchAll(/'(\d{2}-\d{4}\.\d{2})'/g)].map((m) => m[1]));
+  const sectionIdx = sql.indexOf("-- Bảng: trovio.nghe_nghiep_onet");
+  assert.ok(sectionIdx >= 0, "Không tìm thấy bảng trovio.nghe_nghiep_onet trong 02_reference_schools_majors.sql");
+  const nextSectionIdx = sql.indexOf("\n-- Bảng: ", sectionIdx + 10);
+  const sectionSql = nextSectionIdx >= 0 ? sql.slice(sectionIdx, nextSectionIdx) : sql.slice(sectionIdx);
+  return new Set([...sectionSql.matchAll(/'(\d{2}-\d{4}\.\d{2})'/g)].map((m) => m[1]));
 }
 
 test("[Crosswalk Integrity] 100% of O*NET codes in crosswalk exist in 923 O*NET 31.0 catalog and all 923 codes classify cleanly", () => {
@@ -140,8 +144,6 @@ test("[Level-Accurate Quiz Recommendations] aligns occupations, majors, and scho
     region: "bac",
     city: "Hà Nội",
     campuses: ["Hà Nội"],
-    founded: 1956,
-    students: 35000,
     highlight: "",
     website: "",
     logoUrl: null,
@@ -158,8 +160,6 @@ test("[Level-Accurate Quiz Recommendations] aligns occupations, majors, and scho
     region: "bac",
     city: "Hà Nội",
     campuses: ["Hà Nội"],
-    founded: 2010,
-    students: 20000,
     highlight: "",
     website: "",
     logoUrl: null,
@@ -289,8 +289,6 @@ test("[Quiz-Aware Comparison] majorComparisonService & schoolComparisonService h
     region: "bac",
     city: "Hà Nội",
     campuses: ["Hà Nội"],
-    founded: 2004,
-    students: 12000,
     highlight: "",
     website: "",
     logoUrl: null,
@@ -307,8 +305,6 @@ test("[Quiz-Aware Comparison] majorComparisonService & schoolComparisonService h
     region: "bac",
     city: "Hà Nội",
     campuses: ["Hà Nội"],
-    founded: 1960,
-    students: 22000,
     highlight: "",
     website: "",
     logoUrl: null,
@@ -328,8 +324,7 @@ test("[Quiz-Aware Comparison] majorComparisonService & schoolComparisonService h
     combos: ["A00", "A01"],
     cutoffs: [{ year: 2025, score: 27.2 }],
     altCutoffs: [],
-    tuitionMin: 25,
-    tuitionMax: 35,
+    tuitionAvg: 30,
     durationYears: 4,
     quota: 200,
     competition: "Cao",
@@ -345,8 +340,7 @@ test("[Quiz-Aware Comparison] majorComparisonService & schoolComparisonService h
     schoolId: "sch-biz",
     majorId: "maj-mkt",
     name: "Marketing thương mại",
-    tuitionMin: 22,
-    tuitionMax: 30,
+    tuitionAvg: 26,
   };
 
   const mappings = [
@@ -361,7 +355,6 @@ test("[Quiz-Aware Comparison] majorComparisonService & schoolComparisonService h
   t.mock.method(repositories.catalog, "findSubjects", async () => []);
   t.mock.method(repositories.majorCareers, "getMany", async () => []);
   t.mock.method(repositories.majorComparisonProfiles, "findByMajorIds", async () => new Map());
-  t.mock.method(repositories.schoolComparisonProfiles, "findBySchoolIds", async () => new Map());
   t.mock.method(repositories.onetOccupations, "findAll", async () => [occSw, occMkt]);
   t.mock.method(repositories.majorOccupations, "findAll", async () => mappings);
   t.mock.method(repositories.programs, "findByMajor", async (id: string) => (id === "maj-it" ? [progIt] : [progMkt]));

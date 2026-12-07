@@ -428,13 +428,10 @@ async function main() {
       );
     }
 
-    // 6. Điền hồ sơ đối chiếu `trovio.ho_so_so_sanh_nganh` cho toàn bộ ngành đào tạo thực chất
+    // 6. Điền hồ sơ đối chiếu tinh gọn `trovio.ho_so_so_sanh_nganh` cho toàn bộ ngành đào tạo thực chất
     const compProfiles: Array<{
       majorId: string;
       englishName: string | null;
-      trainingObjective: string;
-      theoryPracticeBalance: string;
-      aptitudeTraits: string[];
       specialAdmissionNotes: string | null;
       pros: string[];
       cons: string[];
@@ -444,26 +441,10 @@ async function main() {
     for (const major of majorsRes.rows) {
       const profile = resolveMajorCrosswalkProfile(major);
       if (!profile) continue;
-      const st = statsByMajor.get(major.id);
-      const onlyCollegeSchools = Boolean(
-        st && st.programCount > 0 && st.uniPrograms === 0 && st.collegePrograms > 0,
-      );
-      const tier = resolveMajorEducationTier(major, { onlyCollegeSchools });
-      const riasec = majorRiasecMap.get(major.id) ?? profile.riasec;
-      const aptitudeTraits = riasec.map((code) => `${RIASEC_INFO[code].label} (${code}): ${RIASEC_INFO[code].desc}`);
 
       compProfiles.push({
         majorId: major.id,
         englishName: resolveMajorEnglishName(major),
-        trainingObjective:
-          tier === "cao-dang"
-            ? `Đào tạo kỹ năng nghề nghiệp thực hành chuyên sâu nhóm ${profile.familyLabel}, sẵn sàng tham gia vận hành thực tế ngay sau tốt nghiệp.`
-            : `Đào tạo nền tảng lý thuyết chuyên ngành vững chắc kết hợp đồ án thực tiễn thuộc nhóm ${profile.familyLabel}.`,
-        theoryPracticeBalance:
-          tier === "cao-dang"
-            ? "Thực hành nghề nghiệp chiếm khoảng 60% – 70% thời lượng đào tạo (Hệ Cao đẳng / Kỹ thuật)."
-            : "Cân bằng giữa nền tảng học thuật, phương pháp luận và học phần đồ án / thực tập doanh nghiệp (Hệ Đại học).",
-        aptitudeTraits,
         specialAdmissionNotes: profile.specialAdmissionNotes ?? null,
         pros: profile.pros,
         cons: profile.cons,
@@ -474,20 +455,15 @@ async function main() {
     for (const batch of chunkArray(compProfiles, 800)) {
       await client.query(
         `INSERT INTO trovio.ho_so_so_sanh_nganh (
-           ma_nganh_id, ten_tieng_anh, muc_tieu_dao_tao, ty_trong_ly_thuyet_thuc_hanh,
-           to_chat_phu_hop, luu_y_xet_tuyen_dac_thu, uu_diem, han_che,
+           ma_nganh_id, ten_tieng_anh, luu_y_xet_tuyen_dac_thu, uu_diem, han_che,
            ten_nguon, trang_thai_xac_minh, ngay_cap_nhat
          )
          SELECT
-           u."majorId", u."englishName", u."trainingObjective", u."theoryPracticeBalance",
-           u."aptitudeTraits", u."specialAdmissionNotes", u.pros, u.cons,
+           u."majorId", u."englishName", u."specialAdmissionNotes", u.pros, u.cons,
            u."sourceLabel", 'verified', now()
          FROM jsonb_to_recordset($1::jsonb) AS u(
            "majorId" text,
            "englishName" text,
-           "trainingObjective" text,
-           "theoryPracticeBalance" text,
-           "aptitudeTraits" text[],
            "specialAdmissionNotes" text,
            pros text[],
            cons text[],
@@ -495,12 +471,6 @@ async function main() {
          )
          ON CONFLICT (ma_nganh_id) DO UPDATE SET
            ten_tieng_anh = COALESCE(NULLIF(trovio.ho_so_so_sanh_nganh.ten_tieng_anh, ''), EXCLUDED.ten_tieng_anh),
-           muc_tieu_dao_tao = COALESCE(NULLIF(trovio.ho_so_so_sanh_nganh.muc_tieu_dao_tao, ''), EXCLUDED.muc_tieu_dao_tao),
-           ty_trong_ly_thuyet_thuc_hanh = COALESCE(NULLIF(trovio.ho_so_so_sanh_nganh.ty_trong_ly_thuyet_thuc_hanh, ''), EXCLUDED.ty_trong_ly_thuyet_thuc_hanh),
-           to_chat_phu_hop = CASE
-             WHEN cardinality(trovio.ho_so_so_sanh_nganh.to_chat_phu_hop) > 0 THEN trovio.ho_so_so_sanh_nganh.to_chat_phu_hop
-             ELSE EXCLUDED.to_chat_phu_hop
-           END,
            luu_y_xet_tuyen_dac_thu = COALESCE(NULLIF(trovio.ho_so_so_sanh_nganh.luu_y_xet_tuyen_dac_thu, ''), EXCLUDED.luu_y_xet_tuyen_dac_thu),
            uu_diem = CASE
              WHEN cardinality(trovio.ho_so_so_sanh_nganh.uu_diem) > 0 THEN trovio.ho_so_so_sanh_nganh.uu_diem

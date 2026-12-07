@@ -4,7 +4,7 @@ import { query } from "@database/client";
 export interface AdminDashboardProgram { program: Program; schoolName: string; majorName: string }
 type DashboardRow = {
   id: string; slug: string; schoolId: string; majorId: string; name: string;
-  admissionCode: string; source: string; sourceUrl: string | null;
+  admissionCode: string; tuitionAvg: string | number; source: string; sourceUrl: string | null;
   schoolVerifiedAt: string | null; adminVerifiedAt: string | null; hidden: boolean;
   schoolName: string; majorName: string; schoolCount: string | number;
   cutoffs: Program["cutoffs"]; altCutoffs: Program["altCutoffs"];
@@ -28,6 +28,7 @@ export const postgresAdminDashboardRepository = {
       SELECT p.ma AS id, p.duong_dan_tinh AS slug, p.ma_truong_id AS "schoolId", p.ma_nganh_id AS "majorId",
         p.ten AS name,
         p.ma_xet_tuyen AS "admissionCode",
+        p.hoc_phi_trung_binh AS "tuitionAvg",
         p.nguon_du_lieu AS source,
         p.duong_dan_nguon AS "sourceUrl",
         p.ngay_truong_xac_minh::text AS "schoolVerifiedAt",
@@ -51,7 +52,7 @@ export const postgresAdminDashboardRepository = {
         campus: "", combos: [],
         cutoffs: (r.cutoffs ?? []).map((c) => ({ year: Number(c.year), score: Number(c.score) })),
         altCutoffs: (r.altCutoffs ?? []).map((c) => ({ ...c, year: Number(c.year), score: Number(c.score) })),
-        tuitionMin: 0, tuitionMax: 0, durationYears: 4, quota: 0,
+        tuitionAvg: Number(r.tuitionAvg) || 0, durationYears: 4, quota: 0,
         competition: "Trung bình", methods: [], overview: "", updatedAt: "",
         source: r.source || "", sourceUrl: r.sourceUrl,
         schoolVerifiedAt: r.schoolVerifiedAt, adminVerifiedAt: r.adminVerifiedAt, hidden: !!r.hidden,

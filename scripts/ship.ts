@@ -30,12 +30,12 @@ async function main() {
   // Step 1: Validate TypeScript types
   run("npm run typecheck", "Kiểm tra kiểu dữ liệu TypeScript (0 lỗi)");
 
-  // Step 2: Validate database code; reference seed is maintained in database/seed.sql.
+  // Step 2: Validate database code; reference seed is maintained in database/01..03.sql.
   run("npm run db:typecheck", "Kiểm tra mã nguồn database");
 
-  // Step 3: Check migration status. Publishing code must not reset live data.
+  // Step 3: Check database integrity. Publishing code must not reset live data.
   if (process.env.DATABASE_URL || process.env.POSTGRES_URL) {
-    run("npm run db:status", "Kiểm tra trạng thái migration PostgreSQL");
+    run("npm run db:audit", "Kiểm toán tính toàn vẹn CSDL PostgreSQL");
   }
 
   // Step 4: Git add, commit and push

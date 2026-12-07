@@ -148,7 +148,7 @@ export function CompareView() {
         },
       ]
       : []),
-    { label: "Học phí / năm", value: (v) => formatTuition(v.program.tuitionMin, v.program.tuitionMax), raw: (v) => `${v.program.tuitionMin}-${v.program.tuitionMax}` },
+    { label: "Học phí TB / năm", value: (v) => formatTuition(v.program.tuitionAvg), raw: (v) => `${v.program.tuitionAvg}` },
     { label: "Thời gian đào tạo", value: (v) => `${v.program.durationYears} năm`, raw: (v) => String(v.program.durationYears) },
     { label: "Tổ hợp xét tuyển", value: (v) => v.program.combos.join(", ") || "Học bạ / IELTS", raw: (v) => v.program.combos.join(",") },
     { label: "Phương thức", value: (v) => v.program.methods.map((m) => m.tag).join(", "), raw: (v) => v.program.methods.map((m) => m.tag).join(",") },
@@ -171,11 +171,11 @@ export function CompareView() {
               ) : (
                 <ul className="space-y-0.5 text-left">
                   {yearOf(v).slice(0, 4).map((y) => (
-                    <li key={y.year}><strong>{y.year}:</strong> {y.quota != null ? `${y.quota} chỉ tiêu` : "chưa có chỉ tiêu"} · {y.tuitionMin != null ? formatTuition(y.tuitionMin, y.tuitionMax ?? y.tuitionMin) : "chưa có học phí"}</li>
+                    <li key={y.year}><strong>{y.year}:</strong> {y.quota != null ? `${y.quota} chỉ tiêu` : "chưa có chỉ tiêu"} · {y.tuitionAvg != null ? formatTuition(y.tuitionAvg) : "chưa có học phí"}</li>
                   ))}
                 </ul>
               ),
-            raw: (v: ProgramView) => yearOf(v).map((y) => `${y.year}:${y.quota}:${y.tuitionMin}-${y.tuitionMax}`).join("|"),
+            raw: (v: ProgramView) => yearOf(v).map((y) => `${y.year}:${y.quota}:${y.tuitionAvg}`).join("|"),
           },
         ]
       : []),

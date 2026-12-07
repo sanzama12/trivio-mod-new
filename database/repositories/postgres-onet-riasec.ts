@@ -26,10 +26,14 @@ const REFERENCE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let cachedOccupations: { loadedAt: number; items: OnetOccupationRecord[] } | null = null;
 let cachedMappings: { loadedAt: number; items: MajorOccupationMappingRecord[] } | null = null;
+let occupationsLoadPromise: Promise<OnetOccupationRecord[]> | null = null;
+let mappingsLoadPromise: Promise<MajorOccupationMappingRecord[]> | null = null;
 
 export function invalidateOnetRiasecCache(): void {
   cachedOccupations = null;
   cachedMappings = null;
+  occupationsLoadPromise = null;
+  mappingsLoadPromise = null;
 }
 
 interface OccupationRow {
@@ -161,16 +165,22 @@ export const postgresOnetOccupationRepository: OnetOccupationRepository = {
     if (cachedOccupations && Date.now() - cachedOccupations.loadedAt < REFERENCE_CACHE_TTL_MS) {
       return cachedOccupations.items;
     }
-    const rows = await query<OccupationRow>(
+    occupationsLoadPromise ??= query<OccupationRow>(
       `SELECT ma_onet_soc, ten_tieng_anh, ten_tieng_viet, mo_ta_tieng_anh, mo_ta_tieng_viet, cong_viec_thuong_lam,
               diem_r, diem_i, diem_a, diem_s, diem_e, diem_c,
               job_zone, high_point_codes, phien_ban_du_lieu, ngay_cap_nhat_goc
        FROM trovio.nghe_nghiep_onet
        ORDER BY ma_onet_soc`,
-    );
-    const items = rows.map(mapOccupationRow);
-    cachedOccupations = { loadedAt: Date.now(), items };
-    return items;
+    )
+      .then((rows) => {
+        const items = rows.map(mapOccupationRow);
+        cachedOccupations = { loadedAt: Date.now(), items };
+        return items;
+      })
+      .finally(() => {
+        occupationsLoadPromise = null;
+      });
+    return occupationsLoadPromise;
   },
 };
 
@@ -179,15 +189,21 @@ export const postgresMajorOccupationRepository: MajorOccupationRepository = {
     if (cachedMappings && Date.now() - cachedMappings.loadedAt < REFERENCE_CACHE_TTL_MS) {
       return cachedMappings.items;
     }
-    const rows = await query<MappingRow>(
+    mappingsLoadPromise ??= query<MappingRow>(
       `SELECT ma_nganh_id, ma_onet_soc, loai_lien_ket, nguon_chung_minh,
               ma_cip_tham_khao, trang_thai_xac_minh, phien_ban_mapping, ghi_chu
        FROM trovio.lien_ket_nganh_nghe
        ORDER BY ma_nganh_id, ma_onet_soc`,
-    );
-    const items = rows.map(mapMappingRow);
-    cachedMappings = { loadedAt: Date.now(), items };
-    return items;
+    )
+      .then((rows) => {
+        const items = rows.map(mapMappingRow);
+        cachedMappings = { loadedAt: Date.now(), items };
+        return items;
+      })
+      .finally(() => {
+        mappingsLoadPromise = null;
+      });
+    return mappingsLoadPromise;
   },
 
   async findVerified(): Promise<MajorOccupationMappingRecord[]> {

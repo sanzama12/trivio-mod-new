@@ -38,7 +38,7 @@ export default async function ProgramDetailPage({ params }: Props) {
   const { program, school, major, similar } = detail;
   const latest = program.cutoffs[0];
   const verified = verifiedStatus(program);
-  const tuitionKnown = hasTuitionData(program.tuitionMin, program.tuitionMax);
+  const tuitionKnown = hasTuitionData(program.tuitionAvg);
   const evidence = Object.fromEntries(
     (["cutoff", "tuition", "quota", "combos"] as VerifyField[]).map((field) => [field, dataEvidenceFor(program, field)]),
   ) as Record<VerifyField, ReturnType<typeof dataEvidenceFor>>;
@@ -90,7 +90,7 @@ export default async function ProgramDetailPage({ params }: Props) {
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatTile label={latest ? `Điểm chuẩn ${latest.year}` : "Điểm chuẩn"} value={<>{latest ? `${formatScore(latest.score)} điểm` : "Chưa có dữ liệu chính thức"}</>} tone="primary" />
-          <StatTile label="Học phí" value={formatTuition(program.tuitionMin, program.tuitionMax)} />
+          <StatTile label="Học phí TB" value={formatTuition(program.tuitionAvg)} />
           <StatTile label="Thời gian đào tạo" value={`${program.durationYears} năm`} />
           <StatTile label="Chỉ tiêu" value={<>{program.quota > 0 ? `${program.quota} sinh viên` : "Chưa có dữ liệu"}</>} />
         </div>
@@ -170,10 +170,10 @@ export default async function ProgramDetailPage({ params }: Props) {
           <Card id="hoc-phi" className="p-6">
             <h2 className="text-lg font-semibold">Học phí</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <StatTile label="Học phí / năm" value={formatTuition(program.tuitionMin, program.tuitionMax)} tone="primary" />
+              <StatTile label="Học phí trung bình / năm" value={formatTuition(program.tuitionAvg)} tone="primary" />
               <StatTile
-                label={`Tổng theo mức học phí hiện tại · ${program.durationYears} năm`}
-                value={tuitionKnown ? `${program.tuitionMin * program.durationYears} – ${program.tuitionMax * program.durationYears} triệu` : "Chưa có dữ liệu học phí"}
+                label={`Tổng dự kiến toàn khoá · ${program.durationYears} năm`}
+                value={tuitionKnown ? `${Math.round(program.tuitionAvg * program.durationYears * 100) / 100} triệu` : "Chưa có dữ liệu học phí"}
               />
             </div>
             {tuitionKnown ? (
@@ -249,8 +249,8 @@ export default async function ProgramDetailPage({ params }: Props) {
                     <strong className="text-primary-700">{v.latestCutoff != null ? formatScore(v.latestCutoff) : "Chưa có dữ liệu chính thức"}</strong>
                   </span>
                   <span className="text-right">
-                    <span className="block text-slate-600">Học phí</span>
-                    <strong className="text-slate-900">{formatTuition(v.program.tuitionMin, v.program.tuitionMax)}</strong>
+                    <span className="block text-slate-600">Học phí TB</span>
+                    <strong className="text-slate-900">{formatTuition(v.program.tuitionAvg)}</strong>
                   </span>
                 </div>
               </Link>

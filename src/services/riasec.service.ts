@@ -1,12 +1,12 @@
 /**
- * SERVICE LAYER — Holland Mini-IP Scoring Engine (Backend-Authoritative)
+ * SERVICE LAYER — Holland RIASEC Scoring Engine (Backend-Authoritative)
  *
- * Quy chuẩn O*NET Mini Interest Profiler (30 câu, 5 câu/nhóm, thang 0–4 -> mỗi nhóm 0–20):
- * - Chỉ chấm điểm khi có ĐÚNG 30 câu trả lời hợp lệ thuộc bộ câu hỏi hiện hành.
+ * Quy chuẩn O*NET Interest Profiler Short Form (60 câu, 10 câu/nhóm, thang 0–4 -> mỗi nhóm 0–40):
+ * - Chỉ chấm điểm khi có ĐÚNG 60 câu trả lời hợp lệ thuộc bộ câu hỏi hiện hành.
  * - Không tự động thay câu bỏ trống bằng 0.
  * - Không dùng trọng số nhóm, không dùng AI hay random.
- * - Xác định chính xác hồ sơ không hợp lệ (chọn cùng 1 đáp án cho 30 câu hoặc 6 nhóm điểm bằng nhau).
- * - Tương thích ngược đọc lịch sử kết quả 60 câu cũ (không ghi đè, không trộn thang điểm).
+ * - Xác định chính xác hồ sơ không hợp lệ (chọn cùng 1 đáp án cho 60 câu hoặc 6 nhóm điểm bằng nhau).
+ * - Tương thích ngược đọc lịch sử kết quả 30 câu / 60 câu đã lưu (không ghi đè, không trộn thang điểm).
  */
 import type { RiasecResult, RiasecType } from "../domain/types";
 import type { AssessmentInvalidReason, AssessmentProfileStatus } from "../domain/onet-riasec";
@@ -375,7 +375,7 @@ export function sanitizeRiasecResult(value: unknown): RiasecResult | null {
 }
 
 /**
- * Chấm điểm chính thức O*NET Mini-IP 30 câu (5 câu/nhóm × thang 0–4 -> điểm mỗi nhóm 0–20).
+ * Chấm điểm chính thức O*NET Interest Profiler Short Form 60 câu (10 câu/nhóm × thang 0–4 -> điểm mỗi nhóm 0–40).
  * Trả về `null` nếu thiếu câu hỏi, chứa ID không hợp lệ hoặc điểm nằm ngoài [0, 4].
  */
 export function scoreAnswers(rawAnswers: unknown, completedAt = new Date().toISOString()): RiasecResult | null {

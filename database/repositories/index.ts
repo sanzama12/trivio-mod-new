@@ -19,7 +19,6 @@ import {
   postgresBigFiveDraftRepository,
   postgresRiasecDraftRepository,
   postgresSurveyRepository,
-  postgresSupplementaryRepository,
   postgresUserDataRepository,
 } from "./postgres-documents";
 import { postgresCatalogAdminRepository, postgresReferenceCatalogRepository } from "./postgres-catalog";
@@ -29,7 +28,6 @@ import { postgresAdminDashboardRepository } from "./postgres-admin-dashboard";
 import { postgresProgramAdminRepository } from "./postgres-program-admin";
 import { postgresDonationsRepository } from "./postgres-donations";
 import { postgresChatbotKbRepository } from "./postgres-chatbot-kb";
-import { postgresSchoolComparisonProfileRepository } from "./postgres-school-comparison";
 import { postgresMajorComparisonProfileRepository } from "./postgres-major-comparison";
 import {
   postgresAiSourceRepository,
@@ -48,7 +46,6 @@ import { postgresBigFiveResultRepository } from "./postgres-bigfive";
 export const repositories = {
   donations: postgresDonationsRepository,
   chatbotKb: postgresChatbotKbRepository,
-  schoolComparisonProfiles: postgresSchoolComparisonProfileRepository,
   majorComparisonProfiles: postgresMajorComparisonProfileRepository,
   aiSources: postgresAiSourceRepository,
   interests: postgresInterestRepository,
@@ -76,7 +73,6 @@ export const repositories = {
   chatAliases: postgresChatAliasRepository,
   analytics: postgresAnalyticsRepository,
   surveys: postgresSurveyRepository,
-  supplementary: postgresSupplementaryRepository,
   riasecDrafts: postgresRiasecDraftRepository,
   bigFiveDrafts: postgresBigFiveDraftRepository,
   onetOccupations: postgresOnetOccupationRepository,

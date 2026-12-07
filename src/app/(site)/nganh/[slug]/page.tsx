@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { LuCoins, LuLayers, LuTrendingUp } from "@/components/ui/icons";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, interestService, programService } from "@/services";
-import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
+import { computeAverageTuition, formatScore, formatTuition } from "@/lib/format";
 import { buttonClass } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
 import { MajorCompareBar, MajorCompareDetailButton } from "@/components/catalog/major-compare-actions";
@@ -43,9 +43,7 @@ export default async function MajorPage({ params }: Props) {
   const combos = [...new Set(programs.flatMap(({ program }) => program.combos))].sort();
   const scores = programs.flatMap(({ program }) => program.cutoffs.map((cutoff) => cutoff.score)).filter(Number.isFinite);
   const methods = [...new Set(programs.flatMap(({ program }) => (program.methods ?? []).map((m) => m.name)))];
-  const tuitions = programs.map(({ program }) => program).filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax));
-  const tuitionMin = tuitions.length ? Math.min(...tuitions.map((p) => p.tuitionMin)) : 0;
-  const tuitionMax = tuitions.length ? Math.max(...tuitions.map((p) => p.tuitionMax)) : 0;
+  const avgTuition = computeAverageTuition(programs.map(({ program }) => program));
 
   return (
     <>
@@ -115,7 +113,7 @@ export default async function MajorPage({ params }: Props) {
             ) : null}
           </div>
         ) : null}
-        {(combos.length > 0 || scores.length > 0 || methods.length > 0 || tuitions.length > 0) && (
+        {(combos.length > 0 || scores.length > 0 || methods.length > 0 || avgTuition != null) && (
           <section
             aria-label="Thông tin xét tuyển trọng tâm"
             className="mb-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3"
@@ -163,10 +161,10 @@ export default async function MajorPage({ params }: Props) {
             {/* Khối 3: Học phí tham khảo & Phương thức */}
             <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5 md:col-span-2 lg:col-span-1">
               <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
-                <LuCoins className="size-4 text-[#FF6531]" aria-hidden /> Học phí &amp; Phương thức
+                <LuCoins className="size-4 text-[#FF6531]" aria-hidden /> Học phí trung bình &amp; Phương thức
               </div>
               <p className="mt-2.5 text-xl font-black text-[#073A3B] sm:text-2xl">
-                {tuitions.length > 0 ? formatTuition(tuitionMin, tuitionMax) : "Chưa công bố chung"}
+                {avgTuition != null ? formatTuition(avgTuition) : "Chưa công bố chung"}
               </p>
               {methods.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -215,7 +213,7 @@ export default async function MajorPage({ params }: Props) {
                   <strong className="rounded-lg bg-[#073A3B] px-2.5 py-1 font-extrabold text-[#96D962]">{program.cutoffs.length ? formatScore(program.cutoffs[0].score) : "Chưa có dữ liệu chính thức"}</strong>
                 </span>
                 <span className="break-words">
-                  Học phí: <strong className="text-[#073A3B]">{formatTuition(program.tuitionMin, program.tuitionMax)}</strong>
+                  Học phí TB: <strong className="text-[#073A3B]">{formatTuition(program.tuitionAvg)}</strong>
                 </span>
               </div>
               <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">

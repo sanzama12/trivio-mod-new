@@ -93,13 +93,12 @@ export function ScoreManager({ rows, latestYear, initialQuery, initialTab }: { r
     }
     return res.ok;
   };
-  const saveTuition = async (r: ScoreRow, key: "tuitionMin" | "tuitionMax", raw: string) => {
+  const saveTuition = async (r: ScoreRow, raw: string) => {
     const n = Number(raw.replace(",", "."));
-    const body = key === "tuitionMin" ? { tuitionMin: n, tuitionMax: Math.max(n, r.tuitionMax) } : { tuitionMax: n };
-    const res = await patchProgram(r.id, body);
+    const res = await patchProgram(r.id, { tuitionAvg: n });
     if (!res.ok) toast(res.message ?? "Không lưu được học phí.", "warning");
     else {
-      toast(`Đã lưu học phí – ${r.admissionCode}.`, "success");
+      toast(`Đã lưu học phí trung bình – ${r.admissionCode}.`, "success");
       refresh();
     }
     return res.ok;
@@ -263,8 +262,7 @@ export function ScoreManager({ rows, latestYear, initialQuery, initialTab }: { r
                   <th className={th}>Mã XT</th>
                   <th className={th}>Tên chương trình</th>
                   <th className={th}>Trường</th>
-                  <th className={`${th} text-center`}>Học phí tối thiểu (tr/năm)</th>
-                  <th className={`${th} text-center`}>Học phí tối đa (tr/năm)</th>
+                  <th className={`${th} text-center`}>Học phí trung bình (tr/năm)</th>
                   <th className={`${th} text-center`}>Thời gian</th>
                   <th className={`${th} text-right`}>Ước tính toàn khoá</th>
                   <th className={th}>Nguồn</th>
@@ -279,14 +277,11 @@ export function ScoreManager({ rows, latestYear, initialQuery, initialTab }: { r
                     </td>
                     <td className={`${td} text-slate-500`}>{r.school}</td>
                     <td className={`${td} text-center`}>
-                      <QuickNumber key={`${r.id}-min-${r.tuitionMin}`} value={r.tuitionMin} label={`Học phí tối thiểu ${r.admissionCode}`} max={2000} step="0.1" onSave={(v) => saveTuition(r, "tuitionMin", v)} />
-                    </td>
-                    <td className={`${td} text-center`}>
-                      <QuickNumber key={`${r.id}-max-${r.tuitionMax}`} value={r.tuitionMax} label={`Học phí tối đa ${r.admissionCode}`} max={2000} step="0.1" onSave={(v) => saveTuition(r, "tuitionMax", v)} />
+                      <QuickNumber key={`${r.id}-avg-${r.tuitionAvg}`} value={r.tuitionAvg} label={`Học phí trung bình ${r.admissionCode}`} max={2000} step="0.1" onSave={(v) => saveTuition(r, v)} />
                     </td>
                     <td className={`${td} text-center tabular-nums`}>{r.durationYears} năm</td>
                     <td className={`${td} text-right whitespace-nowrap tabular-nums`}>
-                      {Math.round(r.tuitionMin * r.durationYears)}–{Math.round(r.tuitionMax * r.durationYears)} tr
+                      {r.tuitionAvg > 0 ? `${Math.round(r.tuitionAvg * r.durationYears * 10) / 10} tr` : "—"}
                     </td>
                     <td className={`${td} max-w-[180px] truncate text-xs text-slate-500`} title={r.source}>
                       {r.source}

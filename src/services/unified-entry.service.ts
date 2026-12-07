@@ -44,8 +44,7 @@ export interface UnifiedEntryInput {
   year?: number; // Năm tuyển sinh (2000..năm hiện tại + 2)
   score?: number | null; // Điểm chuẩn thang 30 (để trống nếu chưa công bố)
   cutoffs?: { year: number; score: number }[]; // Điểm chuẩn các năm
-  tuitionMin?: number | null; // Học phí tối thiểu triệu/năm
-  tuitionMax?: number | null; // Học phí tối đa triệu/năm
+  tuitionAvg?: number | null; // Học phí trung bình triệu/năm
   combos?: string[]; // Tổ hợp môn (VD: ["A00", "A01"])
   quota?: number | null; // Chỉ tiêu tuyển sinh
   trainingType?: string; // "Chính quy" | "Chất lượng cao" | "Đại học" | "Cao đẳng"...
@@ -91,8 +90,7 @@ export interface UnifiedRowItem {
   admissionCode: string;
   latestYear: number;
   latestScore: number | null;
-  tuitionMin: number;
-  tuitionMax: number;
+  tuitionAvg: number;
   combos: string[];
   quota: number;
   missingScore: boolean;
@@ -300,15 +298,13 @@ export const unifiedEntryService = {
     ) {
       return { ok: false, status: 400, field: "cutoffs", message: "Điểm chuẩn phải đúng thang và mỗi năm chỉ có một bản ghi." } as const;
     }
-    const minFee = cleanNum(input.tuitionMin),
-      maxFee = cleanNum(input.tuitionMax),
+    const avgFee = cleanNum(input.tuitionAvg),
       seats = cleanNum(input.quota);
     if (
-      (minFee != null && minFee < 0) ||
-      (maxFee != null && maxFee < (minFee ?? 0)) ||
+      (avgFee != null && (avgFee < 0 || avgFee > 2000)) ||
       (seats != null && (!Number.isInteger(seats) || seats < 0))
     ) {
-      return { ok: false, status: 400, message: "Học phí hoặc chỉ tiêu không hợp lệ." } as const;
+      return { ok: false, status: 400, message: "Học phí trung bình hoặc chỉ tiêu không hợp lệ." } as const;
     }
 
     // ── 1. Xử lý Trường & Cơ sở ───────────────────────────────────────────────
@@ -366,8 +362,6 @@ export const unifiedEntryService = {
         region,
         city: normalizedCity,
         campuses: campusIn ? [campusIn] : [normalizedCity],
-        founded: 0,
-        students: 0,
         highlight: isCollegeSchool ? "Hệ Cao đẳng chính quy" : "",
         website: websiteIn,
         logoUrl: logoIn,
@@ -608,8 +602,8 @@ export const unifiedEntryService = {
       return { ok: false, status: 400, field: "score", message: "Điểm chuẩn xét thang 30 phải từ 0 đến 30." } as const;
     }
 
-    const tMin = cleanNum(input.tuitionMin) ?? 0;
-    const tMax = cleanNum(input.tuitionMax) ?? (tMin > 0 ? tMin : 0);
+    const tAvgRaw = cleanNum(input.tuitionAvg) ?? 0;
+    const tAvg = Math.round(tAvgRaw * 100) / 100;
 
     const combos = Array.isArray(input.combos)
       ? input.combos.map((c) => String(c).toUpperCase().trim()).filter(Boolean)
@@ -639,8 +633,7 @@ export const unifiedEntryService = {
         trainingType: resolvedTrainingType || existingProgram.trainingType,
         campus: campus || existingProgram.campus,
         cutoffs: updatedCutoffs,
-        tuitionMin: tMin > 0 ? tMin : existingProgram.tuitionMin,
-        tuitionMax: tMax > 0 ? tMax : existingProgram.tuitionMax,
+        tuitionAvg: tAvg > 0 ? tAvg : existingProgram.tuitionAvg,
         quota: quota > 0 ? quota : existingProgram.quota,
         combos: combos.length ? combos : existingProgram.combos,
         updatedAt: now().slice(0, 7),
@@ -682,7 +675,7 @@ export const unifiedEntryService = {
         isNewSchool,
         isNewMajor,
         hasScore: scoreVal != null || updatedCutoffs.length > 0,
-        hasTuition: tMin > 0,
+        hasTuition: tAvg > 0,
         message: isDuplicate
           ? `Báo trùng ngành: Trường ${school.shortName || school.code} đã có ngành "${existingProgram.name}" (Mã: ${existingProgram.admissionCode}) → Đã cập nhật thành công ${scoreNote} & thông tin mới!`
           : `Đã cập nhật ngành "${rawMajorName}" của ${school.shortName || school.code}.`,
@@ -726,8 +719,7 @@ export const unifiedEntryService = {
         combos: [...new Set(combos)],
         cutoffs: initialCutoffs,
         altCutoffs: [],
-        tuitionMin: tMin,
-        tuitionMax: tMax >= tMin ? tMax : tMin,
+        tuitionAvg: tAvg,
         durationYears: isCollegeSchool ? 3 : 4,
         quota: quota > 0 ? quota : 0,
         competition: scoreVal && scoreVal >= 25 ? "Cao" : scoreVal && scoreVal >= 19 ? "Trung bình" : "Thấp",
@@ -789,7 +781,7 @@ export const unifiedEntryService = {
         isNewSchool,
         isNewMajor,
         hasScore: scoreVal != null || initialCutoffs.length > 0,
-        hasTuition: tMin > 0,
+        hasTuition: tAvg > 0,
         message: `Đã thêm mới ngành "${rawMajorName}" vào ${school.shortName || school.code}.`,
       };
     }
@@ -801,7 +793,7 @@ export const unifiedEntryService = {
   async quickUpdate(
     actor: PublicUser,
     programId: string,
-    data: { score?: number | null; tuitionMin?: number | null; tuitionMax?: number | null; year?: number },
+    data: { score?: number | null; tuitionAvg?: number | null; year?: number },
   ) {
     const program = await repositories.catalogAdmin.getProgram(programId);
     if (!program) return { ok: false, status: 404, message: "Không tìm thấy chương trình." } as const;
@@ -825,13 +817,11 @@ export const unifiedEntryService = {
       patch.cutoffs = cutoffs;
     }
 
-    if (data.tuitionMin !== undefined) {
-      const tMin = data.tuitionMin == null ? 0 : Number(data.tuitionMin);
-      const tMax = data.tuitionMax == null ? tMin : Number(data.tuitionMax);
-      if (tMin < 0 || tMax < tMin) return { ok: false, status: 400, message: "Học phí không hợp lệ." } as const;
-      patch.tuitionMin = tMin;
-      patch.tuitionMax = tMax;
-      changes.push({ field: "Học phí", before: `${program.tuitionMin}–${program.tuitionMax}`, after: `${tMin}–${tMax}` });
+    if (data.tuitionAvg !== undefined) {
+      const tAvg = data.tuitionAvg == null ? 0 : Math.round(Number(data.tuitionAvg) * 100) / 100;
+      if (!Number.isFinite(tAvg) || tAvg < 0 || tAvg > 2000) return { ok: false, status: 400, message: "Học phí trung bình không hợp lệ." } as const;
+      patch.tuitionAvg = tAvg;
+      changes.push({ field: "Học phí trung bình", before: `${program.tuitionAvg}`, after: `${tAvg}` });
     }
 
     await repositories.programAdmin.patchProgram(programId, { ...patch }, {
@@ -878,7 +868,7 @@ export const unifiedEntryService = {
       const latestYear = latestCutoff ? latestCutoff.year : currentYear;
 
       const missingScore = latestScore == null || latestScore <= 0;
-      const missingTuition = !p.tuitionMin || p.tuitionMin <= 0;
+      const missingTuition = !p.tuitionAvg || p.tuitionAvg <= 0;
       const isComplete = !missingScore && !missingTuition;
 
       return {
@@ -894,8 +884,7 @@ export const unifiedEntryService = {
         admissionCode: p.admissionCode || "—",
         latestYear,
         latestScore,
-        tuitionMin: p.tuitionMin ?? 0,
-        tuitionMax: p.tuitionMax ?? 0,
+        tuitionAvg: p.tuitionAvg ?? 0,
         combos: p.combos ?? [],
         quota: p.quota ?? 0,
         missingScore,

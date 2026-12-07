@@ -42,8 +42,6 @@ export interface School {
   region: Region;
   city: string;
   campuses: string[];
-  founded: number;
-  students: number;
   highlight: string;
   website: string;
   /** Ảnh bìa trường đã được kiểm duyệt; null khi chưa có. */
@@ -122,8 +120,8 @@ export interface Program {
   cutoffs: CutoffScore[];
   /** Điểm chuẩn gần nhất của các phương thức khác (học bạ thang 30). */
   altCutoffs: MethodCutoff[];
-  tuitionMin: number; // triệu đồng/năm
-  tuitionMax: number;
+  /** Học phí trung bình (triệu đồng/năm). 0 = chưa công bố học phí. */
+  tuitionAvg: number;
   durationYears: number;
   quota: number;
   competition: Competition;
@@ -131,80 +129,26 @@ export interface Program {
   overview: string;
   updatedAt: string; // YYYY-MM
   source: string;
-  /** Ngày (YYYY-MM-DD) phòng tuyển sinh của trường xác nhận số liệu; hết hiệu lực sau 12 tháng. */
+  /** Ngày (YYYY-MM-DD) xác nhận số liệu từ phía trường; hết hiệu lực sau 12 tháng. */
   schoolVerifiedAt?: string | null;
   /** Ghi chú xác nhận (ai xác nhận, theo văn bản nào). */
   schoolVerifiedNote?: string | null;
-  /** Ngày trường xác nhận từng nhóm số liệu (cổng trường). */
+  /** Ngày xác nhận từng nhóm số liệu của chương trình. */
   verifiedFields?: Partial<Record<VerifyField, string>>;
   /** Nguồn tham chiếu chính thức (https) + ngày kiểm tra + ghi chú đối soát của quản trị viên. */
   sourceUrl?: string | null;
   sourceCheckedAt?: string | null;
   sourceNote?: string | null;
-  /** Ngày quản trị viên xác minh số liệu với nguồn (A05 "Xác minh hàng loạt"). */
+  /** Ngày quản trị viên xác minh số liệu với nguồn. */
   adminVerifiedAt?: string | null;
   hidden?: boolean;
   custom?: boolean;
 }
 
-/** Read model tối giản cho luồng đặt mục tiêu; không mang dữ liệu quản trị/chi tiết. */
-export interface GuidanceProgram {
-  id: string;
-  slug: string;
-  name: string;
-  majorId: string;
-  groupId: string;
-  schoolId: string;
-  schoolName: string;
-  schoolCode: string;
-  city: string;
-  region: Region;
-  trainingType: string;
-  combos: string[];
-  cutoffs: CutoffScore[];
-  altCutoffs: MethodCutoff[];
-  tuitionMin: number;
-  tuitionMax: number;
-}
-
-/** Read model cho công cụ chọn môn lớp 10. */
-export interface PlanningProgram {
-  id: string;
-  majorId: string;
-  combos: string[];
-  /** Số chương trình có cùng ngành và cùng tập tổ hợp. */
-  count: number;
-}
-
-/** Nhóm số liệu trường xác nhận trên cổng trường. */
+/** Nhóm số liệu đã xác minh trên chương trình đào tạo. */
 export type VerifyField = "cutoff" | "tuition" | "quota" | "combos";
 
-export interface RiasecQuestion {
-  id: number;
-  type: RiasecType;
-  text: string;
-  /** Quản trị: tạm ẩn khỏi bài làm; câu do quản trị viên thêm. */
-  hidden?: boolean;
-  custom?: boolean;
-}
-
 export type UserRole = "user" | "admin";
-
-export interface StudentShareConsent {
-  shareName: boolean;
-  shareProgress: boolean;
-  shareRiasec: boolean;
-  shareConsultation: boolean;
-  updatedAt: string;
-}
-
-export const DEFAULT_STUDENT_CONSENT: StudentShareConsent = {
-  shareName: true,
-  shareProgress: true,
-  shareRiasec: false,
-  shareConsultation: false,
-  updatedAt: "2026-10-11T00:00:00.000Z",
-};
 
 /**
  * Tài khoản người dùng. Một người có thể đăng nhập bằng mật khẩu, bằng Google hoặc cả hai
@@ -265,9 +209,9 @@ export const ACADEMIC_PERFORMANCE_LABELS: Record<AcademicPerformance, { label: s
 export interface RiasecResult {
   /** Điểm gốc 6 nhóm theo chuẩn O*NET Mini-IP (0–20) hoặc legacy 60 câu (0–40). */
   scores?: Record<RiasecType, number>;
-  /** Điểm tối đa mỗi nhóm (20 cho Mini-IP 30 câu, 40 cho bản 60 câu cũ). */
+  /** Điểm tối đa mỗi nhóm (20 cho Mini-IP 30 câu, 40 cho bản 60 câu). */
   maxScore?: number;
-  /** Quy đổi tương ứng sang thang 0–100 cho tương thích ngược với các luồng cũ. */
+  /** Quy đổi tương ứng sang thang 0–100 cho tương thích hiển thị. */
   percents: Record<RiasecType, number>;
   ranking: RiasecType[];
   code: [RiasecType, RiasecType, RiasecType];
@@ -277,7 +221,7 @@ export interface RiasecResult {
   assessmentVersion: string;
   /** Phiên bản thuật toán chấm điểm. */
   scoringModelVersion: string;
-  /** Tổng số câu của phiên bản bài đánh giá (30 cho Mini-IP, 60 cho legacy). */
+  /** Tổng số câu của phiên bản bài đánh giá. */
   questionCount: number;
   /** Trạng thái hợp lệ theo báo cáo O*NET Career Returns 2025. */
   status?: "VALID" | "INVALID_PROFILE";
@@ -319,9 +263,9 @@ export interface RecommendationPreferences {
   groupIds: string[];
   interestMajorIds: string[];
   strongSubjectIds: string[];
-  /** Sở thích / lĩnh vực nghề nghiệp do quản trị viên quản lý (bảng interests). */
+  /** Sở thích / lĩnh vực nghề nghiệp do quản trị viên quản lý (bảng so_thich). */
   interestIds?: string[];
-  /** Chỉ dùng các chương trình người học chủ động lưu/nguyện vọng khi đã bật. */
+  /** Chỉ dùng hành vi xem/lưu khi đã bật. */
   useSavedBehavior: boolean;
   /** Mức học lực tự đánh giá của học sinh. */
   academicPerformance?: AcademicPerformance | null;
@@ -357,7 +301,7 @@ export interface UserData {
 }
 
 /** Phần dữ liệu chương trình quản trị viên được phép chỉnh (lưu dạng ghi đè lên dữ liệu gốc). */
-export type ProgramPatch = Partial<Pick<Program, "cutoffs" | "altCutoffs" | "methods" | "tuitionMin" | "tuitionMax" | "quota" | "source" | "updatedAt" | "schoolVerifiedAt" | "schoolVerifiedNote" | "verifiedFields" | "sourceUrl" | "sourceCheckedAt" | "sourceNote" | "adminVerifiedAt" | "hidden" | "combos" | "name" | "admissionCode" | "trainingType" | "campus" | "durationYears">>;
+export type ProgramPatch = Partial<Pick<Program, "cutoffs" | "altCutoffs" | "methods" | "tuitionAvg" | "quota" | "source" | "updatedAt" | "schoolVerifiedAt" | "schoolVerifiedNote" | "verifiedFields" | "sourceUrl" | "sourceCheckedAt" | "sourceNote" | "adminVerifiedAt" | "hidden" | "combos" | "name" | "admissionCode" | "trainingType" | "campus" | "durationYears">>;
 
 export interface AuditEntry {
   id: string;
@@ -391,34 +335,6 @@ export interface ChatLog {
 // ---------------------------------------------------------------------------
 
 export type NotificationKind = "supplementary" | "school-submission" | "admin-announcement";
-
-/** Đợt xét tuyển bổ sung được quản trị và lưu trong PostgreSQL. */
-export interface SupplementaryRound {
-  id: string;
-  programId: string;
-  quota: number;
-  minScore: number;
-  combos: string[];
-  opens: string;
-  closes: string;
-  note: string;
-}
-
-export type AidCondition = "ho-ngheo" | "dan-toc" | "khuyet-tat" | "nguoi-co-cong" | "hoc-luc-tot" | "o-xa";
-export interface AidPolicy {
-  id: string;
-  title: string;
-  when: AidCondition[];
-  summary: string;
-  how: string;
-  source: string;
-}
-export interface FinancialAidConfig {
-  conditions: { key: AidCondition; label: string }[];
-  policies: AidPolicy[];
-  dormEstimate: Record<SchoolType, { min: number; max: number } | null>;
-  rentEstimate: number;
-}
 
 /** Thông báo trong web (chuông trên thanh menu). */
 export interface AppNotification {
@@ -479,7 +395,7 @@ export interface SusResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Quản trị nâng cao (A01–A09) & cổng trường
+// Quản trị nâng cao (A01–A09)
 // ---------------------------------------------------------------------------
 
 /** Một lượt nhập dữ liệu hàng loạt (A07). */
@@ -494,24 +410,6 @@ export interface ImportBatch {
   warnings: number;
   created: number;
   updated: number;
-}
-
-/** Trường gửi bản sửa số liệu qua cổng trường — quản trị viên duyệt rồi mới áp dụng. */
-export interface SchoolSubmission {
-  id: string;
-  schoolId: string;
-  programId: string;
-  userId: string;
-  field: VerifyField;
-  current: string;
-  proposed: string;
-  evidenceUrl: string;
-  note: string;
-  status: "pending" | "approved" | "rejected";
-  createdAt: string;
-  resolvedAt: string | null;
-  resolvedBy: string | null;
-  adminNote: string | null;
 }
 
 /** Sở thích hoặc lĩnh vực nghề nghiệp do quản trị viên quản lý, dùng để gợi ý ngành. */
@@ -549,12 +447,11 @@ export const ADMISSION_STATUS_LABELS: Record<AdmissionStatus, string> = {
   "chua-cong-bo": "Chưa công bố",
 };
 
-/** Dữ liệu tuyển sinh của một chương trình trong một năm (học phí, chỉ tiêu, trạng thái). */
+/** Dữ liệu tuyển sinh của một chương trình trong một năm (học phí trung bình, chỉ tiêu, trạng thái). */
 export interface ProgramYearData {
   programId: string;
   year: number;
-  tuitionMin: number | null;
-  tuitionMax: number | null;
+  tuitionAvg: number | null;
   quota: number | null;
   status: AdmissionStatus;
   note: string;

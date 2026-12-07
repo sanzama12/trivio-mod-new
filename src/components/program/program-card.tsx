@@ -107,9 +107,9 @@ export function ProgramCard({ view }: { view: ProgramView }) {
           <div className="flex items-center gap-2.5">
             <IconMedallion icon={LuCoins} tone="amber" size="xs" className="size-8 rounded-lg" iconClassName="size-4" />
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">Học phí/năm</p>
+              <p className="text-xs font-medium text-slate-500">Học phí TB/năm</p>
               <p className="text-sm font-bold text-slate-900 truncate">
-                {formatTuition(program.tuitionMin, program.tuitionMax)}
+                {formatTuition(program.tuitionAvg)}
               </p>
             </div>
           </div>

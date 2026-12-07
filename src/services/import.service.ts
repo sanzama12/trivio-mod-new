@@ -50,20 +50,19 @@ export function parseAdmissionStatus(raw: string | undefined): AdmissionStatus |
   return undefined;
 }
 
-type YearPatch = { tuitionMin?: number | null; tuitionMax?: number | null; quota?: number | null; status?: AdmissionStatus };
+type YearPatch = { tuitionAvg?: number | null; quota?: number | null; status?: AdmissionStatus };
 
 /** Gom các dòng nhập của một chương trình thành dữ liệu theo năm; dòng sau ghi đè dòng trước, ô trống không xoá dữ liệu cũ. */
-export function collectYearPatches(rows: { data: Pick<ImportRowData, "nam" | "hoc_phi_min" | "hoc_phi_max" | "chi_tieu" | "trang_thai"> }[], fallbackYear = new Date().getFullYear()): Map<number, YearPatch> {
+export function collectYearPatches(rows: { data: Pick<ImportRowData, "nam" | "hoc_phi_trung_binh" | "chi_tieu" | "trang_thai"> }[], fallbackYear = new Date().getFullYear()): Map<number, YearPatch> {
   const byYear = new Map<number, YearPatch>();
   for (const { data } of rows) {
     const year = Number(data.nam) || fallbackYear;
-    const tuitionMin = data.hoc_phi_min ? num(data.hoc_phi_min) : null;
-    const tuitionMax = data.hoc_phi_max ? num(data.hoc_phi_max) : tuitionMin;
+    const tuitionAvg = data.hoc_phi_trung_binh ? num(data.hoc_phi_trung_binh) : null;
     const quota = data.chi_tieu ? num(data.chi_tieu) : null;
     const status = parseAdmissionStatus(data.trang_thai) ?? undefined;
-    if (tuitionMin == null && quota == null && !status) continue;
+    if (tuitionAvg == null && quota == null && !status) continue;
     const cur = byYear.get(year) ?? {};
-    if (tuitionMin != null) { cur.tuitionMin = tuitionMin; cur.tuitionMax = tuitionMax ?? tuitionMin; }
+    if (tuitionAvg != null) cur.tuitionAvg = Math.round(tuitionAvg * 100) / 100;
     if (quota != null) cur.quota = quota;
     if (status) cur.status = status;
     byYear.set(year, cur);
@@ -79,8 +78,7 @@ export function mergeYearData(programId: string, patches: Map<number, YearPatch>
     return {
       programId,
       year,
-      tuitionMin: p.tuitionMin !== undefined ? p.tuitionMin : prev?.tuitionMin ?? null,
-      tuitionMax: p.tuitionMax !== undefined ? p.tuitionMax : prev?.tuitionMax ?? null,
+      tuitionAvg: p.tuitionAvg !== undefined ? p.tuitionAvg : prev?.tuitionAvg ?? null,
       quota: p.quota !== undefined ? p.quota : prev?.quota ?? null,
       status: p.status ?? prev?.status ?? "chua-cong-bo",
       note: prev?.note ?? "",
@@ -243,8 +241,7 @@ function toStubProgram(item: {
     combos: [],
     cutoffs: [],
     altCutoffs: [],
-    tuitionMin: 0,
-    tuitionMax: 0,
+    tuitionAvg: 0,
     durationYears: 4,
     quota: 0,
     competition: "Trung bình",
@@ -459,22 +456,14 @@ function validateRows(input: ImportRowData[], ctx: Ctx, startLine = 2): ImportRo
       }
     }
 
-    const tuitionMin = num(data.hoc_phi_min);
-    const tuitionMax = data.hoc_phi_max ? num(data.hoc_phi_max) : tuitionMin;
-    if (!data.hoc_phi_min) {
+    const tuitionAvg = num(data.hoc_phi_trung_binh);
+    if (!data.hoc_phi_trung_binh) {
       warnings.push({
-        field: "hoc_phi_min",
-        message: existing ? "Chưa nhập học phí — giữ dữ liệu hiện tại" : "Chưa có học phí (bổ sung sau)",
+        field: "hoc_phi_trung_binh",
+        message: existing ? "Chưa nhập học phí trung bình — giữ dữ liệu hiện tại" : "Chưa có học phí trung bình (bổ sung sau)",
       });
-    } else if (
-      tuitionMin == null ||
-      tuitionMin < 0 ||
-      tuitionMin > 2000 ||
-      tuitionMax == null ||
-      tuitionMax < tuitionMin ||
-      tuitionMax > 2000
-    ) {
-      errors.push({ field: "hoc_phi_min", message: "Học phí (triệu/năm) không hợp lệ" });
+    } else if (tuitionAvg == null || tuitionAvg < 0 || tuitionAvg > 2000) {
+      errors.push({ field: "hoc_phi_trung_binh", message: "Học phí trung bình (triệu/năm) không hợp lệ" });
     }
 
     const quota = num(data.chi_tieu);
@@ -880,14 +869,13 @@ export const importService = {
         patch.campus = last.co_so;
       }
 
-      const tMin = num(last.hoc_phi_min);
-      if (tMin != null && tMin > 0) {
-        const tMax = num(last.hoc_phi_max) ?? tMin;
-        if (tMin !== p.tuitionMin || tMax !== p.tuitionMax) {
-          changes.push({ field: "Học phí", before: `${p.tuitionMin}–${p.tuitionMax}`, after: `${tMin}–${tMax}` });
+      const tAvgRaw = num(last.hoc_phi_trung_binh);
+      if (tAvgRaw != null && tAvgRaw > 0) {
+        const tAvg = Math.round(tAvgRaw * 100) / 100;
+        if (tAvg !== p.tuitionAvg) {
+          changes.push({ field: "Học phí trung bình", before: `${p.tuitionAvg}`, after: `${tAvg}` });
         }
-        patch.tuitionMin = tMin;
-        patch.tuitionMax = tMax;
+        patch.tuitionAvg = tAvg;
       }
 
       const quota = num(last.chi_tieu);
@@ -1034,8 +1022,7 @@ export const importService = {
           year: targetYear,
           score: targetScore,
           cutoffs: imported.cutoffs,
-          tuitionMin: num(first.hoc_phi_min),
-          tuitionMax: num(first.hoc_phi_max),
+          tuitionAvg: num(first.hoc_phi_trung_binh),
           quota: num(first.chi_tieu),
           combos: first.to_hop ? filterKnownComboCodes(first.to_hop, knownComboCodes) : undefined,
           source: first.nguon || `Nhập từ file ${preview.fileName}`,
@@ -1158,15 +1145,14 @@ export const importService = {
       "Năm dữ liệu",
       "Điểm chuẩn gốc (Theo PT)",
       "Điểm chuẩn (Thang 30)",
-      "Học phí tối thiểu",
-      "Học phí tối đa",
+      "Học phí trung bình",
       "Ghi chú thang điểm / Xét tuyển",
       "Link Điểm Chuẩn (Click mở trang)",
     ];
     return (
       `\uFEFF${headers.join(",")}\n` +
-      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,https://www.google.com/s2/favicons?domain=nau.edu.vn&sz=256,7480201,Công nghệ thông tin,120,"A00; A01; D01",Điểm thi THPT,2026,17,17,14,16,Thang điểm 30,https://nau.edu.vn\n` +
-      `Miền Nam,TP. Hồ Chí Minh,CKC,Trường Cao Đẳng Kỹ Thuật Cao Thắng,CTEC,Cao đẳng,Công lập,"65 Huỳnh Thúc Kháng, Quận 1, TP. Hồ Chí Minh",https://caothang.edu.vn,https://www.google.com/s2/favicons?domain=caothang.edu.vn&sz=256,6480201,Công nghệ thông tin,300,"A00; A01; D01",Điểm thi THPT,2026,22.5,22.5,12,15,Thang điểm 30 (Hệ Cao đẳng),https://caothang.edu.vn\n`
+      `Miền Trung,Nghệ An,CEA,Trường Đại học Nghệ An,NAU,Đại học,Công lập,"TP. Vinh, Tỉnh Nghệ An",https://nau.edu.vn,https://www.google.com/s2/favicons?domain=nau.edu.vn&sz=256,7480201,Công nghệ thông tin,120,"A00; A01; D01",Điểm thi THPT,2026,17,17,15,Thang điểm 30,https://nau.edu.vn\n` +
+      `Miền Nam,TP. Hồ Chí Minh,CKC,Trường Cao Đẳng Kỹ Thuật Cao Thắng,CTEC,Cao đẳng,Công lập,"65 Huỳnh Thúc Kháng, Quận 1, TP. Hồ Chí Minh",https://caothang.edu.vn,https://www.google.com/s2/favicons?domain=caothang.edu.vn&sz=256,6480201,Công nghệ thông tin,300,"A00; A01; D01",Điểm thi THPT,2026,22.5,22.5,13.5,Thang điểm 30 (Hệ Cao đẳng),https://caothang.edu.vn\n`
     );
   },
 
@@ -1207,8 +1193,7 @@ export const importService = {
       { header: "Năm dữ liệu", key: "nam", width: 12 },
       { header: "Điểm chuẩn gốc (Theo PT)", key: "diem_rieng", width: 22 },
       { header: "Điểm chuẩn (Thang 30)", key: "diem_chuan", width: 20 },
-      { header: "Học phí tối thiểu", key: "hoc_phi_min", width: 16 },
-      { header: "Học phí tối đa", key: "hoc_phi_max", width: 16 },
+      { header: "Học phí trung bình", key: "hoc_phi_trung_binh", width: 18 },
       { header: "Ghi chú thang điểm / Xét tuyển", key: "ghi_chu", width: 30 },
       { header: "Link Điểm Chuẩn (Click mở trang)", key: "nguon", width: 38 },
     ];
@@ -1256,8 +1241,7 @@ export const importService = {
         nam: 2026,
         diem_rieng: 17,
         diem_chuan: 17,
-        hoc_phi_min: 14,
-        hoc_phi_max: 16,
+        hoc_phi_trung_binh: 15,
         ghi_chu: "Thang điểm 30",
         nguon: "https://nau.edu.vn",
       },
@@ -1281,15 +1265,14 @@ export const importService = {
         nam: 2026,
         diem_rieng: 22.5,
         diem_chuan: 22.5,
-        hoc_phi_min: 12,
-        hoc_phi_max: 15,
+        hoc_phi_trung_binh: 13.5,
         ghi_chu: "Thang điểm 30 (Hệ Cao đẳng)",
         nguon: "https://caothang.edu.vn",
       },
     ]);
 
 
-    sheet.autoFilter = { from: "A2", to: "W2" };
+    sheet.autoFilter = { from: "A2", to: "V2" };
     sheet.getColumn(4).numFmt = "@";
     sheet.getColumn(12).numFmt = "@";
     sheet.eachRow((row, rowNumber) => {
@@ -1335,10 +1318,10 @@ export const importService = {
         column: "Phương thức xét tuyển, Điểm chuẩn gốc (Theo PT), Điểm chuẩn (Thang 30)",
         required: "Tùy chọn",
         description:
-          "Hỗ trợ Điểm thi THPT, Điểm học bạ THPT, ĐGNL HSA/V-ACT, ĐGTD TSA, V-SAT, Xét tuyển kết hợp, Chứng chỉ quốc tế và dòng gộp nhiều phương thức.",
+          "Hỗ trợ Điểm thi tốt nghiệp THPT & Điểm học bạ THPT (thang điểm 30), dòng gộp nhiều phương thức và các ngành mới chờ công bố điểm chuẩn.",
       },
       {
-        column: "Chỉ tiêu ngành, Học phí tối thiểu, Học phí tối đa, Link Điểm Chuẩn",
+        column: "Chỉ tiêu ngành, Học phí trung bình, Link Điểm Chuẩn",
         required: "Tùy chọn",
         description: "Ô để trống sẽ được lưu trạng thái chờ bổ sung, không chặn quá trình import.",
       },

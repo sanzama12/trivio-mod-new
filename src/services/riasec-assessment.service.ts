@@ -1,7 +1,7 @@
 /**
  * SERVICE LAYER — RiasecAssessmentService
  *
- * Điều phối toàn bộ vòng đời một bài trắc nghiệm Holland Mini-IP 30 câu:
+ * Điều phối toàn bộ vòng đời một bài trắc nghiệm Holland RIASEC 60 câu (O*NET Interest Profiler Short Form):
  * - Tiếp nhận duy nhất câu trả lời thô từ client -> backend tự xác thực & chấm điểm (không tin điểm từ frontend).
  * - Tính đối chiếu nghề nghiệp O*NET (Pearson) & ngành học Việt Nam (verified mapping).
  * - Lưu bất biến từng lần hoàn thành vào bảng `trovio.ket_qua_trac_nghiem` (không ghi đè lịch sử cũ).
@@ -36,6 +36,7 @@ import {
   type RiasecRecommendationOptions,
 } from "./riasec-major-suggestion.service";
 import { quizDraftService } from "./quiz-draft.service";
+import { parseRiasecScoresInput } from "./comparison-quiz-fit";
 import { buildAssessmentRecordFromRiasec, userDataService } from "./user-data.service";
 
 export interface AssessmentOwner {
@@ -93,8 +94,8 @@ export function assessmentRecordToRiasecResult(record: AssessmentResultRecord): 
 
 export const riasecAssessmentService = {
   /**
-   * Nộp bài trắc nghiệm Holland Mini-IP 30 câu.
-   * Backend kiểm tra đủ 30 câu (0–4), tự chấm điểm, đối chiếu O*NET, lưu bản ghi mới và trả báo cáo.
+   * Nộp bài trắc nghiệm Holland RIASEC 60 câu.
+   * Backend kiểm tra đủ 60 câu (0–4), tự chấm điểm, đối chiếu O*NET, lưu bản ghi mới và trả báo cáo.
    */
   async submitAssessment(
     rawAnswers: unknown,
@@ -199,6 +200,47 @@ export const riasecAssessmentService = {
       { userId: owner.userId ?? null, subject: owner.subject },
       limit,
     );
+  },
+
+  /** Trả về danh sách bản tóm tắt lịch sử RIASEC chuẩn hóa cho API / danh sách kết quả. */
+  async listHistorySummaries(owner: AssessmentOwner, limit = 30) {
+    const rows = await this.listHistory(owner, limit);
+    return rows.map((row) => ({
+      id: row.id,
+      scores: row.scores,
+      maxScore: row.maxScore,
+      answered: row.answered,
+      status: row.status,
+      invalidReason: row.invalidReason,
+      code: row.summarySnapshot?.code ?? null,
+      ranking: row.summarySnapshot?.ranking ?? null,
+      topMajorNames: row.summarySnapshot?.topMajorNames ?? [],
+      completedAt: row.completedAt,
+      assessmentVersion: row.assessmentVersion,
+      scoringModelVersion: row.scoringModelVersion,
+      onetDataVersion: row.onetDataVersion,
+      mappingVersion: row.mappingVersion,
+    }));
+  },
+
+  /**
+   * Giải quyết vector 6 điểm RIASEC hợp lệ cho các luồng cá nhân hóa (So sánh trường / ngành):
+   * Ưu tiên tham số tường minh hợp lệ, nếu không có thì lấy bài hoàn thành `VALID` gần nhất của chủ thể.
+   */
+  async resolveActiveRiasecScores(params: {
+    explicitRaw?: unknown;
+    owner?: AssessmentOwner | null;
+  }): Promise<Record<RiasecType, number> | null> {
+    const fromExplicit = parseRiasecScoresInput(params.explicitRaw);
+    if (fromExplicit) return fromExplicit;
+    if (!params.owner?.subject) return null;
+    try {
+      const history = await this.listHistory(params.owner, 5);
+      const valid = history.find((item) => item.status === "VALID");
+      return valid ? parseRiasecScoresInput(valid.scores) : null;
+    } catch {
+      return null;
+    }
   },
 
   /**

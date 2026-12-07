@@ -1,8 +1,11 @@
 /**
- * DOMAIN LAYER — Smart Major Comparison System
+ * DOMAIN LAYER — Smart Major Comparison System (4 nhóm tiêu chí trọng tâm)
  *
- * Kiểu dữ liệu thuần TypeScript (không phụ thuộc framework/DB/UI), hoạt động độc lập
- * với nghiệp vụ So sánh trường đại học (tái sử dụng hệ thống 8 trạng thái xác minh dữ liệu).
+ * Kiểu dữ liệu thuần TypeScript phục vụ so sánh cấp ngành học trên 4 nhóm:
+ *   01. Học phí & Thời gian đào tạo
+ *   02. Thông tin xét tuyển tham khảo
+ *   03. Ưu điểm & Hạn chế của ngành
+ *   04. Các trường đại học đào tạo ngành này.
  */
 
 import type { Region, RiasecType, SchoolType } from "./types";
@@ -13,10 +16,6 @@ import type {
 } from "./school-comparison";
 
 export type { CellEvaluation, ComparisonCell, DataVerificationStatus };
-
-// ============================================================================
-// 1. CẤU HÌNH 4 NHÓM TIÊU CHÍ NGÀNH HỌC (HỌC PHÍ & THỜI GIAN, XÉT TUYỂN, ƯU & HẠN CHẾ, TRƯỜNG ĐÀO TẠO)
-// ============================================================================
 
 export type MajorComparisonGroupId =
   | "tuition_duration"
@@ -34,17 +33,13 @@ export interface MajorComparisonGroupConfig {
   defaultExpanded: boolean;
 }
 
-/**
- * 4 nhóm tiêu chí cốt lõi được giữ lại:
- * 01. Học phí & Thời gian -> 02. Xét tuyển -> 03. Ưu & Hạn chế -> 04. Trường đào tạo.
- */
 export const MAJOR_COMPARISON_GROUPS: readonly MajorComparisonGroupConfig[] = [
   {
     id: "tuition_duration",
     step: "01",
     title: "Học phí & Thời gian đào tạo",
     shortTitle: "Học phí & Thời gian",
-    description: "Khoảng học phí tham khảo từ các trường đào tạo thực tế (VNĐ/năm), thời gian học và tổng chi phí dự kiến.",
+    description: "Học phí trung bình tham khảo từ các trường đào tạo thực tế (VNĐ/năm), thời gian học và tổng chi phí dự kiến.",
     defaultPriority: 1,
     defaultExpanded: true,
   },
@@ -80,16 +75,13 @@ export const MAJOR_COMPARISON_GROUPS: readonly MajorComparisonGroupConfig[] = [
 export type MajorCriterionDataType =
   | "text"
   | "list"
-  | "currency_range"
+  | "currency"
   | "number_range"
   | "number";
 
 export type MajorCriterionComparisonMode =
   | "neutral"
-  | "qualitative"
-  | "preference"
-  | "range_reference"
-  | "list_coverage";
+  | "qualitative";
 
 export interface MajorComparisonCriterionConfig {
   code: string;
@@ -107,14 +99,14 @@ export const MAJOR_CRITERIA_REGISTRY: readonly MajorComparisonCriterionConfig[] 
   // --- 01. HỌC PHÍ & THỜI GIAN ĐÀO TẠO ---
   {
     code: "tuition_annual_reference",
-    label: "Học phí tham khảo / năm",
+    label: "Học phí trung bình tham khảo / năm",
     groupId: "tuition_duration",
-    dataType: "currency_range",
+    dataType: "currency",
     unit: "VNĐ/năm",
     displayOrder: 101,
     priority: "high",
-    comparisonMode: "range_reference",
-    tooltip: "Tổng hợp từ khoảng học phí thực tế các chương trình đang đào tạo ngành này trên hệ thống (VNĐ/năm). Học phí thấp hơn không đồng nghĩa ngành tốt hơn.",
+    comparisonMode: "neutral",
+    tooltip: "Học phí trung bình tính theo công thức thuật toán chuẩn từ các chương trình đang đào tạo ngành này trên hệ thống (VNĐ/năm). Học phí thấp hơn không đồng nghĩa ngành tốt hơn.",
   },
   {
     code: "training_duration_years",
@@ -129,14 +121,14 @@ export const MAJOR_CRITERIA_REGISTRY: readonly MajorComparisonCriterionConfig[] 
   },
   {
     code: "tuition_total_course_estimate",
-    label: "Tổng học phí dự kiến toàn khoá",
+    label: "Tổng học phí trung bình dự kiến toàn khoá",
     groupId: "tuition_duration",
-    dataType: "currency_range",
+    dataType: "currency",
     unit: "VNĐ/khoá",
     displayOrder: 103,
     priority: "medium",
-    comparisonMode: "range_reference",
-    tooltip: "Ước tính = Khoảng học phí/năm × Thời gian đào tạo phổ biến (chưa gồm lộ trình tăng học phí hằng năm hay chi phí sinh hoạt).",
+    comparisonMode: "neutral",
+    tooltip: "Ước tính = Học phí trung bình/năm × Thời gian đào tạo trung bình (chưa gồm lộ trình tăng học phí hằng năm hay chi phí sinh hoạt).",
   },
 
   // --- 02. THÔNG TIN XÉT TUYỂN ---
@@ -201,35 +193,11 @@ export const MAJOR_CRITERIA_REGISTRY: readonly MajorComparisonCriterionConfig[] 
   },
 ] as const;
 
-// ============================================================================
-// 2. HỒ SƠ MỞ RỘNG CẤP NGÀNH (DB: trovio.major_comparison_profiles)
-// ============================================================================
-
+/** Hồ sơ so sánh cấp ngành tinh gọn (DB: `trovio.ho_so_so_sanh_nganh`). */
 export interface MajorComparisonProfileRecord {
   majorId: string;
   englishName: string | null;
-  trainingObjective: string | null;
-  typicalSubjects: string[];
-  trainedSkills: string[];
-  theoryPracticeBalance: string | null;
-  aptitudeTraits: string[];
-  studyPrerequisites: string | null;
-  challengingSubjects: string | null;
-  selfStudyPracticeDemand: string | null;
-  tuitionCostFactors: string | null;
   specialAdmissionNotes: string | null;
-  workDomains: string | null;
-  workEnvironment: string | null;
-  employerTypes: string | null;
-  entrySalaryMinVnd: number | null;
-  entrySalaryMaxVnd: number | null;
-  expSalaryMinVnd: number | null;
-  expSalaryMaxVnd: number | null;
-  salaryFactors: string | null;
-  salarySurveyRegion: string | null;
-  salarySurveyYear: number | null;
-  marketDemandSummary: string | null;
-  careerTrendsSummary: string | null;
   prosSummary: string[];
   consSummary: string[];
   sourceLabel: string | null;
@@ -237,10 +205,6 @@ export interface MajorComparisonProfileRecord {
   verificationStatus: DataVerificationStatus;
   updatedAt: string | null;
 }
-
-// ============================================================================
-// 3. KẾT QUẢ MAJOR COMPARISON ENGINE (DETERMINISTIC OUTPUT)
-// ============================================================================
 
 export interface MajorComparisonRow {
   config: MajorComparisonCriterionConfig;
@@ -285,8 +249,7 @@ export interface MajorComparisonColumn {
 export interface MajorTuitionChartItem {
   majorId: string;
   name: string;
-  minVnd: number;
-  maxVnd: number;
+  avgVnd: number;
   programCount: number;
   status: DataVerificationStatus;
 }
@@ -296,17 +259,6 @@ export interface MajorDurationChartItem {
   name: string;
   minYears: number;
   maxYears: number;
-}
-
-export interface MajorSalaryChartItem {
-  majorId: string;
-  name: string;
-  entryMinVnd: number | null;
-  entryMaxVnd: number | null;
-  expMinVnd: number | null;
-  expMaxVnd: number | null;
-  surveyYear: number | null;
-  surveyRegion: string | null;
 }
 
 export interface MajorComparisonHighlight {
@@ -328,12 +280,9 @@ export interface MajorComparisonReport {
   rows: MajorComparisonRow[];
   highlights: MajorComparisonHighlight[];
   charts: {
-    tuitionRanges: MajorTuitionChartItem[];
+    tuitionAverages: MajorTuitionChartItem[];
     tuitionNote: string;
     durations: MajorDurationChartItem[];
-    salaries: MajorSalaryChartItem[];
-    salaryComparable: boolean;
-    salaryNote: string;
   };
   missingDataSummary: Array<{
     majorId: string;

@@ -51,7 +51,7 @@ test('successful commit invalidates once after database commit',async()=>{
 });
 test('reimporting renamed program reuses school/code identity without creating extra majors',async()=>{
   const ctx:UnifiedEntryContext={
-    schools:[{id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],founded:0,students:0,highlight:'',website:'',logoUrl:null,description:'',scholarships:''}],
+    schools:[{id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],highlight:'',website:'',logoUrl:null,description:'',scholarships:''}],
     majors:[{id:'major-old',slug:'it',code:'7480201',name:'Công nghệ thông tin',groupId:'cntt',riasec:['I','R','C'],summary:'',description:''}],
     programs:[],schoolsToSave:[],majorsToSave:[],programsToInsert:[],skipAudit:true,
   };
@@ -73,7 +73,7 @@ test('reimporting renamed program reuses school/code identity without creating e
 test('unified entry preserves existing legacy major codes while rejecting new invalid codes', async () => {
   for (const code of ['7991234', '7480201_CLC']) {
     const ctx: UnifiedEntryContext = {
-      schools: [{id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],founded:0,students:0,highlight:'',website:'',logoUrl:null,description:'',scholarships:''}],
+      schools: [{id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],highlight:'',website:'',logoUrl:null,description:'',scholarships:''}],
       majors: [{id:'major-old',slug:'it',code,name:'Công nghệ thông tin',groupId:'cntt',riasec:['I','R','C'],summary:'',description:''}],
       programs: [], schoolsToSave: [], majorsToSave: [], programsToInsert: [], skipAudit: true,
     };
@@ -96,7 +96,7 @@ test('unified entry resolves numbered major codes consistently, including admiss
   for (const code of ['7480201', '1-7480201', '1 7480201', '1.7480201', '(1) 7480201']) {
     for (const explicit of [true, false]) {
       const ctx: UnifiedEntryContext = {
-        schools: [{id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],founded:0,students:0,highlight:'',website:'',logoUrl:null,description:'',scholarships:''}],
+        schools: [{id:'school-old',slug:'school',code:'ABC',name:'Trường ABC',shortName:'ABC',type:'cong-lap',region:'bac',city:'Hà Nội',campuses:['Hà Nội'],highlight:'',website:'',logoUrl:null,description:'',scholarships:''}],
         majors: [{id:'major-old',slug:'it',code:'7480201',name:'Công nghệ thông tin',groupId:'cntt',riasec:['I','R','C'],summary:'',description:''}],
         programs: [], schoolsToSave: [], majorsToSave: [], programsToInsert: [], skipAudit: true,
       };

@@ -22,8 +22,7 @@ export interface ProgramItem {
   major: string;
   trainingType: string;
   cutoff: { year: number; score: number } | null;
-  tuitionMin: number;
-  tuitionMax: number;
+  tuitionAvg: number;
   hidden: boolean;
   edited: boolean;
 }
@@ -38,8 +37,7 @@ const blank = {
   trainingType: "Chính quy",
   combos: [] as string[],
   quota: "",
-  tuitionMin: "",
-  tuitionMax: "",
+  tuitionAvg: "",
   durationYears: "4",
   c0: "",
   c1: "",
@@ -267,7 +265,7 @@ export function ProgramManager({
                     )}
                   </td>
                   <td className={`${td} text-right whitespace-nowrap tabular-nums`}>
-                    {r.tuitionMin === r.tuitionMax ? `${r.tuitionMin} tr` : `${r.tuitionMin}–${r.tuitionMax} tr`}
+                    {r.tuitionAvg > 0 ? `${r.tuitionAvg} tr` : "—"}
                   </td>
                   <td className={td}>
                     {r.hidden ? <Badge tone="slate">Tạm ẩn</Badge> : <Badge tone="success">Tuyển sinh</Badge>}
@@ -414,20 +412,12 @@ export function ProgramManager({
                 {fe("durationYears")}
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="p-tmin" className="text-sm font-semibold text-slate-800">
-                  Học phí tối thiểu (triệu/năm) <span className="text-danger-600">*</span>
-                </label>
-                <input id="p-tmin" inputMode="decimal" className={cn(inputCls, "mt-1.5", bad("tuitionMin"))} value={form.tuitionMin} onChange={(e) => set("tuitionMin", e.target.value)} />
-                {fe("tuitionMin")}
-              </div>
-              <div>
-                <label htmlFor="p-tmax" className="text-sm font-semibold text-slate-800">
-                  Học phí tối đa (triệu/năm)
-                </label>
-                <input id="p-tmax" inputMode="decimal" className={cn(inputCls, "mt-1.5")} value={form.tuitionMax} onChange={(e) => set("tuitionMax", e.target.value)} placeholder="= tối thiểu" />
-              </div>
+            <div>
+              <label htmlFor="p-tavg" className="text-sm font-semibold text-slate-800">
+                Học phí trung bình (triệu/năm) <span className="text-danger-600">*</span>
+              </label>
+              <input id="p-tavg" inputMode="decimal" className={cn(inputCls, "mt-1.5", bad("tuitionAvg"))} value={form.tuitionAvg} onChange={(e) => set("tuitionAvg", e.target.value)} />
+              {fe("tuitionAvg")}
             </div>
             <fieldset>
               <legend className="text-sm font-semibold text-slate-800">Điểm chuẩn THPT (thang 30)</legend>

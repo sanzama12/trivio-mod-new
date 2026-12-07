@@ -8,16 +8,16 @@ import { sanitizeUserData } from '../../src/services/user-data.service';
 
 test('year data keeps every submitted year, even unchanged ones, and rejects bad input', () => {
   const ok = validateYearRows('p1', [
-    { year: 2026, tuitionMin: '20', tuitionMax: 25, quota: '100', status: 'dang-tuyen', note: ' ' },
-    { year: 2025, tuitionMin: 20, tuitionMax: 25, quota: 100, status: 'dang-tuyen' },
+    { year: 2026, tuitionAvg: '22.5', quota: '100', status: 'dang-tuyen', note: ' ' },
+    { year: 2025, tuitionAvg: 20, quota: 100, status: 'dang-tuyen' },
   ]);
   assert.equal(ok.ok, true);
-  if (ok.ok) assert.deepEqual(ok.rows.map((r) => [r.year, r.quota, r.tuitionMin]), [[2026, 100, 20], [2025, 100, 20]]);
+  if (ok.ok) assert.deepEqual(ok.rows.map((r) => [r.year, r.quota, r.tuitionAvg]), [[2026, 100, 22.5], [2025, 100, 20]]);
 
   assert.equal(validateYearRows('p1', []).ok, false);
   assert.equal(validateYearRows('p1', [{ year: 2026 }, { year: 2026 }]).ok, false, 'duplicate year');
   assert.equal(validateYearRows('p1', [{ year: 1999 }]).ok, false, 'year out of range');
-  assert.equal(validateYearRows('p1', [{ year: 2026, tuitionMin: 30, tuitionMax: 20 }]).ok, false, 'max below min');
+  assert.equal(validateYearRows('p1', [{ year: 2026, tuitionAvg: -5 }]).ok, false, 'negative tuition');
   assert.equal(validateYearRows('p1', [{ year: 2026, status: 'khac' }]).ok, false, 'unknown status');
   assert.equal(validateYearRows('p1', [{ year: 2026, quota: -1 }]).ok, false, 'negative quota');
 });
@@ -86,16 +86,16 @@ test('import status column understands Vietnamese labels and rejects unknown tex
 test('import turns rows into per-year data and keeps old values for blank cells', async () => {
   const { collectYearPatches, mergeYearData } = await import('../../src/services/import.service');
   const patches = collectYearPatches([
-    { data: { nam: '2026', hoc_phi_min: '20', hoc_phi_max: '25', chi_tieu: '120', trang_thai: 'Đang tuyển sinh' } },
-    { data: { nam: '2025', hoc_phi_min: '', hoc_phi_max: '', chi_tieu: '100', trang_thai: '' } },
-    { data: { nam: '2024', hoc_phi_min: '', hoc_phi_max: '', chi_tieu: '', trang_thai: '' } },
+    { data: { nam: '2026', hoc_phi_trung_binh: '22.5', chi_tieu: '120', trang_thai: 'Đang tuyển sinh' } },
+    { data: { nam: '2025', hoc_phi_trung_binh: '', chi_tieu: '100', trang_thai: '' } },
+    { data: { nam: '2024', hoc_phi_trung_binh: '', chi_tieu: '', trang_thai: '' } },
   ]);
   assert.deepEqual([...patches.keys()].sort(), [2025, 2026], 'rows without year data are skipped');
   const merged = mergeYearData('p1', patches, [
-    { programId: 'p1', year: 2025, tuitionMin: 18, tuitionMax: 22, quota: 90, status: 'tam-dung', note: 'giữ' },
+    { programId: 'p1', year: 2025, tuitionAvg: 20, quota: 90, status: 'tam-dung', note: 'giữ' },
   ]);
   const y25 = merged.find((r) => r.year === 2025)!;
-  assert.deepEqual([y25.tuitionMin, y25.tuitionMax, y25.quota, y25.status, y25.note], [18, 22, 100, 'tam-dung', 'giữ']);
+  assert.deepEqual([y25.tuitionAvg, y25.quota, y25.status, y25.note], [20, 100, 'tam-dung', 'giữ']);
   const y26 = merged.find((r) => r.year === 2026)!;
-  assert.deepEqual([y26.tuitionMin, y26.tuitionMax, y26.quota, y26.status], [20, 25, 120, 'dang-tuyen']);
+  assert.deepEqual([y26.tuitionAvg, y26.quota, y26.status], [22.5, 120, 'dang-tuyen']);
 });

@@ -13,6 +13,7 @@ import type { ChatItem, ChatSource } from "../domain/chat";
 import type { Major, Program, Region, School } from "../domain/types";
 import { hasTuitionData } from "../lib/format";
 import { normalizeVi } from "../lib/text";
+import { matchesTuitionBudgetCeiling } from "./program.filters";
 import { cutoffFor, formatMethodScore } from "./scoring.service";
 
 export type AreaPriorityCode = "KV1" | "KV2-NT" | "KV2" | "KV3";
@@ -284,11 +285,7 @@ export function runSmartCatalogRetrieval(params: {
     ) {
       continue;
     }
-    if (
-      signals.budgetMaxMillion !== null &&
-      hasTuitionData(p.tuitionMin, p.tuitionMax) &&
-      p.tuitionMin > signals.budgetMaxMillion
-    ) {
+    if (!matchesTuitionBudgetCeiling(p.tuitionAvg, signals.budgetMaxMillion)) {
       continue;
     }
 
@@ -313,8 +310,8 @@ export function runSmartCatalogRetrieval(params: {
       mcdaScore += 8;
     }
 
-    if (signals.budgetMaxMillion !== null && hasTuitionData(p.tuitionMin, p.tuitionMax)) {
-      mcdaScore += Math.max(2, 15 - p.tuitionMin * 0.2);
+    if (signals.budgetMaxMillion !== null && hasTuitionData(p.tuitionAvg)) {
+      mcdaScore += Math.max(2, 15 - p.tuitionAvg * 0.2);
     }
 
     if (qTokens.length > 0) {
@@ -358,10 +355,8 @@ export function runSmartCatalogRetrieval(params: {
     const cutoffStr = cutoff
       ? `Điểm chuẩn THPT ${cutoff.year}: ${formatMethodScore(cutoff.score)}đ`
       : "Chưa công bố điểm chuẩn THPT";
-    const feeStr = hasTuitionData(p.tuitionMin, p.tuitionMax)
-      ? p.tuitionMin === p.tuitionMax
-        ? `Học phí: ${p.tuitionMin.toLocaleString("vi-VN")} triệu/năm`
-        : `Học phí: ${p.tuitionMin.toLocaleString("vi-VN")}–${p.tuitionMax.toLocaleString("vi-VN")} triệu/năm`
+    const feeStr = hasTuitionData(p.tuitionAvg)
+      ? `Học phí TB: ${p.tuitionAvg.toLocaleString("vi-VN")} triệu/năm`
       : "Học phí: chưa có dữ liệu";
     const comboStr = p.combos.length ? `Tổ hợp: ${p.combos.slice(0, 4).join(", ")}` : "";
     const tierStr = tierInfo
@@ -377,8 +372,8 @@ export function runSmartCatalogRetrieval(params: {
     meta: [
       tierInfo ? `${tierInfo.label} (${tierInfo.delta >= 0 ? "+" : ""}${tierInfo.delta.toLocaleString("vi-VN")}đ)` : null,
       cutoff ? `Điểm chuẩn ${cutoff.year}: ${formatMethodScore(cutoff.score)}` : null,
-      hasTuitionData(p.tuitionMin, p.tuitionMax)
-        ? `Học phí ${p.tuitionMin === p.tuitionMax ? p.tuitionMin.toLocaleString("vi-VN") : `${p.tuitionMin.toLocaleString("vi-VN")}–${p.tuitionMax.toLocaleString("vi-VN")}`} tr/năm`
+      hasTuitionData(p.tuitionAvg)
+        ? `Học phí ${p.tuitionAvg.toLocaleString("vi-VN")} tr/năm`
         : null,
       school.city || null,
     ]

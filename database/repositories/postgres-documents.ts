@@ -23,7 +23,6 @@ import type {
   RiasecDraftDocument,
   RiasecDraftRepository,
   SurveyRepository,
-  SupplementaryRepository,
   UserDataRepository,
 } from "./types";
 import type {
@@ -35,7 +34,6 @@ import type {
   FunnelEvent,
   ImportBatch,
   SusResponse,
-  SupplementaryRound,
   UserData,
 } from "@/domain/types";
 import type { EmailChangeRecord } from "@/domain/profile-hub";
@@ -174,8 +172,8 @@ export const postgresEmailChangeRepository: EmailChangeRepository = {
 let retiredWishlistPurgePromise: Promise<void> | null = null;
 
 /**
- * Tự động dọn sạch dữ liệu cũ của chức năng Đã lưu & Nguyện vọng (saved, wishlist, myChoices, share, share-comment, lien_ket_chia_se)
- * ngay khi kết nối PostgreSQL hoạt động, chạy đúng 1 lần duy nhất mỗi tiến trình và an toàn tuyệt đối (idempotent).
+ * Tự động dọn sạch tài liệu & sự kiện lịch sử cũ của chức năng Đã lưu & Nguyện vọng (saved, wishlist, myChoices, share, share-comment)
+ * ngay khi kết nối PostgreSQL hoạt động, chạy đúng 1 lần duy nhất mỗi tiến trình và an toàn tuyệt đối (idempotent, không dùng DDL).
  */
 export function purgeRetiredWishlistDataOnce(): Promise<void> {
   if (!retiredWishlistPurgePromise) {
@@ -198,7 +196,6 @@ export function purgeRetiredWishlistDataOnce(): Promise<void> {
         await query(
           `DELETE FROM trovio.su_kien_phan_tich WHERE su_kien IN ('program_saved', 'wishlist_added', 'share_created')`,
         );
-        await query(`DROP TABLE IF EXISTS trovio.lien_ket_chia_se CASCADE`);
       } catch {
         // Cho phép thử lại ở lần truy vấn kế tiếp nếu DB tạm thời chưa sẵn sàng
         retiredWishlistPurgePromise = null;
@@ -470,10 +467,6 @@ export const postgresNotificationRepository: NotificationRepository = {
        ORDER BY ngay_tao DESC
        LIMIT 5000`,
     ),
-};
-
-export const postgresSupplementaryRepository: SupplementaryRepository = {
-  list: () => listDocuments<SupplementaryRound>("supplementary-round"),
 };
 
 export const postgresChatAliasRepository: ChatAliasRepository = {

@@ -49,8 +49,8 @@ export function SchoolCard({
     : null;
 
   const tuitionLabel = summary
-    ? summary.tuitionMin != null && summary.tuitionMax != null
-      ? formatTuition(summary.tuitionMin, summary.tuitionMax)
+    ? summary.tuitionAvg != null
+      ? formatTuition(summary.tuitionAvg)
       : "Chưa cập nhật"
     : null;
 
@@ -138,7 +138,7 @@ export function SchoolCard({
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
-            <dt className="shrink-0 text-slate-500">Học phí / năm</dt>
+            <dt className="shrink-0 text-slate-500">Học phí TB / năm</dt>
             <dd className="truncate text-right font-bold tabular-nums text-slate-800" title={tuitionLabel ?? undefined}>
               {tuitionLabel}
             </dd>

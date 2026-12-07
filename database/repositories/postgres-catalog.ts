@@ -1,18 +1,16 @@
 import { query, withTransaction, afterCommit } from "@database/client";
 import { normalizeVi } from "@/lib/text";
 import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
-import { RIASEC_INFO } from "@/domain/riasec";
 import {
   buildVerifiedMappingsForMajor,
   inferCuratedMajorRiasec,
   resolveMajorCrosswalkProfile,
-  resolveMajorEducationTier,
 } from "@/services/major-onet-crosswalk";
-import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresProgramRepository, postgresSchoolRepository } from "./postgres";
+import { loadProgramsBatched, invalidatePostgresCache, postgresMajorRepository, postgresSchoolRepository } from "./postgres";
 import { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
 import { invalidateChatbotKbCache } from "./postgres-chatbot-kb";
 import type { CatalogAdminRepository, CatalogRepository, ClearCatalogScope } from "./types";
-import type { Combo, FaqGroup, FinancialAidConfig, GuidanceProgram, Major, MajorGroup, PlanningProgram, Program, School, Subject } from "@/domain/types";
+import type { Combo, FaqGroup, Major, MajorGroup, Program, School, Subject } from "@/domain/types";
 
 type DiscoveryStats = Awaited<ReturnType<CatalogRepository["findDiscoveryStats"]>>;
 type DiscoveryCatalog = Awaited<ReturnType<CatalogRepository["findDiscoveryCatalog"]>>;
@@ -23,11 +21,7 @@ let discoveryStatsLoad: Promise<DiscoveryStats> | null = null;
 let discoveryCatalogCache: DiscoveryCatalog | null = null;
 let discoveryCatalogLoadedAt = 0;
 let discoveryCatalogLoad: Promise<DiscoveryCatalog> | null = null;
-let planningProgramsCache: PlanningProgram[] | null = null;
-let planningProgramsLoadedAt = 0;
-let planningProgramsLoad: Promise<PlanningProgram[]> | null = null;
-const guidanceProgramsCache = new Map<string, { loadedAt: number; items: GuidanceProgram[] }>();
-const guidanceProgramsLoads = new Map<string, Promise<GuidanceProgram[]>>();
+
 type SchoolSearchRow = { schoolId: string; programName: string; majorId: string; majorName: string; majorCode: string };
 let schoolSearchRowsCache: SchoolSearchRow[] | null = null;
 let schoolSearchRowsLoadedAt = 0;
@@ -78,105 +72,14 @@ export function invalidateDiscoveryStats(): void {
   discoveryCatalogCache = null;
   discoveryCatalogLoadedAt = 0;
   discoveryCatalogLoad = null;
-  planningProgramsCache = null;
-  planningProgramsLoadedAt = 0;
-  planningProgramsLoad = null;
   schoolSearchRowsCache = null;
   schoolSearchRowsLoadedAt = 0;
   schoolSearchRowsLoad = null;
   scopedSearchRowsCache.clear();
   scopedSearchRowsLoads.clear();
-  guidanceProgramsCache.clear();
-  guidanceProgramsLoads.clear();
 }
 
-async function findGuidancePrograms(majorId: string): Promise<GuidanceProgram[]> {
-  const epoch = discoveryEpoch;
-  const hit = guidanceProgramsCache.get(majorId);
-  if (hit && Date.now() - hit.loadedAt < DISCOVERY_STATS_TTL_MS) return hit.items;
-  const running = guidanceProgramsLoads.get(majorId);
-  if (running) return running;
 
-  const load = query<any>(`
-    SELECT
-      p.ma AS id, p.duong_dan_tinh AS slug,
-      p.ten AS name,
-      p.ma_nganh_id AS "majorId", m.ma_nhom_nganh AS "groupId",
-      p.ma_truong_id AS "schoolId", s.ten AS "schoolName", s.ma_truong AS "schoolCode",
-      s.tinh_thanh AS city, s.ma_khu_vuc AS region,
-      p.he_dao_tao AS "trainingType",
-      COALESCE((
-        SELECT jsonb_agg(pc.ma_to_hop ORDER BY pc.ma_to_hop)
-        FROM trovio.chuong_trinh_to_hop pc WHERE pc.ma_chuong_trinh = p.ma
-      ), '[]'::jsonb) AS combos,
-      COALESCE((
-        SELECT jsonb_agg(jsonb_build_object(
-          'year', c.nam, 'score', c.diem, 'estimated', c.la_uoc_tinh
-        ) ORDER BY c.nam DESC)
-        FROM trovio.diem_chuan c
-        WHERE c.ma_chuong_trinh = p.ma AND c.ma_phuong_thuc = 'thpt' AND NOT c.la_uoc_tinh
-      ), '[]'::jsonb) AS cutoffs,
-      COALESCE((
-        SELECT jsonb_agg(jsonb_build_object(
-          'method', c.ma_phuong_thuc, 'year', c.nam, 'score', c.diem, 'estimated', c.la_uoc_tinh
-        ) ORDER BY c.nam DESC)
-        FROM trovio.diem_chuan c
-        WHERE c.ma_chuong_trinh = p.ma AND c.ma_phuong_thuc <> 'thpt' AND NOT c.la_uoc_tinh
-      ), '[]'::jsonb) AS "altCutoffs",
-      p.hoc_phi_toi_thieu AS "tuitionMin",
-      p.hoc_phi_toi_da AS "tuitionMax"
-    FROM trovio.v_chuong_trinh_cong_khai p
-    JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
-    JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
-    WHERE NOT p.da_an
-      AND p.ma_nganh_id = $1
-     
-    ORDER BY p.ten, s.ten
-  `, [majorId]).then((rows) => rows.map((row) => ({
-    ...row,
-    combos: Array.isArray(row.combos) ? row.combos : [],
-    cutoffs: Array.isArray(row.cutoffs) ? row.cutoffs.map((item: any) => ({ ...item, year: Number(item.year), score: Number(item.score) })) : [],
-    altCutoffs: Array.isArray(row.altCutoffs) ? row.altCutoffs.map((item: any) => ({ ...item, year: Number(item.year), score: Number(item.score) })) : [],
-    tuitionMin: Number(row.tuitionMin) || 0,
-    tuitionMax: Number(row.tuitionMax) || 0,
-  })) as GuidanceProgram[]).then((items) => {
-    if (epoch === discoveryEpoch) guidanceProgramsCache.set(majorId, { loadedAt: Date.now(), items });
-    return items;
-  }).finally(() => { if (guidanceProgramsLoads.get(majorId) === load) guidanceProgramsLoads.delete(majorId); });
-
-  guidanceProgramsLoads.set(majorId, load);
-  return load;
-}
-
-async function findPlanningPrograms(): Promise<PlanningProgram[]> {
-  const epoch = discoveryEpoch;
-  if (planningProgramsCache && Date.now() - planningProgramsLoadedAt < DISCOVERY_STATS_TTL_MS) return planningProgramsCache;
-  planningProgramsLoad ??= query<PlanningProgram>(`
-    WITH planning_rows AS (
-      SELECT p.ma AS id, p.ma_nganh_id AS "majorId",
-        COALESCE((
-          SELECT jsonb_agg(pc.ma_to_hop ORDER BY pc.ma_to_hop)
-          FROM trovio.chuong_trinh_to_hop pc WHERE pc.ma_chuong_trinh = p.ma
-        ), '[]'::jsonb) AS combos
-      FROM trovio.v_chuong_trinh_cong_khai p
-      JOIN trovio.truong_dai_hoc s ON s.ma = p.ma_truong_id AND NOT s.da_an
-      JOIN trovio.nganh_dao_tao m ON m.ma = p.ma_nganh_id AND NOT m.da_an
-      WHERE NOT p.da_an
-    )
-    SELECT MIN(id) AS id, "majorId", combos, COUNT(*)::int AS count
-    FROM planning_rows
-    GROUP BY "majorId", combos
-    ORDER BY "majorId", id
-  `).then((items) => {
-    if (epoch !== discoveryEpoch) return items;
-    planningProgramsCache = items;
-    planningProgramsLoadedAt = Date.now();
-    return items;
-  }).finally(() => {
-    if (epoch === discoveryEpoch) planningProgramsLoad = null;
-  });
-  return planningProgramsLoad;
-}
 
 async function findDiscoveryStats(): Promise<DiscoveryStats> {
   const epoch = discoveryEpoch;
@@ -356,15 +259,7 @@ export const postgresReferenceCatalogRepository: CatalogRepository = {
     return rows.map((row) => row.payload);
   },
 
-  async findFinancialAid(): Promise<FinancialAidConfig | null> {
-    const rows = await query<{ payload: FinancialAidConfig }>(
-      `SELECT noi_dung AS payload FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap = 'site-config' AND ma = 'financial-aid'`,
-    );
-    return rows[0]?.payload ?? null;
-  },
 
-  findGuidancePrograms,
-  findPlanningPrograms,
 
   findDiscoveryStats,
   findDiscoveryCatalog,
@@ -374,19 +269,18 @@ async function saveSchool(school: School): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
       `INSERT INTO trovio.truong_dai_hoc (
-         ma, duong_dan_tinh, ma_truong, ten, ten_viet_tat, loai_hinh, ma_khu_vuc, tinh_thanh, nam_thanh_lap,
-         quy_mo_sinh_vien, diem_noi_bat, trang_web, anh_logo, anh_bia, mo_ta, hoc_bong, da_an, tu_tao
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+         ma, duong_dan_tinh, ma_truong, ten, ten_viet_tat, loai_hinh, ma_khu_vuc, tinh_thanh,
+         diem_noi_bat, trang_web, anh_logo, anh_bia, mo_ta, hoc_bong, da_an, tu_tao
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
        ON CONFLICT (ma) DO UPDATE SET
          duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_truong=EXCLUDED.ma_truong, ten=EXCLUDED.ten,
          ten_viet_tat=EXCLUDED.ten_viet_tat, loai_hinh=EXCLUDED.loai_hinh,
          ma_khu_vuc=EXCLUDED.ma_khu_vuc, tinh_thanh=EXCLUDED.tinh_thanh,
-         nam_thanh_lap=EXCLUDED.nam_thanh_lap, quy_mo_sinh_vien=EXCLUDED.quy_mo_sinh_vien,
          diem_noi_bat=EXCLUDED.diem_noi_bat, trang_web=EXCLUDED.trang_web, anh_logo=EXCLUDED.anh_logo, anh_bia=EXCLUDED.anh_bia,
          mo_ta=EXCLUDED.mo_ta, hoc_bong=EXCLUDED.hoc_bong,
          da_an=EXCLUDED.da_an, tu_tao=EXCLUDED.tu_tao`,
       [school.id, school.slug, school.code, school.name, school.shortName, school.type, school.region, school.city,
-      school.founded && school.founded >= 1800 ? school.founded : null, school.students, school.highlight, school.website, school.logoUrl, school.coverUrl ?? null, school.description, school.scholarships,
+      school.highlight, school.website, school.logoUrl, school.coverUrl ?? null, school.description, school.scholarships,
       school.hidden ?? false, school.custom ?? false],
     );
     await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = $1`, [school.id]);
@@ -433,8 +327,6 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
     type: school.type,
     region: school.region,
     city: school.city,
-    founded: school.founded && school.founded >= 1800 ? school.founded : null,
-    students: school.students,
     highlight: school.highlight,
     website: school.website,
     logoUrl: school.logoUrl ?? "",
@@ -459,12 +351,12 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
   await withTransaction(async (client) => {
     await client.query(
       `INSERT INTO trovio.truong_dai_hoc (
-         ma, duong_dan_tinh, ma_truong, ten, ten_viet_tat, loai_hinh, ma_khu_vuc, tinh_thanh, nam_thanh_lap,
-         quy_mo_sinh_vien, diem_noi_bat, trang_web, anh_logo, anh_bia, mo_ta, hoc_bong, da_an, tu_tao
+         ma, duong_dan_tinh, ma_truong, ten, ten_viet_tat, loai_hinh, ma_khu_vuc, tinh_thanh,
+         diem_noi_bat, trang_web, anh_logo, anh_bia, mo_ta, hoc_bong, da_an, tu_tao
        )
        SELECT item->>'id', item->>'slug', item->>'code', item->>'name', item->>'shortName',
-              item->>'type', item->>'region', item->>'city', (item->>'founded')::smallint,
-              (item->>'students')::integer, item->>'highlight', item->>'website',
+              item->>'type', item->>'region', item->>'city',
+              item->>'highlight', item->>'website',
               NULLIF(item->>'logoUrl', ''), NULLIF(item->>'coverUrl', ''), item->>'description', item->>'scholarships', (item->>'hidden')::boolean,
               (item->>'custom')::boolean
        FROM jsonb_array_elements($1::jsonb) AS data(item)
@@ -472,7 +364,6 @@ async function saveSchoolsBatch(schools: School[]): Promise<void> {
          duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_truong=EXCLUDED.ma_truong, ten=EXCLUDED.ten,
          ten_viet_tat=EXCLUDED.ten_viet_tat, loai_hinh=EXCLUDED.loai_hinh,
          ma_khu_vuc=EXCLUDED.ma_khu_vuc, tinh_thanh=EXCLUDED.tinh_thanh,
-         nam_thanh_lap=EXCLUDED.nam_thanh_lap, quy_mo_sinh_vien=EXCLUDED.quy_mo_sinh_vien,
          diem_noi_bat=COALESCE(NULLIF(EXCLUDED.diem_noi_bat, ''), trovio.truong_dai_hoc.diem_noi_bat),
          trang_web=COALESCE(NULLIF(EXCLUDED.trang_web, ''), trovio.truong_dai_hoc.trang_web),
          anh_logo=COALESCE(EXCLUDED.anh_logo, trovio.truong_dai_hoc.anh_logo),
@@ -510,9 +401,6 @@ async function syncSavedMajorsCrosswalk(
     const profileBatch: Array<{
       majorId: string;
       englishName: string | null;
-      trainingObjective: string;
-      theoryPracticeBalance: string;
-      aptitudeTraits: string[];
       specialAdmissionNotes: string | null;
       pros: string[];
       cons: string[];
@@ -528,19 +416,9 @@ async function syncSavedMajorsCrosswalk(
 
       const profile = resolveMajorCrosswalkProfile(major);
       if (profile) {
-        const tier = resolveMajorEducationTier(major);
         profileBatch.push({
           majorId: major.id,
           englishName: resolveMajorEnglishName(major),
-          trainingObjective:
-            tier === "cao-dang"
-              ? `Đào tạo kỹ năng nghề nghiệp thực hành chuyên sâu nhóm ${profile.familyLabel}.`
-              : `Đào tạo nền tảng lý thuyết chuyên ngành kết hợp đồ án thực tiễn thuộc nhóm ${profile.familyLabel}.`,
-          theoryPracticeBalance:
-            tier === "cao-dang"
-              ? "Thực hành nghề nghiệp chiếm khoảng 60% – 70% thời lượng đào tạo (Hệ Cao đẳng / Kỹ thuật)."
-              : "Cân bằng giữa nền tảng học thuật, phương pháp luận và học phần đồ án / thực tập doanh nghiệp (Hệ Đại học).",
-          aptitudeTraits: riasec.map((code) => `${RIASEC_INFO[code].label} (${code}): ${RIASEC_INFO[code].desc}`),
           specialAdmissionNotes: profile.specialAdmissionNotes ?? null,
           pros: profile.pros,
           cons: profile.cons,
@@ -584,17 +462,14 @@ async function syncSavedMajorsCrosswalk(
     if (profileBatch.length > 0) {
       await client.query(
         `INSERT INTO trovio.ho_so_so_sanh_nganh (
-           ma_nganh_id, ten_tieng_anh, muc_tieu_dao_tao, ty_trong_ly_thuyet_thuc_hanh,
-           to_chat_phu_hop, luu_y_xet_tuyen_dac_thu, uu_diem, han_che,
+           ma_nganh_id, ten_tieng_anh, luu_y_xet_tuyen_dac_thu, uu_diem, han_che,
            ten_nguon, trang_thai_xac_minh, ngay_cap_nhat
          )
          SELECT
-           u."majorId", u."englishName", u."trainingObjective", u."theoryPracticeBalance",
-           u."aptitudeTraits", u."specialAdmissionNotes", u.pros, u.cons,
+           u."majorId", u."englishName", u."specialAdmissionNotes", u.pros, u.cons,
            'Danh mục ngành Bộ GD&ĐT & Khung đối chiếu nghề nghiệp O*NET 31.0', 'verified', now()
          FROM jsonb_to_recordset($1::jsonb) AS u(
-           "majorId" text, "englishName" text, "trainingObjective" text, "theoryPracticeBalance" text,
-           "aptitudeTraits" text[], "specialAdmissionNotes" text, pros text[], cons text[]
+           "majorId" text, "englishName" text, "specialAdmissionNotes" text, pros text[], cons text[]
          )
          ON CONFLICT (ma_nganh_id) DO NOTHING`,
         [JSON.stringify(profileBatch)],
@@ -658,11 +533,11 @@ async function createProgram(program: Program): Promise<void> {
     await client.query(
       `INSERT INTO trovio.chuong_trinh_dao_tao (
          ma, duong_dan_tinh, ma_truong_id, ma_nganh_id, ten, ma_xet_tuyen, he_dao_tao,
-         co_so, hoc_phi_toi_thieu, hoc_phi_toi_da, so_nam_dao_tao, chi_tieu, muc_do_canh_tranh,
+         co_so, hoc_phi_trung_binh, so_nam_dao_tao, chi_tieu, muc_do_canh_tranh,
          tong_quan, ky_cap_nhat, nguon_du_lieu, duong_dan_nguon, da_an, tu_tao
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
       [program.id, program.slug, program.schoolId, program.majorId, program.name, program.admissionCode,
-      program.trainingType, program.campus, program.tuitionMin, program.tuitionMax, program.durationYears,
+      program.trainingType, program.campus, program.tuitionAvg, program.durationYears,
       program.quota, program.competition, program.overview, program.updatedAt, program.source,
       program.sourceUrl ?? null, program.hidden ?? false, program.custom ?? true],
     );
@@ -724,8 +599,7 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
     admissionCode: program.admissionCode,
     trainingType: program.trainingType,
     campus: program.campus,
-    tuitionMin: program.tuitionMin,
-    tuitionMax: program.tuitionMax,
+    tuitionAvg: program.tuitionAvg,
     durationYears: program.durationYears,
     quota: program.quota,
     competition: program.competition,
@@ -787,12 +661,12 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
     await client.query(
       `INSERT INTO trovio.chuong_trinh_dao_tao (
          ma, duong_dan_tinh, ma_truong_id, ma_nganh_id, ten, ma_xet_tuyen, he_dao_tao,
-         co_so, hoc_phi_toi_thieu, hoc_phi_toi_da, so_nam_dao_tao, chi_tieu, muc_do_canh_tranh,
+         co_so, hoc_phi_trung_binh, so_nam_dao_tao, chi_tieu, muc_do_canh_tranh,
          tong_quan, ky_cap_nhat, nguon_du_lieu, duong_dan_nguon, da_an, tu_tao
        )
        SELECT item->>'id', item->>'slug', item->>'schoolId', item->>'majorId', item->>'name',
               item->>'admissionCode', item->>'trainingType', item->>'campus',
-              (item->>'tuitionMin')::numeric, (item->>'tuitionMax')::numeric,
+              (item->>'tuitionAvg')::numeric,
               (item->>'durationYears')::numeric, (item->>'quota')::integer,
               item->>'competition', item->>'overview', item->>'updatedAt', item->>'source',
               NULLIF(item->>'sourceUrl', ''), (item->>'hidden')::boolean, (item->>'custom')::boolean
@@ -801,7 +675,7 @@ async function createProgramsBatch(programs: Program[]): Promise<void> {
          duong_dan_tinh=EXCLUDED.duong_dan_tinh, ma_truong_id=EXCLUDED.ma_truong_id, ma_nganh_id=EXCLUDED.ma_nganh_id,
          ten=EXCLUDED.ten, ma_xet_tuyen=EXCLUDED.ma_xet_tuyen,
          he_dao_tao=EXCLUDED.he_dao_tao, co_so=EXCLUDED.co_so,
-         hoc_phi_toi_thieu=EXCLUDED.hoc_phi_toi_thieu, hoc_phi_toi_da=EXCLUDED.hoc_phi_toi_da,
+         hoc_phi_trung_binh=EXCLUDED.hoc_phi_trung_binh,
          so_nam_dao_tao=EXCLUDED.so_nam_dao_tao, chi_tieu=EXCLUDED.chi_tieu,
          muc_do_canh_tranh=EXCLUDED.muc_do_canh_tranh, tong_quan=EXCLUDED.tong_quan,
          ky_cap_nhat=EXCLUDED.ky_cap_nhat, nguon_du_lieu=EXCLUDED.nguon_du_lieu,
@@ -856,9 +730,9 @@ async function listAllSchoolsAdmin(): Promise<School[]> {
   const rows = await query<any>(`
     SELECT 
       s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
-      s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
-      s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
-      NULLIF(to_jsonb(s)->>'anh_logo', '') AS "logoUrl", NULLIF(to_jsonb(s)->>'anh_bia', '') AS "coverUrl", s.mo_ta AS description,
+      s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city,
+      s.diem_noi_bat AS highlight, s.trang_web AS website,
+      NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
       s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
       COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
     FROM trovio.truong_dai_hoc s
@@ -874,8 +748,7 @@ async function listAllMajorsAdmin(): Promise<Major[]> {
     SELECT 
       m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name, m.ma_nhom_nganh AS "groupId",
       m.tom_tat AS summary, m.mo_ta AS description, m.da_an AS hidden,
-      m.tu_tao AS "custom",
-      COALESCE(to_jsonb(m)->'riasec', '[]'::jsonb) AS riasec
+      m.tu_tao AS "custom"
     FROM trovio.nganh_dao_tao m
     ORDER BY m.ten
   `);
@@ -921,7 +794,6 @@ async function deleteMajorsCascade(ids: string[]): Promise<{ deletedMajors: numb
     await client.query(`DELETE FROM trovio.thong_tin_nghe_nghiep_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.mon_hoc_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     await client.query(`DELETE FROM trovio.so_thich_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
-    await client.query(`DELETE FROM trovio.ra_soat_ma_nganh WHERE ma_nganh_id = ANY($1::text[])`, [cleanIds]);
     const majRes = await client.query(`DELETE FROM trovio.nganh_dao_tao WHERE ma = ANY($1::text[])`, [cleanIds]);
     await client.query(`SAVEPOINT sp_chatbot_maj`);
     try {
@@ -951,7 +823,6 @@ async function deleteSchoolsCascade(ids: string[]): Promise<{ deletedSchools: nu
     const progIds = progRows.rows.map((r) => r.ma);
     const deletedPrograms = await deleteProgramIdsInternal(client, progIds);
     await client.query(`DELETE FROM trovio.co_so_dao_tao WHERE ma_truong_id = ANY($1::text[])`, [cleanIds]);
-    await client.query(`DELETE FROM trovio.ho_so_so_sanh_truong WHERE ma_truong = ANY($1::text[])`, [cleanIds]);
     const schRes = await client.query(`DELETE FROM trovio.truong_dai_hoc WHERE ma = ANY($1::text[])`, [cleanIds]);
     await client.query(`SAVEPOINT sp_chatbot_sch`);
     try {
@@ -991,7 +862,6 @@ async function clearCatalog(scope: ClearCatalogScope): Promise<{
       await client.query(`DELETE FROM trovio.thong_tin_nghe_nghiep_nganh`);
       await client.query(`DELETE FROM trovio.mon_hoc_nganh`);
       await client.query(`DELETE FROM trovio.so_thich_nganh`);
-      await client.query(`DELETE FROM trovio.ra_soat_ma_nganh`);
       const majRes = await client.query(`DELETE FROM trovio.nganh_dao_tao`);
       deletedMajors = majRes.rowCount ?? 0;
     }
@@ -999,7 +869,6 @@ async function clearCatalog(scope: ClearCatalogScope): Promise<{
     let deletedSchools = 0;
     if (scope === "schools" || scope === "all") {
       await client.query(`DELETE FROM trovio.co_so_dao_tao`);
-      await client.query(`DELETE FROM trovio.ho_so_so_sanh_truong`);
       const schRes = await client.query(`DELETE FROM trovio.truong_dai_hoc`);
       deletedSchools = schRes.rowCount ?? 0;
     }
@@ -1074,8 +943,8 @@ async function getImportContextBundle() {
         SELECT json_agg(row_to_json(s)) FROM (
           SELECT
             s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
-            s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city, s.nam_thanh_lap AS founded,
-            s.quy_mo_sinh_vien AS students, s.diem_noi_bat AS highlight, s.trang_web AS website,
+            s.loai_hinh AS type, s.ma_khu_vuc AS "region", s.tinh_thanh AS city,
+            s.diem_noi_bat AS highlight, s.trang_web AS website,
             NULLIF(s.anh_logo, '') AS "logoUrl", NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
             s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
             COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses

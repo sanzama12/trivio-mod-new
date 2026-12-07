@@ -14,6 +14,7 @@ import { MethodShowcase } from "@/components/home/method-showcase";
 import { CommunityTestimonials } from "@/components/home/community-testimonials";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
 import { SchoolSeoArticle } from "@/components/school/school-seo-article";
+import { KageTemple3DBackdrop } from "@/components/ui/kage-temple-3d-backdrop";
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
@@ -54,9 +55,8 @@ export default async function HomePage() {
   return (
     <div className={styles.landing}>
       <section className="relative isolate z-40 overflow-visible bg-[#073A3B]" aria-labelledby="landing-title">
-        <Image src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75" alt="Khuôn viên trường đại học Việt Nam mùa tuyển sinh" fill priority className="object-cover opacity-80" />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/82 via-[#073A3B]/50 to-[#0F4F50]/22" />
-        <div className="container-page relative flex min-h-[290px] flex-col justify-center py-12 sm:min-h-[340px] sm:py-16 lg:min-h-[370px]">
+        <KageTemple3DBackdrop variant="home-hero" />
+        <div className="container-page relative z-10 flex min-h-[290px] flex-col justify-center py-12 sm:min-h-[340px] sm:py-16 lg:min-h-[370px]">
           <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-lg bg-[#96D962] px-3 py-1 text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
             Cổng dữ liệu tuyển sinh đại học
           </div>
@@ -116,7 +116,7 @@ export default async function HomePage() {
       </div>
 
       <section className={styles.finalSection} aria-labelledby="start-title">
-        <Image src="/images/home/moonlight-banner.jpg" alt="" fill sizes="100vw" className={styles.finalBgImage} aria-hidden="true" />
+        <KageTemple3DBackdrop variant="moonlight-cta" />
         <div className={`container-page ${styles.finalInner}`}>
           <span className={styles.eyebrow}>ĐỊNH HƯỚNG NGHỀ NGHIỆP</span>
           <h2 id="start-title">Chưa biết chọn ngành đại học nào?<br /><span>Khám phá sở thích cùng Holland RIASEC.</span></h2>

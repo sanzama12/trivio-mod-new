@@ -88,9 +88,9 @@ export const postgresInterestRepository = {
 };
 
 /* ───────────── Dữ liệu tuyển sinh theo năm ───────────── */
-type YearRow = { programId: string; year: number; tuitionMin: string | null; tuitionMax: string | null; quota: number | null; status: AdmissionStatus; note: string };
-const yearCols = `ma_chuong_trinh AS "programId", nam::int AS year, hoc_phi_toi_thieu::text AS "tuitionMin", hoc_phi_toi_da::text AS "tuitionMax", chi_tieu AS quota, trang_thai_tuyen_sinh AS status, ghi_chu AS note`;
-const mapYear = (row: YearRow): ProgramYearData => ({ ...row, tuitionMin: toNumber(row.tuitionMin), tuitionMax: toNumber(row.tuitionMax) });
+type YearRow = { programId: string; year: number; tuitionAvg: string | null; quota: number | null; status: AdmissionStatus; note: string };
+const yearCols = `ma_chuong_trinh AS "programId", nam::int AS year, hoc_phi_trung_binh::text AS "tuitionAvg", chi_tieu AS quota, trang_thai_tuyen_sinh AS status, ghi_chu AS note`;
+const mapYear = (row: YearRow): ProgramYearData => ({ ...row, tuitionAvg: toNumber(row.tuitionAvg) });
 
 export const postgresProgramYearRepository = {
   async listByProgram(programId: string): Promise<ProgramYearData[]> {
@@ -113,21 +113,19 @@ export const postgresProgramYearRepository = {
     await withTransaction(async () => {
       await query(
         `INSERT INTO trovio.du_lieu_tuyen_sinh_theo_nam (
-           ma_chuong_trinh, nam, hoc_phi_toi_thieu, hoc_phi_toi_da, chi_tieu, trang_thai_tuyen_sinh, ghi_chu, nguoi_cap_nhat
+           ma_chuong_trinh, nam, hoc_phi_trung_binh, chi_tieu, trang_thai_tuyen_sinh, ghi_chu, nguoi_cap_nhat
          )
          SELECT
            item->>'programId',
            (item->>'year')::smallint,
-           (item->>'tuitionMin')::numeric,
-           (item->>'tuitionMax')::numeric,
+           (item->>'tuitionAvg')::numeric,
            (item->>'quota')::integer,
            COALESCE(NULLIF(item->>'status', ''), 'chua-cong-bo'),
            COALESCE(item->>'note', ''),
            (SELECT ma FROM trovio.nguoi_dung WHERE ma = $2)
          FROM jsonb_array_elements($1::jsonb) AS t(item)
          ON CONFLICT (ma_chuong_trinh, nam) DO UPDATE SET
-           hoc_phi_toi_thieu = EXCLUDED.hoc_phi_toi_thieu,
-           hoc_phi_toi_da = EXCLUDED.hoc_phi_toi_da,
+           hoc_phi_trung_binh = EXCLUDED.hoc_phi_trung_binh,
            chi_tieu = EXCLUDED.chi_tieu,
            trang_thai_tuyen_sinh = EXCLUDED.trang_thai_tuyen_sinh,
            ghi_chu = EXCLUDED.ghi_chu,

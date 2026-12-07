@@ -107,10 +107,10 @@ const psychologyInsights: Array<{
 }> = [
   {
     step: "01",
-    title: "Quá tải nhận thức & nhiễu thang điểm",
-    pain: "Học sinh dễ bị choáng ngợp khi so lẫn điểm thi THPT (thang 30), học bạ, ĐGNL ĐHQG-HN (150) và ĐGNL ĐHQG-HCM (1200).",
+    title: "Quá tải thông tin & nhầm lẫn phương thức",
+    pain: "Học sinh dễ bị rối khi thông tin điểm chuẩn thi tốt nghiệp THPT, xét học bạ và học phí nằm rải rác ở nhiều nguồn không thống nhất.",
     solution:
-      "Trovio tách bạch từng phương thức xét tuyển, quy đổi điểm ưu tiên đúng quy chế và gắn nhãn “Ước tính” minh bạch khi trường chưa công bố số chính thức.",
+      "Trovio chuẩn hóa dữ liệu theo từng phương thức xét tuyển (Điểm thi THPT và Xét học bạ thang 30), tính học phí trung bình minh bạch và gắn nhãn “Ước tính” rõ ràng khi chờ số liệu chính thức.",
   },
   {
     step: "02",
@@ -121,15 +121,15 @@ const psychologyInsights: Array<{
   },
   {
     step: "03",
-    title: "Tâm lý sợ trượt & đặt ngược nguyện vọng",
-    pain: "Do sợ rớt đại học, nhiều thí sinh đẩy ngành điểm thấp lên NV1 và vô tình bỏ lỡ ngành mơ ước dù hệ thống xét từ NV1 xuống theo mong muốn thật.",
+    title: "Tâm lý lo lắng khi ước lượng cơ hội",
+    pain: "Không ít thí sinh khó xác định chương trình nào nằm ở nhóm vừa tầm hay cần bứt phá khi đối chiếu điểm chuẩn các năm trước.",
     solution:
-      "Phân tầng cơ hội An toàn / Vừa sức / Thử sức kèm bộ kiểm tra chiến lược phát hiện thứ tự ngược, thiếu NV An toàn và mô phỏng biến động điểm ±2.",
+      "Hệ thống đối chiếu điểm chuẩn nhiều năm theo thang phân tầng tham khảo An toàn / Vừa sức / Thử sức cùng biểu đồ xu hướng trực quan để bạn chủ động cân nhắc thứ tự ưu tiên.",
   },
   {
     step: "04",
     title: "Khó tổng hợp quy chế & đối chiếu nhiều phương án",
-    pain: "Học sinh phải tự đọc hàng chục trang đề án tuyển sinh rời rạc khi muốn đối chiếu học phí, tổ hợp môn và điểm chuẩn giữa các trường.",
+    pain: "Học sinh phải tự đọc hàng chục trang đề án tuyển sinh rời rạc khi muốn đối chiếu học phí trung bình, tổ hợp môn và điểm chuẩn giữa các trường.",
     solution:
       "Bảng so sánh trực quan tô màu điểm khác biệt giữa tối đa 3 trường hoặc 3 ngành, kết hợp Trợ lý AI giải đáp quy chế có trích dẫn nguồn.",
   },
@@ -152,7 +152,7 @@ const products: Array<{
     tone: "forest",
     title: "Tra cứu và so sánh trường · ngành",
     description:
-      "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
+      "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí trung bình, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
     href: "/chuong-trinh",
     label: "Khám phá chương trình",
   },
@@ -163,7 +163,7 @@ const products: Array<{
     tone: "emerald",
     title: "Xu hướng điểm chuẩn nhiều năm",
     description:
-      "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (THPT, học bạ, ĐGNL) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
+      "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (Điểm thi THPT, Xét học bạ) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
     href: "/xu-huong-diem-chuan",
     label: "Xem xu hướng điểm chuẩn",
   },
@@ -199,9 +199,9 @@ const commitments = [
     icon: LuFileCheck2,
     title: "Thông tin luôn đi kèm nguồn và ngữ cảnh",
     description:
-      "Ưu tiên đề án và thông báo chính thức của cơ sở đào tạo. Mọi con số đều gắn chặt với năm công bố, phương thức xét tuyển và thang điểm gốc.",
+      "Ưu tiên đề án và thông báo chính thức của cơ sở đào tạo. Mọi con số đều gắn chặt với năm công bố, phương thức xét tuyển và thang điểm chuẩn hóa.",
     bullets: [
-      "Không trộn lẫn điểm thi THPT, học bạ và ĐGNL",
+      "Tách bạch rõ điểm chuẩn thi tốt nghiệp THPT và xét học bạ",
       "Ưu tiên văn bản đề án chính thức từ cơ sở đào tạo",
       "Hiển thị nhãn rõ ràng khi dữ liệu mang tính ước tính",
     ],
@@ -213,7 +213,7 @@ const commitments = [
     icon: LuEye,
     title: "Mọi gợi ý đều có thể kiểm chứng lại",
     description:
-      "Thay vì đưa ra danh sách bí ẩn, hệ thống giải thích rõ từng yếu tố đóng góp như sở thích RIASEC, chênh lệch điểm chuẩn, khu vực và mức học phí.",
+      "Thay vì đưa ra danh sách bí ẩn, hệ thống giải thích rõ từng yếu tố đóng góp như sở thích RIASEC, chênh lệch điểm chuẩn, khu vực và mức học phí trung bình.",
     bullets: [
       "Hiển thị lý do cụ thể cho từng chương trình được đề xuất",
       "Áp dụng bộ lọc ngân sách & vùng miền trước khi xếp hạng",
@@ -230,7 +230,7 @@ const commitments = [
       "Trovio chỉ lưu những thông tin phục vụ trực tiếp cho hồ sơ học tập của bạn và không bao giờ khai thác dữ liệu học sinh cho mục đích quảng cáo.",
     bullets: [
       "Không yêu cầu số điện thoại, ngày sinh hay mạng xã hội",
-      "Liên kết chia sẻ phụ huynh có thời hạn và thu hồi tức thì",
+      "Chủ động bật/tắt cá nhân hóa AI ngay trong hồ sơ tài khoản",
       "Tôn trọng Do Not Track và hỗ trợ xoá sạch dữ liệu cá nhân",
     ],
   },
@@ -240,22 +240,22 @@ const aboutFaqs = [
   {
     question: "Trovio là gì và phù hợp với ai?",
     answer:
-      "Trovio là nền tảng tra cứu thông tin tuyển sinh đại học và định hướng nghề nghiệp miễn phí, phục vụ học sinh THPT, thí sinh tự do và phụ huynh tại Việt Nam trong quá trình tìm trường, chọn ngành và sắp xếp nguyện vọng.",
+      "Trovio là nền tảng tra cứu thông tin tuyển sinh đại học và định hướng nghề nghiệp miễn phí, phục vụ học sinh THPT, thí sinh tự do và phụ huynh tại Việt Nam trong quá trình tìm trường, chọn ngành và đối chiếu điểm chuẩn.",
   },
   {
     question: "Các công cụ trên Trovio có mất phí hay bắt buộc đăng nhập không?",
     answer:
-      "Toàn bộ công cụ cốt lõi gồm tra cứu trường, ngành, bộ trắc nghiệm định hướng và so sánh trường/ngành đều mở miễn phí và có thể sử dụng ngay không cần đăng nhập.",
+      "Toàn bộ công cụ cốt lõi gồm tra cứu trường, ngành, chương trình đào tạo và so sánh trường/ngành đều mở miễn phí; đăng nhập tài khoản giúp bạn làm bài và lưu lịch sử trắc nghiệm cũng như đồng bộ trường, ngành yêu thích.",
   },
   {
     question: "Trovio tách bạch dữ liệu giữa các phương thức xét tuyển như thế nào?",
     answer:
-      "Mọi ngưỡng điểm trên Trovio đều gắn liền với năm công bố, phương thức xét tuyển (THPT, học bạ, ĐGNL) và tổ hợp môn cụ thể, không trộn lẫn các thang điểm khác nhau và luôn hiển thị nhãn cảnh báo khi thông tin mang tính ước tính.",
+      "Mọi ngưỡng điểm trên Trovio đều gắn liền với năm công bố, phương thức xét tuyển (Điểm thi THPT hoặc Xét học bạ trên thang điểm 30) và tổ hợp môn cụ thể, kèm nhãn cảnh báo minh bạch khi thông tin mang tính ước tính.",
   },
   {
-    question: "Kết quả gợi ý ngành và đánh giá nguyện vọng có đảm bảo trúng tuyển không?",
+    question: "Kết quả gợi ý ngành và đối chiếu điểm chuẩn có đảm bảo trúng tuyển không?",
     answer:
-      "Không. Trovio cung cấp thông tin đối chiếu minh bạch để hỗ trợ bạn thu hẹp lựa chọn và kiểm tra thứ tự nguyện vọng; quyết định cuối cùng và kết quả trúng tuyển phụ thuộc quy chế chính thức từng năm của Bộ GD&ĐT và cơ sở đào tạo.",
+      "Không. Trovio cung cấp thông tin đối chiếu minh bạch để hỗ trợ bạn thu hẹp lựa chọn trường và ngành phù hợp; quyết định cuối cùng và kết quả trúng tuyển phụ thuộc quy chế chính thức từng năm của Bộ GD&ĐT và cơ sở đào tạo.",
   },
 ] as const;
 

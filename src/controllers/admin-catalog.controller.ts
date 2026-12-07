@@ -309,8 +309,7 @@ export class AdminCatalogController {
     const parsed = await jsonBody<{
       id: string;
       score?: number | null;
-      tuitionMin?: number | null;
-      tuitionMax?: number | null;
+      tuitionAvg?: number | null;
       year?: number;
     }>(req, 64 * 1024);
     if (parsed.error) return parsed.error;

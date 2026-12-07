@@ -7,7 +7,7 @@ import type { MajorCareerInfo } from "@/domain/types";
 import { normalizeVi } from "@/lib/text";
 import { RIASEC_INFO } from "@/domain/riasec";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
-import { hasTuitionData } from "@/lib/format";
+import { computeAverageTuition } from "@/lib/format";
 
 export type ChatbotKbCategory =
   | "school_profile"
@@ -403,9 +403,9 @@ export const CURATED_ENCYCLOPEDIA_ENTRIES: ChatbotKbSeedRow[] = [
     keywords: ["loc ao", "thu tu nguyen vong", "nv1", "nv2", "truot oan", "xep nguyen vong"],
     answerSummary:
       "Hệ thống xét tuyển chung của Bộ GD&ĐT xét bình đẳng về điểm giữa các nguyện vọng của nhiều thí sinh ở cùng một ngành (trừ tiêu chí phụ khi bằng đúng điểm chuẩn cuối bảng), nhưng với RIÊNG BẠN hệ thống duyệt tuần tự từ NV1 xuống dưới và dừng ngay ở nguyện vọng đầu tiên bạn đủ điểm đỗ. Vì vậy:\n1. Xếp nhóm Thử sức (ngành bạn yêu thích nhất dù điểm chuẩn nhỉnh hơn điểm dự kiến 0,5–1,5 điểm) ở đầu danh sách (NV1–NV3).\n2. Xếp nhóm Vừa sức (chênh lệch ±0,5 điểm) ở giữa.\n3. Bắt buộc khoá đuôi bằng 2–3 nguyện vọng An toàn (điểm của bạn cao hơn điểm chuẩn các năm từ 1,0–2,0 điểm trở lên).",
-    structuredFacts: { relatedPaths: ["/ho-so?tab=saved", "/chuong-trinh"] },
-    sourceLabel: "Kiểm tra chiến lược nguyện vọng trên Trovio",
-    sourceHref: "/ho-so?tab=saved",
+    structuredFacts: { relatedPaths: ["/chuong-trinh", "/so-sanh"] },
+    sourceLabel: "Tra cứu điểm chuẩn các chương trình trên Trovio",
+    sourceHref: "/chuong-trinh",
     priority: 9,
   },
   {
@@ -443,25 +443,6 @@ export const CURATED_ENCYCLOPEDIA_ENTRIES: ChatbotKbSeedRow[] = [
     structuredFacts: { relatedPaths: ["/trac-nghiem"] },
     sourceLabel: "Làm bài trắc nghiệm Holland RIASEC 60 câu",
     sourceHref: "/trac-nghiem",
-    priority: 8,
-  },
-  {
-    id: "policy-weighted-combo-tiebreaker",
-    category: "admission_policy",
-    entityKind: "policy",
-    entityId: "weighted-combo-tiebreaker",
-    title: "Cách quy đổi điểm tổ hợp nhân hệ số môn chính và tiêu chí phụ khi đồng điểm chuẩn",
-    questionPatterns: [
-      "cach tinh diem nhan he so 2 quy ve thang 30",
-      "tieu chi phu khi bang diem chuan la gi",
-      "nhan doi mon chinh tinh diem the nao",
-    ],
-    keywords: ["nhan he so", "thang 40", "quy ve thang 30", "tieu chi phu", "bang diem chuan"],
-    answerSummary:
-      "• Nhân hệ số môn chính: Khi ngành nhân hệ số 2 cho một môn chính (ví dụ Tiếng Anh hoặc Toán) và quy về thang 30, công thức chuẩn là: Điểm tổ hợp thang 30 = [(Môn 1 + Môn 2 + Môn chính × 2) × 3] / 4, sau đó mới áp dụng công thức tính điểm ưu tiên trên thang 30.\n• Tiêu chí phụ (Tie-breaker): Chỉ áp dụng cho các thí sinh có tổng điểm xét tuyển BẰNG ĐÚNG mức điểm chuẩn ở vị trí cuối chỉ tiêu (thường xét điểm môn chính như Toán/Anh hoặc thứ tự nguyện vọng). Thí sinh có điểm cao hơn điểm chuẩn thì trúng tuyển thẳng không cần xét tiêu chí phụ.",
-    structuredFacts: { relatedPaths: ["/cach-goi-y", "/chuong-trinh"] },
-    sourceLabel: "Tìm hiểu quy tắc điểm xét tuyển trên Trovio",
-    sourceHref: "/cach-goi-y",
     priority: 8,
   },
 ];
@@ -575,11 +556,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
     const minCutoff = latestScores.length ? Math.min(...latestScores) : null;
     const maxCutoff = latestScores.length ? Math.max(...latestScores) : null;
 
-    const fees = ps
-      .filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax))
-      .flatMap((p) => [p.tuitionMin, p.tuitionMax]);
-    const minFee = fees.length ? Math.min(...fees) : null;
-    const maxFee = fees.length ? Math.max(...fees) : null;
+    const avgFee = computeAverageTuition(ps);
     const topCombos = [...new Set(ps.flatMap((p) => p.combos))].slice(0, 8);
 
     const typeLabel = SCHOOL_TYPE_LABELS[school.type] ?? "Trường đại học";
@@ -589,8 +566,8 @@ export async function buildMassiveChatbotDataset(): Promise<{
         ? `Điểm chuẩn THPT năm ${latestYear}: ${minCutoff === maxCutoff ? vnNum(minCutoff) : `${vnNum(minCutoff)}–${vnNum(maxCutoff)}`} điểm.`
         : "Điểm chuẩn cập nhật theo từng phương thức tuyển sinh.";
     const feePhrase =
-      minFee != null && maxFee != null
-        ? `Học phí tham khảo: ${minFee === maxFee ? `${vnNum(minFee)} triệu/năm` : `${vnNum(minFee)}–${vnNum(maxFee)} triệu/năm`}.`
+      avgFee != null
+        ? `Học phí trung bình tham khảo: ${vnNum(avgFee)} triệu/năm.`
         : "";
 
     kbRows.push({
@@ -622,8 +599,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
         latestCutoffYear: latestYear,
         cutoffMin: minCutoff,
         cutoffMax: maxCutoff,
-        tuitionMin: minFee,
-        tuitionMax: maxFee,
+        tuitionAvg: avgFee,
         combos: topCombos,
         scholarships: school.scholarships || null,
         website: school.website || null,
@@ -669,11 +645,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
     const minCutoff = latestScores.length ? Math.min(...latestScores) : null;
     const maxCutoff = latestScores.length ? Math.max(...latestScores) : null;
 
-    const fees = ps
-      .filter((p) => hasTuitionData(p.tuitionMin, p.tuitionMax))
-      .flatMap((p) => [p.tuitionMin, p.tuitionMax]);
-    const minFee = fees.length ? Math.min(...fees) : null;
-    const maxFee = fees.length ? Math.max(...fees) : null;
+    const avgFee = computeAverageTuition(ps);
     const topCombos = [...new Set(ps.flatMap((p) => p.combos))].slice(0, 8);
     const career = careerMap.get(major.id);
     const groupName = groupMap.get(major.groupId) ?? major.groupId;
@@ -714,8 +686,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
         latestCutoffYear: latestYear,
         cutoffMin: minCutoff,
         cutoffMax: maxCutoff,
-        tuitionMin: minFee,
-        tuitionMax: maxFee,
+        tuitionAvg: avgFee,
         combos: topCombos,
         knowledge: career?.knowledge || null,
         careerOrientation: career?.careerOrientation || null,
@@ -942,6 +913,12 @@ export async function syncMassiveChatbotDatabase(): Promise<{
       [JSON.stringify(chunk)],
     );
   }
+  if (kbRows.length > 0) {
+    await chatbotQuery(
+      `DELETE FROM trovio_chatbot.kho_tri_thuc WHERE NOT (ma = ANY($1::text[]))`,
+      [kbRows.map((r) => r.id)],
+    );
+  }
 
   const lexChunkSize = 500;
   for (let i = 0; i < lexiconRows.length; i += lexChunkSize) {
@@ -961,6 +938,16 @@ export async function syncMassiveChatbotDatabase(): Promise<{
       [JSON.stringify(chunk)],
     );
   }
+  if (lexiconRows.length > 0) {
+    const validEntityPairs = [...new Set(lexiconRows.map((r) => `${r.entityKind}|${r.entityId}`))];
+    await chatbotQuery(
+      `DELETE FROM trovio_chatbot.tu_dien_thuc_the
+       WHERE NOT ((loai_thuc_the || '|' || ma_thuc_the) = ANY($1::text[]))`,
+      [validEntityPairs],
+    );
+  }
+
+  await chatbotQuery(`DELETE FROM trovio_chatbot.bo_nho_dem_ai`);
 
   return {
     kbCount: kbRows.length,

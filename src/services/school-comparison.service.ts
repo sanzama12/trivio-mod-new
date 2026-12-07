@@ -21,7 +21,7 @@ export function invalidateSchoolComparisonCache(): void {
 
 /**
  * Chuẩn hóa danh sách ID đầu vào: loại bỏ chuỗi rỗng, chống trùng lặp, giữ nguyên thứ tự người dùng chọn,
- * tối đa 3 trường đại học theo BR-01.
+ * tối đa 3 trường đại học.
  */
 export function sanitizeSchoolCompareIds(rawIds: string[]): string[] {
   const seen = new Set<string>();
@@ -82,16 +82,13 @@ export const schoolComparisonService = {
       return buildUniversityComparisonReport({ requestedIds, missingIds, inputs: [] });
     }
 
-    const resolvedIds = resolvedSchools.map((s) => s.id);
-    const [programsList, profilesMap] = await Promise.all([
-      Promise.all(resolvedSchools.map((s) => repositories.programs.findBySchool(s.id))),
-      repositories.schoolComparisonProfiles.findBySchoolIds(resolvedIds),
-    ]);
+    const programsList = await Promise.all(
+      resolvedSchools.map((s) => repositories.programs.findBySchool(s.id)),
+    );
 
     const inputs: SchoolComparisonRawInput[] = resolvedSchools.map((school, idx) => ({
       school,
       programs: programsList[idx] ?? [],
-      profile: profilesMap.get(school.id) ?? null,
     }));
 
     let quizHighlight = null;

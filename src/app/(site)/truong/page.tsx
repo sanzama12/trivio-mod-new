@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { LuSearchX } from "@/components/ui/icons";
-import { catalogService, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
+import { catalogService, parseSchoolDirectoryFilters, programService, serializeProgramFilters } from "@/services";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
 import { SchoolCard } from "@/components/school/school-card";
@@ -35,17 +35,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function SchoolsPage({ searchParams }: Props) {
-  const raw = await searchParams;
-  // Chỉ giữ bộ lọc cấp trường (KHÔNG gộp lọc theo ngành / nhóm ngành / tổ hợp)
-  const filters = parseProgramFilters({
-    q: raw.q,
-    regions: raw.regions ?? raw.region,
-    types: raw.types ?? raw.type,
-    level: raw.level,
-    tuition: raw.tuition,
-    sort: raw.sort,
-    page: raw.page,
-  });
+  const filters = parseSchoolDirectoryFilters(await searchParams);
 
   const [result, allSchools] = await Promise.all([
     programService.searchSchools(filters, { schoolOnly: true }),

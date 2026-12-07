@@ -21,9 +21,9 @@ const milestones = [
     icon: LuDatabase,
     image: "/images/about/students-library.jpg",
     alt: "Xây dựng bộ dữ liệu chương trình có nguồn gốc rõ ràng",
-    title: "Xây nền dữ liệu chuẩn nguồn, tách bạch thang điểm",
+    title: "Xây nền dữ liệu chuẩn nguồn, tách bạch phương thức",
     description:
-      "Đối chiếu chỉ tiêu, tổ hợp, phương thức, học phí và điểm chuẩn ưu tiên từ đề án hoặc thông báo chính thức của cơ sở đào tạo. Mỗi con số gắn với năm, phương thức và thang điểm đúng — tuyệt đối không trộn lẫn điểm thi THPT, học bạ và ĐGNL.",
+      "Đối chiếu chỉ tiêu, tổ hợp, phương thức, học phí trung bình và điểm chuẩn từ đề án hoặc thông báo chính thức của cơ sở đào tạo. Mỗi con số gắn với năm, phương thức và thang điểm 30 chuẩn hóa — tách bạch rõ điểm thi tốt nghiệp THPT và xét học bạ.",
   },
   {
     year: "Hiện tại",

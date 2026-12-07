@@ -1,29 +1,60 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { LuFilter, LuListChecks, LuScale, LuTriangleAlert } from "@/components/ui/icons";
+import { LuCompass, LuFilter, LuScale, LuTriangleAlert } from "@/components/ui/icons";
 import { ADMISSION_METHODS, METHOD_KEYS } from "@/services";
-import { buttonClass } from "@/components/ui/button";
 import { Card, SectionHeading } from "@/components/ui/card";
 import { Breadcrumb } from "@/components/ui/misc";
 
 export const metadata: Metadata = { title: "Cách Trovio gợi ý & nguồn dữ liệu" };
 
 const sources = [
-  { title: "Đề án tuyển sinh từ trường", desc: "Thông tin chỉ tiêu, tổ hợp, mã ngành và điều kiện xét tuyển lấy từ văn bản đề án công bố hằng năm." },
-  { title: "Thông báo học phí chính thức", desc: "Biểu phí được cập nhật từ cổng thông tin và website chính thức của từng trường." },
-  { title: "Điểm chuẩn theo phương thức", desc: "Điểm chuẩn 3 năm của phương thức điểm thi THPT và năm gần nhất của học bạ, ĐGNL — so sánh đúng thang điểm với điểm của bạn." },
+  {
+    title: "Đề án tuyển sinh từ trường",
+    desc: "Thông tin chỉ tiêu, tổ hợp, mã ngành và điều kiện xét tuyển lấy từ văn bản đề án công bố chính thức.",
+  },
+  {
+    title: "Học phí trung bình chuẩn hóa",
+    desc: "Học phí trung bình cấp trường và cấp ngành được tổng hợp theo công thức thuật toán chuẩn từ các chương trình đã công bố học phí.",
+  },
+  {
+    title: "Điểm chuẩn THPT & Học bạ",
+    desc: "Lịch sử điểm chuẩn theo phương thức điểm thi tốt nghiệp THPT và xét học bạ trên thang điểm 30 chuẩn hóa.",
+  },
 ];
 
 const steps = [
-  { icon: LuScale, title: "Đối chiếu điểm chuẩn & tổ hợp", desc: "So sánh mức điểm tham khảo bạn lọc trực tiếp với điểm chuẩn công bố gần nhất của chương trình theo đúng phương thức và tổ hợp môn." },
-  { icon: LuFilter, title: "Lọc theo ngân sách & khu vực", desc: "Loại bỏ chương trình vượt học phí tối đa, ngoài khu vực hoặc loại hình trường bạn chọn." },
-  { icon: LuListChecks, title: "Xếp hạng theo độ phù hợp", desc: "Ưu tiên Vừa sức, rồi An toàn, sau đó Thử sức; trong mỗi nhóm xếp theo điểm chuẩn." },
+  {
+    icon: LuCompass,
+    title: "Định hướng Holland RIASEC & O*NET",
+    desc: "Đối chiếu kết quả bài trắc nghiệm hướng nghiệp với cơ sở dữ liệu nghề nghiệp chuẩn quốc tế O*NET 31.0 và danh mục ngành Bộ GD&ĐT.",
+  },
+  {
+    icon: LuFilter,
+    title: "Lọc theo khu vực, loại hình & học phí",
+    desc: "Thu hẹp nhanh các trường và chương trình đào tạo phù hợp với khu vực địa lý, bậc đào tạo và khung học phí trung bình.",
+  },
+  {
+    icon: LuScale,
+    title: "Đối chiếu điểm chuẩn & so sánh trực quan",
+    desc: "So sánh tối đa 3 trường đại học hoặc 3 ngành học song song trên các tiêu chí cốt lõi đã xác minh.",
+  },
 ];
 
 const levels = [
-  { name: "An toàn", rule: "Điểm của bạn cao hơn điểm chuẩn gần nhất từ 1 điểm trở lên (thang 30).", cls: "border-success-100 bg-success-50 text-success-700" },
-  { name: "Vừa sức", rule: "Chênh lệch trong khoảng −0,5 đến dưới +1 điểm (thang 30).", cls: "border-primary-200 bg-primary-50 text-primary-700" },
-  { name: "Thử sức", rule: "Điểm của bạn thấp hơn điểm chuẩn hơn 0,5 điểm (thang 30).", cls: "border-accent-200 bg-accent-50 text-accent-700" },
+  {
+    name: "An toàn",
+    rule: "Mức điểm tham khảo cao hơn điểm chuẩn gần nhất từ 1,0 điểm trở lên (thang 30).",
+    cls: "border-success-100 bg-success-50 text-success-700",
+  },
+  {
+    name: "Vừa sức",
+    rule: "Chênh lệch so với điểm chuẩn gần nhất trong khoảng −0,5 đến dưới +1,0 điểm (thang 30).",
+    cls: "border-primary-200 bg-primary-50 text-primary-700",
+  },
+  {
+    name: "Thử sức",
+    rule: "Mức điểm tham khảo thấp hơn điểm chuẩn gần nhất hơn 0,5 điểm (thang 30).",
+    cls: "border-accent-200 bg-accent-50 text-accent-700",
+  },
 ];
 
 export default function HowItWorksPage() {
@@ -33,16 +64,20 @@ export default function HowItWorksPage() {
         <div className="container-page pt-6 pb-14">
           <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Cách gợi ý & dữ liệu" }]} />
           <div className="mt-8 text-center">
-            <span className="inline-flex rounded-full bg-primary-600 px-3 py-1 text-[11px] font-bold tracking-wider text-white uppercase">Hệ thống gợi ý minh bạch</span>
-            <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-4xl">Cách Trovio gợi ý cho bạn</h1>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600">Nguồn dữ liệu, quy trình lọc và cách chúng tôi xếp loại mức độ phù hợp – để bạn tự kiểm chứng mọi gợi ý.</p>
+            <span className="inline-flex rounded-full bg-primary-600 px-3 py-1 text-[11px] font-bold tracking-wider text-white uppercase">
+              Hệ thống dữ liệu minh bạch
+            </span>
+            <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-4xl">Cách Trovio tổng hợp &amp; gợi ý</h1>
+            <p className="mx-auto mt-3 max-w-2xl text-slate-600">
+              Nguồn dữ liệu tuyển sinh, công thức học phí trung bình và phương pháp đối chiếu hướng nghiệp khoa học.
+            </p>
           </div>
         </div>
       </section>
 
       <div className="container-page space-y-16 py-12">
         <section id="nguon-du-lieu">
-          <SectionHeading title="Nguồn dữ liệu" subtitle="Mỗi trang chương trình ghi rõ nguồn và ngày kiểm tra gần nhất." />
+          <SectionHeading title="Nguồn dữ liệu" subtitle="Mỗi trang chương trình ghi rõ nguồn và thời điểm kiểm tra gần nhất." />
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {sources.map((s) => (
               <Card key={s.title} className="p-6">
@@ -54,7 +89,7 @@ export default function HowItWorksPage() {
         </section>
 
         <section>
-          <SectionHeading title="Quy trình 3 bước" subtitle="Thuật toán sử dụng thông tin khách quan bạn cung cấp để lọc và sắp xếp." />
+          <SectionHeading title="Quy trình 3 bước" subtitle="Kết hợp định hướng nghề nghiệp, lọc danh mục và so sánh thực tế." />
           <ol className="mt-6 grid gap-5 md:grid-cols-3">
             {steps.map((s, i) => (
               <li key={s.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
@@ -69,7 +104,7 @@ export default function HowItWorksPage() {
         </section>
 
         <section>
-          <SectionHeading title="Ý nghĩa nhãn phù hợp" />
+          <SectionHeading title="Ý nghĩa nhãn đối chiếu điểm chuẩn tham khảo" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {levels.map((l) => (
               <div key={l.name} className={`rounded-2xl border p-5 ${l.cls}`}>
@@ -81,13 +116,16 @@ export default function HowItWorksPage() {
         </section>
 
         <section id="phuong-thuc">
-          <SectionHeading title="Quy đổi theo phương thức xét tuyển" subtitle="Ngưỡng An toàn / Vừa sức và điểm ưu tiên được quy đổi theo tỉ lệ thang điểm của từng phương thức." />
+          <SectionHeading
+            title="Phương thức điểm chuẩn hỗ trợ tra cứu"
+            subtitle="Hệ thống chuẩn hóa điểm chuẩn công bố chính thức trên thang điểm 30."
+          />
           <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
                 <tr>
                   <th scope="col" className="px-4 py-3">Phương thức</th>
-                  <th scope="col" className="px-4 py-3">Thang</th>
+                  <th scope="col" className="px-4 py-3">Thang điểm</th>
                   <th scope="col" className="px-4 py-3">An toàn khi cao hơn chuẩn</th>
                   <th scope="col" className="px-4 py-3">Thử sức khi thấp hơn chuẩn</th>
                 </tr>
@@ -99,8 +137,8 @@ export default function HowItWorksPage() {
                     <tr key={k}>
                       <td className="px-4 py-3 font-semibold text-slate-900">{m.label}</td>
                       <td className="px-4 py-3">{m.max}</td>
-                      <td className="px-4 py-3">≥ {1 * m.factor} điểm</td>
-                      <td className="px-4 py-3">&gt; {0.5 * m.factor} điểm</td>
+                      <td className="px-4 py-3">≥ 1,0 điểm</td>
+                      <td className="px-4 py-3">&gt; 0,5 điểm</td>
                     </tr>
                   );
                 })}
@@ -109,47 +147,18 @@ export default function HowItWorksPage() {
           </div>
         </section>
 
-        <section id="danh-cho-ban">
-          <SectionHeading title="Gợi ý “Dành cho bạn” được tính thế nào" subtitle="Mỗi chương trình nhận một điểm tổng hợp; hệ thống lấy 6 chương trình cao nhất, tối đa 2 chương trình cùng ngành hoặc cùng trường." />
-          <div className="mt-6 grid gap-4 md:grid-cols-4">
-            {[
-              ["45%", "Sở thích", "Độ khớp giữa mã RIASEC của bạn và mã Holland của ngành."],
-              ["35%", "Khả năng trúng tuyển", "Vừa sức được ưu tiên nhất, rồi An toàn, sau đó Thử sức — theo đúng phương thức bạn nhập."],
-              ["10%", "Vị trí", "Trường cùng miền với tỉnh/thành trong hồ sơ của bạn."],
-              ["10%", "Nhóm ngành", "Thuộc nhóm ngành bạn quan tâm trong hồ sơ."],
-            ].map(([w, t, d]) => (
-              <Card key={t} className="p-5">
-                <p className="text-2xl font-extrabold text-primary-600">{w}</p>
-                <p className="mt-1 font-bold">{t}</p>
-                <p className="mt-1 text-sm text-slate-600">{d}</p>
-              </Card>
-            ))}
-          </div>
-          <p className="mt-3 text-sm text-slate-500">Chương trình vượt ngân sách, ngoài khu vực bạn chọn, hoặc không xét tổ hợp/phương thức của bạn sẽ bị loại trước khi xếp hạng.</p>
-        </section>
-
-        <section id="kiem-tra-nguyen-vong">
-          <SectionHeading title="“Kiểm tra danh sách của tôi” kiểm tra gì" subtitle="Thí sinh chỉ trúng tuyển nguyện vọng có thứ tự cao nhất mà mình đủ điều kiện, nên thứ tự quyết định kết quả." />
-          <ul className="mt-6 grid gap-3 md:grid-cols-2">
-            {[
-              "Có ít nhất một nguyện vọng An toàn (nên đặt ở cuối danh sách).",
-              "Thứ tự từ khó đến dễ: một nguyện vọng An toàn đứng trước nguyện vọng Thử sức sẽ “che” nguyện vọng phía sau.",
-              "Chương trình có xét tổ hợp và phương thức bạn đang dùng.",
-              "Học phí nằm trong ngân sách bạn đặt; danh sách không quá rủi ro hoặc quá an toàn.",
-            ].map((t) => (
-              <li key={t} className="flex gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
-                <LuListChecks className="mt-0.5 size-4 shrink-0 text-primary-600" aria-hidden /> {t}
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section>
           <SectionHeading title="Giới hạn hệ thống & khuyến cáo" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
-              ["Giá trị tham khảo khách quan", "Mọi gợi ý dựa trên dữ liệu các năm trước. Điểm chuẩn thực tế phụ thuộc chỉ tiêu và phổ điểm từng năm, không thể dự đoán chắc chắn."],
-              ["Phụ thuộc biến động thực tế", "Trường có thể thay đổi tổ hợp, phương thức, học phí sau khi dữ liệu được cập nhật. Luôn đối chiếu với cổng tuyển sinh chính thức."],
+              [
+                "Giá trị tham khảo khách quan",
+                "Mọi dữ liệu điểm chuẩn dựa trên kết quả công bố các năm trước. Điểm chuẩn thực tế phụ thuộc chỉ tiêu và phổ điểm từng năm.",
+              ],
+              [
+                "Đối chiếu đề án mới nhất",
+                "Trường có thể điều chỉnh tổ hợp, phương thức và học phí theo từng mùa tuyển sinh. Thí sinh luôn nên kiểm tra tại cổng tuyển sinh chính thức của trường.",
+              ],
             ].map(([t, d]) => (
               <div key={t} className="flex gap-3 rounded-2xl border border-accent-200 bg-accent-50 p-5">
                 <LuTriangleAlert className="mt-0.5 size-5 shrink-0 text-accent-700" aria-hidden />
@@ -159,13 +168,6 @@ export default function HowItWorksPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-white p-8 shadow-card md:flex-row md:items-center">
-          <div>
-            <h2 className="text-xl font-bold">Chu kỳ cập nhật &amp; rà soát sai sót</h2>
-            <p className="mt-2 max-w-xl text-sm text-slate-600">Dữ liệu được rà soát theo mùa tuyển sinh và đối chiếu với nguồn chính thức của từng trường.</p>
           </div>
         </section>
       </div>

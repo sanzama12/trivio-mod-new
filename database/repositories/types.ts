@@ -1,7 +1,6 @@
 /**
  * REPOSITORY LAYER — hợp đồng truy cập dữ liệu.
- * Lớp service chỉ phụ thuộc vào các interface này. Muốn chuyển sang database (Prisma, Postgres…)
- * chỉ cần viết implementation mới và đổi trong `repositories/index.ts`.
+ * Lớp service chỉ phụ thuộc vào các interface này.
  */
 import type { EmailChangeRecord } from "@/domain/profile-hub";
 import type {
@@ -14,16 +13,12 @@ import type {
   ChatLog,
   Combo,
   FaqGroup,
-  FinancialAidConfig,
-  GuidanceProgram,
   Major,
   MajorGroup,
   Program,
-  PlanningProgram,
   ProgramPatch,
   School,
   Subject,
-  SupplementaryRound,
   User,
   UserData,
 } from "@/domain/types";
@@ -35,6 +30,9 @@ import type {
   OnetOccupationRecord,
 } from "@/domain/onet-riasec";
 import type { BigFiveResultRecord } from "@/domain/bigfive";
+import type { NotificationRecipient } from "@/models/dtos";
+
+export type { NotificationRecipient };
 
 export interface SchoolRepository {
   findAll(): Promise<School[]>;
@@ -69,9 +67,6 @@ export interface CatalogRepository {
   findSubjects(): Promise<Subject[]>;
   findCombos(): Promise<Combo[]>;
   findFaq(): Promise<FaqGroup[]>;
-  findFinancialAid(): Promise<FinancialAidConfig | null>;
-  findGuidancePrograms(majorId: string): Promise<GuidanceProgram[]>;
-  findPlanningPrograms(): Promise<PlanningProgram[]>;
   findDiscoveryStats(): Promise<{
     programCountByMajor: Record<string, number>;
     schoolCountByMajor?: Record<string, number>;
@@ -102,7 +97,6 @@ export interface UserRepository {
   findByEmail(email: string): Promise<User | null>;
   findById(id: string): Promise<User | null>;
   findByGoogleId(googleId: string): Promise<User | null>;
-  /** Toàn bộ tài khoản (dùng cho tác vụ nền như gửi nhắc hạn). */
   list(): Promise<User[]>;
   create(input: Omit<User, "id" | "createdAt">): Promise<User>;
   update(id: string, patch: Partial<Omit<User, "id">>): Promise<User | null>;
@@ -123,7 +117,7 @@ export interface EmailChangeRepository {
   delete(userId: string): Promise<void>;
 }
 
-/** Dữ liệu cá nhân đồng bộ theo tài khoản: trường/ngành yêu thích, so sánh đã lưu và hồ sơ điểm. */
+/** Dữ liệu cá nhân đồng bộ theo tài khoản: trường/ngành yêu thích, so sánh đã lưu và lịch sử trắc nghiệm. */
 export interface UserDataRepository {
   compareAndSwap(userId: string, data: UserData, expectedUpdatedAt: string): Promise<UserData | null>;
   get(userId: string): Promise<UserData | null>;
@@ -133,11 +127,9 @@ export interface UserDataRepository {
 
 /** Ghi trực tiếp bảng chương trình/bảng con, giữ bản gốc phục vụ reset + nhật ký thay đổi. */
 export interface ProgramAdminRepository {
-  /** Có bản gốc để khôi phục hay không. */
   hasEdits(programId: string): Promise<boolean>;
   listEditedIds(): Promise<string[]>;
   patchProgram(programId: string, patch: ProgramPatch | null, audit: AuditEntry): Promise<void>;
-  /** Ghi các bản cập nhật và nhật ký tương ứng trong một transaction/query duy nhất. */
   patchProgramsBatch(entries: { programId: string; patch: ProgramPatch; audit: AuditEntry }[]): Promise<void>;
   listAudit(limit?: number): Promise<AuditEntry[]>;
 }
@@ -191,14 +183,10 @@ export interface ChatHistoryUserRow {
   lastActiveAt: string;
 }
 
-import type { NotificationRecipient } from "@/models/dtos";
-export type { NotificationRecipient };
-
 export interface NotificationRepository {
   add(n: AppNotification): Promise<void>;
   addBatch?(items: AppNotification[]): Promise<void>;
   listByUser(userId: string, limit?: number): Promise<AppNotification[]>;
-  /** Đánh dấu đã đọc: danh sách id, hoặc tất cả khi không truyền. */
   markRead(userId: string, ids?: string[]): Promise<number>;
   addAdminBatch?(batch: import("@/domain/types").AdminNotificationBatch): Promise<void>;
   listAdminBatches?(limit?: number): Promise<import("@/domain/types").AdminNotificationBatch[]>;
@@ -211,12 +199,9 @@ export interface ChatAliasRepository {
   delete(id: string): Promise<boolean>;
 }
 
-/** Đếm người dùng ẩn danh (không trùng lặp) theo ngày × sự kiện. */
 export interface AnalyticsRepository {
   record(day: string, event: FunnelEvent, anonId: string): Promise<void>;
-  /** Số mã ẩn danh khác nhau cho mỗi sự kiện trong khoảng ngày [from, to]. */
   summary(from: string, to: string): Promise<Record<FunnelEvent, number>>;
-  /** Số lượt theo ngày (để vẽ xu hướng). */
   daily(from: string, to: string): Promise<{ day: string; counts: Record<FunnelEvent, number> }[]>;
 }
 
@@ -225,11 +210,6 @@ export interface SurveyRepository {
   list(): Promise<SusResponse[]>;
 }
 
-export interface SupplementaryRepository {
-  list(): Promise<SupplementaryRound[]>;
-}
-
-/** Quản trị danh mục (A02–A04): đọc cả bản ghi đang ẩn, thêm/sửa trường-ngành-chương trình. */
 export type ClearCatalogScope = "programs" | "majors" | "schools" | "all";
 
 export interface ProgramIdentity {
@@ -259,9 +239,7 @@ export interface CatalogAdminRepository {
   saveMajor(major: Major): Promise<void>;
   deleteMajorsCascade(ids: string[]): Promise<{ deletedMajors: number; deletedPrograms: number }>;
   saveMajorsBatch(majors: Major[]): Promise<void>;
-  /** Toàn bộ chương trình (kể cả đang ẩn), đã áp phần ghi đè. */
   listPrograms(): Promise<Program[]>;
-  /** Chỉ lấy khóa định danh chương trình siêu nhẹ cho kiểm duyệt / batch import lớn. */
   listProgramIdentities?(): Promise<ProgramIdentity[]>;
   getImportContextBundle?(): Promise<ImportContextBundle>;
   getProgramsByIds?(ids: string[]): Promise<Program[]>;
@@ -299,22 +277,19 @@ export interface RiasecDraftRepository {
 }
 
 export interface ImportBatchRepository {
-  add(b: ImportBatch): Promise<void>;
+  add(item: ImportBatch): Promise<void>;
   list(limit?: number): Promise<ImportBatch[]>;
 }
 
-/** Dữ liệu nghề nghiệp O*NET chính thức lưu nội bộ (chỉ sử dụng Scale ID = OI cho Pearson). */
 export interface OnetOccupationRepository {
   findAll(): Promise<OnetOccupationRecord[]>;
 }
 
-/** Bảng liên kết nhiều-nhiều Ngành đào tạo Việt Nam <-> Nghề O*NET-SOC. */
 export interface MajorOccupationRepository {
   findAll(): Promise<MajorOccupationMappingRecord[]>;
   findVerified(): Promise<MajorOccupationMappingRecord[]>;
 }
 
-/** Lịch sử bất biến các lần hoàn thành trắc nghiệm Holland RIASEC, có kiểm soát quyền sở hữu. */
 export interface AssessmentResultRepository {
   create(record: AssessmentResultRecord): Promise<AssessmentResultRecord>;
   listByOwner(owner: { userId?: string | null; subject: string }, limit?: number): Promise<AssessmentResultRecord[]>;
@@ -339,7 +314,6 @@ export interface BigFiveDraftRepository {
   delete(subject: string): Promise<boolean>;
 }
 
-/** Lịch sử bất biến các lần hoàn thành Big Five OCEAN (IPIP-BFM-50) dùng chung bảng `ket_qua_trac_nghiem`. */
 export interface BigFiveResultRepository {
   create(record: BigFiveResultRecord): Promise<BigFiveResultRecord>;
   listByOwner(owner: { userId?: string | null; subject: string }, limit?: number): Promise<BigFiveResultRecord[]>;

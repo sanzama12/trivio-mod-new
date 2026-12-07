@@ -5,10 +5,8 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 const TONE: Record<AdmissionStatus, BadgeTone> = { "dang-tuyen": "success", "tam-dung": "warning", "ngung-tuyen": "danger", "chua-cong-bo": "slate" };
 
 const tuition = (r: ProgramYearData) => {
-  if (r.tuitionMin == null && r.tuitionMax == null) return "Chưa có dữ liệu";
-  if (r.tuitionMin === r.tuitionMax || r.tuitionMax == null) return `${r.tuitionMin} triệu/năm`;
-  if (r.tuitionMin == null) return `đến ${r.tuitionMax} triệu/năm`;
-  return `${r.tuitionMin}–${r.tuitionMax} triệu/năm`;
+  if (r.tuitionAvg == null || r.tuitionAvg <= 0) return "Chưa có dữ liệu";
+  return `${r.tuitionAvg} triệu/năm`;
 };
 
 /** Trạng thái tuyển sinh, chỉ tiêu và học phí của chương trình theo từng năm. */
@@ -25,7 +23,7 @@ export function YearDataTable({ rows }: { rows: ProgramYearData[] }) {
               <th scope="col" className="py-2 pr-3 font-medium">Năm</th>
               <th scope="col" className="py-2 pr-3 font-medium">Trạng thái</th>
               <th scope="col" className="py-2 pr-3 font-medium">Chỉ tiêu</th>
-              <th scope="col" className="py-2 font-medium">Học phí</th>
+              <th scope="col" className="py-2 font-medium">Học phí trung bình</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

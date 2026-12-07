@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LuSearchX, LuX } from "@/components/ui/icons";
-import { catalogService, hasActiveFilters, parseProgramFilters, programService, serializeProgramFilters } from "@/services";
+import { catalogService, hasActiveFilters, parseMajorDirectoryFilters, programService, serializeProgramFilters } from "@/services";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS, TUITION_RANGES } from "@/services/program.filters";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
@@ -38,14 +38,7 @@ const PAGE_SIZE = 16;
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function MajorsPage({ searchParams }: Props) {
-  const sp = await searchParams;
-  const filters = parseProgramFilters({
-    ...sp,
-    groups: sp.groups ?? sp.group,
-    regions: sp.regions ?? sp.region,
-    combos: sp.combos ?? sp.combo,
-    types: sp.types ?? sp.type,
-  });
+  const filters = parseMajorDirectoryFilters(await searchParams);
 
   const [items, allMajors, combos, subjects, groupDefs] = await Promise.all([
     programService.searchMajors(filters),

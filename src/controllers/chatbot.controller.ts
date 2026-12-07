@@ -12,8 +12,8 @@ import { attachChatGuestCookie, chatQuotaIdentity } from "../lib/chat-guest";
 import { CHAT_QUOTA_LIMITS } from "../domain/chat-quota";
 import { chatQuotaService } from "../services/chat-quota.service";
 import { MAX_QUESTION } from "../domain/chat";
-import { isChatImageMime, matchesChatImageSignature, MAX_CHAT_IMAGE_BYTES, type ChatImageInput } from "../domain/chat-image";
-import sharp from "sharp";
+import type { ChatImageInput } from "../domain/chat-image";
+import { processChatUploadFile } from "../services/image-upload.service";
 
 const MAX_MULTIPART_BYTES = 4 * 1024 * 1024;
 
@@ -64,28 +64,11 @@ export class ChatbotController {
     if (withImage) {
       const form = await boundedFormData(req).catch(() => null);
       if (!form) return NextResponse.json({ ok: false, message: "Ảnh hoặc yêu cầu quá lớn. Hãy chọn ảnh dưới 3 MB." }, { status: 413 });
-      const image = form.get("image");
-      if (!(image instanceof File) || !isChatImageMime(image.type) || image.size === 0 || image.size > MAX_CHAT_IMAGE_BYTES) {
-        return NextResponse.json({ ok: false, message: "Chỉ nhận ảnh JPG, PNG hoặc WebP dưới 3 MB." }, { status: 400 });
+      const processed = await processChatUploadFile(form.get("image"));
+      if (!processed.ok) {
+        return NextResponse.json({ ok: false, message: processed.message }, { status: processed.status });
       }
-      const bytes = new Uint8Array(await image.arrayBuffer());
-      if (!matchesChatImageSignature(bytes, image.type)) {
-        return NextResponse.json({ ok: false, message: "Tệp ảnh không hợp lệ." }, { status: 400 });
-      }
-      let normalized: Buffer;
-      try {
-        normalized = await sharp(bytes, { limitInputPixels: 40_000_000, failOn: "error" })
-          .rotate()
-          .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 82 })
-          .toBuffer();
-      } catch {
-        return NextResponse.json({ ok: false, message: "Không đọc được ảnh này. Hãy chọn ảnh khác." }, { status: 400 });
-      }
-      if (normalized.byteLength > MAX_CHAT_IMAGE_BYTES) {
-        return NextResponse.json({ ok: false, message: "Ảnh sau xử lý vẫn quá lớn. Hãy chọn ảnh khác." }, { status: 413 });
-      }
-      imageInput = { mime: "image/webp", dataUrl: `data:image/webp;base64,${normalized.toString("base64")}` };
+      imageInput = processed.imageInput;
       let context: Record<string, unknown> = {};
       try {
         const parsed = JSON.parse(String(form.get("context") ?? "{}"));

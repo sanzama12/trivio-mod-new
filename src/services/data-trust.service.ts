@@ -60,7 +60,7 @@ export function hasFieldData(program: Program, field: VerifyField): boolean {
     case "cutoff":
       return program.cutoffs.some((item) => !item.estimated) || program.altCutoffs.some((item) => !item.estimated);
     case "tuition":
-      return hasTuitionData(program.tuitionMin, program.tuitionMax);
+      return hasTuitionData(program.tuitionAvg);
     case "quota":
       return Number.isFinite(program.quota) && program.quota > 0;
     case "combos":

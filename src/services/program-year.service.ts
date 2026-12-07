@@ -22,25 +22,21 @@ export function validateYearRows(programId: string, input: unknown): { ok: true;
     if (!Number.isInteger(year) || year < 2000 || year > 2100) return { ok: false, field: "year", message: "Năm tuyển sinh không hợp lệ." };
     if (seen.has(year)) return { ok: false, field: "year", message: `Năm ${year} bị nhập trùng.` };
     seen.add(year);
-    const tuitionMin = num(raw.tuitionMin);
-    const tuitionMax = num(raw.tuitionMax);
+    const tuitionAvg = num(raw.tuitionAvg);
     const quota = num(raw.quota);
-    if (tuitionMin === "bad" || tuitionMax === "bad" || quota === "bad") return { ok: false, field: "number", message: `Năm ${year}: học phí hoặc chỉ tiêu không phải số.` };
-    for (const t of [tuitionMin, tuitionMax]) {
-      if (t !== null && (t < 0 || t > 2000)) return { ok: false, field: "tuition", message: `Năm ${year}: học phí phải từ 0 đến 2000 triệu/năm.` };
-    }
-    if (tuitionMin !== null && tuitionMax !== null && tuitionMax < tuitionMin) return { ok: false, field: "tuition", message: `Năm ${year}: học phí tối đa phải lớn hơn hoặc bằng tối thiểu.` };
+    if (tuitionAvg === "bad" || quota === "bad") return { ok: false, field: "number", message: `Năm ${year}: học phí trung bình hoặc chỉ tiêu không phải số.` };
+    if (tuitionAvg !== null && (tuitionAvg < 0 || tuitionAvg > 2000)) return { ok: false, field: "tuition", message: `Năm ${year}: học phí trung bình phải từ 0 đến 2000 triệu/năm.` };
     if (quota !== null && (!Number.isInteger(quota) || quota < 0 || quota > 100000)) return { ok: false, field: "quota", message: `Năm ${year}: chỉ tiêu phải là số nguyên không âm.` };
     const status = String(raw.status ?? "chua-cong-bo") as AdmissionStatus;
     if (!(ADMISSION_STATUSES as readonly string[]).includes(status)) return { ok: false, field: "status", message: `Năm ${year}: trạng thái tuyển sinh không hợp lệ.` };
     const note = String(raw.note ?? "").trim().slice(0, 300);
-    rows.push({ programId, year, tuitionMin, tuitionMax, quota, status, note });
+    rows.push({ programId, year, tuitionAvg: tuitionAvg !== null ? Math.round(tuitionAvg * 100) / 100 : null, quota, status, note });
   }
   return { ok: true, rows };
 }
 
 const describe = (r: ProgramYearData | undefined) =>
-  r ? `${r.status} · chỉ tiêu ${r.quota ?? "—"} · học phí ${r.tuitionMin ?? "—"}–${r.tuitionMax ?? "—"}` : "chưa có";
+  r ? `${r.status} · chỉ tiêu ${r.quota ?? "—"} · học phí TB ${r.tuitionAvg ?? "—"}` : "chưa có";
 
 export const programYearService = {
   list: (programId: string) => repositories.programYears.listByProgram(programId),
