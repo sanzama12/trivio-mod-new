@@ -223,6 +223,13 @@ export class AuthController {
     const next = safeNext(req.nextUrl.searchParams.get("next"), mode === "link" ? "/ho-so" : "/");
 
     if (!isGoogleConfigured()) {
+      if (isFirebaseServerConfigured()) {
+        const cleanBack =
+          mode === "link"
+            ? "/ho-so?tab=connected"
+            : `/dang-nhap?next=${encodeURIComponent(next)}`;
+        return NextResponse.redirect(new URL(cleanBack, origin));
+      }
       const back = mode === "link"
         ? "/ho-so?error=google_unconfigured"
         : `/dang-nhap?error=google_unconfigured&next=${encodeURIComponent(next)}`;

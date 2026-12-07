@@ -20,15 +20,28 @@ export function GoogleIcon({ className }: { className?: string }) {
  * Liên kết (không phải nút) vì luồng OAuth cần điều hướng toàn trang tới /api/auth/google.
  * `next`: trang quay lại sau khi đăng nhập.
  */
-export function GoogleButton({ next, label = "Tiếp tục với Google", mode, onClick, onError, disabled = false }: { next: string; label?: string; mode?: "link"; onClick?: () => void; onError?: (message: string) => void; disabled?: boolean }) {
+export function GoogleButton({
+  next,
+  label = "Tiếp tục với Google",
+  mode,
+  onClick,
+  onError,
+  disabled = false,
+}: {
+  next: string;
+  label?: string;
+  mode?: "link";
+  onClick?: () => void;
+  onError?: (message: string) => void;
+  disabled?: boolean;
+}) {
   const [loading, setLoading] = useState(false);
+  const useFirebase = isFirebaseConfigured();
   const qs = new URLSearchParams({ next });
   if (mode) qs.set("mode", mode);
 
-  const handleClick = async (event: MouseEvent<HTMLAnchorElement>) => {
-    if (disabled || loading) { event.preventDefault(); return; }
-    if (!isFirebaseConfigured()) { onClick?.(); return; }
-    event.preventDefault();
+  const runFirebaseSignIn = async () => {
+    if (disabled || loading) return;
     onClick?.();
     onError?.("");
     setLoading(true);
@@ -45,22 +58,67 @@ export function GoogleButton({ next, label = "Tiếp tục với Google", mode, 
     } catch (error) {
       const code = (error as { code?: string })?.code;
       if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
-      const message = code === "auth/unauthorized-domain"
-        ? "Tên miền này chưa được cấp quyền trong Firebase."
-        : code === "auth/popup-blocked"
-          ? "Trình duyệt đã chặn cửa sổ Google. Hãy cho phép cửa sổ bật lên."
-          : error instanceof Error ? error.message : "Đăng nhập Google thất bại.";
+      if (
+        code === "auth/unauthorized-domain" &&
+        typeof window !== "undefined" &&
+        window.location.hostname.endsWith(".vercel.app") &&
+        window.location.hostname !== "triovo-main.vercel.app"
+      ) {
+        window.location.assign(
+          `https://triovo-main.vercel.app${window.location.pathname}${window.location.search}`,
+        );
+        return;
+      }
+      const message =
+        code === "auth/unauthorized-domain"
+          ? "Tên miền này chưa được cấp quyền trong Firebase. Vui lòng mở qua tên miền chính https://triovo-main.vercel.app."
+          : code === "auth/popup-blocked"
+            ? "Trình duyệt đã chặn cửa sổ Google. Hãy cho phép cửa sổ bật lên."
+            : error instanceof Error
+              ? error.message
+              : "Đăng nhập Google thất bại.";
       onError?.(message);
     } finally {
       setLoading(false);
     }
   };
+
+  const sharedClassName = buttonClass({
+    variant: "outline",
+    full: true,
+    className: cn(
+      "border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
+      (disabled || loading) && "pointer-events-none opacity-60",
+    ),
+  });
+
+  // Khi dùng Firebase Google Auth, luôn render <button type="button"> để tuyệt đối không bị điều hướng
+  // nhầm sang /api/auth/google nếu người dùng bấm sớm khi trang vừa tải (trước khi JS hydrate xong).
+  if (useFirebase) {
+    return (
+      <button
+        type="button"
+        onClick={() => void runFirebaseSignIn()}
+        disabled={disabled || loading}
+        className={sharedClassName}
+      >
+        <GoogleIcon /> {loading ? "Đang kết nối Google…" : label}
+      </button>
+    );
+  }
+
   return (
     <a
       href={`/api/auth/google?${qs}`}
-      onClick={(event) => void handleClick(event)}
+      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+        if (disabled || loading) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.();
+      }}
       aria-disabled={disabled || loading}
-      className={buttonClass({ variant: "outline", full: true, className: cn("border-slate-300 bg-white text-slate-800 hover:bg-slate-50", (disabled || loading) && "pointer-events-none opacity-60") })}
+      className={sharedClassName}
     >
       <GoogleIcon /> {loading ? "Đang kết nối Google…" : label}
     </a>

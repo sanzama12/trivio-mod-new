@@ -16,6 +16,7 @@ import {
 import { LogoMark } from "@/components/layout/logo";
 import { Checkbox, FieldError } from "@/components/ui/field";
 import { emailError } from "@/lib/email-validation";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { checkPassword } from "@/services/password.rules";
 import { GoogleButton } from "./google-button";
 import { PasswordStrength } from "./password-input";
@@ -47,7 +48,9 @@ export function AuthExperience({
   const [showConfirm, setShowConfirm] = useState(false);
   const [copiedCred, setCopiedCred] = useState<"email" | "password" | null>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [message, setMessage] = useState(oauthErrorMessage(error) ?? "");
+  const effectiveError =
+    error === "google_unconfigured" && isFirebaseConfigured() ? undefined : error;
+  const [message, setMessage] = useState(oauthErrorMessage(effectiveError) ?? "");
   const [showRegistered, setShowRegistered] = useState(registered);
   const [locked, setLocked] = useState<"temporary" | "permanent" | null>(null);
   const [loading, setLoading] = useState(false);
@@ -66,15 +69,23 @@ export function AuthExperience({
   }, []);
 
   useEffect(() => {
-    if (!registered) return;
     const url = new URL(window.location.href);
-    if (url.searchParams.get("registered") !== "1") return;
-    url.searchParams.delete("registered");
-    window.history.replaceState(
-      window.history.state,
-      "",
-      url.pathname + url.search + url.hash,
-    );
+    let dirty = false;
+    if (registered && url.searchParams.get("registered") === "1") {
+      url.searchParams.delete("registered");
+      dirty = true;
+    }
+    if (url.searchParams.get("error") === "google_unconfigured" && isFirebaseConfigured()) {
+      url.searchParams.delete("error");
+      dirty = true;
+    }
+    if (dirty) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    }
   }, [registered]);
 
   function change(field: Field, value: string | boolean) {
