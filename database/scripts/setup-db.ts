@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
 import { databaseConnection } from "../tls";
+import { seedDefaultAdmin } from "./seed-admin";
 
 config({ path: ".env.local", quiet: true });
 
@@ -51,6 +52,9 @@ async function setupDatabase() {
       SELECT setval(pg_get_serial_sequence('trovio.co_so_dao_tao', 'ma'), COALESCE((SELECT MAX(ma) FROM trovio.co_so_dao_tao), 1), true);
       SELECT setval(pg_get_serial_sequence('trovio.chuong_trinh_phuong_thuc', 'ma'), COALESCE((SELECT MAX(ma) FROM trovio.chuong_trinh_phuong_thuc), 1), true);
     `);
+
+    const seededAdmin = await seedDefaultAdmin(client);
+    console.log(`🛡️  Tài khoản Admin mặc định: ${seededAdmin.email} (${seededAdmin.ma})`);
 
     const { rows: stats } = await client.query<{ table_name: string }>(`
       SELECT table_name
