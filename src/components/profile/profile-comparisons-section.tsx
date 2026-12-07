@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  LuTriangleAlert,
   LuBookOpen,
   LuBuilding2,
   LuCheck,
@@ -11,12 +10,20 @@ import {
   LuPencil,
   LuScale,
   LuTrash2,
+  LuTriangleAlert,
   LuX,
 } from "@/components/ui/icons";
 import type { ResolvedSavedComparison } from "@/domain/profile-hub";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import {
+  ProfileCard,
+  ProfileEmptyBlock,
+  ProfileSectionHead,
+  ProfileSegmentedTabs,
+} from "./profile-ui";
 
 export function ProfileComparisonsSection({
   comparisons,
@@ -90,149 +97,139 @@ export function ProfileComparisonsSection({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">Kết quả so sánh đã lưu</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Chỉ lưu khi bạn chủ động bấm lưu. Khi mở lại, hệ thống tự cập nhật dữ liệu mới nhất (tối đa 3 trường hoặc 3 ngành).
-            </p>
-          </div>
-          <Link
-            href={group === "school" ? "/so-sanh?tab=truong" : "/so-sanh?tab=nganh"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#073A3B] px-3.5 text-xs font-bold text-white hover:bg-[#0F4F50]"
-          >
-            <LuScale className="size-3.5" aria-hidden />
-            <span>Tạo so sánh mới</span>
-          </Link>
-        </div>
+      <ProfileCard>
+        <ProfileSectionHead
+          icon={LuScale}
+          tone="violet"
+          title="Kết quả so sánh đã lưu"
+          description="Chỉ lưu khi bạn chủ động bấm lưu. Khi mở lại, Trovio tự cập nhật dữ liệu mới nhất (tối đa 3 trường hoặc 3 ngành)."
+          actions={
+            <Link
+              href={group === "school" ? "/so-sanh?tab=truong" : "/so-sanh?tab=nganh"}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+            >
+              <LuScale className="size-3.5 text-[#96D962]" aria-hidden />
+              <span>Tạo so sánh mới</span>
+            </Link>
+          }
+        />
 
-        <div className="mt-4 flex gap-2 border-b border-slate-200">
-          <button
-            type="button"
-            onClick={() => setGroup("school")}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
-              group === "school"
-                ? "border-[#073A3B] text-[#073A3B]"
-                : "border-transparent text-slate-500 hover:text-slate-800",
-            )}
-          >
-            <LuBuilding2 className="size-4" aria-hidden />
-            <span>So sánh trường ({schoolList.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setGroup("major")}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
-              group === "major"
-                ? "border-[#073A3B] text-[#073A3B]"
-                : "border-transparent text-slate-500 hover:text-slate-800",
-            )}
-          >
-            <LuBookOpen className="size-4" aria-hidden />
-            <span>So sánh ngành ({majorList.length})</span>
-          </button>
+        <div className="mt-4">
+          <ProfileSegmentedTabs
+            value={group}
+            onChange={setGroup}
+            items={[
+              { key: "school", label: "So sánh trường", count: schoolList.length, icon: LuBuilding2 },
+              { key: "major", label: "So sánh ngành", count: majorList.length, icon: LuBookOpen },
+            ]}
+          />
         </div>
 
         {activeList.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-8 text-center">
-            <LuScale className="mx-auto size-8 text-slate-300" aria-hidden />
-            <p className="mt-2 text-sm font-semibold text-slate-800">
-              Chưa có bản so sánh {group === "school" ? "trường đại học" : "ngành học"} nào được lưu
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Vào trang So sánh và nhấn nút “Lưu bộ so sánh” để lưu lại những lựa chọn bạn cần theo dõi lâu dài.
-            </p>
-            <Link
-              href={group === "school" ? "/so-sanh?tab=truong" : "/so-sanh?tab=nganh"}
-              className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
-            >
-              Mở công cụ so sánh
-            </Link>
-          </div>
+          <ProfileEmptyBlock
+            icon={LuScale}
+            tone="violet"
+            title={`Chưa có bản so sánh ${group === "school" ? "trường đại học" : "ngành học"} nào được lưu`}
+            description="Vào trang So sánh và nhấn nút “Lưu bộ so sánh” để lưu lại những phương án bạn cần đối chiếu lâu dài."
+            actions={
+              <Link
+                href={group === "school" ? "/so-sanh?tab=truong" : "/so-sanh?tab=nganh"}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+              >
+                <LuScale className="size-3.5 text-[#96D962]" aria-hidden />
+                <span>Mở công cụ so sánh</span>
+              </Link>
+            }
+          />
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="mt-5 space-y-3">
             {activeList.map((comp) => {
               const isEditing = editingId === comp.id;
               return (
                 <article
                   key={comp.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300"
+                  className="group rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-white to-[#F9FCFC] p-4 transition-all hover:border-[#9AD3CE] hover:shadow-xs"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      {isEditing ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <input
-                            type="text"
-                            value={draftName}
-                            maxLength={120}
-                            onChange={(e) => setDraftName(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") void handleRename(comp.id);
-                              if (e.key === "Escape") setEditingId(null);
-                            }}
-                            className="h-9 min-w-[220px] flex-1 rounded-lg border border-[#0F4F50] px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4F50]/15"
-                          />
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void handleRename(comp.id)}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-[#073A3B] px-3 text-xs font-bold text-white hover:bg-[#0F4F50]"
-                          >
-                            <LuCheck className="size-3.5" aria-hidden /> Lưu
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingId(null)}
-                            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-                            aria-label="Huỷ đổi tên"
-                          >
-                            <LuX className="size-4" aria-hidden />
-                          </button>
-                        </div>
-                      ) : (
-                        <h3 className="text-sm font-bold text-slate-900">{comp.name}</h3>
-                      )}
+                  <div className="flex flex-wrap items-start justify-between gap-3.5">
+                    <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                      <IconMedallion
+                        icon={comp.kind === "school" ? LuBuilding2 : LuBookOpen}
+                        tone={comp.kind === "school" ? "forest" : "violet"}
+                        size="md"
+                      />
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        Lưu ngày {new Date(comp.savedAt).toLocaleDateString("vi-VN")} · {comp.items.length}{" "}
-                        {comp.kind === "school" ? "trường" : "ngành"}
-                      </p>
+                      <div className="min-w-0 flex-1">
+                        {isEditing ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={draftName}
+                              maxLength={120}
+                              onChange={(e) => setDraftName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") void handleRename(comp.id);
+                                if (e.key === "Escape") setEditingId(null);
+                              }}
+                              className="h-9 min-w-[220px] flex-1 rounded-xl border border-[#41A336] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#57D061]/15"
+                            />
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleRename(comp.id)}
+                              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#073A3B] px-3 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                            >
+                              <LuCheck className="size-3.5 text-[#96D962]" aria-hidden /> Lưu
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 hover:bg-[#F3F9FA]"
+                              aria-label="Huỷ đổi tên"
+                            >
+                              <LuX className="size-4" aria-hidden />
+                            </button>
+                          </div>
+                        ) : (
+                          <h3 className="text-sm font-extrabold text-[#073A3B]">{comp.name}</h3>
+                        )}
 
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {comp.items.map((item) => (
-                          <span
-                            key={item.id}
-                            className={cn(
-                              "rounded-md border px-2 py-0.5 text-xs font-medium",
-                              item.available
-                                ? "border-slate-200 bg-slate-50 text-slate-700"
-                                : "border-amber-200 bg-amber-50 text-amber-800",
-                            )}
-                          >
-                            {item.name}
-                          </span>
-                        ))}
-                      </div>
-
-                      {comp.hasUnavailableItems && (
-                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
-                          <LuTriangleAlert className="size-3.5 shrink-0" aria-hidden />
-                          Một số mục trong bản lưu đã thay đổi hoặc không còn hiển thị trong danh mục hiện tại.
+                        <p className="mt-0.5 text-xs text-[#526E70]">
+                          Lưu ngày {new Date(comp.savedAt).toLocaleDateString("vi-VN")} · {comp.items.length}{" "}
+                          {comp.kind === "school" ? "trường" : "ngành"} đối chiếu
                         </p>
-                      )}
+
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {comp.items.map((item) => (
+                            <span
+                              key={item.id}
+                              className={cn(
+                                "rounded-lg border px-2.5 py-1 text-xs font-semibold",
+                                item.available
+                                  ? "border-[#CFDFE2] bg-[#F3F9FA] text-[#073A3B]"
+                                  : "border-amber-200 bg-amber-50 text-amber-800",
+                              )}
+                            >
+                              {item.name}
+                            </span>
+                          ))}
+                        </div>
+
+                        {comp.hasUnavailableItems && (
+                          <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+                            <LuTriangleAlert className="size-3.5 shrink-0" aria-hidden />
+                            Một số mục trong bản lưu đã thay đổi hoặc không còn hiển thị trong danh mục hiện tại.
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Link
                         href={comp.openHref}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#073A3B] px-3 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
                       >
-                        <span>Mở & chỉnh sửa</span>
-                        <LuExternalLink className="size-3.5" aria-hidden />
+                        <span>Mở & đối chiếu</span>
+                        <LuExternalLink className="size-3.5 text-[#96D962]" aria-hidden />
                       </Link>
                       <button
                         type="button"
@@ -240,7 +237,7 @@ export function ProfileComparisonsSection({
                           setEditingId(comp.id);
                           setDraftName(comp.name);
                         }}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
                         title="Đổi tên bản so sánh"
                         aria-label="Đổi tên bản so sánh"
                       >
@@ -249,7 +246,7 @@ export function ProfileComparisonsSection({
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(comp)}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                         title="Xoá bản so sánh"
                         aria-label="Xoá bản so sánh"
                       >
@@ -262,7 +259,7 @@ export function ProfileComparisonsSection({
             })}
           </div>
         )}
-      </section>
+      </ProfileCard>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

@@ -3,17 +3,25 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  LuTriangleAlert,
   LuBookOpen,
   LuBuilding2,
   LuExternalLink,
+  LuHeart,
   LuScale,
   LuTrash2,
+  LuTriangleAlert,
 } from "@/components/ui/icons";
 import type { ResolvedFavoriteMajor, ResolvedFavoriteSchool } from "@/domain/profile-hub";
 import { MAX_MAJOR_COMPARE, MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import {
+  ProfileCard,
+  ProfileEmptyBlock,
+  ProfileSectionHead,
+  ProfileSegmentedTabs,
+} from "./profile-ui";
 
 export function ProfileFavoritesSection({
   favoriteSchools,
@@ -63,7 +71,6 @@ export function ProfileFavoritesSection({
         toast(data?.message ?? "Không thể xoá khỏi danh sách yêu thích.", "error");
         return;
       }
-      // Đồng bộ trạng thái yêu thích tức thì trên toàn bộ website
       if (kind === "school" && store.isFavoriteSchool(id)) store.toggleFavoriteSchool(id);
       if (kind === "major" && store.isInterestedMajor(id)) store.toggleInterestedMajor(id);
       toast(`Đã bỏ ${name} khỏi danh sách yêu thích`, "info");
@@ -92,100 +99,87 @@ export function ProfileFavoritesSection({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Trường & ngành yêu thích</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Đồng bộ tự động trên toàn website và luôn hiển thị thông tin mới nhất từ hệ thống.
-          </p>
-        </div>
+    <ProfileCard>
+      <ProfileSectionHead
+        icon={LuHeart}
+        tone="rose"
+        title="Trường đại học & ngành học yêu thích"
+        description="Đồng bộ tự động trên toàn bộ hệ thống Trovio để bạn tra cứu và đưa nhanh vào bảng đối chiếu."
+        actions={
+          <select
+            aria-label="Sắp xếp theo thời gian lưu"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value === "oldest" ? "oldest" : "newest")}
+            className="h-9 rounded-xl border border-[#CFDFE2] bg-[#F7FBFB] px-3 text-xs font-bold text-[#073A3B] focus:border-[#41A336] focus:outline-none"
+          >
+            <option value="newest">Mới lưu gần đây</option>
+            <option value="oldest">Lưu cũ nhất trước</option>
+          </select>
+        }
+      />
 
-        <select
-          aria-label="Sắp xếp theo thời gian lưu"
-          value={sortOrder}
-          onChange={(e) => setSortOrder(e.target.value === "oldest" ? "oldest" : "newest")}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#0F4F50] focus:outline-none"
-        >
-          <option value="newest">Mới lưu gần đây</option>
-          <option value="oldest">Lưu cũ nhất trước</option>
-        </select>
-      </div>
-
-      {/* 2 tab: Trường yêu thích & Ngành yêu thích */}
-      <div className="mt-4 flex gap-2 border-b border-slate-200">
-        <button
-          type="button"
-          onClick={() => setTab("schools")}
-          className={cn(
-            "inline-flex cursor-pointer items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
-            tab === "schools"
-              ? "border-[#073A3B] text-[#073A3B]"
-              : "border-transparent text-slate-500 hover:text-slate-800",
-          )}
-        >
-          <LuBuilding2 className="size-4" aria-hidden />
-          <span>Trường đại học ({favoriteSchools.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("majors")}
-          className={cn(
-            "inline-flex cursor-pointer items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
-            tab === "majors"
-              ? "border-[#073A3B] text-[#073A3B]"
-              : "border-transparent text-slate-500 hover:text-slate-800",
-          )}
-        >
-          <LuBookOpen className="size-4" aria-hidden />
-          <span>Ngành học ({favoriteMajors.length})</span>
-        </button>
+      <div className="mt-4">
+        <ProfileSegmentedTabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: "schools", label: "Trường đại học", count: favoriteSchools.length, icon: LuBuilding2 },
+            { key: "majors", label: "Ngành đào tạo", count: favoriteMajors.length, icon: LuBookOpen },
+          ]}
+        />
       </div>
 
       {tab === "schools" ? (
         sortedSchools.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-8 text-center">
-            <LuBuilding2 className="mx-auto size-8 text-slate-300" aria-hidden />
-            <p className="mt-2 text-sm font-semibold text-slate-800">Chưa có trường đại học yêu thích nào</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Nhấn biểu tượng trái tim trên bất kỳ thẻ trường nào để lưu vào đây.
-            </p>
-            <Link
-              href="/truong"
-              className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
-            >
-              Tìm trường đại học
-            </Link>
-          </div>
+          <ProfileEmptyBlock
+            icon={LuBuilding2}
+            tone="forest"
+            title="Chưa có trường đại học yêu thích nào"
+            description="Nhấn biểu tượng trái tim trên bất kỳ thẻ trường nào khi tra cứu để lưu nhanh vào hồ sơ của bạn."
+            actions={
+              <Link
+                href="/truong"
+                className="inline-flex h-9 items-center rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+              >
+                Tìm trường đại học
+              </Link>
+            }
+          />
         ) : (
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="mt-4 space-y-2.5">
             {sortedSchools.map((s) => {
               const comparing = store.hydrated && store.inSchoolCompare(s.id);
               return (
-                <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {s.available && s.slug ? (
-                        <Link
-                          href={`/truong/${s.slug}`}
-                          className="text-sm font-bold text-slate-900 hover:text-[#073A3B] hover:underline"
-                        >
-                          {s.name}
-                        </Link>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700">
-                          <LuTriangleAlert className="size-4" aria-hidden /> {s.name}
-                        </span>
-                      )}
-                      {s.code && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-600">
-                          {s.code}
-                        </span>
-                      )}
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-[#F9FCFC] p-3.5 transition-all hover:border-[#8CC992] hover:bg-white sm:px-4"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <IconMedallion icon={LuBuilding2} tone="forest" size="sm" interactive={false} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {s.available && s.slug ? (
+                          <Link
+                            href={`/truong/${s.slug}`}
+                            className="text-sm font-extrabold text-[#073A3B] hover:text-[#287E29] hover:underline"
+                          >
+                            {s.name}
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700">
+                            <LuTriangleAlert className="size-4" aria-hidden /> {s.name}
+                          </span>
+                        )}
+                        {s.code && (
+                          <span className="rounded-md border border-[#CFDFE2] bg-white px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#0F4F50]">
+                            {s.code}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#547274]">
+                        {s.city ? `${s.city} · ` : ""}Lưu ngày {new Date(s.savedAt).toLocaleDateString("vi-VN")}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {s.city ? `${s.city} · ` : ""}Lưu ngày {new Date(s.savedAt).toLocaleDateString("vi-VN")}
-                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -195,10 +189,10 @@ export function ProfileFavoritesSection({
                           type="button"
                           onClick={() => handleCompareSchool(s)}
                           className={cn(
-                            "inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+                            "inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors",
                             comparing
                               ? "border-[#57D061] bg-[#E8FAE8] text-[#1D6320]"
-                              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                              : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F3FCF2]",
                           )}
                         >
                           <LuScale className="size-3.5" aria-hidden />
@@ -207,10 +201,10 @@ export function ProfileFavoritesSection({
                         {s.slug && (
                           <Link
                             href={`/truong/${s.slug}`}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                            className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#CFDFE2] bg-white px-3 text-xs font-bold text-[#073A3B] hover:border-[#57D061]"
                           >
                             <span>Chi tiết</span>
-                            <LuExternalLink className="size-3" aria-hidden />
+                            <LuExternalLink className="size-3 text-[#0F4F50]" aria-hidden />
                           </Link>
                         )}
                       </>
@@ -219,7 +213,7 @@ export function ProfileFavoritesSection({
                       type="button"
                       disabled={busyId === s.id}
                       onClick={() => void handleRemove("school", s.id, s.shortName ?? s.name)}
-                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex size-8.5 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                       aria-label={`Xoá ${s.name} khỏi yêu thích`}
                     >
                       <LuTrash2 className="size-3.5" aria-hidden />
@@ -231,50 +225,57 @@ export function ProfileFavoritesSection({
           </ul>
         )
       ) : sortedMajors.length === 0 ? (
-        <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-8 text-center">
-          <LuBookOpen className="mx-auto size-8 text-slate-300" aria-hidden />
-          <p className="mt-2 text-sm font-semibold text-slate-800">Chưa có ngành học yêu thích nào</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Nhấn biểu tượng trái tim ở trang danh mục ngành để lưu và theo dõi nhanh tại đây.
-          </p>
-          <Link
-            href="/nganh"
-            className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
-          >
-            Khám phá ngành học
-          </Link>
-        </div>
+        <ProfileEmptyBlock
+          icon={LuBookOpen}
+          tone="teal"
+          title="Chưa có ngành học yêu thích nào"
+          description="Nhấn biểu tượng trái tim ở trang danh mục ngành để lưu và theo dõi nhanh tại đây."
+          actions={
+            <Link
+              href="/nganh"
+              className="inline-flex h-9 items-center rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+            >
+              Khám phá ngành học
+            </Link>
+          }
+        />
       ) : (
-        <ul className="mt-4 divide-y divide-slate-100">
+        <ul className="mt-4 space-y-2.5">
           {sortedMajors.map((m) => {
             const comparing = store.hydrated && store.inMajorCompare(m.id);
             return (
-              <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {m.available && m.slug ? (
-                      <Link
-                        href={`/nganh/${m.slug}`}
-                        className="text-sm font-bold text-slate-900 hover:text-[#073A3B] hover:underline"
-                      >
-                        {m.name}
-                      </Link>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700">
-                        <LuTriangleAlert className="size-4" aria-hidden /> {m.name}
-                      </span>
-                    )}
-                    {m.code && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-600">
-                        {m.code}
-                      </span>
-                    )}
+              <li
+                key={m.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-[#F9FCFC] p-3.5 transition-all hover:border-[#8CC992] hover:bg-white sm:px-4"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <IconMedallion icon={LuBookOpen} tone="teal" size="sm" interactive={false} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {m.available && m.slug ? (
+                        <Link
+                          href={`/nganh/${m.slug}`}
+                          className="text-sm font-extrabold text-[#073A3B] hover:text-[#287E29] hover:underline"
+                        >
+                          {m.name}
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700">
+                          <LuTriangleAlert className="size-4" aria-hidden /> {m.name}
+                        </span>
+                      )}
+                      {m.code && (
+                        <span className="rounded-md border border-[#CFDFE2] bg-white px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#0F4F50]">
+                          Mã {m.code}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-[#547274]">
+                      {m.groupName ? `${m.groupName} · ` : ""}
+                      {typeof m.schoolCount === "number" ? `${m.schoolCount} trường đào tạo · ` : ""}
+                      Lưu ngày {new Date(m.savedAt).toLocaleDateString("vi-VN")}
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {m.groupName ? `${m.groupName} · ` : ""}
-                    {typeof m.schoolCount === "number" ? `${m.schoolCount} trường đào tạo · ` : ""}
-                    Lưu ngày {new Date(m.savedAt).toLocaleDateString("vi-VN")}
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -284,10 +285,10 @@ export function ProfileFavoritesSection({
                         type="button"
                         onClick={() => handleCompareMajor(m)}
                         className={cn(
-                          "inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+                          "inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors",
                           comparing
                             ? "border-[#57D061] bg-[#E8FAE8] text-[#1D6320]"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                            : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F3FCF2]",
                         )}
                       >
                         <LuScale className="size-3.5" aria-hidden />
@@ -296,10 +297,10 @@ export function ProfileFavoritesSection({
                       {m.slug && (
                         <Link
                           href={`/nganh/${m.slug}`}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#CFDFE2] bg-white px-3 text-xs font-bold text-[#073A3B] hover:border-[#57D061]"
                         >
                           <span>Chi tiết</span>
-                          <LuExternalLink className="size-3" aria-hidden />
+                          <LuExternalLink className="size-3 text-[#0F4F50]" aria-hidden />
                         </Link>
                       )}
                     </>
@@ -308,7 +309,7 @@ export function ProfileFavoritesSection({
                     type="button"
                     disabled={busyId === m.id}
                     onClick={() => void handleRemove("major", m.id, m.name)}
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                    className="inline-flex size-8.5 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                     aria-label={`Xoá ${m.name} khỏi yêu thích`}
                   >
                     <LuTrash2 className="size-3.5" aria-hidden />
@@ -319,6 +320,6 @@ export function ProfileFavoritesSection({
           })}
         </ul>
       )}
-    </section>
+    </ProfileCard>
   );
 }

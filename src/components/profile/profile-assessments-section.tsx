@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  LuBrain,
   LuClipboardCheck,
   LuDownload,
   LuExternalLink,
   LuInfo,
   LuRotateCcw,
   LuTrash2,
+  PhCompassRose,
 } from "@/components/ui/icons";
 import type { ResolvedAssessmentResult } from "@/domain/profile-hub";
 import { RIASEC_INFO, RIASEC_ORDER } from "@/domain/riasec";
@@ -18,7 +20,9 @@ import {
   OCEAN_ORDER,
 } from "@/domain/bigfive";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { useToast } from "@/components/ui/toast";
+import { ProfileCallout, ProfileCard, ProfileEmptyBlock, ProfileSectionHead } from "./profile-ui";
 
 const MANDATORY_HOLLAND_DISCLAIMER =
   "Kết quả Holland phản ánh sở thích nghề nghiệp và mang tính hỗ trợ định hướng. Khi lựa chọn ngành học, bạn nên cân nhắc thêm năng lực học tập, điều kiện tài chính, mục tiêu cá nhân và yêu cầu của ngành.";
@@ -93,7 +97,7 @@ export function ProfileAssessmentsSection({
 
     if (item.kind === "bigfive" && item.oceanRaw && item.oceanNormalized) {
       lines = [
-        `BÁO CÁO KẾT QUẢ TRẮC NGHIỆM BIG FIVE OCEAN (IPIP-BFM-50) — TRIOVO`,
+        `BÁO CÁO KẾT QUẢ TRẮC NGHIỆM BIG FIVE OCEAN (IPIP-BFM-50) — TROVIO`,
         `Bài trắc nghiệm: ${item.title}`,
         `Ngày hoàn thành: ${formatDateTime(item.completedAt)}`,
         `Phiên bản: ${item.assessmentVersion} (${item.scoringModelVersion})`,
@@ -111,7 +115,7 @@ export function ProfileAssessmentsSection({
     } else {
       const isInvalid = item.status === "INVALID_PROFILE";
       lines = [
-        `BÁO CÁO KẾT QUẢ TRẮC NGHIỆM HOLLAND RIASEC — TRIOVO`,
+        `BÁO CÁO KẾT QUẢ TRẮC NGHIỆM HOLLAND RIASEC — TROVIO`,
         `Bài trắc nghiệm: ${item.title}`,
         `Ngày hoàn thành: ${formatDateTime(item.completedAt)}`,
         `Phiên bản: ${item.assessmentVersion} (${item.scoringModelVersion})`,
@@ -130,7 +134,7 @@ export function ProfileAssessmentsSection({
           ? ["- Chưa thể đề xuất do 6 nhóm điểm bằng nhau."]
           : item.recommendedMajors.length
             ? item.recommendedMajors.map((m) => `- ${m.name}`)
-            : ["- Xem chi tiết trên trang Trắc nghiệm của TriOVO"]),
+            : ["- Xem chi tiết trên trang Trắc nghiệm của Trovio"]),
         ``,
         `Lưu ý: ${MANDATORY_HOLLAND_DISCLAIMER}`,
       ].join("\n");
@@ -149,63 +153,61 @@ export function ProfileAssessmentsSection({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">Hồ sơ kết quả trắc nghiệm</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Lưu chung lịch sử Holland RIASEC (sở thích) và Big Five OCEAN (tính cách) theo thời gian mới nhất — không ghi đè kết quả cũ.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/trac-nghiem"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#073A3B] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50] sm:text-sm"
-            >
-              <LuRotateCcw className="size-4" aria-hidden />
-              <span>Holland RIASEC</span>
-            </Link>
-            <Link
-              href="/trac-nghiem/big-five"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#073A3B] bg-white px-3.5 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA] sm:text-sm"
-            >
-              <LuRotateCcw className="size-4" aria-hidden />
-              <span>Big Five OCEAN</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#BFEBF8] bg-[#DCF6FD] px-4 py-3 text-xs leading-relaxed text-[#0369A1]">
-          <LuInfo className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            Kết quả trắc nghiệm được bảo mật riêng tư trong tài khoản của bạn. Holland phản ánh sở thích nghề nghiệp; Big Five phản ánh đặc điểm tính cách tự đánh giá — cả hai chỉ mang tính hỗ trợ định hướng tham khảo, không phải chẩn đoán tâm lý hay kết luận năng lực.
-          </span>
-        </div>
-
-        {assessments.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-8 text-center">
-            <LuClipboardCheck className="mx-auto size-9 text-slate-300" aria-hidden />
-            <p className="mt-3 text-sm font-semibold text-slate-800">Chưa có kết quả trắc nghiệm nào</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Hoàn thành Holland RIASEC (60 câu) hoặc Big Five OCEAN (50 câu) để hệ thống lưu báo cáo chi tiết vào hồ sơ của bạn.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <ProfileCard>
+        <ProfileSectionHead
+          icon={LuClipboardCheck}
+          tone="emerald"
+          title="Lịch sử kết quả trắc nghiệm định hướng"
+          description="Lưu trữ đầy đủ các lượt làm bài Holland RIASEC (sở thích) và Big Five OCEAN (tính cách) theo trình tự thời gian."
+          actions={
+            <>
               <Link
                 href="/trac-nghiem"
-                className="inline-flex h-10 items-center rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
               >
-                Làm Holland RIASEC (60 câu)
+                <LuRotateCcw className="size-3.5 text-[#96D962]" aria-hidden />
+                <span>Holland RIASEC</span>
               </Link>
               <Link
                 href="/trac-nghiem/big-five"
-                className="inline-flex h-10 items-center rounded-lg border border-[#073A3B] bg-white px-4 text-xs font-bold text-[#073A3B] hover:bg-[#F3F9FA]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#F3FCF2]"
               >
-                Làm Big Five OCEAN (50 câu)
+                <LuRotateCcw className="size-3.5 text-[#0F4F50]" aria-hidden />
+                <span>Big Five OCEAN</span>
               </Link>
-            </div>
-          </div>
+            </>
+          }
+        />
+
+        <ProfileCallout icon={LuInfo} tone="forest" className="mt-4">
+          Kết quả trắc nghiệm được bảo mật riêng tư trong tài khoản của bạn. Holland phản ánh sở thích nghề nghiệp; Big Five phản ánh đặc điểm tính cách tự đánh giá — cả hai đóng vai trò định hướng tham khảo, không phải chẩn đoán tâm lý hay kết luận năng lực.
+        </ProfileCallout>
+
+        {assessments.length === 0 ? (
+          <ProfileEmptyBlock
+            icon={PhCompassRose}
+            tone="emerald"
+            title="Chưa có kết quả trắc nghiệm nào được lưu"
+            description="Hoàn thành Holland RIASEC (60 câu) hoặc Big Five OCEAN (50 câu) để hệ thống lưu báo cáo đối chiếu O*NET và gợi ý ngành vào hồ sơ của bạn."
+            actions={
+              <>
+                <Link
+                  href="/trac-nghiem"
+                  className="inline-flex h-10 items-center rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                >
+                  Làm Holland RIASEC (60 câu)
+                </Link>
+                <Link
+                  href="/trac-nghiem/big-five"
+                  className="inline-flex h-10 items-center rounded-xl border border-[#CFDFE2] bg-white px-4 text-xs font-bold text-[#073A3B] hover:border-[#57D061]"
+                >
+                  Làm Big Five OCEAN (50 câu)
+                </Link>
+              </>
+            }
+          />
         ) : (
-          <div className="mt-5 space-y-3">
+          <div className="mt-5 space-y-3.5">
             {assessments.map((item, idx) => {
               const open = expandedId === item.id;
               const isBigFive = item.kind === "bigfive";
@@ -213,50 +215,59 @@ export function ProfileAssessmentsSection({
               return (
                 <article
                   key={item.id}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
+                  className="overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white transition-all hover:border-[#8CC992]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {isBigFive ? (
-                          <span className="rounded-md bg-[#EEF4F6] px-2 py-0.5 font-mono text-xs font-extrabold text-[#073A3B]">
-                            OCEAN
-                          </span>
-                        ) : isInvalid ? (
-                          <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
-                            Chưa phân hóa
-                          </span>
-                        ) : (
-                          <span className="rounded-md bg-[#E8FAE8] px-2 py-0.5 font-mono text-xs font-extrabold text-[#1D6320]">
-                            {item.code.join("")}
-                          </span>
-                        )}
-                        <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-                        {idx === 0 && (
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                            Mới nhất
-                          </span>
-                        )}
+                    <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                      <IconMedallion
+                        icon={isBigFive ? LuBrain : PhCompassRose}
+                        tone={isBigFive ? "violet" : "emerald"}
+                        size="md"
+                        interactive={false}
+                        className="mt-0.5"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {isBigFive ? (
+                            <span className="rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 font-mono text-xs font-extrabold text-violet-800">
+                              OCEAN
+                            </span>
+                          ) : isInvalid ? (
+                            <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
+                              Chưa phân hóa
+                            </span>
+                          ) : (
+                            <span className="rounded-md border border-[#8CE093] bg-[#E8FAE8] px-2 py-0.5 font-mono text-xs font-extrabold text-[#1D6320]">
+                              {item.code.join("")}
+                            </span>
+                          )}
+                          <h3 className="text-sm font-extrabold text-[#073A3B] sm:text-[15px]">{item.title}</h3>
+                          {idx === 0 && (
+                            <span className="rounded-full bg-[#EAF6F5] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50]">
+                              Mới nhất
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs text-[#547274]">
+                          Hoàn thành: {formatDateTime(item.completedAt)} · Phiên bản {item.assessmentVersion}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#365456] sm:text-sm">{item.summary}</p>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Hoàn thành: {formatDateTime(item.completedAt)} · Phiên bản {item.assessmentVersion}
-                      </p>
-                      <p className="mt-1.5 text-sm text-slate-700">{item.summary}</p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setExpandedId(open ? null : item.id)}
-                        className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-[#F7FBFB] px-3.5 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-white"
                       >
                         {open ? "Thu gọn" : "Xem chi tiết"}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDownloadReport(item)}
-                        title="Tải báo cáo"
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        title="Tải báo cáo (.txt)"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#0F4F50] transition-colors hover:border-[#57D061] hover:bg-[#F3FCF2]"
                         aria-label="Tải xuống báo cáo trắc nghiệm"
                       >
                         <LuDownload className="size-4" aria-hidden />
@@ -266,7 +277,7 @@ export function ProfileAssessmentsSection({
                         disabled={busyId === item.id}
                         onClick={() => setDeleteTarget(item)}
                         title="Xoá kết quả"
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                         aria-label="Xoá kết quả trắc nghiệm"
                       >
                         <LuTrash2 className="size-4" aria-hidden />
@@ -275,7 +286,7 @@ export function ProfileAssessmentsSection({
                   </div>
 
                   {open && (
-                    <div className="space-y-4 border-t border-slate-100 bg-[#F8FAFC] p-4 sm:px-5">
+                    <div className="space-y-4 border-t border-[#E8F1F2] bg-[#F7FBFB] p-4 sm:px-5">
                       {isBigFive && item.oceanRaw && item.oceanNormalized ? (
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                           {OCEAN_ORDER.map((trait) => {
@@ -283,8 +294,8 @@ export function ProfileAssessmentsSection({
                             const rawVal = item.oceanRaw![trait];
                             const normVal = item.oceanNormalized![trait];
                             return (
-                              <div key={trait} className="rounded-lg border border-slate-200/80 bg-white p-3">
-                                <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                              <div key={trait} className="rounded-xl border border-[#D7E7E9] bg-white p-3.5">
+                                <div className="flex items-center justify-between text-xs font-bold text-[#073A3B]">
                                   <span>
                                     {trait} — {meta.label}
                                   </span>
@@ -292,13 +303,13 @@ export function ProfileAssessmentsSection({
                                     {rawVal}/50 · {normVal}/100
                                   </span>
                                 </div>
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EAF2F3]">
                                   <div
-                                    className="h-full rounded-full bg-[#336570]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#0F4F50] to-[#3B8C78]"
                                     style={{ width: `${Math.min(100, Math.max(0, normVal))}%` }}
                                   />
                                 </div>
-                                <p className="mt-1.5 text-[11.5px] leading-snug text-slate-500">{meta.meaning}</p>
+                                <p className="mt-1.5 text-[11.5px] leading-snug text-[#547274]">{meta.meaning}</p>
                               </div>
                             );
                           })}
@@ -309,20 +320,20 @@ export function ProfileAssessmentsSection({
                             {RIASEC_ORDER.map((code) => {
                               const axis = formatAxisDisplay(item, code);
                               return (
-                                <div key={code} className="rounded-lg border border-slate-200/80 bg-white p-3">
-                                  <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                                <div key={code} className="rounded-xl border border-[#D7E7E9] bg-white p-3.5">
+                                  <div className="flex items-center justify-between text-xs font-bold text-[#073A3B]">
                                     <span>
                                       {code} — {RIASEC_INFO[code].label}
                                     </span>
                                     <span className="font-mono tabular-nums text-[#0F4F50]">{axis.text}</span>
                                   </div>
-                                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EAF2F3]">
                                     <div
-                                      className="h-full rounded-full bg-[#0F4F50]"
+                                      className="h-full rounded-full bg-gradient-to-r from-[#0F4F50] to-[#57D061]"
                                       style={{ width: `${axis.widthPct}%` }}
                                     />
                                   </div>
-                                  <p className="mt-1.5 text-[11.5px] leading-snug text-slate-500">{RIASEC_INFO[code].desc}</p>
+                                  <p className="mt-1.5 text-[11.5px] leading-snug text-[#547274]">{RIASEC_INFO[code].desc}</p>
                                 </div>
                               );
                             })}
@@ -330,16 +341,18 @@ export function ProfileAssessmentsSection({
 
                           {!isInvalid && item.recommendedMajors.length > 0 && (
                             <div>
-                              <p className="text-xs font-bold text-slate-600">Các ngành học gợi ý đã xác minh liên kết</p>
+                              <p className="text-xs font-extrabold tracking-wide text-[#335658] uppercase">
+                                Các ngành đào tạo gợi ý đã xác minh liên kết
+                              </p>
                               <div className="mt-2 flex flex-wrap gap-2">
                                 {item.recommendedMajors.map((m) => (
                                   <Link
                                     key={m.id}
                                     href={`/nganh/${m.slug}`}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[#0F4F50] hover:text-[#073A3B]"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#F3FCF2]"
                                   >
                                     <span>{m.name}</span>
-                                    <LuExternalLink className="size-3 text-slate-400" aria-hidden />
+                                    <LuExternalLink className="size-3 text-[#287E29]" aria-hidden />
                                   </Link>
                                 ))}
                               </div>
@@ -348,16 +361,17 @@ export function ProfileAssessmentsSection({
                         </>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2EEF0] pt-3">
                         <Link
                           href={item.detailHref}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-[#0F4F50] hover:underline"
+                          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0F4F50] hover:text-[#287E29] hover:underline"
                         >
-                          Mở trang báo cáo đầy đủ <LuExternalLink className="size-3.5" aria-hidden />
+                          <span>Mở trang báo cáo đầy đủ</span>
+                          <LuExternalLink className="size-3.5" aria-hidden />
                         </Link>
                         <Link
                           href={isBigFive ? "/trac-nghiem/big-five" : "/trac-nghiem"}
-                          className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline"
+                          className="text-xs font-bold text-[#547274] hover:text-[#073A3B] hover:underline"
                         >
                           Làm lại bài trắc nghiệm
                         </Link>
@@ -369,7 +383,7 @@ export function ProfileAssessmentsSection({
             })}
           </div>
         )}
-      </section>
+      </ProfileCard>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

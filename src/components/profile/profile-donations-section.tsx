@@ -4,10 +4,19 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LuArrowRight, LuCircleCheck, LuCircleX, LuClock3, LuHandHeart } from "@/components/ui/icons";
+import {
+  LuArrowRight,
+  LuCircleCheck,
+  LuCircleX,
+  LuClock3,
+  LuCoins,
+  LuHandHeart,
+} from "@/components/ui/icons";
 import type { DonationPayment } from "@/domain/donation";
 import type { ProfileDonationItem } from "@/domain/profile-hub";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { cn } from "@/lib/cn";
+import { ProfileCard, ProfileEmptyBlock, ProfileSectionHead } from "./profile-ui";
 
 const DonationSuccess = dynamic(
   () => import("@/components/donate/donation-success").then((m) => m.DonationSuccess),
@@ -146,67 +155,77 @@ export function ProfileDonationsSection({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">Lịch sử đóng góp</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Các khoản ủng hộ thực hiện khi đăng nhập — hiển thị tối đa 50 giao dịch gần nhất.
-            </p>
-          </div>
-          <Link
-            href="/ung-ho"
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
-          >
-            <LuHandHeart className="size-4 text-[#96D962]" aria-hidden />
-            <span>Ủng hộ Trovio</span>
-            <LuArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        </div>
+      <ProfileCard>
+        <ProfileSectionHead
+          icon={LuHandHeart}
+          tone="emerald"
+          title="Lịch sử đóng góp"
+          description="Các khoản ủng hộ duy trì nền tảng Trovio thực hiện khi đăng nhập — hiển thị tối đa 50 giao dịch gần nhất."
+          actions={
+            <Link
+              href="/ung-ho"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+            >
+              <LuHandHeart className="size-4 text-[#96D962]" aria-hidden />
+              <span>Ủng hộ Trovio</span>
+              <LuArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          }
+        />
 
         {/* 3 chỉ số tổng quan từ dữ liệu giao dịch thật */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4">
-            <p className="text-xs font-semibold text-slate-500">Tổng đã xác nhận</p>
-            <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#073A3B] tabular-nums">
-              {money(totalAmount)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">Trong {items.length} giao dịch gần nhất</p>
+        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F4FBF6] to-white p-4">
+            <div>
+              <p className="text-xs font-bold text-[#4C6A6C]">Tổng đã xác nhận</p>
+              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#073A3B] tabular-nums">
+                {money(totalAmount)}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#526E70]">Trong {items.length} giao dịch gần nhất</p>
+            </div>
+            <IconMedallion icon={LuCoins} tone="emerald" size="sm" interactive={false} />
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4">
-            <p className="text-xs font-semibold text-slate-500">Giao dịch hoàn tất</p>
-            <p className="mt-1.5 text-xl font-extrabold tracking-tight text-slate-900 tabular-nums">
-              {confirmed.length.toLocaleString("vi-VN")}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">Đã được hệ thống ghi nhận</p>
+          <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F7FBFB] to-white p-4">
+            <div>
+              <p className="text-xs font-bold text-[#4C6A6C]">Giao dịch hoàn tất</p>
+              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#073A3B] tabular-nums">
+                {confirmed.length.toLocaleString("vi-VN")}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#526E70]">Đã được hệ thống ghi nhận</p>
+            </div>
+            <IconMedallion icon={LuCircleCheck} tone="forest" size="sm" interactive={false} />
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4">
-            <p className="text-xs font-semibold text-slate-500">Đang đối soát</p>
-            <p className="mt-1.5 text-xl font-extrabold tracking-tight text-amber-700 tabular-nums">
-              {pending.length.toLocaleString("vi-VN")}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">Tự động kiểm tra trạng thái</p>
+          <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#FFFDF7] to-white p-4">
+            <div>
+              <p className="text-xs font-bold text-[#4C6A6C]">Đang đối soát</p>
+              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-amber-700 tabular-nums">
+                {pending.length.toLocaleString("vi-VN")}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#526E70]">Tự động kiểm tra trạng thái</p>
+            </div>
+            <IconMedallion icon={LuClock3} tone="amber" size="sm" interactive={false} />
           </div>
         </div>
 
         {/* Danh sách giao dịch */}
         {items.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-8 text-center">
-            <LuHandHeart className="mx-auto size-9 text-slate-300" aria-hidden />
-            <p className="mt-3 text-sm font-semibold text-slate-800">Chưa có giao dịch đóng góp nào</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Các khoản ủng hộ duy trì nền tảng thực hiện khi bạn đăng nhập sẽ được lưu và đối soát tại đây.
-            </p>
-            <Link
-              href="/ung-ho"
-              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
-            >
-              <span>Đến trang ủng hộ</span>
-              <LuArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
+          <ProfileEmptyBlock
+            icon={LuHandHeart}
+            tone="emerald"
+            title="Chưa có giao dịch đóng góp nào"
+            description="Các khoản ủng hộ duy trì nền tảng Trovio thực hiện khi bạn đăng nhập sẽ được lưu trữ minh bạch và đối soát tự động tại đây."
+            actions={
+              <Link
+                href="/ung-ho"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+              >
+                <span>Đến trang ủng hộ</span>
+                <LuArrowRight className="size-3.5 text-[#96D962]" aria-hidden />
+              </Link>
+            }
+          />
         ) : (
           <ol className="mt-5 space-y-3" aria-label="Danh sách giao dịch đóng góp">
             {items.map((item) => {
@@ -214,32 +233,30 @@ export function ProfileDonationsSection({
               return (
                 <li
                   key={item.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300"
+                  className="group rounded-2xl border border-[#DCEAEB] bg-white p-4 transition-all hover:border-[#9AD3CE] hover:shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={cn(
-                          "flex size-10 shrink-0 items-center justify-center rounded-xl border",
+                    <div className="flex items-center gap-3.5">
+                      <IconMedallion
+                        icon={
                           item.status === "success"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                            ? LuCircleCheck
                             : item.status === "pending"
-                              ? "border-amber-200 bg-amber-50 text-amber-700"
-                              : "border-rose-200 bg-rose-50 text-rose-600",
-                        )}
-                        aria-hidden
-                      >
-                        {item.status === "success" ? (
-                          <LuCircleCheck className="size-5" />
-                        ) : item.status === "pending" ? (
-                          <LuClock3 className="size-5" />
-                        ) : (
-                          <LuCircleX className="size-5" />
-                        )}
-                      </span>
+                              ? LuClock3
+                              : LuCircleX
+                        }
+                        tone={
+                          item.status === "success"
+                            ? "emerald"
+                            : item.status === "pending"
+                              ? "amber"
+                              : "rose"
+                        }
+                        size="md"
+                      />
                       <div>
-                        <p className="text-base font-extrabold text-slate-900 tabular-nums">{money(item.amount)}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-base font-extrabold text-[#073A3B] tabular-nums">{money(item.amount)}</p>
+                        <p className="text-xs text-[#526E70]">
                           {METHOD_LABELS[method]} · {formatWhen(item.createdAt)}
                         </p>
                       </div>
@@ -254,51 +271,51 @@ export function ProfileDonationsSection({
                       >
                         {STATUS_LABELS[item.status]}
                       </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600">
+                      <span className="rounded-lg border border-[#DCEAEB] bg-[#F3F9FA] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">
                         {item.vnpTxnRef}
                       </span>
                     </div>
                   </div>
 
-                  <details className="mt-3 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
-                    <summary className="cursor-pointer font-semibold text-[#0F4F50] hover:underline">
+                  <details className="mt-3 border-t border-[#EAF2F3] pt-2.5 text-xs text-[#526E70]">
+                    <summary className="cursor-pointer font-bold text-[#0F4F50] hover:underline">
                       Chi tiết giao dịch
                     </summary>
-                    <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <dl className="mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-[#F7FBFB] p-3 sm:grid-cols-2">
                       <div>
-                        <dt className="text-[11px] text-slate-400">Thời gian khởi tạo</dt>
-                        <dd className="font-semibold text-slate-700">{formatWhen(item.createdAt)}</dd>
+                        <dt className="text-[11px] text-[#6A8688]">Thời gian khởi tạo</dt>
+                        <dd className="font-semibold text-[#073A3B]">{formatWhen(item.createdAt)}</dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] text-slate-400">Thời gian xác nhận</dt>
-                        <dd className="font-semibold text-slate-700">{formatWhen(item.paidAt)}</dd>
+                        <dt className="text-[11px] text-[#6A8688]">Thời gian xác nhận</dt>
+                        <dd className="font-semibold text-[#073A3B]">{formatWhen(item.paidAt)}</dd>
                       </div>
                       {item.vnpBankCode && (
                         <div>
-                          <dt className="text-[11px] text-slate-400">Ngân hàng</dt>
-                          <dd className="font-semibold text-slate-700">{item.vnpBankCode}</dd>
+                          <dt className="text-[11px] text-[#6A8688]">Ngân hàng</dt>
+                          <dd className="font-semibold text-[#073A3B]">{item.vnpBankCode}</dd>
                         </div>
                       )}
                       {item.vnpTransactionNo && (
                         <div>
-                          <dt className="text-[11px] text-slate-400">Mã từ cổng thanh toán</dt>
-                          <dd className="font-mono font-semibold text-slate-700">{item.vnpTransactionNo}</dd>
+                          <dt className="text-[11px] text-[#6A8688]">Mã từ cổng thanh toán</dt>
+                          <dd className="font-mono font-semibold text-[#073A3B]">{item.vnpTransactionNo}</dd>
                         </div>
                       )}
                       {item.message && (
                         <div className="sm:col-span-2">
-                          <dt className="text-[11px] text-slate-400">Lời nhắn</dt>
-                          <dd className="font-medium text-slate-700">{item.message}</dd>
+                          <dt className="text-[11px] text-[#6A8688]">Lời nhắn</dt>
+                          <dd className="font-medium text-[#073A3B]">{item.message}</dd>
                         </div>
                       )}
                     </dl>
                     {item.status === "pending" && (
-                      <p className="mt-2 text-amber-700">
+                      <p className="mt-2 font-medium text-amber-700">
                         Giao dịch đang được đối soát tự động. Chỉ chuyển khoản một lần với đúng số tiền và nội dung mã tham chiếu.
                       </p>
                     )}
                     {item.status === "failed" && (
-                      <p className="mt-2 text-rose-700">
+                      <p className="mt-2 font-medium text-rose-700">
                         Trạng thái này không xác nhận ngân hàng đã hoàn tiền. Hãy kiểm tra lịch sử chuyển khoản trước khi thử lại.
                       </p>
                     )}
@@ -309,14 +326,14 @@ export function ProfileDonationsSection({
           </ol>
         )}
 
-        <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">
+        <p className="mt-5 border-t border-[#EAF2F3] pt-4 text-xs text-[#526E70]">
           Cần hỗ trợ đối soát giao dịch?{" "}
-          <Link href="/lien-he" className="font-semibold text-[#0F4F50] hover:underline">
+          <Link href="/lien-he" className="font-bold text-[#0F4F50] hover:underline">
             Liên hệ Trovio
           </Link>{" "}
           và cung cấp mã giao dịch tương ứng.
         </p>
-      </section>
+      </ProfileCard>
 
       {confirmation && (
         <DonationSuccess

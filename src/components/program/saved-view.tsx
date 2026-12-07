@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { LuArrowDown, LuArrowUp, LuBookmark, LuCloud, LuCloudOff, LuImage, LuListChecks, LuLock, LuPrinter, LuShare2, LuTrash2, LuTriangleAlert, LuX } from "@/components/ui/icons";
+import { LuArrowDown, LuArrowUp, LuBookmark, LuBookmarkCheck, LuCloud, LuCloudOff, LuImage, LuListChecks, LuLock, LuPrinter, LuShare2, LuTrash2, LuTriangleAlert, LuX } from "@/components/ui/icons";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { ADMISSION_METHODS, cutoffFor, fitForProfile, formatMethodScore, profileMethod } from "@/services/scoring.service";
 import type { StrategyItem } from "@/services/wishlist-strategy";
 import type { ProgramView } from "@/services/program.service";
@@ -88,18 +89,34 @@ export function SavedView({
       ];
 
   return (
-    <div className={embedded ? "rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs" : undefined}>
-      <div className={cn("flex flex-wrap items-end justify-between gap-4", !embedded && "mt-4")}>
-        <div>
-          {embedded ? (
-            <h2 className="text-base font-bold text-slate-900">Đã lưu & nguyện vọng</h2>
-          ) : (
-            <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Lựa chọn của tôi</h1>
-          )}
-          <p className={cn("mt-1 text-slate-500", embedded ? "text-xs" : "text-sm")}>
-            Quản lý các chương trình đã lưu và lập danh sách nguyện vọng dự kiến.
-          </p>
-          {store.hydrated && <SyncHint />}
+    <div
+      className={
+        embedded
+          ? "rounded-[22px] border border-[#CFDFE2] bg-white p-5 shadow-[0_12px_32px_-18px_rgba(7,58,59,0.10)] sm:p-6"
+          : undefined
+      }
+    >
+      <div
+        className={cn(
+          "flex flex-wrap items-start justify-between gap-4",
+          embedded ? "border-b border-[#E8F1F2] pb-4" : "mt-4 items-end",
+        )}
+      >
+        <div className={cn(embedded && "flex items-start gap-3.5")}>
+          {embedded && <IconMedallion icon={LuBookmarkCheck} tone="emerald" size="md" interactive={false} className="mt-0.5" />}
+          <div>
+            {embedded ? (
+              <h2 className="text-base font-extrabold tracking-tight text-[#073A3B] sm:text-lg">
+                Đã lưu & nguyện vọng
+              </h2>
+            ) : (
+              <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">Lựa chọn của tôi</h1>
+            )}
+            <p className={cn("mt-0.5", embedded ? "text-xs leading-relaxed text-[#4C6A6C] sm:text-[13px]" : "mt-1 text-sm text-slate-500")}>
+              Quản lý các chương trình đã lưu và lập danh sách nguyện vọng dự kiến.
+            </p>
+            {store.hydrated && <SyncHint />}
+          </div>
         </div>
         <div className="flex flex-wrap gap-2" data-print-hide>
           <Button variant="outline" size="sm" onClick={exportPdf}>
@@ -114,23 +131,52 @@ export function SavedView({
         </div>
       </div>
 
-      <div role="tablist" className="mt-5 flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200" data-print-hide>
-        {tabs.map(([k, label]) => (
-          <button
-            key={k}
-            role="tab"
-            type="button"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={cn(
-              "-mb-px cursor-pointer border-b-2 py-3 text-sm transition-colors",
-              tab === k ? "border-[#073A3B] font-semibold text-[#073A3B]" : "border-transparent text-slate-500 hover:text-slate-800",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {embedded ? (
+        <div
+          role="tablist"
+          className="mt-4 inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] p-1"
+          data-print-hide
+        >
+          {tabs.map(([k, label]) => {
+            const active = tab === k;
+            return (
+              <button
+                key={k}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setTab(k)}
+                className={cn(
+                  "inline-flex cursor-pointer items-center rounded-lg px-3.5 py-2 text-xs font-bold transition-all sm:text-sm",
+                  active
+                    ? "bg-[#073A3B] text-white shadow-xs"
+                    : "text-[#355658] hover:bg-white/70 hover:text-[#073A3B]",
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div role="tablist" className="mt-5 flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200" data-print-hide>
+          {tabs.map(([k, label]) => (
+            <button
+              key={k}
+              role="tab"
+              type="button"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+              className={cn(
+                "-mb-px cursor-pointer border-b-2 py-3 text-sm transition-colors",
+                tab === k ? "border-[#073A3B] font-semibold text-[#073A3B]" : "border-transparent text-slate-500 hover:text-slate-800",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {shareOpen && <ShareDialog onClose={() => setShareOpen(false)} plainText={plainText} />}
       {cardOpen && (
@@ -296,7 +342,7 @@ export function SavedView({
                     {wishViews.map(({ w, v }, i) => (
                       <tr key={w.id}>
                         <td className="px-4 py-3">
-                          <span className="rounded-md bg-primary-600 px-2 py-1 text-xs font-bold text-white">NV{i + 1}</span>
+                          <span className="inline-flex items-center justify-center rounded-lg bg-[#073A3B] px-2.5 py-1 text-xs font-extrabold text-[#96D962] tabular-nums">NV{i + 1}</span>
                         </td>
                         <td className="px-4 py-3">
                           <Link href={`/chuong-trinh/${v.program.slug}`} className="font-semibold text-slate-900 hover:text-primary-700">

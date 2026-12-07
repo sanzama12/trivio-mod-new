@@ -21,7 +21,15 @@ import {
 } from "@/domain/profile-hub";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldError } from "@/components/ui/field";
+import { IconMedallion } from "@/components/ui/icon-medallion";
 import { useToast } from "@/components/ui/toast";
+import {
+  ProfileCallout,
+  ProfileCard,
+  ProfileEmptyBlock,
+  ProfileSectionHead,
+  profileInputCls,
+} from "./profile-ui";
 
 const CHOICE_YEARS = Array.from({ length: 12 }, (_, idx) => 2024 + idx);
 
@@ -175,280 +183,294 @@ export function ProfileChoicesSection({
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Khung thêm nguyện vọng mới */}
-      <section className={embedded ? undefined : "rounded-xl border border-slate-200/85 bg-white p-6 shadow-2xs"}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+  const innerContent = (
+    <>
+      {embedded ? (
+        <div className="flex flex-wrap items-start gap-3">
+          <IconMedallion icon={LuListOrdered} tone="forest" size="sm" interactive={false} className="mt-0.5" />
           <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Nguyện vọng cá nhân ({choices.length}/{MAX_PERSONAL_CHOICES})
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h3 className="text-sm font-extrabold text-[#073A3B] sm:text-base">
+              Nguyện vọng trường & ngành ({choices.length}/{MAX_PERSONAL_CHOICES})
+            </h3>
+            <p className="mt-0.5 text-xs text-[#4C6A6C]">
               Hệ thống tự lọc đúng các ngành đang đào tạo tại trường bạn chọn và ngăn nguyện vọng trùng lặp.
             </p>
           </div>
         </div>
+      ) : (
+        <ProfileSectionHead
+          icon={LuListOrdered}
+          tone="forest"
+          title={`Nguyện vọng cá nhân (${choices.length}/${MAX_PERSONAL_CHOICES})`}
+          description="Hệ thống tự lọc đúng các ngành đang đào tạo tại trường bạn chọn và ngăn nguyện vọng trùng lặp."
+        />
+      )}
 
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-          <LuInfo className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden />
-          <span>
-            Đây là <strong>danh sách nguyện vọng cá nhân tham khảo</strong> do bạn tự lập — không phải cổng đăng ký xét tuyển chính thức của Bộ GD&ĐT. AI không tự động chỉnh sửa danh sách này.
-          </span>
+      <ProfileCallout icon={LuInfo} tone="amber" className="mt-4">
+        Đây là <strong>danh sách nguyện vọng cá nhân tham khảo</strong> do bạn tự lập — không phải cổng đăng ký xét tuyển chính thức của Bộ GD&ĐT. AI không tự động chỉnh sửa danh sách này.
+      </ProfileCallout>
+
+      <form
+        onSubmit={handleAdd}
+        className="mt-5 space-y-4 rounded-2xl border border-[#DCEAEB] bg-[#F7FBFB] p-4 sm:p-5"
+      >
+        <p className="text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">Thêm nguyện vọng mới</p>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="ch-school" className="block text-[11px] font-bold tracking-wider text-[#4C6A6C] uppercase">
+              Trường đại học
+            </label>
+            <select
+              id="ch-school"
+              value={schoolId}
+              onChange={(e) => {
+                setSchoolId(e.target.value);
+                setMajorId("");
+                setFormError(null);
+              }}
+              className={profileInputCls}
+            >
+              <option value="">— Chọn trường đại học —</option>
+              {choiceCatalog.map((s) => (
+                <option key={s.schoolId} value={s.schoolId}>
+                  {s.schoolName} ({s.schoolCode})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="ch-major" className="block text-[11px] font-bold tracking-wider text-[#4C6A6C] uppercase">
+              Ngành đào tạo tại trường
+            </label>
+            <select
+              id="ch-major"
+              value={majorId}
+              disabled={!selectedSchool}
+              onChange={(e) => {
+                setMajorId(e.target.value);
+                setFormError(null);
+              }}
+              className={profileInputCls}
+            >
+              <option value="">
+                {selectedSchool ? `— Chọn ngành (${selectedSchool.majors.length} ngành) —` : "— Hãy chọn trường trước —"}
+              </option>
+              {selectedSchool?.majors.map((m) => (
+                <option key={m.majorId} value={m.majorId}>
+                  {m.majorName}{m.majorCode ? ` (${m.majorCode})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="ch-year" className="block text-[11px] font-bold tracking-wider text-[#4C6A6C] uppercase">
+              Năm tuyển sinh
+            </label>
+            <select
+              id="ch-year"
+              value={admissionYear}
+              onChange={(e) => setAdmissionYear(e.target.value)}
+              className={profileInputCls}
+            >
+              {CHOICE_YEARS.map((y) => (
+                <option key={y} value={String(y)}>
+                  Năm {y}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="ch-note" className="block text-[11px] font-bold tracking-wider text-[#4C6A6C] uppercase">
+              Ghi chú cá nhân <span className="font-normal text-slate-400 normal-case">(không bắt buộc)</span>
+            </label>
+            <input
+              id="ch-note"
+              type="text"
+              maxLength={300}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="VD: Mục tiêu NV1, tổ hợp A01…"
+              className={profileInputCls}
+            />
+          </div>
         </div>
 
-        <form onSubmit={handleAdd} className="mt-5 space-y-4 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 sm:p-5">
-          <p className="text-xs font-bold tracking-wider text-slate-600 uppercase">Thêm nguyện vọng mới</p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <label htmlFor="ch-school" className="block text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                Trường đại học
-              </label>
-              <select
-                id="ch-school"
-                value={schoolId}
-                onChange={(e) => {
-                  setSchoolId(e.target.value);
-                  setMajorId("");
-                  setFormError(null);
-                }}
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-[#0F4F50] focus:outline-none"
+        <FieldError>{formError}</FieldError>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={adding || choices.length >= MAX_PERSONAL_CHOICES}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50] disabled:opacity-50 sm:text-sm"
+          >
+            <LuPlus className="size-4 text-[#96D962]" aria-hidden />
+            <span>{adding ? "Đang thêm…" : "Thêm nguyện vọng"}</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Danh sách nguyện vọng theo thứ tự ưu tiên */}
+      {choices.length === 0 ? (
+        <ProfileEmptyBlock
+          icon={LuListOrdered}
+          tone="forest"
+          title="Chưa có nguyện vọng cá nhân nào"
+          description="Chọn trường và ngành đào tạo ở biểu mẫu phía trên để bắt đầu sắp xếp thứ tự ưu tiên dự kiến của bạn."
+        />
+      ) : (
+        <ol className="mt-6 space-y-3">
+          {choices.map((ch, idx) => {
+            const isEditing = editingId === ch.id;
+            return (
+              <li
+                key={ch.id}
+                className="group rounded-2xl border border-[#DCEAEB] bg-white p-4 transition-all hover:border-[#9AD3CE] hover:shadow-xs"
               >
-                <option value="">— Chọn trường đại học —</option>
-                {choiceCatalog.map((s) => (
-                  <option key={s.schoolId} value={s.schoolId}>
-                    {s.schoolName} ({s.schoolCode})
-                  </option>
-                ))}
-              </select>
-            </div>
+                <div className="flex flex-wrap items-start gap-3.5">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#073A3B] text-xs font-extrabold text-[#96D962] tabular-nums shadow-2xs ring-1 ring-[#0F4F50]">
+                    NV{ch.priority}
+                  </span>
 
-            <div>
-              <label htmlFor="ch-major" className="block text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                Ngành đào tạo tại trường
-              </label>
-              <select
-                id="ch-major"
-                value={majorId}
-                disabled={!selectedSchool}
-                onChange={(e) => {
-                  setMajorId(e.target.value);
-                  setFormError(null);
-                }}
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 disabled:cursor-not-allowed disabled:bg-slate-100 focus:border-[#0F4F50] focus:outline-none"
-              >
-                <option value="">
-                  {selectedSchool ? `— Chọn ngành (${selectedSchool.majors.length} ngành) —` : "— Hãy chọn trường trước —"}
-                </option>
-                {selectedSchool?.majors.map((m) => (
-                  <option key={m.majorId} value={m.majorId}>
-                    {m.majorName}{m.majorCode ? ` (${m.majorCode})` : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="ch-year" className="block text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                Năm tuyển sinh
-              </label>
-              <select
-                id="ch-year"
-                value={admissionYear}
-                onChange={(e) => setAdmissionYear(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-[#0F4F50] focus:outline-none"
-              >
-                {CHOICE_YEARS.map((y) => (
-                  <option key={y} value={String(y)}>
-                    Năm {y}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="ch-note" className="block text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                Ghi chú cá nhân <span className="font-normal text-slate-400 normal-case">(không bắt buộc)</span>
-              </label>
-              <input
-                id="ch-note"
-                type="text"
-                maxLength={300}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="VD: Mục tiêu NV1, tổ hợp A01…"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0F4F50] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <FieldError>{formError}</FieldError>
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={adding || choices.length >= MAX_PERSONAL_CHOICES}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#073A3B] px-4 text-sm font-bold text-white hover:bg-[#0F4F50] disabled:opacity-50"
-            >
-              <LuPlus className="size-4" aria-hidden />
-              <span>{adding ? "Đang thêm…" : "Thêm nguyện vọng"}</span>
-            </button>
-          </div>
-        </form>
-
-        {/* Danh sách nguyện vọng theo thứ tự ưu tiên */}
-        {choices.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-8 text-center">
-            <LuListOrdered className="mx-auto size-8 text-slate-300" aria-hidden />
-            <p className="mt-2 text-sm font-semibold text-slate-800">Chưa có nguyện vọng cá nhân nào</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Chọn trường và ngành ở khung phía trên để bắt đầu sắp xếp thứ tự ưu tiên dự kiến của bạn.
-            </p>
-          </div>
-        ) : (
-          <ol className="mt-6 space-y-3">
-            {choices.map((ch, idx) => {
-              const isEditing = editingId === ch.id;
-              return (
-                <li
-                  key={ch.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300"
-                >
-                  <div className="flex flex-wrap items-start gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#073A3B] text-xs font-extrabold text-white tabular-nums">
-                      NV{ch.priority}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {ch.majorSlug ? (
-                          <Link
-                            href={`/nganh/${ch.majorSlug}`}
-                            className="text-sm font-bold text-slate-900 hover:text-[#073A3B] hover:underline"
-                          >
-                            {ch.majorName}
-                          </Link>
-                        ) : (
-                          <span className="text-sm font-bold text-slate-900">{ch.majorName}</span>
-                        )}
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                          Năm {ch.admissionYear}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs font-medium text-slate-600">
-                        {ch.schoolSlug ? (
-                          <Link href={`/truong/${ch.schoolSlug}`} className="hover:text-[#073A3B] hover:underline">
-                            {ch.schoolName}
-                          </Link>
-                        ) : (
-                          ch.schoolName
-                        )}
-                      </p>
-
-                      {isEditing ? (
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <select
-                            value={editYear}
-                            onChange={(e) => setEditYear(e.target.value)}
-                            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
-                          >
-                            {CHOICE_YEARS.map((y) => (
-                              <option key={y} value={String(y)}>
-                                Năm {y}
-                              </option>
-                            ))}
-                          </select>
-                          <input
-                            type="text"
-                            maxLength={300}
-                            value={editNote}
-                            onChange={(e) => setEditNote(e.target.value)}
-                            placeholder="Ghi chú cá nhân…"
-                            className="h-9 min-w-[200px] flex-1 rounded-lg border border-slate-200 px-3 text-xs text-slate-800"
-                          />
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void handleSaveEdit(ch.id)}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-[#073A3B] px-3 text-xs font-bold text-white"
-                          >
-                            <LuCheck className="size-3.5" aria-hidden /> Lưu
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingId(null)}
-                            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500"
-                            aria-label="Huỷ sửa"
-                          >
-                            <LuX className="size-3.5" aria-hidden />
-                          </button>
-                        </div>
-                      ) : ch.note ? (
-                        <p className="mt-1.5 text-xs text-slate-600">Ghi chú: {ch.note}</p>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={busy || idx === 0}
-                        onClick={() => void handleMove(idx, -1)}
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-35"
-                        aria-label="Tăng mức ưu tiên"
-                        title="Đưa lên trước"
-                      >
-                        <LuArrowUp className="size-3.5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || idx === choices.length - 1}
-                        onClick={() => void handleMove(idx, 1)}
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-35"
-                        aria-label="Giảm mức ưu tiên"
-                        title="Đưa xuống sau"
-                      >
-                        <LuArrowDown className="size-3.5" aria-hidden />
-                      </button>
-                      {ch.programSlug && (
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {ch.majorSlug ? (
                         <Link
-                          href={`/chuong-trinh/${ch.programSlug}`}
-                          className="inline-flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-                          title="Xem chi tiết chương trình"
-                          aria-label="Xem chi tiết chương trình"
+                          href={`/nganh/${ch.majorSlug}`}
+                          className="text-sm font-extrabold text-[#073A3B] hover:text-[#0F4F50] hover:underline"
                         >
-                          <LuExternalLink className="size-3.5" aria-hidden />
+                          {ch.majorName}
                         </Link>
+                      ) : (
+                        <span className="text-sm font-extrabold text-[#073A3B]">{ch.majorName}</span>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(ch.id);
-                          setEditYear(String(ch.admissionYear));
-                          setEditNote(ch.note);
-                        }}
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-                        title="Chỉnh sửa ghi chú"
-                        aria-label="Chỉnh sửa nguyện vọng"
-                      >
-                        <LuPencil className="size-3.5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(ch)}
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                        title="Xoá nguyện vọng"
-                        aria-label="Xoá nguyện vọng"
-                      >
-                        <LuTrash2 className="size-3.5" aria-hidden />
-                      </button>
+                      <span className="rounded-lg border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 text-[11px] font-bold text-[#0F4F50]">
+                        Năm {ch.admissionYear}
+                      </span>
                     </div>
+                    <p className="mt-0.5 text-xs font-semibold text-[#4C6A6C]">
+                      {ch.schoolSlug ? (
+                        <Link href={`/truong/${ch.schoolSlug}`} className="hover:text-[#073A3B] hover:underline">
+                          {ch.schoolName}
+                        </Link>
+                      ) : (
+                        ch.schoolName
+                      )}
+                    </p>
+
+                    {isEditing ? (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <select
+                          value={editYear}
+                          onChange={(e) => setEditYear(e.target.value)}
+                          className="h-9 rounded-xl border border-[#CFDFE2] bg-white px-2.5 text-xs font-bold text-[#073A3B] focus:border-[#41A336] focus:outline-none"
+                        >
+                          {CHOICE_YEARS.map((y) => (
+                            <option key={y} value={String(y)}>
+                              Năm {y}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          maxLength={300}
+                          value={editNote}
+                          onChange={(e) => setEditNote(e.target.value)}
+                          placeholder="Ghi chú cá nhân…"
+                          className="h-9 min-w-[200px] flex-1 rounded-xl border border-[#CFDFE2] bg-white px-3 text-xs font-medium text-slate-800 focus:border-[#41A336] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleSaveEdit(ch.id)}
+                          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#073A3B] px-3 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                        >
+                          <LuCheck className="size-3.5 text-[#96D962]" aria-hidden /> Lưu
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 hover:bg-[#F3F9FA]"
+                          aria-label="Huỷ sửa"
+                        >
+                          <LuX className="size-3.5" aria-hidden />
+                        </button>
+                      </div>
+                    ) : ch.note ? (
+                      <p className="mt-1.5 rounded-lg bg-[#F7FBFB] px-2.5 py-1 text-xs text-[#4C6A6C]">
+                        <span className="font-bold text-[#0F4F50]">Ghi chú:</span> {ch.note}
+                      </p>
+                    ) : null}
                   </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy || idx === 0}
+                      onClick={() => void handleMove(idx, -1)}
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B] disabled:opacity-35"
+                      aria-label="Tăng mức ưu tiên"
+                      title="Đưa lên trước"
+                    >
+                      <LuArrowUp className="size-3.5" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || idx === choices.length - 1}
+                      onClick={() => void handleMove(idx, 1)}
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B] disabled:opacity-35"
+                      aria-label="Giảm mức ưu tiên"
+                      title="Đưa xuống sau"
+                    >
+                      <LuArrowDown className="size-3.5" aria-hidden />
+                    </button>
+                    {ch.programSlug && (
+                      <Link
+                        href={`/chuong-trinh/${ch.programSlug}`}
+                        className="inline-flex size-8 items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                        title="Xem chi tiết chương trình"
+                        aria-label="Xem chi tiết chương trình"
+                      >
+                        <LuExternalLink className="size-3.5" aria-hidden />
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(ch.id);
+                        setEditYear(String(ch.admissionYear));
+                        setEditNote(ch.note);
+                      }}
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                      title="Chỉnh sửa ghi chú"
+                      aria-label="Chỉnh sửa nguyện vọng"
+                    >
+                      <LuPencil className="size-3.5" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(ch)}
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      title="Xoá nguyện vọng"
+                      aria-label="Xoá nguyện vọng"
+                    >
+                      <LuTrash2 className="size-3.5" aria-hidden />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </>
+  );
+
+  return (
+    <div className="space-y-6">
+      {embedded ? <div>{innerContent}</div> : <ProfileCard>{innerContent}</ProfileCard>}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
