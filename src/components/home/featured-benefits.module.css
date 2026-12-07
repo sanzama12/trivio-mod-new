@@ -1,0 +1,357 @@
+/* ===== 4 Interactive 3D Flip-Open Swiss-Alpine Hardcover Books ===== */
+
+.shelf {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+}
+
+.bookSlot {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  transition: flex 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bookSlot[data-open="true"] {
+  flex: 2.55 1 0%;
+  z-index: 20;
+}
+
+/* When one book is open on desktop, keep closed siblings neat & compact */
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] {
+  flex: 0.86 1 0%;
+}
+
+/* Inner wrapper shifts padding-left from 0% -> 50% as slot doubles in width,
+   so the spine glides smoothly to the center while the front cover flips -180deg into [0..50%]! */
+.bookSpread {
+  position: relative;
+  height: 522px;
+  padding-left: 0%;
+  perspective: 2000px;
+  transition: padding-left 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bookSlot[data-open="true"] .bookSpread {
+  padding-left: 50%;
+}
+
+.bookCore {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* Back board + 3D stacked paper page-edges on the right fore-edge */
+.rightPageShell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid #041e42;
+  border-radius: 6px 22px 22px 6px;
+  background: #ffffff;
+  box-shadow:
+    7px 0 0 -2px #f8fbff,
+    9px 0 0 -1px #041e42,
+    13px 10px 0 -1px #041e42;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bookSlot[data-open="true"] .rightPageShell {
+  border-left-width: 1.5px;
+  box-shadow:
+    6px 0 0 -1px #eef5ff,
+    8px 0 0 0 #041e42,
+    0 22px 46px -12px rgba(4, 30, 66, 0.28);
+}
+
+/* Striped paper fore-edge visual cue */
+.rightPageShell::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 0;
+  bottom: 10px;
+  width: 6px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    #dbeafe 0px,
+    #dbeafe 1.5px,
+    #ffffff 1.5px,
+    #ffffff 4px
+  );
+  border-left: 1px solid rgba(4, 30, 66, 0.12);
+}
+
+/* Center spine shadow crease + swallowtail bookmark ribbon when open */
+.spineCrease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 18;
+  width: 18px;
+  margin-left: -9px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(4, 30, 66, 0.02) 0%,
+    rgba(4, 30, 66, 0.18) 46%,
+    #041e42 50%,
+    rgba(4, 30, 66, 0.14) 56%,
+    rgba(4, 30, 66, 0) 100%
+  );
+  transition: opacity 0.45s ease;
+}
+
+.bookSlot[data-open="true"] .spineCrease {
+  opacity: 1;
+}
+
+.ribbon {
+  position: absolute;
+  bottom: -16px;
+  left: 26px;
+  z-index: 4;
+  width: 18px;
+  height: 30px;
+  background: #fff000;
+  border-inline: 2px solid #041e42;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  pointer-events: none;
+  transition: transform 0.35s ease;
+}
+
+.bookSlot[data-open="true"] .ribbon {
+  left: -9px;
+  transform: translateY(3px);
+}
+
+/* ===== 3D Swinging Hardcover Front Leaf ===== */
+.coverLeaf {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.76s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tactile hover peek on closed books: cover cracks ajar -16deg in 3D! */
+.bookSlot[data-open="false"]:hover .coverLeaf {
+  transform: rotateY(-17deg);
+}
+
+/* Full 180deg flip open to form the Left Page of the open spread */
+.bookSlot[data-open="true"] .coverLeaf {
+  transform: rotateY(-180deg);
+}
+
+.coverFront,
+.coverInsideLeft {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.coverFront {
+  width: 100%;
+  border: 2.5px solid #041e42;
+  border-radius: 6px 22px 22px 6px;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  box-shadow: inset 18px 0 0 rgba(4, 30, 66, 0.14);
+}
+
+.bookSlot[data-open="true"] .coverFront {
+  pointer-events: none;
+}
+
+/* Embossed hardcover bookbinding spine groove on front cover */
+.coverFront::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: 2.5px;
+  background: rgba(4, 30, 66, 0.28);
+  box-shadow: 2px 0 0 rgba(255, 255, 255, 0.35);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.coverInsideLeft {
+  transform: rotateY(180deg);
+  pointer-events: none;
+  border: 2.5px solid #041e42;
+  border-right-width: 1.5px;
+  border-radius: 22px 6px 6px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow:
+    -6px 0 0 -1px #eef5ff,
+    -8px 0 0 0 #041e42;
+}
+
+.bookSlot[data-open="true"] .coverInsideLeft {
+  pointer-events: auto;
+}
+
+/* Compact typography adjustments when a sibling book is open on desktop */
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverFront {
+  padding: 18px 14px 18px 26px;
+}
+
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverIconBadge {
+  display: none;
+}
+
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverSubtitle {
+  display: none;
+}
+
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverOpenHint {
+  display: none;
+}
+
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverTitle {
+  font-size: 1.85rem;
+}
+
+.shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverStamp {
+  width: 54px;
+  height: 54px;
+  font-size: 10px;
+}
+
+/* ===== Tablet (2-column bookshelf; open book spans full 2-column spread) ===== */
+@media (max-width: 1023px) {
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .bookSlot[data-open="true"] {
+    grid-column: 1 / -1;
+  }
+
+  .bookSpread {
+    height: 492px;
+  }
+
+  .shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverFront {
+    padding: 22px 20px 22px 34px;
+  }
+
+  .shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverIconBadge {
+    display: flex;
+  }
+
+  .shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverSubtitle {
+    display: block;
+  }
+
+  .shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverOpenHint {
+    display: inline;
+  }
+
+  .shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverTitle {
+    font-size: 2.35rem;
+  }
+
+  .shelf[data-has-open="true"] .bookSlot[data-open="false"] .coverStamp {
+    width: 64px;
+    height: 64px;
+    font-size: 11px;
+  }
+}
+
+/* ===== Mobile (< 640px): Vertical bookflip upwards (-180deg X-axis notebook flip or clean 2-page open card) ===== */
+@media (max-width: 639px) {
+  .shelf {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .bookSpread,
+  .bookSlot[data-open="true"] .bookSpread {
+    height: auto;
+    min-height: 360px;
+    padding-left: 0;
+  }
+
+  .bookSlot[data-open="false"] .rightPageShell {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bookSlot[data-open="false"] .coverLeaf {
+    position: relative;
+    min-height: 360px;
+  }
+
+  .bookSlot[data-open="false"] .coverFront {
+    position: relative;
+    width: 100%;
+    min-height: 372px;
+  }
+
+  .bookSlot[data-open="true"] .ribbon {
+    left: 26px;
+  }
+
+  .bookSlot[data-open="true"] .coverLeaf {
+    position: relative;
+    transform: none;
+    margin-bottom: -2px;
+  }
+
+  .bookSlot[data-open="true"] .coverFront {
+    display: none;
+  }
+
+  .bookSlot[data-open="true"] .coverInsideLeft {
+    position: relative;
+    transform: none;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    border-radius: 22px 22px 6px 6px;
+    border-right-width: 2.5px;
+    min-height: 220px;
+    box-shadow: 6px 6px 0 #041e42;
+  }
+
+  .bookSlot[data-open="true"] .rightPageShell {
+    border-radius: 6px 6px 22px 22px;
+    border-left-width: 2.5px;
+    box-shadow: 6px 6px 0 #041e42;
+  }
+
+  .spineCrease {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookSlot,
+  .bookSpread,
+  .coverLeaf {
+    transition: none;
+  }
+}

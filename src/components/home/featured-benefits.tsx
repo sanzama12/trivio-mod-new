@@ -1,22 +1,140 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import {
+  LuArrowRight,
   LuArrowUpRight,
+  LuBookOpen,
   LuBot,
   LuBuilding2,
   LuChartSpline,
+  LuCheck,
   LuGraduationCap,
   LuScale,
+  LuX,
   PhCompassRose,
+  type PremiumIcon,
 } from "@/components/ui/icons";
+import { cn } from "@/lib/cn";
+import styles from "./featured-benefits.module.css";
 
-const COMBO_TAGS = ["A00", "A01", "D01", "B00", "D07"] as const;
+interface HandbookSpec {
+  id: string;
+  volume: string;
+  editionTag: string;
+  coverLine1: string;
+  coverLine2: string;
+  coverSubtitle: string;
+  theme: "sky" | "yellow" | "navy" | "snow";
+  icon: PremiumIcon;
+  insideKicker: string;
+  insideTitle: string;
+  insideLead: string;
+  highlights: readonly string[];
+  chips: readonly string[];
+  primaryAction: { label: string; href: string };
+  secondaryAction?: { label: string; href: string };
+}
 
-const AI_PROMPTS = [
-  "25 điểm tổ hợp A01 hợp trường nào tại TP.HCM?",
-  "Ngành Công nghệ thông tin học phí TB dưới 30 triệu?",
+const HANDBOOKS: readonly HandbookSpec[] = [
+  {
+    id: "riasec",
+    volume: "01",
+    editionTag: "TẬP 01 · BẢN THÂN",
+    coverLine1: "HOLLAND",
+    coverLine2: "RIASEC",
+    coverSubtitle: "Trắc nghiệm 60 câu chuẩn O*NET & Bản đồ 6 chiều sở thích nghề nghiệp.",
+    theme: "sky",
+    icon: PhCompassRose,
+    insideKicker: "CHƯƠNG 01 · ĐỊNH VỊ SỞ THÍCH",
+    insideTitle: "Hiểu mình trước khi chọn ngành",
+    insideLead:
+      "Đánh giá mức độ hứng thú với 60 hoạt động thực tế để giải mã tổ hợp 3 nhóm tính cách nổi trội và ngành đại học phù hợp.",
+    highlights: [
+      "Bản đồ Holland 6 chiều (R · I · A · S · E · C) trực quan trên thang chuẩn",
+      "Đối sánh độ tương đồng nghề nghiệp O*NET & nhóm ngành Việt Nam",
+      "Tự động lưu tiến độ nháp và lịch sử kết quả vào hồ sơ tài khoản",
+    ],
+    chips: ["R · Thực tế", "I · Nghiên cứu", "A · Nghệ thuật", "S · Xã hội", "E · Quản lý", "C · Nghiệp vụ"],
+    primaryAction: { label: "Làm trắc nghiệm RIASEC", href: "/trac-nghiem" },
+    secondaryAction: { label: "Big Five 50 câu", href: "/trac-nghiem/big-five" },
+  },
+  {
+    id: "catalog",
+    volume: "02",
+    editionTag: "TẬP 02 · DANH MỤC",
+    coverLine1: "TRƯỜNG",
+    coverLine2: "& NGÀNH",
+    coverSubtitle: "Sổ tay tra cứu trường đại học, mã ngành 7 chữ số, tổ hợp môn & học phí.",
+    theme: "yellow",
+    icon: LuGraduationCap,
+    insideKicker: "CHƯƠNG 02 · TRA CỨU ĐÀO TẠO",
+    insideTitle: "Hồ sơ trường, mã ngành & học phí TB",
+    insideLead:
+      "Hệ thống hóa danh mục trường đại học – học viện, mã ngành cấp IV và chương trình đào tạo trên toàn quốc.",
+    highlights: [
+      "Tìm nhanh theo tên trường, mã trường (BKA, QSB…), khu vực và loại hình",
+      "Lọc ngành học theo mã 7 chữ số và tổ hợp môn (A00, A01, D01, B00…)",
+      "Hiển thị học phí trung bình/năm tính chuẩn hóa cùng điểm chuẩn THPT",
+    ],
+    chips: ["A00", "A01", "D01", "B00", "D07", "Công lập · Tư thục"],
+    primaryAction: { label: "Tra cứu trường đại học", href: "/truong" },
+    secondaryAction: { label: "Tìm ngành học", href: "/nganh" },
+  },
+  {
+    id: "compare",
+    volume: "03",
+    editionTag: "TẬP 03 · BÀN CÂN",
+    coverLine1: "SO SÁNH",
+    coverLine2: "& XU HƯỚNG",
+    coverSubtitle: "Đặt cạnh nhau trường – ngành để đối chiếu điểm chuẩn & học phí nhiều năm.",
+    theme: "navy",
+    icon: LuScale,
+    insideKicker: "CHƯƠNG 03 · BÀN CÂN ĐỐI CHIẾU",
+    insideTitle: "Đặt lên bàn cân để chọn đúng",
+    insideLead:
+      "Phân tích song song các lựa chọn nguyện vọng và theo dõi lịch sử biến động điểm chuẩn qua từng mùa tuyển sinh.",
+    highlights: [
+      "So sánh trực tiếp các trường hoặc ngành học trên cùng một bảng tiêu chí",
+      "Đối chiếu ngưỡng điểm chuẩn THPT, chỉ tiêu và học phí trung bình",
+      "Theo dõi xu hướng điểm chuẩn tăng – giảm đa năm theo từng ngành",
+    ],
+    chips: ["So sánh trường", "So sánh ngành", "Biến động điểm chuẩn"],
+    primaryAction: { label: "Mở bàn cân so sánh", href: "/so-sanh" },
+    secondaryAction: { label: "Xu hướng điểm", href: "/xu-huong-diem-chuan" },
+  },
+  {
+    id: "assistant",
+    volume: "04",
+    editionTag: "TẬP 04 · CỐ VẤN AI",
+    coverLine1: "TRỢ LÝ",
+    coverLine2: "AI 24/7",
+    coverSubtitle: "Hỏi đáp tức thì quy chế tuyển sinh, chọn tổ hợp môn & gợi ý sát hồ sơ.",
+    theme: "snow",
+    icon: LuBot,
+    insideKicker: "CHƯƠNG 04 · TƯ VẤN THÔNG MINH",
+    insideTitle: "Giải đáp tuyển sinh 24/7",
+    insideLead:
+      "Trợ lý AI kết nối trực tiếp kho tri thức điểm chuẩn, học phí và quy chế xét tuyển để trả lời câu hỏi riêng của bạn.",
+    highlights: [
+      "Gợi ý danh sách trường & ngành khớp mức điểm dự kiến và ngân sách học phí",
+      "Giải thích chi tiết tổ hợp xét tuyển, mã ngành và phân tầng nguyện vọng",
+      "Hoạt động 24/7 kèm trích dẫn dữ liệu chương trình đào tạo minh bạch",
+    ],
+    chips: ["Hỏi học phí < 30tr", "Gợi ý theo điểm thi", "Tư vấn tổ hợp môn"],
+    primaryAction: { label: "Hỏi trợ lý AI ngay", href: "/tro-ly" },
+    secondaryAction: { label: "Sổ chương trình", href: "/chuong-trinh" },
+  },
 ] as const;
 
 export function FeaturedBenefits() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const toggleBook = (idx: number) => {
+    setOpenIndex((prev) => (prev === idx ? null : idx));
+  };
+
   return (
     <section
       className="relative overflow-hidden border-y-[2.5px] border-[#041E42] bg-[#F3F8FF] py-16 sm:py-20"
@@ -27,347 +145,413 @@ export function FeaturedBenefits() {
         <header className="mb-10 flex flex-col items-start justify-between gap-5 border-b-2 border-[#041E42]/12 pb-7 lg:flex-row lg:items-end">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
-              <span className="size-1.5 rounded-full bg-[#041E42]" aria-hidden="true" />
-              Hệ sinh thái Trovio
+              <LuBookOpen className="size-3.5" aria-hidden />
+              Tủ sách định hướng Trovio
             </span>
             <h2
               id="featured-benefits-title"
-              className="mt-3.5 font-display text-[clamp(2.5rem,4.9vw,4.35rem)] leading-[0.94] font-black tracking-[-0.025em] text-[#041E42] uppercase"
+              className="mt-3.5 font-display text-[clamp(2.35rem,4.5vw,4.05rem)] leading-[1.14] font-black tracking-[-0.02em] text-[#041E42] uppercase"
             >
-              Một điểm chạm,{" "}
-              <span className="inline-block bg-[#28A0FA] px-2.5 py-0.5 text-[#FFF000]">
-                mở nhiều hướng đi
+              Bốn cuốn cẩm nang,{" "}
+              <span className="mt-1.5 inline-block rounded-lg border-2 border-[#041E42] bg-[#28A0FA] px-3.5 pt-3 pb-1.5 leading-[1.02] text-[#FFF000] shadow-[3px_3px_0_#041E42]">
+                ấn để lật mở
               </span>
             </h2>
           </div>
 
-          <p className="max-w-md text-sm font-semibold leading-relaxed text-[#354B6B] lg:text-right">
-            Sáu trạm công cụ miễn phí kết nối liền mạch từ khám phá bản thân, tra cứu điểm chuẩn – học phí đến đối chiếu nguyện vọng đại học.
-          </p>
+          <div className="flex flex-col items-start gap-2 lg:items-end">
+            <p className="max-w-md text-sm font-semibold leading-relaxed text-[#354B6B] lg:text-right">
+              Chạm vào từng cuốn sách để lật mở bìa 3D và khám phá bộ công cụ tra cứu, so sánh và định hướng ngành học bên trong.
+            </p>
+            {openIndex !== null && (
+              <button
+                type="button"
+                onClick={() => setOpenIndex(null)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+              >
+                <LuX className="size-3.5" aria-hidden />
+                Gập tất cả sách lại
+              </button>
+            )}
+          </div>
         </header>
 
-        {/* ASYMMETRIC 12-COLUMN ALTAVAL POSTER BENTO MOSAIC */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* 1. HERO POSTER TILE (7 COLS): HOLLAND RIASEC — SKY BLUE #28A0FA + SOLID WHITE DIAGONAL SLOPE */}
-          <Link
-            href="/trac-nghiem"
-            className="group relative isolate flex min-h-[310px] flex-col justify-between overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] p-6 shadow-[6px_6px_0_#041E42] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_#041E42] sm:p-8 lg:col-span-7"
-          >
-            {/* Solid White Diagonal Alpine Mountain Cut & Cable Vector (kept cleanly to the right of body copy) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 760 360"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full sm:block"
-            >
-              <path
-                d="M 565 0 L 760 0 L 760 215 C 675 215 600 265 520 360 L 430 360 Z"
-                fill="#FFFFFF"
-              />
-              <line x1="340" y1="0" x2="760" y2="225" stroke="#041E42" strokeWidth="3" />
-              <line x1="635" y1="158" x2="635" y2="180" stroke="#041E42" strokeWidth="2.5" />
-              <rect x="615" y="180" width="40" height="25" rx="7" fill="#FFF000" stroke="#041E42" strokeWidth="2" />
-              <rect x="620" y="184" width="30" height="11" rx="3" fill="#28A0FA" stroke="#041E42" strokeWidth="1.2" />
-            </svg>
+        {/* 4 INTERACTIVE 3D FLIP-OPEN HARDCOVER BOOKS */}
+        <div
+          className={styles.shelf}
+          data-has-open={openIndex !== null ? "true" : "false"}
+        >
+          {HANDBOOKS.map((book, idx) => {
+            const isOpen = openIndex === idx;
+            const Icon = book.icon;
+            const nextIdx = (idx + 1) % HANDBOOKS.length;
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-xs font-black tracking-[0.1em] text-[#041E42] uppercase">
-                <PhCompassRose className="size-3.5" aria-hidden />
-                Trắc nghiệm 60 câu chuẩn O*NET
-              </span>
-
-              {/* Architectural 6-Axis Holland Hexagon Emblem */}
-              <div
-                aria-hidden="true"
-                className="hidden items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] shadow-[2px_2px_0_#041E42] sm:inline-flex"
+            return (
+              <article
+                key={book.id}
+                className={styles.bookSlot}
+                data-open={isOpen ? "true" : "false"}
               >
-                <span>R</span>
-                <span className="text-[#28A0FA]">·</span>
-                <span>I</span>
-                <span className="text-[#28A0FA]">·</span>
-                <span>A</span>
-                <span className="text-[#28A0FA]">·</span>
-                <span>S</span>
-                <span className="text-[#28A0FA]">·</span>
-                <span>E</span>
-                <span className="text-[#28A0FA]">·</span>
-                <span>C</span>
-              </div>
-            </div>
+                <div className={styles.bookSpread}>
+                  <div className={styles.bookCore}>
+                    <div className={styles.spineCrease} aria-hidden="true" />
+                    <div className={styles.ribbon} aria-hidden="true" />
 
-            {/* Split Poster Display Typography: Yellow on Sky Blue | Deep Navy on Solid White */}
-            <div className="my-5">
-              <div aria-hidden="true" className="flex flex-wrap items-baseline gap-x-3 select-none">
-                <span className="font-display text-5xl leading-[0.88] font-black tracking-[-0.03em] text-[#FFF000] uppercase sm:text-7xl">
-                  HOLLAND
-                </span>
-                <span className="font-display text-5xl leading-[0.88] font-black tracking-[-0.03em] text-[#041E42] uppercase drop-shadow-[0_1px_0_#ffffff] sm:text-7xl">
-                  RIASEC
-                </span>
-              </div>
-              <h3 className="mt-3 max-w-[21rem] text-xl font-extrabold tracking-tight text-white sm:max-w-[22rem] sm:text-2xl">
-                Hiểu sở thích nghề nghiệp
-              </h3>
-              <p className="mt-1.5 max-w-[21rem] text-sm font-semibold leading-relaxed text-white sm:max-w-[22.5rem]">
-                Làm trắc nghiệm Holland RIASEC 60 câu để xem Bản đồ Holland 6 chiều, chân dung nghề nghiệp và ngành đại học phù hợp.
-              </p>
-            </div>
+                    {/* 1. FRONT HARDCOVER LEAF (Front = Closed Cover Poster | Back = Inside Left Page when flipped -180deg) */}
+                    <div className={styles.coverLeaf}>
+                      {/* === OUTER FRONT HARDCOVER === */}
+                      <button
+                        type="button"
+                        onClick={() => toggleBook(idx)}
+                        aria-expanded={isOpen}
+                        aria-label={`Lật mở sách ${book.coverLine1} ${book.coverLine2}`}
+                        className={cn(
+                          styles.coverFront,
+                          "p-5 pl-8 sm:p-6 sm:pl-9",
+                          book.theme === "sky" && "bg-[#28A0FA] text-white",
+                          book.theme === "yellow" && "bg-[#FFF000] text-[#041E42]",
+                          book.theme === "navy" && "bg-[#041E42] text-white",
+                          book.theme === "snow" && "bg-white text-[#041E42]",
+                        )}
+                      >
+                        {/* ALTAVAL Swiss-Alpine Diagonal Slope & Cable Motif on every Book Cover */}
+                        <CoverPosterArtwork theme={book.theme} />
 
-            <div className="flex items-end justify-between gap-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3.5 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
-                Miễn phí · Lưu kết quả trực tuyến
-              </span>
+                        {/* Top Row: Volume Edition Pill + Spine Icon */}
+                        <div className="relative z-10 flex w-full items-center justify-between gap-2">
+                          <span
+                            className={cn(
+                              styles.coverEditionPill,
+                              "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-2.5 py-0.5 font-display text-[11px] font-black tracking-[0.08em] whitespace-nowrap uppercase",
+                              book.theme === "yellow"
+                                ? "bg-[#041E42] text-[#FFF000]"
+                                : "bg-[#FFF000] text-[#041E42]",
+                            )}
+                          >
+                            {book.editionTag}
+                          </span>
+                          <span
+                            className={cn(
+                              styles.coverIconBadge,
+                              "flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#041E42] shadow-[2px_2px_0_#041E42]",
+                              book.theme === "navy"
+                                ? "bg-[#28A0FA] text-white"
+                                : book.theme === "yellow"
+                                  ? "bg-white text-[#041E42]"
+                                  : "bg-[#FFF000] text-[#041E42]",
+                            )}
+                          >
+                            <Icon className="size-4.5" aria-hidden />
+                          </span>
+                        </div>
 
-              {/* Iconic Solid Circular #FFF000 Stamp CTA */}
-              <span className="flex size-22 shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FFF000] text-center font-display text-sm leading-[0.96] font-black text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6 sm:size-24 sm:text-base">
-                <span>Làm</span>
-                <span>trắc nghiệm</span>
-                <LuArrowUpRight className="mt-0.5 size-4" aria-hidden />
-              </span>
-            </div>
-          </Link>
+                        {/* Middle Row: Monumental Condensed Poster Cover Title */}
+                        <div className="relative z-10 my-auto py-3">
+                          <span
+                            className={cn(
+                              "block font-display text-xs font-black tracking-[0.16em] uppercase",
+                              (book.theme === "sky" || book.theme === "navy") ? "text-white/90" : "text-[#041E42]/80",
+                            )}
+                          >
+                            CUỐN {book.volume}
+                          </span>
+                          <h3
+                            className={cn(
+                              styles.coverTitle,
+                              "mt-1 font-display text-[2.4rem] leading-[0.9] font-black tracking-[-0.025em] uppercase sm:text-[2.7rem]",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "block",
+                                book.theme === "sky" && "text-[#FFF000]",
+                                book.theme === "yellow" && "text-[#041E42]",
+                                book.theme === "navy" && "text-[#FFF000]",
+                                book.theme === "snow" && "text-[#041E42]",
+                              )}
+                            >
+                              {book.coverLine1}
+                            </span>
+                            <span
+                              className={cn(
+                                "block",
+                                book.theme === "sky" && "text-white",
+                                book.theme === "yellow" && "text-[#041E42]",
+                                book.theme === "navy" && "text-white",
+                                book.theme === "snow" && "text-[#28A0FA]",
+                              )}
+                            >
+                              {book.coverLine2}
+                            </span>
+                          </h3>
+                          <p
+                            className={cn(
+                              styles.coverSubtitle,
+                              "mt-3 max-w-[225px] text-xs font-semibold leading-relaxed sm:text-[13px]",
+                              book.theme === "sky" && "text-white",
+                              book.theme === "yellow" && "text-[#041E42]/90",
+                              book.theme === "navy" && "text-[#E2F0FF]",
+                              book.theme === "snow" && "text-[#2B4263]",
+                            )}
+                          >
+                            {book.coverSubtitle}
+                          </p>
+                        </div>
 
-          {/* 2. DEEP MIDNIGHT NAVY CONTRAST POSTER (5 COLS): SO SÁNH TRƯỜNG & NGÀNH */}
-          <Link
-            href="/so-sanh"
-            className="group relative isolate flex min-h-[310px] flex-col justify-between overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#041E42] p-6 text-white shadow-[6px_6px_0_#28A0FA] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_#28A0FA] sm:p-8 lg:col-span-5"
-          >
-            {/* Crisp Sky-Blue Top-Right Geometric Wedge */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 520 360"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-            >
-              <path d="M 365 0 L 520 0 L 520 145 Z" fill="#28A0FA" />
-            </svg>
+                        {/* Bottom Row: Iconic Circular Stamp "LẬT SÁCH" */}
+                        <div className="relative z-10 flex w-full items-end justify-between gap-2 pt-2">
+                          <span
+                            className={cn(
+                              styles.coverOpenHint,
+                              "font-display text-xs font-black tracking-wider uppercase underline underline-offset-4",
+                              (book.theme === "sky" || book.theme === "navy") ? "text-white" : "text-[#041E42]",
+                            )}
+                          >
+                            Ấn để mở sách →
+                          </span>
+                          <span
+                            className={cn(
+                              styles.coverStamp,
+                              "ml-auto flex size-16 shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#041E42] text-center font-display text-[11px] leading-[0.95] font-black uppercase shadow-[3px_3px_0_#041E42]",
+                              book.theme === "yellow"
+                                ? "bg-[#041E42] text-[#FFF000]"
+                                : "bg-[#FFF000] text-[#041E42]",
+                            )}
+                          >
+                            <span>Lật</span>
+                            <span>sách</span>
+                          </span>
+                        </div>
+                      </button>
 
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-display text-xs font-black tracking-[0.1em] text-[#FFF000] uppercase">
-                <LuScale className="size-3.5" aria-hidden />
-                Bàn cân trực quan
-              </span>
-            </div>
+                      {/* === INSIDE LEFT PAGE (Revealed when cover flips -180deg!) === */}
+                      <div
+                        className={cn(
+                          styles.coverInsideLeft,
+                          "p-5 sm:p-6",
+                          book.theme === "navy"
+                            ? "bg-[#041E42] text-white"
+                            : book.theme === "yellow"
+                              ? "bg-[#FFF000] text-[#041E42]"
+                              : "bg-[#28A0FA] text-white",
+                        )}
+                      >
+                        <InsideLeftArtwork theme={book.theme} />
 
-            <div className="my-4">
-              <h3 className="font-display text-4xl leading-[0.94] font-black tracking-[-0.02em] text-[#FFF000] uppercase sm:text-5xl">
-                So sánh
-                <br />
-                <span className="text-white">trường &amp; ngành</span>
-              </h3>
-              <p className="mt-2.5 text-sm font-medium leading-relaxed text-[#D8EAFF]">
-                Đặt cạnh nhau các lựa chọn để đối chiếu học phí trung bình, chỉ tiêu, tổ hợp xét tuyển và xu hướng điểm chuẩn.
-              </p>
+                        <div className="relative z-10 flex items-center justify-between gap-2">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase",
+                              book.theme === "yellow"
+                                ? "bg-white text-[#041E42]"
+                                : "bg-[#FFF000] text-[#041E42]",
+                            )}
+                          >
+                            CUỐN {book.volume} / 04
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setOpenIndex(null)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-white px-2.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+                          >
+                            <LuX className="size-3.5" aria-hidden />
+                            Đóng bìa
+                          </button>
+                        </div>
 
-              {/* Mini Side-by-Side Telemetry Bars */}
-              <div
-                aria-hidden="true"
-                className="mt-4 space-y-2 rounded-2xl border border-white/15 bg-white/[0.06] p-3.5"
-              >
-                <div className="flex items-center gap-2.5 text-xs font-bold">
-                  <span className="w-16 shrink-0 font-display tracking-wider text-[#FFF000] uppercase">Lựa chọn A</span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
-                    <div className="h-full w-[84%] rounded-full bg-[#FFF000]" />
-                  </div>
-                  <span className="font-mono text-[11px] text-white tabular-nums">27.8đ</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs font-bold">
-                  <span className="w-16 shrink-0 font-display tracking-wider text-[#7CC7FF] uppercase">Lựa chọn B</span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
-                    <div className="h-full w-[68%] rounded-full bg-[#28A0FA]" />
-                  </div>
-                  <span className="font-mono text-[11px] text-white tabular-nums">25.4đ</span>
-                </div>
-              </div>
-            </div>
+                        <div className="relative z-10 my-auto py-3">
+                          <div className="inline-flex size-11 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-white text-[#041E42] shadow-[3px_3px_0_#041E42]">
+                            <Icon className="size-5.5" aria-hidden />
+                          </div>
+                          <p
+                            className={cn(
+                              "mt-3 font-display text-4xl leading-[0.88] font-black tracking-[-0.03em] uppercase sm:text-[2.65rem]",
+                              book.theme === "yellow" ? "text-[#041E42]" : "text-[#FFF000]",
+                            )}
+                          >
+                            {book.coverLine1}
+                            <br />
+                            <span className={book.theme === "yellow" ? "text-[#041E42]" : "text-white"}>
+                              {book.coverLine2}
+                            </span>
+                          </p>
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 py-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-colors group-hover:bg-white">
-                So sánh ngay
-                <LuArrowUpRight className="size-4" aria-hidden />
-              </span>
-            </div>
-          </Link>
+                          {/* Topic / Combo Tag Chips on Left Spread */}
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {book.chips.map((chip) => (
+                              <span
+                                key={chip}
+                                className="rounded-md border-[1.5px] border-[#041E42] bg-white px-2 py-0.5 font-display text-[11px] font-black tracking-wide text-[#041E42] uppercase"
+                              >
+                                {chip}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
 
-          {/* 3. SOLAR YELLOW TICKET POSTER (4 COLS): TRA CỨU TRƯỜNG ĐẠI HỌC */}
-          <Link
-            href="/truong"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border-[2.5px] border-[#041E42] bg-[#FFF000] p-6 text-[#041E42] shadow-[5px_5px_0_#041E42] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#041E42] lg:col-span-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                <LuBuilding2 className="size-5" aria-hidden />
-              </span>
-              <span className="rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase">
-                Công lập · Tư thục · Quốc tế
-              </span>
-            </div>
+                        <div className="relative z-10 flex items-center justify-between border-t border-current/20 pt-2.5 text-[11px] font-bold">
+                          <span>TRANG TRÁI · {book.volume}A</span>
+                          <button
+                            type="button"
+                            onClick={() => toggleBook(nextIdx)}
+                            className="cursor-pointer font-display text-xs font-black tracking-wider uppercase underline underline-offset-4"
+                          >
+                            Lật cuốn {HANDBOOKS[nextIdx].volume} →
+                          </button>
+                        </div>
+                      </div>
+                    </div>
 
-            <div className="my-5">
-              <h3 className="font-display text-3xl leading-[0.96] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-[34px]">
-                Tra cứu trường đại học
-              </h3>
-              <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#041E42]/85">
-                Xem thông tin tổng quan, cơ sở đào tạo, học phí trung bình theo quy tắc chuẩn và ngưỡng điểm chuẩn nhiều năm.
-              </p>
-            </div>
-
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-[#041E42] px-4 py-2 font-display text-sm font-black tracking-wider text-[#FFF000] uppercase transition-colors group-hover:bg-white group-hover:text-[#041E42]">
-                Tìm trường
-                <LuArrowUpRight className="size-4" aria-hidden />
-              </span>
-            </div>
-          </Link>
-
-          {/* 4. CRISP SNOW-WHITE COMBO EXPLORER CARD (4 COLS): KHÁM PHÁ & LỌC NGÀNH HỌC */}
-          <Link
-            href="/nganh"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border-[2.5px] border-[#041E42] bg-white p-6 text-[#041E42] shadow-[5px_5px_0_#041E42] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#041E42] lg:col-span-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                <LuGraduationCap className="size-5" aria-hidden />
-              </span>
-              <div aria-hidden="true" className="flex flex-wrap justify-end gap-1">
-                {COMBO_TAGS.map((code, i) => (
-                  <span
-                    key={code}
-                    className={
-                      i === 0
-                        ? "rounded-md border-[1.5px] border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-mono text-[11px] font-black text-[#041E42]"
-                        : "rounded-md border border-[#041E42]/25 bg-[#F3F8FF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#041E42]"
-                    }
-                  >
-                    {code}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="my-5">
-              <h3 className="font-display text-3xl leading-[0.96] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-[34px]">
-                Khám phá &amp; lọc ngành học
-              </h3>
-              <p className="mt-2.5 text-sm font-medium leading-relaxed text-[#354B6B]">
-                Lọc nhanh ngành đào tạo theo mã ngành 7 chữ số, điểm chuẩn, tổ hợp môn, khu vực và mức học phí.
-              </p>
-            </div>
-
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-[#28A0FA] px-4 py-2 font-display text-sm font-black tracking-wider text-white uppercase shadow-[2px_2px_0_#041E42] transition-colors group-hover:bg-[#FFF000] group-hover:text-[#041E42]">
-                Tìm ngành
-                <LuArrowUpRight className="size-4" aria-hidden />
-              </span>
-            </div>
-          </Link>
-
-          {/* 5. CRISP SNOW-WHITE SPARKLINE CHART CARD (4 COLS): XU HƯỚNG ĐIỂM CHUẨN */}
-          <Link
-            href="/xu-huong-diem-chuan"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border-[2.5px] border-[#041E42] bg-white p-6 text-[#041E42] shadow-[5px_5px_0_#041E42] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#041E42] lg:col-span-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                <LuChartSpline className="size-5" aria-hidden />
-              </span>
-
-              {/* Crisp Multi-Year Cutoff Sparkline SVG */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 132 42"
-                className="h-10 w-32 overflow-visible"
-              >
-                <path
-                  d="M 6 34 L 44 26 L 84 29 L 124 10 L 124 38 L 6 38 Z"
-                  fill="#28A0FA"
-                  fillOpacity="0.16"
-                />
-                <path
-                  d="M 6 34 L 44 26 L 84 29 L 124 10"
-                  fill="none"
-                  stroke="#041E42"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="44" cy="26" r="3.5" fill="#FFFFFF" stroke="#041E42" strokeWidth="2" />
-                <circle cx="84" cy="29" r="3.5" fill="#FFFFFF" stroke="#041E42" strokeWidth="2" />
-                <circle cx="124" cy="10" r="5" fill="#FFF000" stroke="#041E42" strokeWidth="2" />
-              </svg>
-            </div>
-
-            <div className="my-5">
-              <h3 className="font-display text-3xl leading-[0.96] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-[34px]">
-                Xu hướng điểm chuẩn
-              </h3>
-              <p className="mt-2.5 text-sm font-medium leading-relaxed text-[#354B6B]">
-                Theo dõi biến động điểm chuẩn nhiều năm theo từng trường, ngành và phương thức xét tuyển trên thang 30.
-              </p>
-            </div>
-
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors group-hover:bg-[#FFF000]">
-                Xem xu hướng
-                <LuArrowUpRight className="size-4" aria-hidden />
-              </span>
-            </div>
-          </Link>
-
-          {/* 6. PANORAMIC ALPINE CABLE-STATION BAR (12 COLS): TRỢ LÝ AI TƯ VẤN 24/7 */}
-          <Link
-            href="/tro-ly"
-            className="group relative isolate flex flex-col justify-between gap-6 overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] p-6 text-white shadow-[6px_6px_0_#041E42] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_#041E42] sm:p-7 lg:col-span-12 lg:flex-row lg:items-center"
-          >
-            {/* Solid White Diagonal Right Slope */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1200 180"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full lg:block"
-            >
-              <path d="M 885 0 L 1200 0 L 1200 180 L 765 180 Z" fill="#FFFFFF" />
-              <line x1="720" y1="0" x2="1120" y2="180" stroke="#041E42" strokeWidth="3" />
-            </svg>
-
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[3px_3px_0_#041E42]">
-                <LuBot className="size-7" aria-hidden />
-              </span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h3 className="font-display text-3xl leading-none font-black tracking-[-0.02em] text-[#FFF000] uppercase sm:text-4xl">
-                    Trợ lý AI tư vấn 24/7
-                  </h3>
-                  <span className="rounded-full border-[1.5px] border-[#041E42] bg-white px-2.5 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
-                    Phản hồi tức thì
-                  </span>
-                </div>
-                <p className="mt-1.5 max-w-2xl text-sm font-semibold leading-relaxed text-white">
-                  Hỏi đáp nhanh về quy chế tuyển sinh, chọn tổ hợp môn, học phí trung bình và gợi ý ngành đào tạo sát hồ sơ.
-                </p>
-                <div aria-hidden="true" className="mt-3 flex flex-wrap gap-2">
-                  {AI_PROMPTS.map((prompt) => (
-                    <span
-                      key={prompt}
-                      className="rounded-full border border-white/35 bg-[#041E42]/25 px-3 py-1 text-xs font-semibold text-white"
+                    {/* 2. INSIDE RIGHT PAGE (Editorial Content Page uncovered when Front Cover flips left) */}
+                    <div
+                      className={cn(
+                        styles.rightPageShell,
+                        "justify-between p-5 pr-6 sm:p-6 sm:pr-7",
+                      )}
+                      aria-hidden={!isOpen}
                     >
-                      &ldquo;{prompt}&rdquo;
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
+                      <div className="min-h-0">
+                        <div className="flex items-center justify-between gap-2 border-b border-[#041E42]/12 pb-2">
+                          <span className="font-display text-xs font-black tracking-[0.1em] text-[#1582E6] uppercase">
+                            {book.insideKicker}
+                          </span>
+                          <span className="font-mono text-[11px] font-bold text-slate-400">
+                            TR.{book.volume}B
+                          </span>
+                        </div>
 
-            <div className="shrink-0 lg:pl-4">
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-6 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition-transform duration-200 group-hover:scale-105">
-                Hỏi trợ lý AI
-                <LuArrowUpRight className="size-5" aria-hidden />
-              </span>
-            </div>
-          </Link>
+                        <h4 className="mt-2.5 font-display text-[1.45rem] leading-[0.98] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-[1.65rem]">
+                          {book.insideTitle}
+                        </h4>
+                        <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#354B6B] sm:text-[12.5px]">
+                          {book.insideLead}
+                        </p>
+
+                        <ul className="mt-2.5 space-y-1.5">
+                          {book.highlights.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2 rounded-xl border border-[#041E42]/12 bg-[#F3F8FF] px-2.5 py-1.5 text-[11.5px] font-semibold leading-snug text-[#041E42] sm:text-xs"
+                            >
+                              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-[#041E42] bg-[#FFF000] text-[#041E42]">
+                                <LuCheck className="size-2.5" aria-hidden />
+                              </span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Inside Right Page Action Footer */}
+                      <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#041E42]/12 pt-2.5">
+                        <Link
+                          href={book.primaryAction.href}
+                          tabIndex={isOpen ? 0 : -1}
+                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-3.5 py-1.5 font-display text-[13px] font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
+                        >
+                          <span>{book.primaryAction.label}</span>
+                          <LuArrowUpRight className="size-3.5" aria-hidden />
+                        </Link>
+
+                        {book.secondaryAction && (
+                          <Link
+                            href={book.secondaryAction.href}
+                            tabIndex={isOpen ? 0 : -1}
+                            className="inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase hover:text-[#1582E6] hover:underline"
+                          >
+                            <span>{book.secondaryAction.label}</span>
+                            <LuArrowRight className="size-3.5" aria-hidden />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
+  );
+}
+
+/** Họa tiết cắt chéo dốc tuyết & cáp treo ALTAVAL riêng cho bìa ngoài từng cuốn sách (đặt gọn góc phải để không bao giờ cắt ngang chữ) */
+function CoverPosterArtwork({ theme }: { theme: HandbookSpec["theme"] }) {
+  const upperSlopeColor =
+    theme === "sky"
+      ? "#FFFFFF"
+      : theme === "yellow"
+        ? "#FFFFFF"
+        : theme === "navy"
+          ? "#28A0FA"
+          : "#E5F2FF";
+  const lowerRidgeColor =
+    theme === "sky"
+      ? "#FFFFFF"
+      : theme === "yellow"
+        ? "#28A0FA"
+        : theme === "navy"
+          ? "#28A0FA"
+          : "#28A0FA";
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 300 440"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+    >
+      {/* Upper-Right Solid Diagonal Alpine Snow Cutout (clear of center title & subtitle) */}
+      <path d="M 206 0 L 300 0 L 300 138 Z" fill={upperSlopeColor} />
+      {/* Lower-Right Solid Alpine Ridge framing the circular "LẬT SÁCH" stamp */}
+      <path d="M 188 440 L 248 352 L 300 334 L 300 440 Z" fill={lowerRidgeColor} />
+      {/* Diagonal Steel Cable & Mini Yellow Gondola tucked cleanly in upper-right sky zone */}
+      <line
+        x1="128"
+        y1="0"
+        x2="300"
+        y2="124"
+        stroke={theme === "navy" ? "#FFFFFF" : "#041E42"}
+        strokeWidth="2.4"
+      />
+      <line
+        x1="244"
+        y1="84"
+        x2="244"
+        y2="100"
+        stroke={theme === "navy" ? "#FFFFFF" : "#041E42"}
+        strokeWidth="2"
+      />
+      <rect
+        x="231"
+        y="100"
+        width="26"
+        height="17"
+        rx="4.5"
+        fill="#FFF000"
+        stroke={theme === "navy" ? "#FFFFFF" : "#041E42"}
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
+/** Họa tiết trang bìa trong bên trái khi sách lật mở */
+function InsideLeftArtwork({ theme }: { theme: HandbookSpec["theme"] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 300 440"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+    >
+      <path
+        d="M 205 0 L 300 0 L 300 170 Z"
+        fill={theme === "yellow" ? "#FFFFFF" : theme === "navy" ? "#28A0FA" : "#FFFFFF"}
+        fillOpacity="0.22"
+      />
+      <line x1="0" y1="78" x2="300" y2="215" stroke="#041E42" strokeOpacity="0.24" strokeWidth="2" />
+    </svg>
   );
 }
