@@ -128,13 +128,13 @@ export function SchoolCard({
         </p>
       </div>
 
-      {/* Khối thông số dọc cấp trường (không gắn ngành/chương trình) */}
+      {/* Khối thông số dọc gọn trong thẻ */}
       {summary && (
         <dl className="mt-4 space-y-2 rounded-xl border border-slate-200/75 bg-paper-50/90 p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-slate-500">Năm thành lập</dt>
-            <dd className="font-extrabold tabular-nums text-slate-900">
-              {school.founded > 0 ? school.founded : "Chưa cập nhật"}
+            <dt className="shrink-0 text-slate-500">Chương trình đào tạo</dt>
+            <dd className="truncate text-right font-extrabold tabular-nums text-slate-900">
+              {summary.programCount > 0 ? `${summary.programCount} chương trình` : "Đang cập nhật"}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
