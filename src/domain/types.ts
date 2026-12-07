@@ -199,7 +199,6 @@ export interface StudentShareConsent {
   shareName: boolean;
   shareProgress: boolean;
   shareRiasec: boolean;
-  shareWishlist: boolean;
   shareConsultation: boolean;
   updatedAt: string;
 }
@@ -208,7 +207,6 @@ export const DEFAULT_STUDENT_CONSENT: StudentShareConsent = {
   shareName: true,
   shareProgress: true,
   shareRiasec: false,
-  shareWishlist: false,
   shareConsultation: false,
   updatedAt: "2026-10-11T00:00:00.000Z",
 };
@@ -431,28 +429,6 @@ export interface Goal {
   updatedAt: string;
 }
 
-/** Link chỉ xem danh sách nguyện vọng, gửi cho phụ huynh. */
-export interface Share {
-  id: string; // chuỗi ngẫu nhiên 144 bit, cũng là phần bí mật trên URL
-  userId: string;
-  createdAt: string;
-  expiresAt: string;
-  revokedAt: string | null;
-  showNotes: boolean;
-  showScore: boolean;
-}
-
-export interface ShareComment {
-  id: string;
-  shareId: string;
-  ownerId: string;
-  name: string;
-  message: string;
-  programId: string | null;
-  createdAt: string;
-  read: boolean;
-}
-
 /** Phần dữ liệu chương trình quản trị viên được phép chỉnh (lưu dạng ghi đè lên dữ liệu gốc). */
 export type ProgramPatch = Partial<Pick<Program, "cutoffs" | "altCutoffs" | "methods" | "tuitionMin" | "tuitionMax" | "quota" | "source" | "updatedAt" | "schoolVerifiedAt" | "schoolVerifiedNote" | "verifiedFields" | "sourceUrl" | "sourceCheckedAt" | "sourceNote" | "adminVerifiedAt" | "hidden" | "combos" | "name" | "admissionCode" | "trainingType" | "campus" | "durationYears">>;
 
@@ -561,7 +537,7 @@ export interface ChatAlias {
 }
 
 /** Sự kiện đo phễu hành vi (ẩn danh, không gắn tài khoản). */
-export const FUNNEL_EVENTS = ["visit", "score_saved", "program_saved", "wishlist_added", "share_created", "chat_asked"] as const;
+export const FUNNEL_EVENTS = ["visit", "score_saved", "chat_asked"] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Phiếu khảo sát mức độ dễ dùng SUS (System Usability Scale, 10 câu, thang 1–5). */
@@ -699,5 +675,5 @@ export interface AiSource {
   updatedAt: string;
 }
 
-export const USAGE_KINDS = ["school_view", "major_view", "program_view", "search", "school_save", "major_save", "program_save", "wishlist_add"] as const;
+export const USAGE_KINDS = ["school_view", "major_view", "program_view", "search", "school_save", "major_save"] as const;
 export type UsageKind = (typeof USAGE_KINDS)[number];

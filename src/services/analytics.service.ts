@@ -14,14 +14,11 @@ export { SUS_QUESTIONS, SUS_ROLES, susGrade, susScore };
 export const FUNNEL_LABELS: Record<FunnelEvent, string> = {
   visit: "Vào web",
   score_saved: "Nhập điểm",
-  program_saved: "Lưu chương trình",
-  wishlist_added: "Lập nguyện vọng",
-  share_created: "Chia sẻ phụ huynh",
   chat_asked: "Hỏi trợ lý",
 };
 
-/** Thứ tự các bước của phễu chính (chat_asked là hành vi phụ, hiển thị riêng). */
-export const FUNNEL_STEPS: FunnelEvent[] = ["visit", "score_saved", "program_saved", "wishlist_added", "share_created"];
+/** Thứ tự các bước của phễu chính. */
+export const FUNNEL_STEPS: FunnelEvent[] = ["visit", "score_saved", "chat_asked"];
 
 /** Ngày theo giờ Việt Nam (YYYY-MM-DD). */
 export function vnDay(d = new Date()): string {
@@ -63,7 +60,7 @@ export const analyticsService = {
       repositories.usage.totals(from, to),
       repositories.usage.top(["school_view", "school_save"], from, to, 30),
       repositories.usage.top(["major_view", "major_save"], from, to, 30),
-      repositories.usage.top(["program_view", "program_save", "wishlist_add"], from, to, 30),
+      repositories.usage.top(["program_view"], from, to, 30),
     ]);
     const [schools, majors, programs] = await Promise.all([
       repositories.usage.names("schools", schoolTop.map((row) => row.entityId)),

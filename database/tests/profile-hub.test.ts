@@ -39,7 +39,8 @@ test("sanitizeUserData & mergeUserData preserve assessment history, migrate lega
 
   const server = sanitizeUserData({
     saved: ["school:sch-bka", "prg-1"],
-    wishlist: [],
+    wishlist: [{ programId: "prg-1" }],
+    myChoices: [{ id: "ch-1", priority: 1, schoolId: "sch-bka", majorId: "m1" }],
     profile: null,
     riasec: olderRun,
     savedComparisons: [
@@ -60,7 +61,10 @@ test("sanitizeUserData & mergeUserData preserve assessment history, migrate lega
     ],
   });
 
-  // Migrated legacy school favorite & capped comparisons (3 majors / 3 schools)
+  // Retired wishlist/myChoices fields stripped, legacy school favorite migrated & comparisons capped (3 majors / 3 schools)
+  assert.equal("saved" in server, false);
+  assert.equal("wishlist" in server, false);
+  assert.equal("myChoices" in server, false);
   assert.equal(server.favoriteSchools?.some((s) => s.id === "sch-bka"), true);
   assert.deepEqual(server.savedComparisons?.find((c) => c.kind === "major")?.itemIds, ["m1", "m2", "m3"]);
   assert.deepEqual(server.savedComparisons?.find((c) => c.kind === "school")?.itemIds, ["s1", "s2", "s3"]);

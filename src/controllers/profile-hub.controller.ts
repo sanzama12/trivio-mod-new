@@ -1,10 +1,11 @@
 /**
  * CONTROLLER LAYER — ProfileHubController
  * Quản lý Trung tâm Hồ sơ Cá nhân: tổng quan, thông tin cá nhân, ảnh đại diện, đổi email xác minh OTP,
- * yêu thích, so sánh đã lưu, nguyện vọng cá nhân, lịch sử trắc nghiệm, quyền riêng tư và xuất dữ liệu.
+ * yêu thích, so sánh đã lưu, lịch sử trắc nghiệm, quyền riêng tư và xuất dữ liệu.
  */
 import { NextResponse } from "next/server";
 import sharp from "sharp";
+import { purgeRetiredWishlistDataOnce } from "@database/repositories";
 import { authService, profileHubService } from "@/services";
 import { attachSession, requireUser } from "@/lib/auth";
 import { clientIp, jsonBody, tooMany } from "@/lib/http";
@@ -19,6 +20,7 @@ export class ProfileHubController {
   static async getHub(): Promise<Response> {
     const { user, error } = await requireUser();
     if (error) return error;
+    void purgeRetiredWishlistDataOnce();
     try {
       const hub = await profileHubService.getHub(user.id);
       return NextResponse.json({ ok: true, user, hub }, { headers: NO_STORE });

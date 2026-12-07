@@ -36,8 +36,8 @@ async function main() {
     const current = await (await context.request.get("/api/account/data")).json();
     const headers = { "If-Unmodified-Since": current.data.updatedAt, Origin: process.env.APP_URL ?? baseURL };
     const writes = await Promise.all([
-      context.request.put("/api/account/data", { headers, data: { saved: [], wishlist: [], profile: null } }),
-      context.request.put("/api/account/data", { headers, data: { saved: [], wishlist: [], profile: null } }),
+      context.request.put("/api/account/data", { headers, data: { profile: null } }),
+      context.request.put("/api/account/data", { headers, data: { profile: null } }),
     ]);
     assert.deepEqual(writes.map((response) => response.status()).sort(), [200,409]);
     const adminContext = await browser.newContext({ baseURL });

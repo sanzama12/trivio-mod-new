@@ -1404,3 +1404,82 @@ WHERE school.code = source.code
   AND school.logo_url IS DISTINCT FROM source.new_url;
 
 COMMIT;
+
+-- @migration 20261207_remove_wishlist_and_shares.sql
+BEGIN;
+SET search_path TO trovio, public;
+
+-- Dọn sạch hoàn toàn bảng và dữ liệu chức năng Đã lưu & Nguyện vọng / Chia sẻ danh sách nguyện vọng đã ngừng hỗ trợ.
+DROP TABLE IF EXISTS trovio.lien_ket_chia_se CASCADE;
+DROP TABLE IF EXISTS trovio.shares CASCADE;
+
+DO $remove_wishlist_and_shares$
+BEGIN
+  IF to_regnamespace('trovio_archive') IS NOT NULL THEN
+    DROP VIEW IF EXISTS trovio_archive.v_wishlists;
+    DROP TABLE IF EXISTS trovio_archive.share_comments CASCADE;
+    DROP TABLE IF EXISTS trovio_archive.wishlist_items CASCADE;
+    DROP TABLE IF EXISTS trovio_archive.saved_programs CASCADE;
+  END IF;
+
+  IF to_regclass('trovio.tai_lieu_ung_dung') IS NOT NULL THEN
+    DELETE FROM trovio.tai_lieu_ung_dung
+    WHERE bo_suu_tap IN ('share', 'share-comment');
+
+    UPDATE trovio.tai_lieu_ung_dung
+    SET noi_dung = noi_dung - 'saved' - 'wishlist' - 'myChoices',
+        ngay_cap_nhat = now()
+    WHERE bo_suu_tap = 'user-data'
+      AND (noi_dung ? 'saved' OR noi_dung ? 'wishlist' OR noi_dung ? 'myChoices');
+  END IF;
+
+  IF to_regclass('trovio.app_documents') IS NOT NULL THEN
+    DELETE FROM trovio.app_documents
+    WHERE collection IN ('share', 'share-comment');
+
+    UPDATE trovio.app_documents
+    SET payload = payload - 'saved' - 'wishlist' - 'myChoices',
+        updated_at = now()
+    WHERE collection = 'user-data'
+      AND (payload ? 'saved' OR payload ? 'wishlist' OR payload ? 'myChoices');
+  END IF;
+
+  IF to_regclass('trovio.su_kien_phan_tich') IS NOT NULL THEN
+    DELETE FROM trovio.su_kien_phan_tich
+    WHERE su_kien IN ('program_saved', 'wishlist_added', 'share_created');
+    ALTER TABLE trovio.su_kien_phan_tich DROP CONSTRAINT IF EXISTS su_kien_phan_tich_su_kien_check;
+    ALTER TABLE trovio.su_kien_phan_tich ADD CONSTRAINT su_kien_phan_tich_su_kien_check
+      CHECK (su_kien IN ('visit', 'score_saved', 'chat_asked'));
+  END IF;
+
+  IF to_regclass('trovio.analytics_events') IS NOT NULL THEN
+    DELETE FROM trovio.analytics_events
+    WHERE event IN ('program_saved', 'wishlist_added', 'share_created');
+    ALTER TABLE trovio.analytics_events DROP CONSTRAINT IF EXISTS analytics_events_event_check;
+    ALTER TABLE trovio.analytics_events ADD CONSTRAINT analytics_events_event_check
+      CHECK (event IN ('visit', 'score_saved', 'chat_asked'));
+  END IF;
+
+  IF to_regclass('trovio.su_kien_su_dung') IS NOT NULL THEN
+    DELETE FROM trovio.su_kien_su_dung
+    WHERE loai IN ('program_save', 'wishlist_add');
+    ALTER TABLE trovio.su_kien_su_dung DROP CONSTRAINT IF EXISTS su_kien_su_dung_loai_check;
+    ALTER TABLE trovio.su_kien_su_dung ADD CONSTRAINT su_kien_su_dung_loai_check
+      CHECK (loai IN ('school_view', 'major_view', 'program_view', 'search', 'school_save', 'major_save'));
+  END IF;
+
+  IF to_regclass('trovio.usage_events') IS NOT NULL THEN
+    DELETE FROM trovio.usage_events
+    WHERE kind IN ('program_save', 'wishlist_add');
+    ALTER TABLE trovio.usage_events DROP CONSTRAINT IF EXISTS usage_events_kind_check;
+    ALTER TABLE trovio.usage_events ADD CONSTRAINT usage_events_kind_check
+      CHECK (kind IN ('school_view', 'major_view', 'program_view', 'search', 'school_save', 'major_save'));
+  END IF;
+
+  IF to_regclass('trovio.users') IS NOT NULL THEN
+    ALTER TABLE trovio.users DROP COLUMN IF EXISTS share_wishlist;
+  END IF;
+END
+$remove_wishlist_and_shares$;
+
+COMMIT;

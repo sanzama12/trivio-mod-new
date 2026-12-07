@@ -205,7 +205,9 @@ export const postgresUsageRepository = {
       [from, to],
     );
     const result = Object.fromEntries(USAGE_KINDS.map((k) => [k, { people: 0, hits: 0 }])) as Record<UsageKind, { people: number; hits: number }>;
-    for (const r of rows) result[r.kind] = { people: Number(r.people), hits: Number(r.hits) };
+    for (const r of rows) {
+      if (r.kind in result) result[r.kind] = { people: Number(r.people), hits: Number(r.hits) };
+    }
     return result;
   },
 };

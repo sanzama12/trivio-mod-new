@@ -14,6 +14,7 @@
     "verify:donation-success": "node scripts/verify-donation-success.mjs",
     "secrets:check": "node scripts/check-secrets.mjs",
     "db:migrate": "tsx database/scripts/migrate-pg.ts",
+    "db:cleanup-wishlist": "tsx database/scripts/cleanup-wishlist-data.ts",
     "db:status": "tsx database/scripts/migrate-pg.ts --status",
     "admissions:export": "tsx database/scripts/export-tong-hop.ts",
     "admissions:publish": "tsx database/scripts/publish-catalog.ts",

@@ -5,7 +5,7 @@
 
 -- ==========================================================================
 -- LƯỢC ĐỒ CƠ SỞ DỮ LIỆU TRIOVO — THIẾT KẾ 100% TIẾNG VIỆT KHÔNG DẤU (PostgreSQL 14+)
--- Bao gồm toàn bộ 38 bảng lõi trong schema `trovio`, 4 View, 11 Hàm SQL,
+-- Bao gồm toàn bộ 37 bảng lõi trong schema `trovio`, 4 View, 11 Hàm SQL,
 -- toàn bộ chỉ mục (Index), ràng buộc toàn vẹn (PK/FK/CHECK) và chú thích tiếng Việt.
 -- (2 bảng hồ sơ so sánh chuyên sâu nằm ở file 05 & 06; 4 bảng Chatbot KB ở file 04.)
 -- ==========================================================================
@@ -293,7 +293,7 @@ CREATE TABLE IF NOT EXISTS trovio.ban_goc_chuong_trinh (
 );
 
 -- ==========================================================================
--- 3. NGƯỜI DÙNG, TÀI LIỆU ỨNG DỤNG, THÔNG BÁO, CHIA SẺ & ỦNG HỘ (6 BẢNG)
+-- 3. NGƯỜI DÙNG, TÀI LIỆU ỨNG DỤNG, THÔNG BÁO & ỦNG HỘ (5 BẢNG)
 -- ==========================================================================
 
 CREATE TABLE IF NOT EXISTS trovio.nguoi_dung (
@@ -356,17 +356,6 @@ CREATE TABLE IF NOT EXISTS trovio.thong_bao (
 );
 CREATE INDEX IF NOT EXISTS idx_thong_bao_nguoi_dung ON trovio.thong_bao (ma_nguoi_dung, da_doc, ngay_tao DESC);
 
-CREATE TABLE IF NOT EXISTS trovio.lien_ket_chia_se (
-  ma            TEXT PRIMARY KEY CHECK (length(ma) >= 24),
-  ma_nguoi_dung TEXT NOT NULL REFERENCES trovio.nguoi_dung (ma) ON DELETE CASCADE,
-  hien_ghi_chu  BOOLEAN NOT NULL DEFAULT true,
-  hien_diem     BOOLEAN NOT NULL DEFAULT true,
-  ngay_tao      TIMESTAMPTZ NOT NULL DEFAULT now(),
-  ngay_het_han  TIMESTAMPTZ NOT NULL,
-  ngay_thu_hoi  TIMESTAMPTZ,
-  CHECK (ngay_het_han > ngay_tao)
-);
-CREATE INDEX IF NOT EXISTS idx_lien_ket_chia_se_nd ON trovio.lien_ket_chia_se (ma_nguoi_dung);
 
 CREATE TABLE IF NOT EXISTS trovio.ung_ho (
   ma                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -531,14 +520,14 @@ CREATE TRIGGER trg_nguon_ai_cap_nhat BEFORE UPDATE ON trovio.nguon_du_lieu_ai FO
 
 CREATE TABLE IF NOT EXISTS trovio.su_kien_phan_tich (
   ngay       DATE NOT NULL,
-  su_kien    TEXT NOT NULL CHECK (su_kien IN ('visit', 'score_saved', 'program_saved', 'wishlist_added', 'share_created', 'chat_asked')),
+  su_kien    TEXT NOT NULL CHECK (su_kien IN ('visit', 'score_saved', 'chat_asked')),
   ma_an_danh TEXT NOT NULL CHECK (length(ma_an_danh) BETWEEN 16 AND 64),
   PRIMARY KEY (ngay, su_kien, ma_an_danh)
 );
 
 CREATE TABLE IF NOT EXISTS trovio.su_kien_su_dung (
   ngay         DATE NOT NULL,
-  loai         TEXT NOT NULL CHECK (loai IN ('school_view', 'major_view', 'program_view', 'search', 'school_save', 'major_save', 'program_save', 'wishlist_add')),
+  loai         TEXT NOT NULL CHECK (loai IN ('school_view', 'major_view', 'program_view', 'search', 'school_save', 'major_save')),
   ma_doi_tuong TEXT NOT NULL DEFAULT '',
   ma_an_danh   TEXT NOT NULL CHECK (length(ma_an_danh) BETWEEN 8 AND 64),
   so_luot      INTEGER NOT NULL DEFAULT 1 CHECK (so_luot >= 1),

@@ -15,7 +15,7 @@ async function main() {
     await withTransaction(async () => {
       const id = randomUUID();
       const owner = `verification-${id}`;
-      const original = { saved: [], wishlist: [], profile: null, goal: null, preferences: null, updatedAt: new Date(0).toISOString() };
+      const original = { profile: null, goal: null, preferences: null, updatedAt: new Date(0).toISOString() };
       const first = await repositories.userData.compareAndSwap(owner, original, original.updatedAt);
       assert.ok(first);
       assert.equal(await repositories.userData.compareAndSwap(owner, original, original.updatedAt), null);

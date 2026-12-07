@@ -12,7 +12,6 @@ import {
   postgresChatLogRepository,
   postgresChatQuotaRepository,
   postgresChatHistoryRepository,
-  postgresCommentRepository,
   postgresEmailChangeRepository,
   postgresImportBatchRepository,
   postgresNotificationRepository,
@@ -20,7 +19,6 @@ import {
   postgresBigFiveDraftRepository,
   postgresQaRepository,
   postgresRiasecDraftRepository,
-  postgresShareRepository,
   postgresSurveyRepository,
   postgresSupplementaryRepository,
   postgresUserDataRepository,
@@ -71,8 +69,6 @@ export const repositories = {
   passwordResetCodes: postgresPasswordResetCodeRepository,
   emailChanges: postgresEmailChangeRepository,
   userData: postgresUserDataRepository,
-  shares: postgresShareRepository,
-  comments: postgresCommentRepository,
   audit: postgresAuditRepository,
   chatLogs: postgresChatLogRepository,
   chatQuota: postgresChatQuotaRepository,
@@ -91,6 +87,7 @@ export const repositories = {
   bigFiveResults: postgresBigFiveResultRepository,
 };
 
+export { purgeRetiredWishlistDataOnce } from "./postgres-documents";
 export { invalidateOnetRiasecCache } from "./postgres-onet-riasec";
 export { invalidateChatbotKbCache } from "./postgres-chatbot-kb";
 export type Repositories = typeof repositories;
@@ -104,14 +101,12 @@ export type {
   CatalogRepository,
   ChatLogRepository,
   ChatHistoryRepository,
-  CommentRepository,
   MajorOccupationRepository,
   MajorRepository,
   OnetOccupationRepository,
   ProgramAdminRepository,
   ProgramRepository,
   SchoolRepository,
-  ShareRepository,
   UserDataRepository,
   UserRepository,
 } from "./types";

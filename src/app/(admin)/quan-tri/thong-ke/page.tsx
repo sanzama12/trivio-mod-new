@@ -74,7 +74,7 @@ export default async function AdminStatsPage({ searchParams }: { searchParams: P
   const visits = funnel.steps[0].users;
   const dailyVisits = funnel.daily.reduce((sum, row) => sum + row.counts.visit, 0);
   const views = usage.totals.school_view.hits + usage.totals.major_view.hits + usage.totals.program_view.hits;
-  const saves = usage.totals.school_save.hits + usage.totals.major_save.hits + usage.totals.program_save.hits + usage.totals.wishlist_add.hits;
+  const saves = usage.totals.school_save.hits + usage.totals.major_save.hits;
   const annual = days === 365;
   const visitPoints = chartPoints(from, to, funnel.daily.map((row) => ({ day: row.day, value: row.counts.visit })), annual);
   const donationPoints = chartPoints(from, to, donations.daily.map((row) => ({ day: row.day, value: row.amount })), annual);
@@ -107,7 +107,7 @@ export default async function AdminStatsPage({ searchParams }: { searchParams: P
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
           <Metric label="Tìm kiếm" value={number(usage.totals.search.hits)} Icon={LuSearch} sub={`${number(usage.totals.search.people)} trình duyệt`} />
           <Metric label="Xem nội dung" value={number(views)} Icon={LuEye} sub="Trường, ngành và chương trình" />
-          <Metric label="Lưu & nguyện vọng" value={number(saves)} Icon={LuMousePointerClick} sub="Lưu trường, ngành, chương trình hoặc thêm nguyện vọng" />
+          <Metric label="Lưu yêu thích" value={number(saves)} Icon={LuMousePointerClick} sub="Lưu trường đại học và ngành đào tạo quan tâm" />
           <Metric label="Dùng trợ lý" value={number(funnel.chat)} Icon={LuUsers} sub="Trình duyệt đã hỏi trợ lý trong kỳ" />
         </div>
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">

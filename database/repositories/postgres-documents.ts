@@ -14,7 +14,6 @@ import type {
   ChatQuotaRepository,
   ChatHistoryRepository,
   ChatHistoryUserRow,
-  CommentRepository,
   EmailChangeRepository,
   ImportBatchRepository,
   NotificationRepository,
@@ -24,7 +23,6 @@ import type {
   BigFiveDraftRepository,
   RiasecDraftDocument,
   RiasecDraftRepository,
-  ShareRepository,
   SurveyRepository,
   SupplementaryRepository,
   UserDataRepository,
@@ -38,8 +36,6 @@ import type {
   FunnelEvent,
   ImportBatch,
   QaQuestion,
-  Share,
-  ShareComment,
   SusResponse,
   SupplementaryRound,
   UserData,
@@ -177,6 +173,41 @@ export const postgresEmailChangeRepository: EmailChangeRepository = {
   },
 };
 
+let retiredWishlistPurgePromise: Promise<void> | null = null;
+
+/**
+ * Tự động dọn sạch dữ liệu cũ của chức năng Đã lưu & Nguyện vọng (saved, wishlist, myChoices, share, share-comment, lien_ket_chia_se)
+ * ngay khi kết nối PostgreSQL hoạt động, chạy đúng 1 lần duy nhất mỗi tiến trình và an toàn tuyệt đối (idempotent).
+ */
+export function purgeRetiredWishlistDataOnce(): Promise<void> {
+  if (!retiredWishlistPurgePromise) {
+    retiredWishlistPurgePromise = (async () => {
+      try {
+        await query(
+          `DELETE FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap IN ('share', 'share-comment')`,
+        );
+        await query(
+          `UPDATE trovio.tai_lieu_ung_dung
+           SET noi_dung = noi_dung - 'saved' - 'wishlist' - 'myChoices', ngay_cap_nhat = now()
+           WHERE bo_suu_tap = 'user-data'
+             AND (noi_dung ? 'saved' OR noi_dung ? 'wishlist' OR noi_dung ? 'myChoices')`,
+        );
+        await query(
+          `DELETE FROM trovio.su_kien_su_dung WHERE loai IN ('program_save', 'wishlist_add')`,
+        );
+        await query(
+          `DELETE FROM trovio.su_kien_phan_tich WHERE su_kien IN ('program_saved', 'wishlist_added', 'share_created')`,
+        );
+        await query(`DROP TABLE IF EXISTS trovio.lien_ket_chia_se CASCADE`);
+      } catch {
+        // Cho phép thử lại ở lần truy vấn kế tiếp nếu DB tạm thời chưa sẵn sàng
+        retiredWishlistPurgePromise = null;
+      }
+    })();
+  }
+  return retiredWishlistPurgePromise;
+}
+
 export const postgresUserDataRepository: UserDataRepository = {
   async compareAndSwap(userId, data, expectedUpdatedAt) {
     return withTransaction(async () => {
@@ -253,33 +284,6 @@ export const postgresPasswordResetCodeRepository: PasswordResetCodeRepository = 
         [userId, expectedHash],
       );
     } else await deleteDocument("password-reset-code", userId);
-  },
-};
-
-export const postgresShareRepository: ShareRepository = {
-  create: (share) => putDocument("share", share.id, share, { ownerId: share.userId }),
-  findById: (id) => getDocument<Share>("share", id),
-  listByUser: (userId) => listDocuments<Share>("share", { ownerId: userId }),
-  update: (id, patch) => updateDocument<Share>("share", id, patch, (value) => ({ ownerId: value.userId })),
-};
-
-export const postgresCommentRepository: CommentRepository = {
-  add: (comment) => putDocument("share-comment", comment.id, comment, { ownerId: comment.ownerId, parentId: comment.shareId }),
-  listByOwner: (ownerId) => listDocuments<ShareComment>("share-comment", { ownerId }),
-  async countByShare(shareId) {
-    return Number((await query<{ count: string }>(
-      "SELECT count(*) FROM trovio.tai_lieu_ung_dung WHERE bo_suu_tap='share-comment' AND ma_cha=$1",
-      [shareId],
-    ))[0].count);
-  },
-  async delete(id, ownerId) {
-    const current = await getDocument<ShareComment>("share-comment", id);
-    return current?.ownerId === ownerId ? deleteDocument("share-comment", id) : false;
-  },
-  async markAllRead(ownerId) {
-    for (const item of await listDocuments<ShareComment>("share-comment", { ownerId })) {
-      if (!item.read) await putDocument("share-comment", item.id, { ...item, read: true }, { ownerId, parentId: item.shareId });
-    }
   },
 };
 
@@ -497,7 +501,9 @@ export const postgresAnalyticsRepository: AnalyticsRepository = {
        FROM trovio.su_kien_phan_tich WHERE ngay BETWEEN $1::date AND $2::date GROUP BY su_kien`,
       [from, to],
     );
-    for (const row of rows) result[row.event] = Number(row.count);
+    for (const row of rows) {
+      if (row.event in result) result[row.event] = Number(row.count);
+    }
     return result;
   },
   async daily(from, to) {
@@ -510,7 +516,7 @@ export const postgresAnalyticsRepository: AnalyticsRepository = {
     const days = new Map<string, Record<FunnelEvent, number>>();
     for (const row of rows) {
       const counts = days.get(row.day) ?? emptyFunnel();
-      counts[row.event] = Number(row.count);
+      if (row.event in counts) counts[row.event] = Number(row.count);
       days.set(row.day, counts);
     }
     return [...days].map(([day, counts]) => ({ day, counts }));

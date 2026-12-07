@@ -23,8 +23,6 @@ import type {
   PlanningProgram,
   ProgramPatch,
   School,
-  Share,
-  ShareComment,
   Subject,
   SupplementaryRound,
   User,
@@ -126,28 +124,12 @@ export interface EmailChangeRepository {
   delete(userId: string): Promise<void>;
 }
 
-/** Dữ liệu cá nhân đồng bộ theo tài khoản: đã lưu, nguyện vọng và hồ sơ điểm. */
+/** Dữ liệu cá nhân đồng bộ theo tài khoản: trường/ngành yêu thích, so sánh đã lưu và hồ sơ điểm. */
 export interface UserDataRepository {
   compareAndSwap(userId: string, data: UserData, expectedUpdatedAt: string): Promise<UserData | null>;
   get(userId: string): Promise<UserData | null>;
   put(userId: string, data: UserData): Promise<UserData>;
   delete(userId: string): Promise<void>;
-}
-
-/** Link chia sẻ chỉ xem cho phụ huynh. */
-export interface ShareRepository {
-  create(share: Share): Promise<Share>;
-  findById(id: string): Promise<Share | null>;
-  listByUser(userId: string): Promise<Share[]>;
-  update(id: string, patch: Partial<Omit<Share, "id" | "userId">>): Promise<Share | null>;
-}
-
-export interface CommentRepository {
-  add(comment: ShareComment): Promise<ShareComment>;
-  listByOwner(ownerId: string): Promise<ShareComment[]>;
-  countByShare(shareId: string): Promise<number>;
-  delete(id: string, ownerId: string): Promise<boolean>;
-  markAllRead(ownerId: string): Promise<void>;
 }
 
 /** Ghi trực tiếp bảng chương trình/bảng con, giữ bản gốc phục vụ reset + nhật ký thay đổi. */
