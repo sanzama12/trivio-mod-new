@@ -493,7 +493,7 @@ export function ProfileClient({
                 <ProfileDonationsSection initialDonations={hub.donations} onUpdated={refreshHub} />
               )}
               {activeTab === "security" && (
-                <ProfileSecuritySection user={user} onUpdated={refreshHub} onLogout={handleLogout} />
+                <ProfileSecuritySection user={user} onUpdated={refreshHub} />
               )}
               {activeTab === "connected" && (
                 <ProfileConnectedSection

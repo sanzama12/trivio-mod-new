@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
-  LuBadgeCheck,
   LuCircleAlert,
   LuDownload,
   LuEye,
@@ -12,17 +11,13 @@ import {
   LuKeyRound,
   LuLink2,
   LuLogOut,
-  LuMailCheck,
-  LuMonitor,
   LuSettings,
-  LuShieldCheck,
 } from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import type { UserPrivacySettings } from "@/domain/profile-hub";
 import { GoogleButton, GoogleIcon } from "@/components/auth/google-button";
 import { oauthErrorMessage } from "@/components/auth/oauth-errors";
 import { PasswordStrength } from "@/components/auth/password-input";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FieldError } from "@/components/ui/field";
 import { IconMedallion } from "@/components/ui/icon-medallion";
 import { useToast } from "@/components/ui/toast";
@@ -93,19 +88,14 @@ function PasswordInputBox({
 export function ProfileSecuritySection({
   user,
   onUpdated,
-  onLogout,
 }: {
   user: PublicUser;
   onUpdated: () => Promise<void> | void;
-  onLogout: () => Promise<void>;
 }) {
   const toast = useToast();
   const [form, setForm] = useState({ current: "", password: "", confirm: "" });
   const [pwError, setPwError] = useState<{ field?: PwField; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [verifyBusy, setVerifyBusy] = useState(false);
-  const [revokeBusy, setRevokeBusy] = useState(false);
-  const [confirmRevoke, setConfirmRevoke] = useState(false);
 
   const setField = (k: PwField, v: string) => {
     setForm((prev) => ({ ...prev, [k]: v }));
@@ -151,197 +141,69 @@ export function ProfileSecuritySection({
     }
   };
 
-  const handleResendVerify = async () => {
-    setVerifyBusy(true);
-    try {
-      const res = await fetch("/api/auth/verify-email/resend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: user.email }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) {
-        toast(data?.message ?? "Không gửi lại được mã xác minh.", "warning");
-        return;
-      }
-      toast("Đã gửi lại mã xác minh tới email của bạn", "success");
-    } catch {
-      toast("Lỗi kết nối mạng.", "error");
-    } finally {
-      setVerifyBusy(false);
-    }
-  };
-
-  const handleRevokeAll = async () => {
-    setRevokeBusy(true);
-    try {
-      const res = await fetch("/api/account/sessions", { method: "DELETE" });
-      if (!res.ok) {
-        toast("Không đăng xuất được các thiết bị khác.", "error");
-        return;
-      }
-      setConfirmRevoke(false);
-      toast("Đã đăng xuất khỏi tất cả thiết bị khác", "success");
-    } catch {
-      toast("Lỗi kết nối mạng.", "error");
-    } finally {
-      setRevokeBusy(false);
-    }
-  };
-
   return (
-    <div className="space-y-6">
-      <ProfileCard>
-        <ProfileSectionHead
-          icon={LuKeyRound}
-          tone="forest"
-          title={user.hasPassword ? "Đổi mật khẩu đăng nhập" : "Thiết lập mật khẩu đăng nhập"}
-          description="Bảo vệ tài khoản Trovio bằng mật khẩu mạnh. Khi cập nhật mật khẩu, các thiết bị khác sẽ tự động đăng xuất để đảm bảo an toàn."
-          actions={
-            <Link
-              href="/quen-mat-khau"
-              className="inline-flex h-9 items-center rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 text-xs font-bold text-[#0F4F50] transition-colors hover:border-[#0F4F50] hover:bg-white hover:text-[#073A3B]"
-            >
-              Quên mật khẩu?
-            </Link>
-          }
-        />
+    <ProfileCard>
+      <ProfileSectionHead
+        icon={LuKeyRound}
+        tone="forest"
+        title={user.hasPassword ? "Đổi mật khẩu đăng nhập" : "Thiết lập mật khẩu đăng nhập"}
+        description="Bảo vệ tài khoản Trovio bằng mật khẩu mạnh. Khi cập nhật mật khẩu, các thiết bị khác sẽ tự động đăng xuất để đảm bảo an toàn."
+        actions={
+          <Link
+            href="/quen-mat-khau"
+            className="inline-flex h-9 items-center rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 text-xs font-bold text-[#0F4F50] transition-colors hover:border-[#0F4F50] hover:bg-white hover:text-[#073A3B]"
+          >
+            Quên mật khẩu?
+          </Link>
+        }
+      />
 
-        <ProfileCallout icon={LuInfo} tone="forest" className="mt-4">
-          Mật khẩu mới cần tối thiểu <strong>8 ký tự</strong> (bao gồm chữ in hoa, chữ số) và không trùng với mật khẩu hiện tại.
-        </ProfileCallout>
+      <ProfileCallout icon={LuInfo} tone="forest" className="mt-4">
+        Mật khẩu mới cần tối thiểu <strong>8 ký tự</strong> (bao gồm chữ in hoa, chữ số) và không trùng với mật khẩu hiện tại.
+      </ProfileCallout>
 
-        <form onSubmit={handlePasswordSubmit} className="mt-5 space-y-4" noValidate>
-          {user.hasPassword && (
-            <PasswordInputBox
-              id="sec-pw-cur"
-              label="Mật khẩu hiện tại"
-              value={form.current}
-              onChange={(v) => setField("current", v)}
-              autoComplete="current-password"
-              error={pwError?.field === "current" ? pwError.message : undefined}
-            />
-          )}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <PasswordInputBox
-              id="sec-pw-new"
-              label="Mật khẩu mới"
-              value={form.password}
-              onChange={(v) => setField("password", v)}
-              autoComplete="new-password"
-              showStrength
-              error={pwError?.field === "password" ? pwError.message : undefined}
-            />
-            <PasswordInputBox
-              id="sec-pw-cfm"
-              label="Xác nhận mật khẩu mới"
-              value={form.confirm}
-              onChange={(v) => setField("confirm", v)}
-              autoComplete="new-password"
-              error={pwError?.field === "confirm" ? pwError.message : !pwError?.field ? pwError?.message : undefined}
-            />
-          </div>
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50] disabled:opacity-50"
-            >
-              <LuKeyRound className="size-4 text-[#96D962]" aria-hidden />
-              <span>{saving ? "Đang cập nhật…" : user.hasPassword ? "Cập nhật mật khẩu" : "Thiết lập mật khẩu"}</span>
-            </button>
-          </div>
-        </form>
-      </ProfileCard>
-
-      {/* Xác minh email & Quản lý phiên đăng nhập */}
-      <ProfileCard className="space-y-4">
-        <ProfileSectionHead
-          icon={LuShieldCheck}
-          tone="emerald"
-          title="Xác minh email & phiên đăng nhập"
-          description="Kiểm soát danh tính email chính thức và quản lý các phiên hoạt động trên thiết bị."
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F7FBFB] to-white p-4">
-          <div className="flex items-center gap-3.5">
-            <IconMedallion
-              icon={LuMailCheck}
-              tone={user.verified ? "emerald" : "amber"}
-              size="md"
-              interactive={false}
-            />
-            <div>
-              <p className="text-sm font-extrabold text-[#073A3B]">Trạng thái xác minh email</p>
-              <p className="mt-0.5 text-xs font-medium text-[#526E70]">{user.email}</p>
-            </div>
-          </div>
-          {user.verified ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700">
-              <LuBadgeCheck className="size-4" aria-hidden /> Đã xác minh
-            </span>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={verifyBusy}
-                onClick={() => void handleResendVerify()}
-                className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B] disabled:opacity-50"
-              >
-                {verifyBusy ? "Đang gửi…" : "Gửi lại mã"}
-              </button>
-              <Link
-                href={`/xac-thuc-email?email=${encodeURIComponent(user.email)}&next=%2Fho-so`}
-                className="inline-flex h-9 items-center rounded-xl bg-[#073A3B] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
-              >
-                Nhập mã xác minh
-              </Link>
-            </div>
-          )}
+      <form onSubmit={handlePasswordSubmit} className="mt-5 space-y-4" noValidate>
+        {user.hasPassword && (
+          <PasswordInputBox
+            id="sec-pw-cur"
+            label="Mật khẩu hiện tại"
+            value={form.current}
+            onChange={(v) => setField("current", v)}
+            autoComplete="current-password"
+            error={pwError?.field === "current" ? pwError.message : undefined}
+          />
+        )}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <PasswordInputBox
+            id="sec-pw-new"
+            label="Mật khẩu mới"
+            value={form.password}
+            onChange={(v) => setField("password", v)}
+            autoComplete="new-password"
+            showStrength
+            error={pwError?.field === "password" ? pwError.message : undefined}
+          />
+          <PasswordInputBox
+            id="sec-pw-cfm"
+            label="Xác nhận mật khẩu mới"
+            value={form.confirm}
+            onChange={(v) => setField("confirm", v)}
+            autoComplete="new-password"
+            error={pwError?.field === "confirm" ? pwError.message : !pwError?.field ? pwError?.message : undefined}
+          />
         </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F7FBFB] to-white p-4">
-          <div className="flex items-start gap-3.5">
-            <IconMedallion icon={LuMonitor} tone="forest" size="md" interactive={false} className="mt-0.5" />
-            <div className="max-w-lg">
-              <p className="text-sm font-extrabold text-[#073A3B]">Quản lý phiên đăng nhập từ xa</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">
-                Thu hồi ngay lập tức mọi phiên đăng nhập cũ nếu bạn từng sử dụng máy tính công cộng hoặc thiết bị lạ.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={revokeBusy}
-              onClick={() => setConfirmRevoke(true)}
-              className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-[#355658] transition-colors hover:border-amber-300 hover:bg-amber-50 hover:text-amber-900"
-            >
-              Đăng xuất thiết bị khác
-            </button>
-            <button
-              type="button"
-              onClick={() => void onLogout()}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/75 px-3.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100"
-            >
-              <LuLogOut className="size-3.5" aria-hidden /> Đăng xuất
-            </button>
-          </div>
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50] disabled:opacity-50"
+          >
+            <LuKeyRound className="size-4 text-[#96D962]" aria-hidden />
+            <span>{saving ? "Đang cập nhật…" : user.hasPassword ? "Cập nhật mật khẩu" : "Thiết lập mật khẩu"}</span>
+          </button>
         </div>
-      </ProfileCard>
-
-      <ConfirmDialog
-        open={confirmRevoke}
-        tone="warning"
-        title="Đăng xuất khỏi mọi thiết bị khác?"
-        confirmLabel="Đăng xuất tất cả"
-        cancelLabel="Huỷ"
-        onCancel={() => setConfirmRevoke(false)}
-        onConfirm={() => void handleRevokeAll()}
-      >
-        Tất cả phiên đăng nhập trên điện thoại hoặc máy tính khác sẽ lập tức hết hiệu lực. Thiết bị hiện tại của bạn vẫn tiếp tục đăng nhập.
-      </ConfirmDialog>
-    </div>
+      </form>
+    </ProfileCard>
   );
 }
 
