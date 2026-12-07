@@ -2,36 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   LuBadgeCheck,
-  LuCalendar,
   LuCircleAlert,
   LuClipboardCheck,
   LuDatabase,
-  LuGraduationCap,
   LuHandHeart,
   LuHeart,
   LuKeyRound,
   LuLayoutDashboard,
   LuLink2,
   LuLogOut,
-  LuMapPin,
   LuMessageSquare,
   LuPencil,
   LuRefreshCw,
   LuScale,
   LuSettings,
-  LuShieldCheck,
   LuUserRound,
-  PhCrown,
   type PremiumIcon,
 } from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import type { ProfileHubPayload, UserPrivacySettings } from "@/domain/profile-hub";
 import { Avatar } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/toast";
-import { formatDateVi } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ProfileOverviewSection, type ProfileTabKey } from "./profile-overview-section";
 import { ProfilePersonalSection } from "./profile-personal-section";
@@ -195,31 +189,6 @@ export function ProfileClient({
     [toast],
   );
 
-  // Tính mức độ hoàn thiện hồ sơ học tập từ dữ liệu thực của tài khoản
-  const readiness = useMemo(() => {
-    const hasBasicName = Boolean(user.name && user.name.trim().length >= 2);
-    const hasVerifiedEmail = Boolean(user.verified);
-    const hasAcademicMeta = Boolean(user.province || user.gradYear || hub?.personal.gradeLevel);
-    const hasQuiz = (hub?.overview.completedAssessmentsCount ?? 0) > 0;
-    const hasFavoritesOrComparisons =
-      (hub?.overview.savedSchoolsCount ?? 0) +
-        (hub?.overview.savedMajorsCount ?? 0) +
-        (hub?.overview.savedComparisonsCount ?? 0) >
-      0;
-
-    const checks = [
-      { done: hasBasicName, label: "Thông tin định danh", target: "personal" as ProfileTabKey },
-      { done: hasVerifiedEmail, label: "Xác minh email bảo mật", target: "security" as ProfileTabKey },
-      { done: hasAcademicMeta, label: "Tỉnh/thành & năm tuyển sinh", target: "personal" as ProfileTabKey },
-      { done: hasQuiz, label: "Trắc nghiệm định hướng", target: "assessments" as ProfileTabKey },
-      { done: hasFavoritesOrComparisons, label: "Lưu trường, ngành yêu thích hoặc so sánh", target: "favorites" as ProfileTabKey },
-    ];
-    const doneCount = checks.filter((c) => c.done).length;
-    const pct = Math.round((doneCount / checks.length) * 100);
-    const nextHint = checks.find((c) => !c.done) ?? null;
-    return { pct, doneCount, total: checks.length, nextHint };
-  }, [user, hub]);
-
   const navGroups: Array<{ title: string; items: NavItem[] }> = [
     {
       title: "Tổng quan",
@@ -276,196 +245,133 @@ export function ProfileClient({
   const allNavItems = navGroups.flatMap((g) => g.items);
 
   return (
-    <div className="space-y-6">
-      {/* Banner Định danh Hồ sơ Cá nhân chuẩn Thương hiệu Trovio */}
-      <header className="relative overflow-hidden rounded-[24px] border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0B4748] to-[#0F4F50] p-5 text-white shadow-[0_20px_48px_-20px_rgba(7,58,59,0.45)] sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#57D061]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[#96D962]/12 blur-3xl"
-        />
+    <div className="space-y-4">
+      <h1 className="sr-only">Hồ sơ cá nhân — {user.name}</h1>
 
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          {/* Cụm Avatar + Thông tin định danh */}
-          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="relative shrink-0 self-start sm:self-center">
-              <Avatar
-                name={user.name}
-                src={user.avatarUrl}
-                className="size-16 rounded-2xl text-xl ring-2 ring-[#96D962]/80 shadow-lg sm:size-20 sm:text-2xl"
-              />
-              <button
-                type="button"
-                onClick={() => selectTab("personal")}
-                title="Chỉnh sửa hồ sơ & ảnh đại diện"
-                aria-label="Chỉnh sửa hồ sơ & ảnh đại diện"
-                className="absolute -right-1.5 -bottom-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#073A3B] bg-[#96D962] text-[#073A3B] shadow-md transition-transform hover:scale-105"
-              >
-                <LuPencil className="size-3.5" aria-hidden />
-              </button>
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#96D962]/40 bg-[#96D962]/15 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-[#96D962] uppercase">
-                  {user.admin ? (
-                    <>
-                      <PhCrown className="size-3.5" aria-hidden /> Quản trị viên Trovio
-                    </>
-                  ) : (
-                    <>
-                      <LuShieldCheck className="size-3.5" aria-hidden /> Hồ sơ thành viên Trovio
-                    </>
-                  )}
-                </span>
-
+      {/* Thẻ thông tin ngắn gọn + Thanh chọn mục cho điện thoại / tablet */}
+      <div className="space-y-2.5 lg:hidden">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#CFDFE2] bg-white px-4 py-3 shadow-2xs">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar name={user.name} src={user.avatarUrl} className="size-11 rounded-xl text-sm ring-1 ring-[#CFDFE2]" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-extrabold text-[#073A3B]">{user.name}</p>
                 {user.verified ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
-                    <LuBadgeCheck className="size-3.5 text-[#57D061]" aria-hidden /> Email đã xác minh
-                  </span>
+                  <LuBadgeCheck className="size-4 shrink-0 text-[#287E29]" aria-label="Email đã xác minh" />
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => selectTab("security")}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-300/45 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 transition-colors hover:bg-amber-400/25"
-                  >
-                    <LuCircleAlert className="size-3.5" aria-hidden /> Chưa xác minh email
-                  </button>
+                  <LuCircleAlert className="size-4 shrink-0 text-amber-500" aria-label="Chưa xác minh email" />
                 )}
               </div>
-
-              <h1 className="mt-2 truncate text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                {user.name}
-              </h1>
-              <p className="mt-0.5 truncate text-sm font-medium text-[#CBE4E1]">{user.email}</p>
-
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#B4D5D1]">
-                <span className="inline-flex items-center gap-1.5">
-                  <LuCalendar className="size-3.5 text-[#96D962]" aria-hidden />
-                  <span>Tham gia {formatDateVi(user.createdAt)}</span>
-                </span>
-                {user.province && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <LuMapPin className="size-3.5 text-[#96D962]" aria-hidden />
-                    <span>{user.province}</span>
-                  </span>
-                )}
-                {user.gradYear && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <LuGraduationCap className="size-3.5 text-[#96D962]" aria-hidden />
-                    <span>Kỳ tuyển sinh {user.gradYear}</span>
-                  </span>
-                )}
-              </div>
+              <p className="truncate text-xs text-[#526E70]">{user.email}</p>
             </div>
           </div>
 
-          {/* Cụm Tiến độ hoàn thiện hồ sơ & Thao tác nhanh */}
-          <div className="flex w-full shrink-0 flex-col justify-between gap-3 rounded-2xl border border-white/14 bg-white/[0.07] p-4 backdrop-blur-sm lg:w-[320px]">
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#DFF5E4]">Mức độ hoàn thiện hồ sơ</span>
-                <span className="font-mono text-sm font-extrabold text-[#96D962] tabular-nums">
-                  {readiness.pct}%
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Mức độ hoàn thiện hồ sơ"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={readiness.pct}
-                className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"
-              >
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#57D061] to-[#96D962] transition-[width] duration-300"
-                  style={{ width: `${readiness.pct}%` }}
-                />
-              </div>
-              {readiness.nextHint ? (
-                <button
-                  type="button"
-                  onClick={() => selectTab(readiness.nextHint!.target)}
-                  className="mt-2 inline-flex cursor-pointer items-center gap-1 text-left text-[11.5px] font-medium text-[#CBE4E1] hover:text-white hover:underline"
-                >
-                  <span>Gợi ý tiếp theo: {readiness.nextHint.label}</span>
-                </button>
-              ) : (
-                <p className="mt-2 text-[11.5px] font-medium text-[#B8ECC0]">
-                  Hồ sơ học tập của bạn đã đầy đủ thông tin cốt lõi.
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => selectTab("personal")}
-                className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#57D061] px-3.5 text-xs font-extrabold text-[#073A3B] shadow-xs transition-colors hover:bg-[#67DA70]"
-              >
-                <LuPencil className="size-3.5" aria-hidden />
-                <span>Cập nhật hồ sơ</span>
-              </button>
-              {user.admin && (
-                <Link
-                  href="/quan-tri"
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
-                >
-                  <LuDatabase className="size-3.5 text-[#96D962]" aria-hidden />
-                  <span>Quản trị</span>
-                </Link>
-              )}
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => selectTab("personal")}
+            title="Chỉnh sửa thông tin cá nhân"
+            aria-label="Chỉnh sửa thông tin cá nhân"
+            className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-[#F7FBFB] text-[#0F4F50] transition-colors hover:border-[#57D061] hover:bg-white"
+          >
+            <LuPencil className="size-3.5" aria-hidden />
+          </button>
         </div>
-      </header>
 
-      {/* Thanh chọn mục ngang gọn cho điện thoại / tablet */}
-      <nav
-        aria-label="Menu hồ sơ di động"
-        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-2xs lg:hidden"
-      >
-        {allNavItems.map((item) => {
-          const active = activeTab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => selectTab(item.key)}
-              className={cn(
-                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all",
-                active
-                  ? "bg-[#073A3B] text-white shadow-xs"
-                  : "text-[#365759] hover:bg-[#F3F9FA] hover:text-[#073A3B]",
-              )}
-            >
-              <item.icon className={cn("size-3.5", active ? "text-[#96D962]" : "text-[#0F4F50]")} aria-hidden />
-              <span>{item.label}</span>
-              {typeof item.badge === "number" && item.badge > 0 && (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.2 text-[10.5px] font-extrabold tabular-nums",
-                    active ? "bg-[#96D962] text-[#073A3B]" : "bg-[#EAF4F4] text-[#0F4F50]",
-                  )}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+        <nav
+          aria-label="Menu hồ sơ di động"
+          className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-2xs"
+        >
+          {allNavItems.map((item) => {
+            const active = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => selectTab(item.key)}
+                className={cn(
+                  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all",
+                  active
+                    ? "bg-[#073A3B] text-white shadow-xs"
+                    : "text-[#365759] hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                )}
+              >
+                <item.icon className={cn("size-3.5", active ? "text-[#96D962]" : "text-[#0F4F50]")} aria-hidden />
+                <span>{item.label}</span>
+                {typeof item.badge === "number" && item.badge > 0 && (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.2 text-[10.5px] font-extrabold tabular-nums",
+                      active ? "bg-[#96D962] text-[#073A3B]" : "bg-[#EAF4F4] text-[#0F4F50]",
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Bố cục chính: Sidebar trái chuẩn thương hiệu + Nội dung chính */}
       <div className="grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
         <aside className="hidden lg:sticky lg:top-24 lg:block">
           <nav
             aria-label="Menu trung tâm hồ sơ cá nhân"
-            className="space-y-5 rounded-[22px] border border-[#CFDFE2] bg-white p-3.5 shadow-[0_12px_32px_-18px_rgba(7,58,59,0.10)]"
+            className="space-y-4 rounded-[22px] border border-[#CFDFE2] bg-white p-3.5 shadow-[0_12px_32px_-18px_rgba(7,58,59,0.10)]"
           >
+            {/* Thông tin định danh gọn ở đầu cột menu trái */}
+            <div className="border-b border-[#E8F1F2] px-1.5 pt-1 pb-3.5">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => selectTab("personal")}
+                  title="Đổi ảnh đại diện & thông tin cá nhân"
+                  className="group relative shrink-0 cursor-pointer"
+                >
+                  <Avatar
+                    name={user.name}
+                    src={user.avatarUrl}
+                    className="size-12 rounded-xl text-base ring-1 ring-[#CFDFE2] transition-all group-hover:ring-[#57D061]"
+                  />
+                  <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full border border-white bg-[#073A3B] text-[#96D962] shadow-2xs">
+                    <LuPencil className="size-2.5" aria-hidden />
+                  </span>
+                </button>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-extrabold text-[#073A3B]">{user.name}</p>
+                    {user.verified ? (
+                      <span title="Email đã xác minh" className="inline-flex shrink-0">
+                        <LuBadgeCheck className="size-4 text-[#287E29]" aria-label="Email đã xác minh" />
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => selectTab("security")}
+                        title="Email chưa xác minh — bấm để xác minh"
+                        className="cursor-pointer text-amber-500 hover:text-amber-600"
+                      >
+                        <LuCircleAlert className="size-4 shrink-0" aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#526E70]">{user.email}</p>
+                </div>
+              </div>
+
+              {user.admin && (
+                <Link
+                  href="/quan-tri"
+                  className="mt-3 flex h-8.5 w-full items-center justify-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F4FAFA] text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#ECF8EC]"
+                >
+                  <LuDatabase className="size-3.5 text-[#287E29]" aria-hidden />
+                  <span>Mở trang Quản trị</span>
+                </Link>
+              )}
+            </div>
+
             {navGroups.map((group) => (
               <div key={group.title}>
                 <p className="px-3 pb-1.5 text-[10.5px] font-extrabold tracking-[0.14em] text-[#5C7D7F] uppercase">
