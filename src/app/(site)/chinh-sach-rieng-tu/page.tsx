@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         { id: "muc-dich", title: "Mục đích sử dụng dữ liệu", body: <p>Dữ liệu chỉ dùng để cá nhân hoá gợi ý ngành học, lưu trường/ngành yêu thích, lưu bộ so sánh và cải thiện chất lượng dịch vụ. Chúng tôi không dùng dữ liệu cho quảng cáo nhắm mục tiêu.</p> },
         { id: "chia-se", title: "Chia sẻ dữ liệu với bên thứ ba", body: <p>Trovio không bán hoặc trao đổi dữ liệu cá nhân của học sinh cho bất kỳ đơn vị quảng cáo nào. Dữ liệu tổng hợp đã ẩn danh có thể được dùng cho báo cáo thống kê chung.</p> },
         { id: "bao-mat", title: "Bảo mật thông tin", body: <p>Kết nối được mã hoá (SSL/TLS), mật khẩu được băm một chiều, quyền truy cập nội bộ được giới hạn theo vai trò.</p> },
-        { id: "quyen", title: "Quyền của người dùng", body: <p>Bạn có quyền xem, chỉnh sửa thông tin hồ sơ, quản lý cài đặt thông báo và tải xuống bản sao dữ liệu cá nhân (JSON) bất kỳ lúc nào trong mục Hồ sơ cá nhân. Người dùng không có quyền tự xoá tài khoản trên hệ thống; nếu cần hỗ trợ khoá hoặc gỡ tài khoản, vui lòng gửi yêu cầu tới Quản trị viên qua email hỗ trợ.</p> },
+        { id: "quyen", title: "Quyền của người dùng", body: <p>Bạn có quyền xem, chỉnh sửa thông tin hồ sơ, quản lý cài đặt thông báo và tải xuống bản sao dữ liệu cá nhân (JSON) bất kỳ lúc nào trong mục Hồ sơ cá nhân. Hệ thống không hỗ trợ xoá tài khoản (kể cả từ phía Quản trị viên); nếu cần tạm khoá hoặc mở khoá tài khoản, vui lòng gửi yêu cầu tới Quản trị viên qua email hỗ trợ.</p> },
         {
           id: "cookie",
           title: "Cookie & công nghệ theo dõi",

@@ -1,6 +1,6 @@
 /**
- * SERVICE LAYER — A08 Người dùng: thống kê, danh sách + lọc, khoá/mở khoá, xoá, tạo tài khoản (gửi link đặt mật khẩu),
- * hai vai trò User/Admin. Mọi thao tác có nhật ký.
+ * SERVICE LAYER — A08 Người dùng: thống kê, danh sách + lọc, khoá/mở khoá, tạo tài khoản (gửi link đặt mật khẩu),
+ * hai vai trò User/Admin. Mọi thao tác có nhật ký. Hệ thống không cho phép xoá tài khoản.
  */
 import { randomUUID } from "node:crypto";
 import type { PublicUser, UserRole } from "../domain/types";
@@ -98,12 +98,7 @@ export const userAdminService = {
       return { ok: true };
     }
     if (action === "delete") {
-      if (self) return { ok: false, status: 400, message: "Không thể tự xoá tài khoản đang đăng nhập." };
-      if (target.admin) return { ok: false, status: 400, message: "Không xoá được tài khoản quản trị viên." };
-      if (String(input.confirm ?? "").trim().toLowerCase() !== user.email.toLowerCase()) return { ok: false, status: 400, field: "confirm", message: "Nhập đúng email của tài khoản để xác nhận xoá." };
-      await authService.deleteAccount(id);
-      await audit(actor, id, "delete", "Xoá tài khoản", user.email, "—");
-      return { ok: true };
+      return { ok: false, status: 403, message: "Hệ thống không cho phép xoá tài khoản. Quản trị viên chỉ có quyền khoá hoặc mở khoá tài khoản." };
     }
     if (action === "set-role") {
       const role = input.role === "admin" ? "admin" : input.role === "user" ? "user" : null;

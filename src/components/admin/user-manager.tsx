@@ -1,8 +1,8 @@
 "use client";
 
-/** A08 — danh sách người dùng: lọc vai trò/trạng thái/ngày đăng ký, xem chi tiết, khoá/mở khoá, xoá (gõ lại email), thêm người dùng. */
+/** A08 — danh sách người dùng: lọc vai trò/trạng thái/ngày đăng ký, xem chi tiết, khoá/mở khoá, thêm người dùng. */
 import { useEffect, useState } from "react";
-import { LuEye, LuLock, LuLockOpen, LuPlus, LuSearch, LuTrash2 } from "@/components/ui/icons";
+import { LuEye, LuLock, LuLockOpen, LuPlus, LuSearch } from "@/components/ui/icons";
 import type { AdminUserRow } from "@/services/user-admin.service";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
@@ -42,10 +42,7 @@ export function UserManager({ rows, total, filters, meId, initialStatus }: {
   const [view, setView] = useState<AdminUserRow | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [lockTarget, setLockTarget] = useState<AdminUserRow | null>(null);
-  const [delTarget, setDelTarget] = useState<AdminUserRow | null>(null);
   const [roleTarget, setRoleTarget] = useState<AdminUserRow | null>(null);
-  const [delConfirm, setDelConfirm] = useState("");
-  const [delErr, setDelErr] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "" });
   const [formErr, setFormErr] = useState<{ field?: string; message?: string } | null>(null);
@@ -168,9 +165,6 @@ export function UserManager({ rows, total, filters, meId, initialStatus }: {
                       <button type="button" disabled={r.id === meId || (r.admin && r.status !== "locked")} onClick={() => setLockTarget(r)} className="rounded-md p-1.5 text-accent-700 hover:bg-accent-50 disabled:opacity-30" aria-label={r.status === "locked" ? `Mở khoá ${r.name}` : `Khoá ${r.name}`}>
                         {r.status === "locked" ? <LuLockOpen className="size-4" aria-hidden /> : <LuLock className="size-4" aria-hidden />}
                       </button>
-                      <button type="button" disabled={r.id === meId || r.admin} onClick={() => (setDelTarget(r), setDelConfirm(""), setDelErr(null))} className="rounded-md p-1.5 text-danger-600 hover:bg-danger-50 disabled:opacity-30" aria-label={`Xoá ${r.name}`}>
-                        <LuTrash2 className="size-4" aria-hidden />
-                      </button>
                     </td>
                   </tr>
                 );
@@ -291,39 +285,6 @@ export function UserManager({ rows, total, filters, meId, initialStatus }: {
         <p className="text-sm text-slate-600">
           {lockTarget?.status === "locked" ? "Người dùng đăng nhập lại được ngay. Bộ đếm 5 lần nhập sai được đặt lại." : "Người dùng bị đăng xuất khỏi mọi thiết bị và không đăng nhập được (kể cả bằng Google) cho tới khi mở khoá. Dữ liệu được giữ nguyên."}
         </p>
-      </Dialog>
-
-      <Dialog
-        open={!!delTarget}
-        onClose={() => setDelTarget(null)}
-        title="Xác nhận xoá tài khoản"
-        subtitle={delTarget?.email}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setDelTarget(null)}>
-              Hủy
-            </Button>
-            <Button
-              variant="danger"
-              disabled={busy || delConfirm.trim().toLowerCase() !== delTarget?.email.toLowerCase()}
-              onClick={async () => {
-                if (!delTarget) return;
-                const res = await act(delTarget, { action: "delete", confirm: delConfirm }, "Đã xoá tài khoản.");
-                if (res.ok) setDelTarget(null);
-                else setDelErr(res.message ?? "Không xoá được.");
-              }}
-            >
-              Xoá vĩnh viễn
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-slate-600">Xoá vĩnh viễn tài khoản cùng hồ sơ học tập, kết quả trắc nghiệm, danh sách yêu thích và thông báo. Không thể hoàn tác.</p>
-        <label htmlFor="del-confirm" className="mt-4 block text-sm font-semibold text-slate-800">
-          Nhập lại email để xác nhận
-        </label>
-        <input id="del-confirm" data-autofocus className={cn(inputCls, "mt-1.5")} value={delConfirm} onChange={(e) => setDelConfirm(e.target.value)} placeholder={delTarget?.email} autoComplete="off" />
-        {delErr && <p className="mt-1 text-xs text-danger-700">{delErr}</p>}
       </Dialog>
 
       <Drawer

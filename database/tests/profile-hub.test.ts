@@ -264,12 +264,13 @@ test("profileHubService validates favorites & saved comparisons, prevents duplic
   }
 });
 
-test("authService & AccountController forbid user self-deletion (403) while enforcing Google unlink, same-password rejection, and duplicate email checks", async () => {
+test("authService, AccountController & userAdminService forbid account deletion for both User and Admin (403), allowing only lock/unlock", async () => {
   const original = {
     findById: repositories.users.findById,
     findByEmail: repositories.users.findByEmail,
     update: repositories.users.update,
     delete: repositories.users.delete,
+    auditAppend: repositories.audit.append,
   };
 
   const pwHash = await hashPassword("OldPass123");
@@ -300,10 +301,15 @@ test("authService & AccountController forbid user self-deletion (403) while enfo
   };
 
   try {
+    let deleteCalled = false;
     repositories.users.findById = async (id) => (id === "u-sec-1" ? pwUser : id === "u-sec-2" ? googleOnlyUser : null);
     repositories.users.findByEmail = async (email) => (email === "taken@example.com" ? { ...pwUser, id: "u-other" } : null);
     repositories.users.update = async (_id, patch) => ({ ...pwUser, ...patch });
-    repositories.users.delete = async () => true;
+    repositories.users.delete = async () => {
+      deleteCalled = true;
+      return true;
+    };
+    repositories.audit.append = async () => {};
 
     // Cannot reuse current password
     const samePw = await authService.setPassword("u-sec-1", {
@@ -327,7 +333,7 @@ test("authService & AccountController forbid user self-deletion (403) while enfo
     const selfDelBody = (await selfDelRes.json()) as { ok?: boolean };
     assert.equal(selfDelBody.ok, false);
 
-    // Non-admin actor cannot delete accounts through userAdminService either (HTTP 403)
+    // Non-admin actor cannot delete accounts through userAdminService (HTTP 403)
     const nonAdminDel = await userAdminService.action(
       toPublicUser(pwUser),
       "u-sec-2",
@@ -337,6 +343,24 @@ test("authService & AccountController forbid user self-deletion (403) while enfo
     assert.equal(nonAdminDel.ok, false);
     if (!nonAdminDel.ok) assert.equal(nonAdminDel.status, 403);
 
+    // Admin actor ALSO cannot delete accounts (HTTP 403) — only lock/unlock is permitted
+    const adminActor = toPublicUser({ ...pwUser, id: "u-admin-1", email: "admin@example.com", role: "admin", admin: true });
+    const adminDel = await userAdminService.action(
+      adminActor,
+      "u-sec-2",
+      { action: "delete", confirm: googleOnlyUser.email },
+      () => "",
+    );
+    assert.equal(adminDel.ok, false);
+    if (!adminDel.ok) assert.equal(adminDel.status, 403);
+    assert.equal(deleteCalled, false);
+
+    // Admin CAN lock and unlock a user account
+    const adminLock = await userAdminService.action(adminActor, "u-sec-2", { action: "lock" }, () => "");
+    assert.equal(adminLock.ok, true);
+    const adminUnlock = await userAdminService.action(adminActor, "u-sec-2", { action: "unlock" }, () => "");
+    assert.equal(adminUnlock.ok, true);
+
     // Cannot request email change to an email owned by another user
     const takenEmail = await authService.requestEmailChange("u-sec-1", "taken@example.com", "OldPass123");
     assert.equal(takenEmail.ok, false);
@@ -345,6 +369,7 @@ test("authService & AccountController forbid user self-deletion (403) while enfo
     repositories.users.findByEmail = original.findByEmail;
     repositories.users.update = original.update;
     repositories.users.delete = original.delete;
+    repositories.audit.append = original.auditAppend;
   }
 });
 

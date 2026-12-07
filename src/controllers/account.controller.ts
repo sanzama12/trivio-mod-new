@@ -38,7 +38,7 @@ export class AccountController {
     return NextResponse.json(
       {
         ok: false,
-        message: "Người dùng không có quyền tự xoá tài khoản trên hệ thống. Chỉ Quản trị viên mới có quyền xoá tài khoản.",
+        message: "Hệ thống không cho phép xoá tài khoản. Quản trị viên chỉ có quyền khoá hoặc mở khoá tài khoản.",
       },
       { status: 403 },
     );

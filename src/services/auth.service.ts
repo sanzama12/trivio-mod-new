@@ -573,12 +573,4 @@ export const authService = {
     const updated = await repositories.users.update(id, { googleId: null });
     return { ok: true, user: toPublicUser(updated!) };
   },
-
-  /** Chỉ dành cho luồng Quản trị viên (`userAdminService.action` kiểm tra `actor.admin`). Người dùng không có quyền tự xoá tài khoản. */
-  async deleteAccount(id: string): Promise<{ ok: true } | Fail> {
-    const user = await repositories.users.findById(id);
-    if (!user) return { ok: false, message: "Không tìm thấy tài khoản để xoá." };
-    const deleted = await repositories.users.delete(id);
-    return deleted ? { ok: true } : { ok: false, message: "Không tìm thấy tài khoản để xoá." };
-  },
 };

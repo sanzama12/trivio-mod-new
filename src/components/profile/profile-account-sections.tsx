@@ -593,7 +593,7 @@ export function ProfilePrivacySection({
             <div className="max-w-lg">
               <p className="text-sm font-extrabold text-[#073A3B]">Kết thúc phiên làm việc hiện tại</p>
               <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">
-                Đăng xuất tài khoản khỏi trình duyệt này. Việc khoá hoặc xoá tài khoản trên hệ thống chỉ do Quản trị viên thực hiện.
+                Đăng xuất tài khoản khỏi trình duyệt này. Tài khoản trên hệ thống không hỗ trợ xoá; Quản trị viên chỉ thực hiện khoá hoặc mở khoá tài khoản khi cần thiết.
               </p>
             </div>
           </div>
