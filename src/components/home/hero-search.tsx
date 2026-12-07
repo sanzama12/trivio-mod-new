@@ -92,15 +92,17 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
 
   return (
     <div ref={containerRef} className={cn("relative mx-auto w-full max-w-2xl text-left", className)}>
-      <div role="group" aria-label="Chọn loại tìm kiếm" className="mb-3 flex gap-2">
+      <div role="group" aria-label="Chọn loại tìm kiếm" className="mb-3 inline-flex rounded-full border border-[#D5E5FA] bg-[#EFF6FF] p-1">
         {([
           { key: "schools", label: "Tìm trường", icon: LuBuilding2 },
           { key: "majors", label: "Tìm ngành", icon: LuGraduationCap },
         ] as const).map(({ key, label, icon: Icon }) => (
           <button key={key} type="button" aria-pressed={scope === key}
             onClick={() => { setScope(key); setIsOpen(true); inputRef.current?.focus(); }}
-            className={cn("inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors",
-              scope === key ? "border-[#41A336] bg-[#57D061] text-[#073A3B] shadow-xs" : "border-[#CFDFE2] bg-[#F3F9FA] text-[#0F4F50] hover:bg-[#F7FFF0]")}>
+            className={cn("inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-extrabold transition-all",
+              scope === key
+                ? "bg-[#061B42] text-[#FFE600] shadow-[0_4px_12px_rgba(6,27,66,0.22)]"
+                : "text-[#0A4694] hover:text-[#061B42]")}>
             <Icon className="size-4" aria-hidden />{label}
           </button>
         ))}
@@ -151,7 +153,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>{major.groupName || groups.find((group) => group.id === major.groupId)?.name}</span>
                   {major.code ? (
-                    <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 font-mono text-[11px] font-bold text-[#073A3B] tabular-nums">
+                    <span className="rounded border border-[#CFE0F5] bg-[#F3F8FF] px-2 py-0.5 font-mono text-[11px] font-bold text-[#061B42] tabular-nums">
                       Mã ngành: {major.code}
                     </span>
                   ) : null}

@@ -164,36 +164,36 @@ const PALETTES: Record<ReadyEmailTemplateKey, SparkleMinimalPalette> = {
   donation: {
     canvasBg: "#F4F8F6",
     cardBorder: "#DFECE6",
-    shimmerBarFallback: "#0F4F50",
+    shimmerBarFallback: "#0A3D82",
     shimmerBarGradient:
-      "linear-gradient(90deg,#073A3B 0%,#2E8429 32%,#F3CF7A 64%,#3CA648 84%,#073A3B 100%)",
+      "linear-gradient(90deg,#061B42 0%,#0E69C2 32%,#F3CF7A 64%,#3CA648 84%,#061B42 100%)",
     headerWash:
-      "radial-gradient(circle at 88% 0%,rgba(243,207,122,0.22) 0%,transparent 48%),radial-gradient(circle at 12% 0%,rgba(87,208,97,0.12) 0%,transparent 44%),linear-gradient(180deg,#F9FCFA 0%,#FFFFFF 100%)",
+      "radial-gradient(circle at 88% 0%,rgba(243,207,122,0.22) 0%,transparent 48%),radial-gradient(circle at 12% 0%,rgba(29, 155, 240,0.12) 0%,transparent 44%),linear-gradient(180deg,#F9FCFA 0%,#FFFFFF 100%)",
     headerBorder: "#ECF3F0",
     brandIconBg: "#EFFAF1",
     brandIconBorder: "#CBEFD2",
-    brandIconColor: "#0F4F50",
+    brandIconColor: "#0A3D82",
     badgeBg: "#FFFDF6",
     badgeBorder: "#EDE0B8",
     badgeText: "#8A5A12",
     eyebrowColor: "#1F6E32",
     sparkleGold: "#CFA045",
-    headingColor: "#073A3B",
+    headingColor: "#061B42",
     bodyColor: "#334155",
-    accentColor: "#0F4F50",
+    accentColor: "#0A3D82",
     inlineChipBg: "#F2FBF4",
     inlineChipBorder: "#CBEFD2",
-    inlineChipText: "#0B4A4B",
+    inlineChipText: "#0C4A9E",
     highlightBg: "#F9FCFA",
     highlightGradient: "linear-gradient(135deg,#F7FBF9 0%,#FFFDF7 100%)",
     highlightBorder: "#DCEBE3",
     highlightLabelColor: "#8A5A12",
-    highlightValueColor: "#073A3B",
+    highlightValueColor: "#061B42",
     noteBg: "#FAFDFB",
     noteBorder: "#E3EFE8",
-    ctaBg: "#073A3B",
-    ctaGradient: "linear-gradient(135deg,#073A3B 0%,#0F5456 60%,#196944 100%)",
-    ctaBorder: "#073A3B",
+    ctaBg: "#061B42",
+    ctaGradient: "linear-gradient(135deg,#061B42 0%,#0F5456 60%,#196944 100%)",
+    ctaBorder: "#061B42",
     ctaText: "#FFFFFF",
     dividerLine: "#E6EFEA",
   },
@@ -236,36 +236,36 @@ const PALETTES: Record<ReadyEmailTemplateKey, SparkleMinimalPalette> = {
   announcement: {
     canvasBg: "#F4F7F9",
     cardBorder: "#E1EAEF",
-    shimmerBarFallback: "#073A3B",
+    shimmerBarFallback: "#061B42",
     shimmerBarGradient:
-      "linear-gradient(90deg,#073A3B 0%,#146356 40%,#7AD96A 72%,#073A3B 100%)",
+      "linear-gradient(90deg,#061B42 0%,#146356 40%,#7AD96A 72%,#061B42 100%)",
     headerWash:
       "radial-gradient(circle at 86% 0%,rgba(122,217,106,0.16) 0%,transparent 46%),radial-gradient(circle at 15% 0%,rgba(20,99,86,0.09) 0%,transparent 42%),linear-gradient(180deg,#F8FBFD 0%,#FFFFFF 100%)",
     headerBorder: "#EBF1F4",
     brandIconBg: "#F0FAF3",
     brandIconBorder: "#CBEFD2",
-    brandIconColor: "#073A3B",
+    brandIconColor: "#061B42",
     badgeBg: "#F4FBF6",
     badgeBorder: "#CDEED5",
-    badgeText: "#0F4F50",
-    eyebrowColor: "#0F4F50",
+    badgeText: "#0A3D82",
+    eyebrowColor: "#0A3D82",
     sparkleGold: "#C89B3C",
     headingColor: "#0F172A",
     bodyColor: "#334155",
-    accentColor: "#073A3B",
+    accentColor: "#061B42",
     inlineChipBg: "#F2FAF5",
     inlineChipBorder: "#CFEFD6",
-    inlineChipText: "#073A3B",
+    inlineChipText: "#061B42",
     highlightBg: "#F8FCFA",
     highlightGradient: "linear-gradient(135deg,#F6FBF9 0%,#F9FAFB 100%)",
     highlightBorder: "#DCE8E5",
-    highlightLabelColor: "#0F4F50",
-    highlightValueColor: "#073A3B",
+    highlightLabelColor: "#0A3D82",
+    highlightValueColor: "#061B42",
     noteBg: "#F9FCFB",
     noteBorder: "#E3ECEA",
-    ctaBg: "#073A3B",
-    ctaGradient: "linear-gradient(135deg,#073A3B 0%,#0F4F50 100%)",
-    ctaBorder: "#073A3B",
+    ctaBg: "#061B42",
+    ctaGradient: "linear-gradient(135deg,#061B42 0%,#0A3D82 100%)",
+    ctaBorder: "#061B42",
     ctaText: "#FFFFFF",
     dividerLine: "#E6EEF0",
   },
@@ -452,7 +452,7 @@ function renderEmailShellHtml(params: {
                       &#10022;
                     </td>
                     <td valign="middle" style="padding-left:10px;">
-                      <div style="font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-0.01em;color:#073A3B;">Trovio</div>
+                      <div style="font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-0.01em;color:#061B42;">Trovio</div>
                       <div style="margin-top:1px;font-size:11px;line-height:1.3;color:#64748B;">Định hướng Đại học &amp; Cao đẳng</div>
                     </td>
                   </tr>
@@ -673,10 +673,10 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
     ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:#F8FCFA;border:1px solid #CBEFD2;border-radius:14px;">
          <tr>
            <td align="center" style="padding:18px 20px;">
-             <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#0F4F50;">
+             <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#0A3D82;">
                &#10022; Mã xác minh của bạn &#10022;
              </div>
-             <div style="margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:28px;line-height:1.25;font-weight:800;letter-spacing:0.26em;color:#073A3B;">
+             <div style="margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:28px;line-height:1.25;font-weight:800;letter-spacing:0.26em;color:#061B42;">
                ${escapeHtml(input.code)}
              </div>
              <div style="margin-top:6px;font-size:12.5px;color:#64748B;">
@@ -691,7 +691,7 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
     ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0;">
          <tr>
            <td align="left">
-             <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:11px 22px;border-radius:11px;background-color:#073A3B;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:700;">
+             <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:11px 22px;border-radius:11px;background-color:#061B42;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:700;">
                <span style="color:#FBE3A4;">&#10022;</span>&nbsp; ${escapeHtml(input.actionLabel || "Tiếp tục xác nhận")} &nbsp;&rarr;
              </a>
            </td>
@@ -714,7 +714,7 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
     </p>
     <div style="margin-top:20px;padding-top:14px;border-top:1px solid ${palette.dividerLine};font-size:14px;line-height:1.6;color:#475569;">
       Trân trọng,<br/>
-      <strong style="color:#073A3B;font-weight:700;">Đội ngũ Trovio</strong>
+      <strong style="color:#061B42;font-weight:700;">Đội ngũ Trovio</strong>
     </div>`;
 
   const footerMetaText = input.recipientEmail

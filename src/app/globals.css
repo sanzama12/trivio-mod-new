@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* Dungmori Fresh Green & Teal-Forest Palette: nền #F3F9FA, xanh lá #57D061 / teal #073A3B, điểm nhấn cam #FF6531 */
+/* Modern Alpine Azure · Midnight Navy · Electric Solar Yellow Palette (ALTAVAL Editorial System) */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
-  --color-success-50: #f4fff4;
-  --color-success-100: #d9f9dc;
-  --color-success-500: #41a336;
-  --color-success-600: #2e8429;
-  --color-success-700: #0f4f50;
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
 
   --color-danger-50: #fef2f2;
   --color-danger-100: #fee2e2;
@@ -17,39 +17,40 @@
   --color-danger-600: #d92d20;
   --color-danger-700: #b42318;
 
-  --color-paper-50: #f3f9fa;
-  --color-paper-100: #e9f3f4;
-  --color-paper-200: #ddebed;
-  --color-paper-300: #cfdfe2;
+  --color-paper-50: #f3f8ff;
+  --color-paper-100: #e7f0fd;
+  --color-paper-200: #d5e5fa;
+  --color-paper-300: #bfd6f4;
 
-  --color-primary-50: #f7fff0;
-  --color-primary-100: #e8ffd4;
-  --color-primary-200: #c9f7ce;
-  --color-primary-300: #96d962;
-  --color-primary-400: #57d061;
-  --color-primary-500: #41a336;
-  --color-primary-600: #287e29;
-  --color-primary-700: #0f4f50;
-  --color-primary-800: #073a3b;
-  --color-primary-900: #052a2b;
+  --color-primary-50: #eff7ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bae0fd;
+  --color-primary-300: #6cc0ff;
+  --color-primary-400: #1d9bf0;
+  --color-primary-500: #1280dc;
+  --color-primary-600: #0b64c0;
+  --color-primary-700: #0a4694;
+  --color-primary-800: #061b42;
+  --color-primary-900: #04112b;
 
-  --color-accent-50: #fff4ee;
-  --color-accent-100: #ffe5d6;
-  --color-accent-200: #ffc7a6;
-  --color-accent-500: #ff6531;
-  --color-accent-700: #d94a14;
-  --color-accent-800: #a3340b;
+  --color-accent-50: #fefce8;
+  --color-accent-100: #fef9c3;
+  --color-accent-200: #fef08a;
+  --color-accent-400: #ffe600;
+  --color-accent-500: #ffd600;
+  --color-accent-700: #b47800;
+  --color-accent-800: #0b5ed7;
 
   /* RIASEC */
-  --color-riasec-r: #0f4f50;
-  --color-riasec-i: #287e29;
-  --color-riasec-a: #e14d2a;
-  --color-riasec-s: #41a336;
-  --color-riasec-e: #ff6531;
-  --color-riasec-c: #526b70;
+  --color-riasec-r: #0a4694;
+  --color-riasec-i: #1d9bf0;
+  --color-riasec-a: #e11d48;
+  --color-riasec-s: #0284c7;
+  --color-riasec-e: #eab308;
+  --color-riasec-c: #475569;
 
-  --shadow-card: 0 4px 12px rgb(7 58 59 / 0.06);
-  --shadow-elevated: 0 10px 26px rgb(7 58 59 / 0.12);
+  --shadow-card: 0 8px 24px -6px rgb(6 27 66 / 0.08);
+  --shadow-elevated: 0 20px 44px -12px rgb(6 27 66 / 0.16);
 }
 
 @utility container-page {
@@ -381,7 +382,7 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgb(87 208 97 / 0.6) rgb(15 23 42 / 0.6);
+  scrollbar-color: rgb(29 155 240 / 0.65) rgb(15 23 42 / 0.6);
 }
 
 .chat-scrollbar::-webkit-scrollbar {
@@ -396,11 +397,11 @@
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb {
-  background: rgb(87 208 97 / 0.58);
+  background: rgb(29 155 240 / 0.65);
   border-radius: 9999px;
   border: 2px solid rgb(15 23 42 / 0.65);
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgb(150 217 98 / 0.9);
+  background: rgb(255 230 0 / 0.9);
 }

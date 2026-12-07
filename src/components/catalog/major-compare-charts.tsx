@@ -31,9 +31,9 @@ export function MajorCompareCharts({ report }: { report: MajorComparisonReport }
   return (
     <section aria-label="Biểu đồ học phí trung bình và thời gian đào tạo" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       {tuitionAverages.length > 0 && (
-        <div className="rounded-3xl border border-[#CFDFE2] bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-[#CFE0F5] bg-white p-5 shadow-xs">
           <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-base font-extrabold text-[#073A3B]">
+            <h3 className="text-base font-extrabold text-[#061B42]">
               Học phí trung bình tham khảo / năm
             </h3>
           </div>
@@ -45,11 +45,11 @@ export function MajorCompareCharts({ report }: { report: MajorComparisonReport }
               return (
                 <div key={t.majorId}>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex min-w-0 items-center gap-2 font-bold text-[#073A3B]">
+                    <div className="flex min-w-0 items-center gap-2 font-bold text-[#061B42]">
                       <span className={cn("size-2.5 shrink-0 rounded-full", tone.dot)} />
                       <span className="truncate">{t.name}</span>
                     </div>
-                    <span className="font-mono font-extrabold text-[#073A3B] tabular-nums">
+                    <span className="font-mono font-extrabold text-[#061B42] tabular-nums">
                       {formatVndShort(t.avgVnd)}
                     </span>
                   </div>
@@ -67,9 +67,9 @@ export function MajorCompareCharts({ report }: { report: MajorComparisonReport }
       )}
 
       {durations.length > 0 && (
-        <div className="rounded-3xl border border-[#CFDFE2] bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-[#CFE0F5] bg-white p-5 shadow-xs">
           <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-base font-extrabold text-[#073A3B]">
+            <h3 className="text-base font-extrabold text-[#061B42]">
               Thời gian đào tạo phổ biến
             </h3>
           </div>
@@ -81,11 +81,11 @@ export function MajorCompareCharts({ report }: { report: MajorComparisonReport }
               return (
                 <div key={d.majorId}>
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex min-w-0 items-center gap-2 font-bold text-[#073A3B]">
+                    <div className="flex min-w-0 items-center gap-2 font-bold text-[#061B42]">
                       <span className={cn("size-2.5 shrink-0 rounded-full", tone.dot)} />
                       <span className="truncate">{d.name}</span>
                     </div>
-                    <span className="shrink-0 font-mono font-extrabold text-[#073A3B] tabular-nums">
+                    <span className="shrink-0 font-mono font-extrabold text-[#061B42] tabular-nums">
                       {formatYearsLabel(d.minYears, d.maxYears)}
                     </span>
                   </div>

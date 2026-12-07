@@ -106,9 +106,9 @@ export function ProfileComparisonsSection({
           actions={
             <Link
               href={group === "school" ? "/so-sanh?tab=truong" : "/so-sanh?tab=nganh"}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
             >
-              <LuScale className="size-3.5 text-[#96D962]" aria-hidden />
+              <LuScale className="size-3.5 text-[#FFE600]" aria-hidden />
               <span>Tạo so sánh mới</span>
             </Link>
           }
@@ -134,9 +134,9 @@ export function ProfileComparisonsSection({
             actions={
               <Link
                 href={group === "school" ? "/so-sanh?tab=truong" : "/so-sanh?tab=nganh"}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
-                <LuScale className="size-3.5 text-[#96D962]" aria-hidden />
+                <LuScale className="size-3.5 text-[#FFE600]" aria-hidden />
                 <span>Mở công cụ so sánh</span>
               </Link>
             }
@@ -170,27 +170,27 @@ export function ProfileComparisonsSection({
                                 if (e.key === "Enter") void handleRename(comp.id);
                                 if (e.key === "Escape") setEditingId(null);
                               }}
-                              className="h-9 min-w-[220px] flex-1 rounded-xl border border-[#41A336] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#57D061]/15"
+                              className="h-9 min-w-[220px] flex-1 rounded-xl border border-[#1280DC] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15"
                             />
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => void handleRename(comp.id)}
-                              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#073A3B] px-3 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white hover:bg-[#0A3D82]"
                             >
-                              <LuCheck className="size-3.5 text-[#96D962]" aria-hidden /> Lưu
+                              <LuCheck className="size-3.5 text-[#FFE600]" aria-hidden /> Lưu
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 hover:bg-[#F3F9FA]"
+                              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-slate-500 hover:bg-[#F3F8FF]"
                               aria-label="Huỷ đổi tên"
                             >
                               <LuX className="size-4" aria-hidden />
                             </button>
                           </div>
                         ) : (
-                          <h3 className="text-sm font-extrabold text-[#073A3B]">{comp.name}</h3>
+                          <h3 className="text-sm font-extrabold text-[#061B42]">{comp.name}</h3>
                         )}
 
                         <p className="mt-0.5 text-xs text-[#526E70]">
@@ -205,7 +205,7 @@ export function ProfileComparisonsSection({
                               className={cn(
                                 "rounded-lg border px-2.5 py-1 text-xs font-semibold",
                                 item.available
-                                  ? "border-[#CFDFE2] bg-[#F3F9FA] text-[#073A3B]"
+                                  ? "border-[#CFE0F5] bg-[#F3F8FF] text-[#061B42]"
                                   : "border-amber-200 bg-amber-50 text-amber-800",
                               )}
                             >
@@ -226,10 +226,10 @@ export function ProfileComparisonsSection({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Link
                         href={comp.openHref}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#061B42] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                       >
                         <span>Mở & đối chiếu</span>
-                        <LuExternalLink className="size-3.5 text-[#96D962]" aria-hidden />
+                        <LuExternalLink className="size-3.5 text-[#FFE600]" aria-hidden />
                       </Link>
                       <button
                         type="button"
@@ -237,7 +237,7 @@ export function ProfileComparisonsSection({
                           setEditingId(comp.id);
                           setDraftName(comp.name);
                         }}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-[#355658] transition-colors hover:border-[#0A3D82] hover:bg-[#F3F8FF] hover:text-[#061B42]"
                         title="Đổi tên bản so sánh"
                         aria-label="Đổi tên bản so sánh"
                       >
@@ -246,7 +246,7 @@ export function ProfileComparisonsSection({
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(comp)}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                         title="Xoá bản so sánh"
                         aria-label="Xoá bản so sánh"
                       >

@@ -44,7 +44,7 @@ interface SchoolProgramsExplorerProps {
 const TONE_DOT: Record<MajorGroup["tone"], string> = {
   primary: "bg-[#0F766E]",
   accent: "bg-amber-600",
-  success: "bg-[#287E29]",
+  success: "bg-[#0B5ED7]",
   danger: "bg-rose-600",
   pink: "bg-pink-600",
   teal: "bg-teal-600",
@@ -322,7 +322,7 @@ export function SchoolProgramsExplorer({
       {/* ======================================================== */}
       <div
         ref={dropdownRef}
-        className="relative z-20 rounded-[22px] border-2 border-[#CFDFE2] bg-gradient-to-r from-[#073A3B] to-[#0F4F50] p-4 text-white shadow-[0_5px_0_#CFDFE2] sm:p-5"
+        className="relative z-20 rounded-[22px] border-2 border-[#CFE0F5] bg-gradient-to-r from-[#061B42] to-[#0A3D82] p-4 text-white shadow-[0_5px_0_#CFE0F5] sm:p-5"
       >
         <form
           onSubmit={(e) => {
@@ -403,7 +403,7 @@ export function SchoolProgramsExplorer({
                         >
                           <span className="flex min-w-0 items-center gap-2">
                             <span className={cn("size-2 shrink-0 rounded-full", dotClass)} aria-hidden />
-                            <GroupGlyph group={{ icon: group.icon }} className="size-4 shrink-0 text-[#0F4F50]" />
+                            <GroupGlyph group={{ icon: group.icon }} className="size-4 shrink-0 text-[#0A3D82]" />
                             <span className="truncate">{group.name}</span>
                           </span>
                           <span className="flex shrink-0 items-center gap-1.5">
@@ -500,7 +500,7 @@ export function SchoolProgramsExplorer({
                             "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold transition-colors",
                             active
                               ? "border-slate-900 bg-amber-100 text-slate-950"
-                              : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F3F9FA]",
+                              : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F3F8FF]",
                           )}
                         >
                           <span className="font-mono">{cb.code}</span>
@@ -718,8 +718,8 @@ export function SchoolProgramsExplorer({
       {/* Thanh tóm tắt kết quả + chip lọc đang áp dụng */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-slate-600">
-          Hiển thị <strong className="text-[#073A3B]">{filteredPrograms.length}</strong> /{" "}
-          <strong className="text-[#073A3B]">{programs.length}</strong> chương trình đào tạo
+          Hiển thị <strong className="text-[#061B42]">{filteredPrograms.length}</strong> /{" "}
+          <strong className="text-[#061B42]">{programs.length}</strong> chương trình đào tạo
         </p>
 
         {activeChips.length > 0 ? (
@@ -729,7 +729,7 @@ export function SchoolProgramsExplorer({
                 key={chip.id}
                 type="button"
                 onClick={chip.onRemove}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#073A3B] bg-white px-2.5 py-0.5 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#061B42] bg-white px-2.5 py-0.5 text-xs font-bold text-[#061B42] transition-colors hover:bg-[#F3F8FF]"
               >
                 <span>{chip.label}</span>
                 <LuX className="size-3" aria-hidden />
@@ -743,9 +743,9 @@ export function SchoolProgramsExplorer({
       {/* LƯỚI THẺ CHƯƠNG TRÌNH ĐÀO TẠO TOÀN CHIỀU RỘNG */}
       {/* ======================================================== */}
       {filteredPrograms.length === 0 ? (
-        <div className="rounded-2xl border border-[#CFDFE2] bg-white p-12 text-center shadow-xs">
+        <div className="rounded-2xl border border-[#CFE0F5] bg-white p-12 text-center shadow-xs">
           <LuGraduationCap className="mx-auto size-12 text-slate-400" />
-          <h3 className="mt-3 text-base font-bold text-[#073A3B]">Không tìm thấy ngành đào tạo phù hợp</h3>
+          <h3 className="mt-3 text-base font-bold text-[#061B42]">Không tìm thấy ngành đào tạo phù hợp</h3>
           <p className="mt-1 text-sm text-slate-600">
             Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm để xem thêm chương trình của trường.
           </p>
@@ -769,21 +769,21 @@ export function SchoolProgramsExplorer({
             return (
               <article
                 key={program.id}
-                className="group flex h-full flex-col rounded-[20px] border border-[#CFDFE2] bg-white p-5 shadow-xs transition-all hover:border-[#57D061] hover:shadow-md"
+                className="group flex h-full flex-col rounded-[20px] border border-[#CFE0F5] bg-white p-5 shadow-xs transition-all hover:border-[#1D9BF0] hover:shadow-md"
               >
                 {/* 1. Đầu thẻ cố định 2 cột: Trái (Mã, Hệ, Tên, Ngành) | Phải (Khung Điểm chuẩn) */}
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-[#073A3B] tabular-nums">
+                      <span className="rounded-md border border-[#CFE0F5] bg-[#F3F8FF] px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-[#061B42] tabular-nums">
                         {program.admissionCode ? `Mã ${program.admissionCode}` : "Mã đang cập nhật"}
                       </span>
-                      <span className="rounded-md bg-[#E8FAE8] px-2.5 py-0.5 text-xs font-bold text-[#287E29]">
+                      <span className="rounded-md bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-bold text-[#0B5ED7]">
                         {program.trainingType || "Chương trình chuẩn"}
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-lg leading-snug font-extrabold tracking-tight text-[#073A3B] transition-colors group-hover:text-[#287E29]">
+                    <h3 className="mt-2.5 text-lg leading-snug font-extrabold tracking-tight text-[#061B42] transition-colors group-hover:text-[#0B5ED7]">
                       <Link href={`/chuong-trinh/${program.slug}`}>{program.name}</Link>
                     </h3>
 
@@ -792,7 +792,7 @@ export function SchoolProgramsExplorer({
                         Ngành:{" "}
                         <Link
                           href={`/nganh/${major.slug}`}
-                          className="font-semibold text-slate-600 hover:text-[#287E29] hover:underline"
+                          className="font-semibold text-slate-600 hover:text-[#0B5ED7] hover:underline"
                         >
                           {major.name}
                         </Link>
@@ -800,16 +800,16 @@ export function SchoolProgramsExplorer({
                     ) : null}
                   </div>
 
-                  <div className="shrink-0 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3 py-2 text-right">
+                  <div className="shrink-0 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3 py-2 text-right">
                     <span className="block text-[10.5px] font-bold tracking-wide whitespace-nowrap text-slate-500 uppercase">
                       Điểm chuẩn {latest?.year ?? ""}
                     </span>
-                    <p className="mt-0.5 text-2xl leading-none font-extrabold text-[#287E29] tabular-nums">
+                    <p className="mt-0.5 text-2xl leading-none font-extrabold text-[#0B5ED7] tabular-nums">
                       {latest ? formatScore(latest.score) : "Chưa có"}
                     </p>
                     {previous ? (
                       <p className="mt-1 text-[11px] whitespace-nowrap text-slate-500 tabular-nums">
-                        {previous.year}: <span className="font-bold text-[#073A3B]">{formatScore(previous.score)}</span>
+                        {previous.year}: <span className="font-bold text-[#061B42]">{formatScore(previous.score)}</span>
                       </p>
                     ) : null}
                   </div>
@@ -817,14 +817,14 @@ export function SchoolProgramsExplorer({
 
                 {/* 2. Khối thông số & chân thẻ căn thẳng đáy */}
                 <div className="mt-auto pt-4">
-                  <div className="grid gap-2.5 rounded-xl border border-[#CFDFE2]/80 bg-[#F3F9FA]/75 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <div className="grid gap-2.5 rounded-xl border border-[#CFE0F5]/80 bg-[#F3F8FF]/75 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span className="font-bold text-[#073A3B]">Tổ hợp môn:</span>
+                      <span className="font-bold text-[#061B42]">Tổ hợp môn:</span>
                       {program.combos && program.combos.length > 0 ? (
                         program.combos.map((cb) => (
                           <span
                             key={cb}
-                            className="rounded-md border border-[#CFDFE2] bg-white px-2 py-0.5 font-mono font-bold text-[#073A3B]"
+                            className="rounded-md border border-[#CFE0F5] bg-white px-2 py-0.5 font-mono font-bold text-[#061B42]"
                           >
                             {cb}
                           </span>
@@ -834,15 +834,15 @@ export function SchoolProgramsExplorer({
                       )}
                     </div>
 
-                    <div className="text-xs sm:border-l sm:border-[#CFDFE2] sm:pl-3">
+                    <div className="text-xs sm:border-l sm:border-[#CFE0F5] sm:pl-3">
                       <span className="text-slate-500">Học phí TB: </span>
-                      <span className="font-bold text-[#073A3B] tabular-nums">
+                      <span className="font-bold text-[#061B42] tabular-nums">
                         {formatTuition(program.tuitionAvg)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E8F1F2] pt-3">
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E5EFFC] pt-3">
                     <div className="text-xs font-medium text-slate-600">
                       {program.durationYears ? `Thời gian đào tạo: ${program.durationYears} năm` : "Bằng cử nhân / kỹ sư"}
                     </div>

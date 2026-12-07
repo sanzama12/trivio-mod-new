@@ -619,10 +619,10 @@ export function AuthExperience({
             </div>
 
             {!register && (
-              <div className="mt-4 rounded-xl border border-[#96D962] bg-[#F7FFF0] p-3 text-left text-xs text-[#073A3B]">
+              <div className="mt-4 rounded-xl border border-[#93CEFF] bg-[#F2F8FF] p-3 text-left text-xs text-[#061B42]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0F4F50]">
-                    <LuShieldCheck className="size-3.5 text-[#41A336]" aria-hidden /> Tài khoản Admin test
+                  <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0A3D82]">
+                    <LuShieldCheck className="size-3.5 text-[#1280DC]" aria-hidden /> Tài khoản Admin test
                   </span>
                   <button
                     type="button"
@@ -636,13 +636,13 @@ export function AuthExperience({
                       setErrors({});
                       setMessage("");
                     }}
-                    className="cursor-pointer rounded-lg bg-[#57D061] px-2.5 py-1 text-[11px] font-extrabold text-[#073A3B] transition hover:bg-[#96D962]"
+                    className="cursor-pointer rounded-lg bg-[#FFE600] px-2.5 py-1 text-[11px] font-extrabold text-[#061B42] transition hover:bg-[#FFED3D]"
                   >
                     Điền nhanh
                   </button>
                 </div>
                 <div className="mt-2 space-y-1">
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1">
                     <span className="truncate font-mono text-[11.5px] font-bold">admin.test@trovio.vn</span>
                     <button
                       type="button"
@@ -653,13 +653,13 @@ export function AuthExperience({
                           window.setTimeout(() => setCopiedCred(null), 1400);
                         } catch {}
                       }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#287E29] hover:underline"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#0B5ED7] hover:underline"
                     >
                       {copiedCred === "email" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
                       {copiedCred === "email" ? "Đã chép" : "Chép"}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1">
                     <span className="truncate font-mono text-[11.5px] font-bold">Trovio@2026Admin</span>
                     <button
                       type="button"
@@ -670,7 +670,7 @@ export function AuthExperience({
                           window.setTimeout(() => setCopiedCred(null), 1400);
                         } catch {}
                       }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#287E29] hover:underline"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#0B5ED7] hover:underline"
                     >
                       {copiedCred === "password" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
                       {copiedCred === "password" ? "Đã chép" : "Chép"}

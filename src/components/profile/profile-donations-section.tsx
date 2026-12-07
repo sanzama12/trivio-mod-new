@@ -164,9 +164,9 @@ export function ProfileDonationsSection({
           actions={
             <Link
               href="/ung-ho"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
             >
-              <LuHandHeart className="size-4 text-[#96D962]" aria-hidden />
+              <LuHandHeart className="size-4 text-[#FFE600]" aria-hidden />
               <span>Ủng hộ Trovio</span>
               <LuArrowRight className="size-3.5" aria-hidden />
             </Link>
@@ -178,7 +178,7 @@ export function ProfileDonationsSection({
           <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F4FBF6] to-white p-4">
             <div>
               <p className="text-xs font-bold text-[#4C6A6C]">Tổng đã xác nhận</p>
-              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#073A3B] tabular-nums">
+              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#061B42] tabular-nums">
                 {money(totalAmount)}
               </p>
               <p className="mt-0.5 text-[11px] text-[#526E70]">Trong {items.length} giao dịch gần nhất</p>
@@ -189,7 +189,7 @@ export function ProfileDonationsSection({
           <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F7FBFB] to-white p-4">
             <div>
               <p className="text-xs font-bold text-[#4C6A6C]">Giao dịch hoàn tất</p>
-              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#073A3B] tabular-nums">
+              <p className="mt-1.5 text-xl font-extrabold tracking-tight text-[#061B42] tabular-nums">
                 {confirmed.length.toLocaleString("vi-VN")}
               </p>
               <p className="mt-0.5 text-[11px] text-[#526E70]">Đã được hệ thống ghi nhận</p>
@@ -219,10 +219,10 @@ export function ProfileDonationsSection({
             actions={
               <Link
                 href="/ung-ho"
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
                 <span>Đến trang ủng hộ</span>
-                <LuArrowRight className="size-3.5 text-[#96D962]" aria-hidden />
+                <LuArrowRight className="size-3.5 text-[#FFE600]" aria-hidden />
               </Link>
             }
           />
@@ -255,7 +255,7 @@ export function ProfileDonationsSection({
                         size="md"
                       />
                       <div>
-                        <p className="text-base font-extrabold text-[#073A3B] tabular-nums">{money(item.amount)}</p>
+                        <p className="text-base font-extrabold text-[#061B42] tabular-nums">{money(item.amount)}</p>
                         <p className="text-xs text-[#526E70]">
                           {METHOD_LABELS[method]} · {formatWhen(item.createdAt)}
                         </p>
@@ -271,41 +271,41 @@ export function ProfileDonationsSection({
                       >
                         {STATUS_LABELS[item.status]}
                       </span>
-                      <span className="rounded-lg border border-[#DCEAEB] bg-[#F3F9FA] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F4F50]">
+                      <span className="rounded-lg border border-[#DCEAEB] bg-[#F3F8FF] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0A3D82]">
                         {item.vnpTxnRef}
                       </span>
                     </div>
                   </div>
 
                   <details className="mt-3 border-t border-[#EAF2F3] pt-2.5 text-xs text-[#526E70]">
-                    <summary className="cursor-pointer font-bold text-[#0F4F50] hover:underline">
+                    <summary className="cursor-pointer font-bold text-[#0A3D82] hover:underline">
                       Chi tiết giao dịch
                     </summary>
                     <dl className="mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-[#F7FBFB] p-3 sm:grid-cols-2">
                       <div>
                         <dt className="text-[11px] text-[#6A8688]">Thời gian khởi tạo</dt>
-                        <dd className="font-semibold text-[#073A3B]">{formatWhen(item.createdAt)}</dd>
+                        <dd className="font-semibold text-[#061B42]">{formatWhen(item.createdAt)}</dd>
                       </div>
                       <div>
                         <dt className="text-[11px] text-[#6A8688]">Thời gian xác nhận</dt>
-                        <dd className="font-semibold text-[#073A3B]">{formatWhen(item.paidAt)}</dd>
+                        <dd className="font-semibold text-[#061B42]">{formatWhen(item.paidAt)}</dd>
                       </div>
                       {item.vnpBankCode && (
                         <div>
                           <dt className="text-[11px] text-[#6A8688]">Ngân hàng</dt>
-                          <dd className="font-semibold text-[#073A3B]">{item.vnpBankCode}</dd>
+                          <dd className="font-semibold text-[#061B42]">{item.vnpBankCode}</dd>
                         </div>
                       )}
                       {item.vnpTransactionNo && (
                         <div>
                           <dt className="text-[11px] text-[#6A8688]">Mã từ cổng thanh toán</dt>
-                          <dd className="font-mono font-semibold text-[#073A3B]">{item.vnpTransactionNo}</dd>
+                          <dd className="font-mono font-semibold text-[#061B42]">{item.vnpTransactionNo}</dd>
                         </div>
                       )}
                       {item.message && (
                         <div className="sm:col-span-2">
                           <dt className="text-[11px] text-[#6A8688]">Lời nhắn</dt>
-                          <dd className="font-medium text-[#073A3B]">{item.message}</dd>
+                          <dd className="font-medium text-[#061B42]">{item.message}</dd>
                         </div>
                       )}
                     </dl>
@@ -328,7 +328,7 @@ export function ProfileDonationsSection({
 
         <p className="mt-5 border-t border-[#EAF2F3] pt-4 text-xs text-[#526E70]">
           Cần hỗ trợ đối soát giao dịch?{" "}
-          <Link href="/lien-he" className="font-bold text-[#0F4F50] hover:underline">
+          <Link href="/lien-he" className="font-bold text-[#0A3D82] hover:underline">
             Liên hệ Trovio
           </Link>{" "}
           và cung cấp mã giao dịch tương ứng.

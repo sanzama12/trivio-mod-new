@@ -41,7 +41,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="cf-title"
         aria-describedby="cf-body"
-        className="relative w-full max-w-[520px] rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_24px_64px_rgba(7,58,59,0.22)] sm:p-7"
+        className="relative w-full max-w-[520px] rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_24px_64px_rgba(6, 27, 66,0.22)] sm:p-7"
       >
         <button
           type="button"

@@ -136,7 +136,7 @@ function HollandMapChart({
           <p className="text-[11px] font-extrabold tracking-[0.08em] text-[#0B7A53] uppercase">
             Phân bố điểm sở thích
           </p>
-          <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#073A3B] sm:text-xl">
+          <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#061B42] sm:text-xl">
             Bản đồ Holland
           </h2>
         </div>
@@ -151,7 +151,7 @@ function HollandMapChart({
         </button>
       </div>
 
-      <div className="mt-3.5 rounded-xl bg-white p-3 shadow-[0_2px_10px_rgba(7,58,59,0.04)] sm:p-4">
+      <div className="mt-3.5 rounded-xl bg-white p-3 shadow-[0_2px_10px_rgba(6, 27, 66,0.04)] sm:p-4">
         {mode === "wave" ? (
           <svg
             viewBox="0 0 406 210"
@@ -181,7 +181,7 @@ function HollandMapChart({
                     x={pt.x}
                     y={bandTop + 19}
                     textAnchor="middle"
-                    className="fill-[#073A3B] text-[12px] font-extrabold"
+                    className="fill-[#061B42] text-[12px] font-extrabold"
                   >
                     {pt.type}
                   </text>
@@ -227,7 +227,7 @@ function HollandMapChart({
                     y={Math.max(plotTop - 5, pt.y - 9)}
                     textAnchor="middle"
                     className={cn(
-                      "fill-[#073A3B] text-[10px] font-extrabold transition-opacity",
+                      "fill-[#061B42] text-[10px] font-extrabold transition-opacity",
                       isHover ? "opacity-100" : "opacity-75",
                     )}
                   >
@@ -272,7 +272,7 @@ function HollandMapChart({
                     x={xLabel}
                     y={yLabel + 4}
                     textAnchor="middle"
-                    className="fill-[#073A3B] text-[11px] font-bold"
+                    className="fill-[#061B42] text-[11px] font-bold"
                   >
                     {type} · {percents[type]}%
                   </text>
@@ -297,26 +297,26 @@ function HollandEducationAndFaqSection() {
   return (
     <div className="space-y-6 pt-2">
       {/* Thẻ 1: Trắc nghiệm tính cách Holland (RIASEC) miễn phí */}
-      <section className="rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white p-6 shadow-[0_8px_24px_rgba(7,58,59,0.04)] sm:p-8">
-        <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
+      <section className="rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white p-6 shadow-[0_8px_24px_rgba(6, 27, 66,0.04)] sm:p-8">
+        <h2 className="text-xl font-extrabold tracking-tight text-[#061B42] sm:text-2xl">
           Trắc nghiệm tính cách Holland (RIASEC) miễn phí
         </h2>
         <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-[14.5px]">
           Bài trắc nghiệm gồm 60 câu hỏi ngắn mô tả các hoạt động công việc thực tế theo chuẩn{" "}
-          <strong className="font-semibold text-[#073A3B]">O*NET Interest Profiler Short Form</strong>. Mỗi nhóm sở
+          <strong className="font-semibold text-[#061B42]">O*NET Interest Profiler Short Form</strong>. Mỗi nhóm sở
           thích có 10 câu (thang điểm 0–4, quy đổi trực quan 0–100%), giúp xác định chính xác{" "}
-          <strong className="font-semibold text-[#073A3B]">Mã Holland 3 chữ cái</strong> nổi trội và gợi ý danh sách
+          <strong className="font-semibold text-[#061B42]">Mã Holland 3 chữ cái</strong> nổi trội và gợi ý danh sách
           nghề nghiệp phù hợp nhất với cá tính của bạn.
         </p>
         <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-[14.5px]">
           Sau khi khám phá bản đồ sở thích, bạn có thể tiếp tục{" "}
-          <Link href="/nganh" className="font-bold text-[#0B7A53] underline underline-offset-4 hover:text-[#073A3B]">
+          <Link href="/nganh" className="font-bold text-[#0B7A53] underline underline-offset-4 hover:text-[#061B42]">
             tra cứu điểm chuẩn &amp; ngành học đại học trên cả nước
           </Link>{" "}
           hoặc{" "}
           <Link
             href="/so-sanh?tab=nganh"
-            className="font-bold text-[#0B7A53] underline underline-offset-4 hover:text-[#073A3B]"
+            className="font-bold text-[#0B7A53] underline underline-offset-4 hover:text-[#061B42]"
           >
             đặt các ngành lên bàn cân so sánh trực tiếp
           </Link>
@@ -325,7 +325,7 @@ function HollandEducationAndFaqSection() {
       </section>
 
       {/* Thẻ 2: 6 nhóm Holland bao gồm gì? (Lưới 2 cột 6 accordion) */}
-      <section className="rounded-2xl border border-[#E2E8E5] bg-white p-6 shadow-[0_8px_24px_rgba(7,58,59,0.04)] sm:p-8">
+      <section className="rounded-2xl border border-[#E2E8E5] bg-white p-6 shadow-[0_8px_24px_rgba(6, 27, 66,0.04)] sm:p-8">
         <h2 className="text-base font-extrabold tracking-tight text-[#0B5D4B] sm:text-lg">
           6 nhóm Holland bao gồm gì?
         </h2>
@@ -335,7 +335,7 @@ function HollandEducationAndFaqSection() {
               key={item.code}
               className="group rounded-xl border border-[#ECEBE6] bg-[#FAF9F6] px-4 py-3 transition-colors open:border-[#BFE8D1] open:bg-white"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#073A3B]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#061B42]">
                 <span>{item.question}</span>
                 <LuChevronDown
                   className="size-4 shrink-0 text-[#0B7A53] transition-transform duration-200 group-open:rotate-180"
@@ -345,7 +345,7 @@ function HollandEducationAndFaqSection() {
               <div className="mt-2.5 space-y-1.5 border-t border-[#EEF2F0] pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-[13.5px]">
                 <p>{item.answer}</p>
                 <p>
-                  <strong className="font-bold text-[#073A3B]">Ngành tiêu biểu:</strong> {item.sampleMajors}
+                  <strong className="font-bold text-[#061B42]">Ngành tiêu biểu:</strong> {item.sampleMajors}
                 </p>
               </div>
             </details>
@@ -354,7 +354,7 @@ function HollandEducationAndFaqSection() {
       </section>
 
       {/* Thẻ 3: Câu hỏi thường gặp về trắc nghiệm Holland */}
-      <section className="rounded-2xl border border-[#E2E8E5] bg-white p-6 shadow-[0_8px_24px_rgba(7,58,59,0.04)] sm:p-8">
+      <section className="rounded-2xl border border-[#E2E8E5] bg-white p-6 shadow-[0_8px_24px_rgba(6, 27, 66,0.04)] sm:p-8">
         <h2 className="text-base font-extrabold tracking-tight text-[#0B5D4B] sm:text-lg">
           Câu hỏi thường gặp về trắc nghiệm Holland
         </h2>
@@ -364,7 +364,7 @@ function HollandEducationAndFaqSection() {
               key={faq.question}
               className="group rounded-xl border border-[#E6ECE9] bg-white px-4 py-3.5 transition-colors open:border-[#0B7A53]/40 open:bg-[#FCFDFC]"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#073A3B] sm:text-[15px]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#061B42] sm:text-[15px]">
                 <span>{faq.question}</span>
                 <LuChevronDown
                   className="size-4 shrink-0 text-[#0B7A53] transition-transform duration-200 group-open:rotate-180"
@@ -798,13 +798,13 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
       {/* PANEL 1: LÀM BÀI TRẮC NGHIỆM HOLLAND 60 CÂU (10 TRANG × 6 CÂU) */}
       <section id="riasec-panel-quiz" hidden={tab !== "quiz"}>
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="rounded-[24px] border border-[#C7D8DC] bg-white p-5 shadow-[0_12px_34px_rgba(7,58,59,0.06)] sm:p-8">
+          <div className="rounded-[24px] border border-[#C7D8DC] bg-white p-5 shadow-[0_12px_34px_rgba(6, 27, 66,0.06)] sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4EFF1] pb-4">
               <div>
                 <h1
                   ref={headingRef}
                   tabIndex={-1}
-                  className="text-xl font-extrabold tracking-tight text-[#073A3B] focus:outline-none sm:text-2xl"
+                  className="text-xl font-extrabold tracking-tight text-[#061B42] focus:outline-none sm:text-2xl"
                 >
                   {showReview
                     ? `Kiểm tra lại toàn bộ ${RIASEC_QUESTIONS.length} câu trả lời`
@@ -821,21 +821,21 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                   <button
                     type="button"
                     onClick={() => setTab("results")}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3.5 py-2 text-sm font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#F4FFF4]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
                   >
-                    <LuSparkles className="size-4 text-[#287E29]" aria-hidden />
+                    <LuSparkles className="size-4 text-[#0B5ED7]" aria-hidden />
                     <span>Xem kết quả đã lưu</span>
                   </button>
                 )}
-                <span className="rounded-xl border border-[#C9F7CE] bg-[#F4FFF4] px-3.5 py-2 font-mono text-sm font-extrabold text-[#287E29] tabular-nums">
+                <span className="rounded-xl border border-[#B6D8FE] bg-[#EBF5FF] px-3.5 py-2 font-mono text-sm font-extrabold text-[#0B5ED7] tabular-nums">
                   {currentPageDoneCount}/{PAGE_SIZE} câu trang này
                 </span>
               </div>
             </div>
 
             {!showReview && (
-              <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#DCE8EA] bg-[#F8FBFC] px-4 py-3 text-xs leading-relaxed text-slate-700 sm:text-sm">
-                <LuInfo className="mt-0.5 size-4 shrink-0 text-[#0F4F50]" aria-hidden />
+              <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#DCE8EA] bg-[#F6FAFF] px-4 py-3 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                <LuInfo className="mt-0.5 size-4 shrink-0 text-[#0A3D82]" aria-hidden />
                 <p>
                   <strong>Hướng dẫn (60 câu):</strong> Không có câu trả lời đúng hay sai. Hãy chọn theo mức độ{" "}
                   <strong>bạn thích hay không thích làm hoạt động đó</strong>, không cần lo mình đã có kỹ năng đó hay
@@ -845,15 +845,15 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
             )}
 
             {restoredCount > 0 && restoredCount < RIASEC_QUESTIONS.length && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C9F7CE] bg-[#F7FFF0] px-4 py-3.5 text-sm text-[#073A3B] sm:text-[15px]">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B6D8FE] bg-[#F2F8FF] px-4 py-3.5 text-sm text-[#061B42] sm:text-[15px]">
                 <div className="flex items-start gap-2.5">
-                  <LuBookmarkCheck className="mt-0.5 size-5 shrink-0 text-[#287E29]" aria-hidden />
+                  <LuBookmarkCheck className="mt-0.5 size-5 shrink-0 text-[#0B5ED7]" aria-hidden />
                   <div>
                     <p className="font-bold">
                       Đã khôi phục tiến độ làm dở ({restoredCount}/{RIASEC_QUESTIONS.length} câu)
                       {migratedFromGuest ? " từ phiên trước đó" : ""}.
                     </p>
-                    <p className="mt-0.5 text-xs text-[#287E29] sm:text-sm">
+                    <p className="mt-0.5 text-xs text-[#0B5ED7] sm:text-sm">
                       Bạn đang ở trang {page + 1}/{PAGE_COUNT}. Tiếp tục chọn để hoàn thành bài trắc nghiệm.
                     </p>
                   </div>
@@ -863,7 +863,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                     <button
                       type="button"
                       onClick={() => moveTo(incompletePage)}
-                      className="cursor-pointer rounded-xl border border-[#C9F7CE] bg-white px-3.5 py-2 text-xs font-bold text-[#287E29] transition hover:bg-[#E8FAE8] sm:text-sm"
+                      className="cursor-pointer rounded-xl border border-[#B6D8FE] bg-white px-3.5 py-2 text-xs font-bold text-[#0B5ED7] transition hover:bg-[#E6F2FF] sm:text-sm"
                     >
                       Đến trang chưa làm ({incompletePage + 1})
                     </button>
@@ -871,7 +871,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                   <button
                     type="button"
                     onClick={requestRestart}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3.5 py-2 text-xs font-bold text-[#073A3B] transition hover:bg-[#F3F9FA] sm:text-sm"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-xs font-bold text-[#061B42] transition hover:bg-[#F3F8FF] sm:text-sm"
                   >
                     <LuRotateCcw className="size-3.5" aria-hidden />
                     Làm lại từ câu 1
@@ -887,7 +887,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                     <button
                       type="button"
                       onClick={() => setShowReview(false)}
-                      className="cursor-pointer rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-4 py-2 text-sm font-bold text-[#073A3B] hover:bg-[#E9F3F4]"
+                      className="cursor-pointer rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-4 py-2 text-sm font-bold text-[#061B42] hover:bg-[#E9F3F4]"
                     >
                       Đóng chế độ xem lại
                     </button>
@@ -900,11 +900,11 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                       return (
                         <div
                           key={question.id}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE8EA] bg-[#F8FBFC] px-4 py-3 text-sm sm:text-[15px]"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE8EA] bg-[#F6FAFF] px-4 py-3 text-sm sm:text-[15px]"
                         >
                           <div className="min-w-0 flex-1">
-                            <span className="font-bold text-[#073A3B]">
-                              <span className="mr-2 font-extrabold text-[#287E29] tabular-nums">
+                            <span className="font-bold text-[#061B42]">
+                              <span className="mr-2 font-extrabold text-[#0B5ED7] tabular-nums">
                                 Câu {index + 1}:
                               </span>
                               {question.text}
@@ -912,7 +912,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                             <p
                               className={cn(
                                 "mt-1 text-sm font-semibold",
-                                Number.isInteger(value) ? "text-[#287E29]" : "text-danger-700",
+                                Number.isInteger(value) ? "text-[#0B5ED7]" : "text-danger-700",
                               )}
                             >
                               Đã chọn: {optionLabel}
@@ -921,7 +921,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                           <button
                             type="button"
                             onClick={() => moveTo(targetPage, question.id)}
-                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFDFE2] bg-white px-3.5 py-1.5 text-sm font-bold text-[#073A3B] hover:border-[#57D061] hover:bg-[#F4FFF4]"
+                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFE0F5] bg-white px-3.5 py-1.5 text-sm font-bold text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
                           >
                             <LuPencil className="size-3.5" aria-hidden />
                             Sửa
@@ -961,7 +961,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
 
                         <p
                           id={`question-text-${question.id}`}
-                          className="mt-1 text-[17.5px] leading-snug font-bold text-[#073A3B] sm:text-[19.5px]"
+                          className="mt-1 text-[17.5px] leading-snug font-bold text-[#061B42] sm:text-[19.5px]"
                         >
                           {question.text}
                         </p>
@@ -1123,7 +1123,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
             {/* Thanh chuyển đổi lịch sử nếu người dùng có nhiều lần làm bài */}
             {historyItems.length > 1 && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8E5] bg-white px-4 py-3 shadow-2xs sm:px-6">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#073A3B] sm:text-sm">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#061B42] sm:text-sm">
                   <LuHistory className="size-4 text-[#0B7A53]" aria-hidden />
                   <span>Các lần làm bài đã lưu ({historyItems.length}):</span>
                 </div>
@@ -1171,7 +1171,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
             )}
 
             {/* KHỐI A: HERO KẾT QUẢ SỞ THÍCH NGHỀ NGHIỆP + BẢN ĐỒ HOLLAND (SLICE 0) */}
-            <div className="rounded-[24px] border border-[#E2E8E5] bg-white p-6 shadow-[0_12px_34px_rgba(7,58,59,0.05)] sm:p-8 lg:p-9">
+            <div className="rounded-[24px] border border-[#E2E8E5] bg-white p-6 shadow-[0_12px_34px_rgba(6, 27, 66,0.05)] sm:p-8 lg:p-9">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)]">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -1183,7 +1183,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                     </span>
                   </div>
 
-                  <h2 className="mt-3 text-3xl leading-[1.15] font-extrabold tracking-tight text-[#073A3B] sm:text-[36px]">
+                  <h2 className="mt-3 text-3xl leading-[1.15] font-extrabold tracking-tight text-[#061B42] sm:text-[36px]">
                     Kết quả sở thích nghề nghiệp
                   </h2>
 
@@ -1221,7 +1221,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                           className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F1] px-3.5 py-3.5 sm:px-4 sm:py-4"
                         >
                           <p className="text-[11px] font-bold text-slate-400 tabular-nums">#{idx + 1}</p>
-                          <p className="mt-0.5 truncate text-xs font-bold text-[#073A3B] sm:text-sm">
+                          <p className="mt-0.5 truncate text-xs font-bold text-[#061B42] sm:text-sm">
                             {HOLLAND_MAP_META[group].shortName}
                           </p>
                           <p className="mt-1 text-2xl font-extrabold tracking-tight text-[#064E3B] tabular-nums sm:text-[28px]">
@@ -1240,13 +1240,13 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
             {/* KHỐI B: BẢNG XẾP HẠNG NHÓM SỞ THÍCH + CHÂN DUNG "NGƯỜI XÂY DỰNG..." (SLICE 1) */}
             <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)]">
               {/* Cột trái: Xếp hạng nhóm sở thích */}
-              <div className="overflow-hidden rounded-2xl border border-[#E2E8E5] bg-white shadow-[0_8px_26px_rgba(7,58,59,0.04)]">
+              <div className="overflow-hidden rounded-2xl border border-[#E2E8E5] bg-white shadow-[0_8px_26px_rgba(6, 27, 66,0.04)]">
                 <div className="flex items-center justify-between gap-3 border-b border-[#EEF2F0] px-5 py-5 sm:px-6">
                   <div>
                     <p className="text-[11px] font-extrabold tracking-[0.08em] text-[#0B7A53] uppercase">
                       Tổng quan 6 nhóm
                     </p>
-                    <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#073A3B] sm:text-xl">
+                    <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#061B42] sm:text-xl">
                       Xếp hạng nhóm sở thích
                     </h2>
                   </div>
@@ -1275,7 +1275,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                               {idx + 1}
                             </td>
                             <td className="px-2 py-3.5 whitespace-nowrap">
-                              <span className="font-extrabold text-[#073A3B]">
+                              <span className="font-extrabold text-[#061B42]">
                                 {type} · {meta.shortName}
                               </span>
                               {isTied && (
@@ -1299,7 +1299,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
               </div>
 
               {/* Cột phải: Chân dung tính cách nghề nghiệp (viền đậm trên cùng như mẫu) */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white p-6 shadow-[0_8px_26px_rgba(7,58,59,0.04)] sm:p-8">
+              <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white p-6 shadow-[0_8px_26px_rgba(6, 27, 66,0.04)] sm:p-8">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-extrabold tracking-[0.08em] text-[#0B7A53] uppercase">
@@ -1312,7 +1312,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                     )}
                   </div>
 
-                  <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#073A3B] sm:text-[30px]">
+                  <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#061B42] sm:text-[30px]">
                     {activeIsInvalid ? "Chưa phân hóa nhóm nổi trội" : archetypeNarrative.archetypeTitle}
                   </h2>
 
@@ -1333,7 +1333,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
 
                 {!activeIsInvalid && (
                   <div className="mt-6 rounded-xl border border-[#E4EEE9] bg-[#F6FBF8] px-4 py-3.5 text-xs leading-relaxed text-slate-600 sm:text-[13.5px]">
-                    <strong className="font-bold text-[#073A3B]">Lời khuyên chọn ngành:</strong> Sở thích nghề nghiệp là
+                    <strong className="font-bold text-[#061B42]">Lời khuyên chọn ngành:</strong> Sở thích nghề nghiệp là
                     kim chỉ nam giúp bạn học tập hứng thú lâu dài. Hãy kết hợp kết quả{" "}
                     <strong className="font-bold text-[#0B7A53]">{archetypeNarrative.codeText}</strong> cùng điểm thi dự
                     kiến và mức học phí phù hợp với gia đình.
@@ -1351,8 +1351,8 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
             />
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#E2E8E5] bg-white p-8 text-center shadow-[0_10px_30px_rgba(7,58,59,0.05)] sm:p-10">
-            <h2 className="text-xl font-extrabold text-[#073A3B]">
+          <div className="rounded-2xl border border-[#E2E8E5] bg-white p-8 text-center shadow-[0_10px_30px_rgba(6, 27, 66,0.05)] sm:p-10">
+            <h2 className="text-xl font-extrabold text-[#061B42]">
               {completed > 0
                 ? `Bạn đang làm dở (${completed}/${RIASEC_QUESTIONS.length} câu)`
                 : "Bạn chưa hoàn thành bài trắc nghiệm 60 câu"}

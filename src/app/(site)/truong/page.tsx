@@ -53,8 +53,8 @@ export default async function SchoolsPage({ searchParams }: Props) {
 
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="text-xs font-semibold text-slate-600">
-            Hiển thị <strong className="text-[#073A3B]">{result.items.length}</strong> /{" "}
-            <strong className="text-[#073A3B]">{result.total}</strong>{" "}
+            Hiển thị <strong className="text-[#061B42]">{result.items.length}</strong> /{" "}
+            <strong className="text-[#061B42]">{result.total}</strong>{" "}
             {filters.level === "cao-dang"
               ? "trường cao đẳng"
               : filters.level === "dai-hoc"
@@ -66,7 +66,7 @@ export default async function SchoolsPage({ searchParams }: Props) {
 
         <section aria-label="Kết quả tìm trường đại học" className="mt-2 min-w-0">
           {result.total === 0 ? (
-            <div className="rounded-2xl border-2 border-[#CFDFE2] bg-white">
+            <div className="rounded-2xl border-2 border-[#CFE0F5] bg-white">
               <EmptyState
                 icon={<LuSearchX />}
                 title="Không có trường đại học khớp bộ lọc"

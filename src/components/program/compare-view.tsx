@@ -36,11 +36,11 @@ export function CompareView() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-[24px] border border-[#CFDFE2] bg-white p-8 text-center shadow-xs sm:p-12">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F9FA] px-3 py-1 text-xs font-bold text-[#0F4F50]">
+      <div className="rounded-[24px] border border-[#CFE0F5] bg-white p-8 text-center shadow-xs sm:p-12">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F8FF] px-3 py-1 text-xs font-bold text-[#0A3D82]">
           Chưa có chương trình nào được chọn
         </span>
-        <h2 className="mt-3 text-2xl font-extrabold text-[#073A3B] sm:text-3xl">
+        <h2 className="mt-3 text-2xl font-extrabold text-[#061B42] sm:text-3xl">
           Hãy chọn các chương trình ở bên ngoài trước khi so sánh
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 sm:text-base">
@@ -49,27 +49,27 @@ export function CompareView() {
 
         {/* 3 bước hướng dẫn trực quan */}
         <div className="mx-auto mt-8 grid max-w-2xl gap-4 text-left sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#073A3B] text-xs font-black text-[#96D962]">
+          <div className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#FFE600]">
               1
             </span>
-            <p className="mt-3 text-sm font-bold text-[#073A3B]">Tìm kiếm chương trình</p>
+            <p className="mt-3 text-sm font-bold text-[#061B42]">Tìm kiếm chương trình</p>
             <p className="mt-1 text-xs text-slate-600">Mở trang Tìm trường để duyệt danh sách ngành và trường bạn quan tâm.</p>
           </div>
 
-          <div className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#073A3B] text-xs font-black text-[#96D962]">
+          <div className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#FFE600]">
               2
             </span>
-            <p className="mt-3 text-sm font-bold text-[#073A3B]">Bấm nút &quot;So sánh&quot;</p>
+            <p className="mt-3 text-sm font-bold text-[#061B42]">Bấm nút &quot;So sánh&quot;</p>
             <p className="mt-1 text-xs text-slate-600">Ở góc dưới mỗi thẻ chương trình, bấm nút So sánh để thêm vào danh sách (tối đa {MAX_COMPARE}).</p>
           </div>
 
-          <div className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#073A3B] text-xs font-black text-[#96D962]">
+          <div className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#FFE600]">
               3
             </span>
-            <p className="mt-3 text-sm font-bold text-[#073A3B]">Xem bảng đối chiếu</p>
+            <p className="mt-3 text-sm font-bold text-[#061B42]">Xem bảng đối chiếu</p>
             <p className="mt-1 text-xs text-slate-600">Quay lại đây để xem bảng phân tích điểm chuẩn, học phí và điểm khác biệt.</p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export function CompareView() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/chuong-trinh"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#41A336] bg-[#57D061] px-6 py-3.5 text-sm font-extrabold text-[#073A3B] shadow-sm transition hover:bg-[#49BA52]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-6 py-3.5 text-sm font-extrabold text-[#061B42] shadow-sm transition hover:bg-[#FFED3D]"
           >
             <LuSearch className="size-4" />
             <span>Đi đến trang Tìm chương trình để chọn</span>
@@ -85,7 +85,7 @@ export function CompareView() {
           </Link>
           <Link
             href="/nganh"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-5 py-3.5 text-sm font-semibold text-[#073A3B] hover:bg-[#F3F9FA]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#CFE0F5] bg-white px-5 py-3.5 text-sm font-semibold text-[#061B42] hover:bg-[#F3F8FF]"
           >
             Khám phá danh mục ngành
           </Link>
@@ -216,7 +216,7 @@ export function CompareView() {
           </colgroup>
           <thead>
             <tr className="border-b-2 border-[#B8D0D4] align-top">
-              <th scope="col" className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-5 text-left text-xs font-bold tracking-wider text-[#0F4F50] uppercase">
+              <th scope="col" className="border-r border-[#CFE0F5] bg-[#F3F8F9] p-5 text-left text-xs font-bold tracking-wider text-[#0A3D82] uppercase">
                 Tiêu chí so sánh
               </th>
               {items.map((v, i) => {
@@ -227,7 +227,7 @@ export function CompareView() {
                     scope="col"
                     className={cn(
                       "bg-white p-5 text-left font-normal transition-colors",
-                      i > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                      i > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFE0F5]",
                       tone.header,
                     )}
                   >
@@ -274,7 +274,7 @@ export function CompareView() {
               const differs = rowDiff.hasDifference;
               return (
                 <tr key={r.label}>
-                  <th scope="row" className="border-r border-[#CFDFE2] bg-[#F3F8F9] p-4 text-left text-[13px] font-semibold text-slate-700">
+                  <th scope="row" className="border-r border-[#CFE0F5] bg-[#F3F8F9] p-4 text-left text-[13px] font-semibold text-slate-700">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span>{r.label}</span>
                       {differs ? <DiffRowBadge /> : null}
@@ -291,7 +291,7 @@ export function CompareView() {
                             ? cn(assignment.tone.diffCell, assignment.tone.diffText, "font-semibold")
                             : assignment?.kind === "missing"
                               ? MISSING_DIFF_CELL_STYLE.cell
-                              : cn("bg-white text-slate-800", colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]"),
+                              : cn("bg-white text-slate-800", colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFE0F5]"),
                         )}
                       >
                         {r.value(v)}
@@ -303,13 +303,13 @@ export function CompareView() {
               );
             })}
             <tr>
-            <td className="border-r border-[#CFDFE2] bg-[#F3F8F9]" />
+            <td className="border-r border-[#CFE0F5] bg-[#F3F8F9]" />
             {items.map((v, idx) => (
               <td
                 key={v.program.id}
                 className={cn(
                   "p-4",
-                  idx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFDFE2]",
+                  idx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-[#CFE0F5]",
                 )}
               >
                 <Link href={`/chuong-trinh/${v.program.slug}`} className="block text-center text-[13px] font-semibold text-primary-600 hover:underline">

@@ -228,7 +228,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
       >
         Bỏ qua, đến nội dung chính
       </a>
-      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-[70] border-b border-[#EAEAEF] bg-white/95 backdrop-blur">
+      <header data-site-header data-mode={mode ?? "css"} className="sticky top-0 z-[70] border-b border-[#DCE9FA] bg-white/94 backdrop-blur-xl">
         <div ref={rowRef} className="container-page flex h-16 items-center justify-between gap-3 sm:gap-6 md:h-20">
           <div ref={leftRef} className={cn("flex shrink-0 items-center", level <= 1 ? "gap-10" : "gap-6")}>
             <Logo compact={!showTagline} taglineFromSm />
@@ -253,11 +253,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       data-tour="nav-quiz"
                       className={cn(
                         "relative inline-flex cursor-pointer items-center py-2 transition-colors",
-                        isActive(n.match) || quizOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                        isActive(n.match) || quizOpen ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#1280DC]",
                       )}
                     >
                       <span>{n.label}</span>
-                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#1D9BF0]" />}
                     </Link>
                     <button
                       type="button"
@@ -270,8 +270,8 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       aria-haspopup="menu"
                       aria-label="Mở danh sách bài trắc nghiệm"
                       className={cn(
-                        "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#F4FFF4]",
-                        isActive(n.match) || quizOpen ? "text-[#0F4F50]" : "text-[#073A3B]/80 hover:text-[#41A336]",
+                        "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#EBF5FF]",
+                        isActive(n.match) || quizOpen ? "text-[#0A3D82]" : "text-[#061B42]/80 hover:text-[#1280DC]",
                       )}
                     >
                       <LuChevronDown className={cn("size-3.5 transition-transform duration-200", quizOpen && "rotate-180")} aria-hidden />
@@ -281,7 +281,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       <div
                         role="menu"
                         aria-label="Chọn bài trắc nghiệm"
-                        className="absolute left-0 top-full z-[80] mt-2 w-80 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
+                        className="absolute left-0 top-full z-[80] mt-2 w-80 overflow-hidden rounded-2xl border border-[#CFE0F5] bg-white p-1.5 shadow-elevated"
                       >
                         {QUIZ_ITEMS.map((item) => {
                           const Icon = item.icon;
@@ -294,13 +294,13 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                               prefetch
                               onClick={() => setQuizOpen(false)}
                               className={cn(
-                                "group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]",
-                                itemActive && "bg-[#F4FFF4]",
+                                "group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F2F8FF]",
+                                itemActive && "bg-[#EBF5FF]",
                               )}
                             >
                               <IconMedallion icon={Icon} tone={item.tone} size="sm" className="mt-0.5 size-9 rounded-xl" />
                               <span className="min-w-0 flex-1 whitespace-normal">
-                                <span className="block text-sm font-bold text-[#073A3B]">{item.label}</span>
+                                <span className="block text-sm font-bold text-[#061B42]">{item.label}</span>
                                 <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
                               </span>
                             </Link>
@@ -327,11 +327,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       aria-current={isActive(n.match) ? "page" : undefined}
                       className={cn(
                         "relative inline-flex cursor-pointer items-center py-2 transition-colors",
-                        isActive(n.match) || compareOpen ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                        isActive(n.match) || compareOpen ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#1280DC]",
                       )}
                     >
                       <span>{n.label}</span>
-                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#1D9BF0]" />}
                     </Link>
                     <button
                       type="button"
@@ -344,8 +344,8 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       aria-haspopup="menu"
                       aria-label="Mở tùy chọn so sánh"
                       className={cn(
-                        "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#F4FFF4]",
-                        isActive(n.match) || compareOpen ? "text-[#0F4F50]" : "text-[#073A3B]/80 hover:text-[#41A336]",
+                        "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#EBF5FF]",
+                        isActive(n.match) || compareOpen ? "text-[#0A3D82]" : "text-[#061B42]/80 hover:text-[#1280DC]",
                       )}
                     >
                       <LuChevronDown className={cn("size-3.5 transition-transform duration-200", compareOpen && "rotate-180")} aria-hidden />
@@ -355,7 +355,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       <div
                         role="menu"
                         aria-label="Chọn loại so sánh"
-                        className="absolute left-0 top-full z-[80] mt-2 w-72 overflow-hidden rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-elevated"
+                        className="absolute left-0 top-full z-[80] mt-2 w-72 overflow-hidden rounded-2xl border border-[#CFE0F5] bg-white p-1.5 shadow-elevated"
                       >
                         {COMPARE_ITEMS.map((item) => {
                           const Icon = item.icon;
@@ -366,11 +366,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                               href={item.href}
                               prefetch
                               onClick={() => setCompareOpen(false)}
-                              className="group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F7FFF0]"
+                              className="group flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#F2F8FF]"
                             >
                               <IconMedallion icon={Icon} tone={item.tone} size="sm" className="mt-0.5 size-9 rounded-xl" />
                               <span className="min-w-0 flex-1 whitespace-normal">
-                                <span className="block text-sm font-bold text-[#073A3B]">{item.label}</span>
+                                <span className="block text-sm font-bold text-[#061B42]">{item.label}</span>
                                 <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
                               </span>
                             </Link>
@@ -392,11 +392,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     aria-current={isActive(n.match) ? "page" : undefined}
                     className={cn(
                       "relative py-2 transition-colors",
-                      isActive(n.match) ? "font-bold text-[#0F4F50]" : "font-semibold text-[#073A3B]/80 hover:text-[#41A336]",
+                      isActive(n.match) ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#1280DC]",
                     )}
                   >
                     {n.label}
-                    {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#57D061]" />}
+                    {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#1D9BF0]" />}
                   </Link>
                 ),
               )}
@@ -414,11 +414,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   aria-expanded={menu}
                   aria-haspopup="menu"
                   aria-label={`Tài khoản: ${user.name}`}
-                  className="flex h-10 items-center gap-2 rounded-full border-2 border-[#96D962] bg-[#F7FFF0] py-1 pr-3 pl-1 transition-colors hover:bg-[#E8FFD4]"
+                  className="flex h-10 items-center gap-2 rounded-full border-2 border-[#93CEFF] bg-[#F2F8FF] py-1 pr-3 pl-1 transition-colors hover:bg-[#E6F2FF]"
                 >
                   <Avatar name={user.name} src={user.avatarUrl} className="size-8 text-xs" />
-                  {showName && !mobile && <span className="max-w-[9rem] truncate text-sm font-bold text-[#0F4F50]">{user.name}</span>}
-                  <LuChevronDown className="size-4 text-[#0F4F50]" aria-hidden />
+                  {showName && !mobile && <span className="max-w-[9rem] truncate text-sm font-bold text-[#0A3D82]">{user.name}</span>}
+                  <LuChevronDown className="size-4 text-[#0A3D82]" aria-hidden />
                 </button>
                 {menu && (
                   <div role="menu" className="absolute right-0 z-[80] mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-elevated">

@@ -250,14 +250,14 @@ export function ProfileClient({
 
       {/* Thẻ thông tin ngắn gọn + Thanh chọn mục cho điện thoại / tablet */}
       <div className="space-y-2.5 lg:hidden">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#CFDFE2] bg-white px-4 py-3 shadow-2xs">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#CFE0F5] bg-white px-4 py-3 shadow-2xs">
           <div className="flex min-w-0 items-center gap-3">
-            <Avatar name={user.name} src={user.avatarUrl} className="size-11 rounded-xl text-sm ring-1 ring-[#CFDFE2]" />
+            <Avatar name={user.name} src={user.avatarUrl} className="size-11 rounded-xl text-sm ring-1 ring-[#CFE0F5]" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <p className="truncate text-sm font-extrabold text-[#073A3B]">{user.name}</p>
+                <p className="truncate text-sm font-extrabold text-[#061B42]">{user.name}</p>
                 {user.verified ? (
-                  <LuBadgeCheck className="size-4 shrink-0 text-[#287E29]" aria-label="Email đã xác minh" />
+                  <LuBadgeCheck className="size-4 shrink-0 text-[#0B5ED7]" aria-label="Email đã xác minh" />
                 ) : (
                   <LuCircleAlert className="size-4 shrink-0 text-amber-500" aria-label="Chưa xác minh email" />
                 )}
@@ -271,7 +271,7 @@ export function ProfileClient({
             onClick={() => selectTab("personal")}
             title="Chỉnh sửa thông tin cá nhân"
             aria-label="Chỉnh sửa thông tin cá nhân"
-            className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-[#F7FBFB] text-[#0F4F50] transition-colors hover:border-[#57D061] hover:bg-white"
+            className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-[#F7FBFB] text-[#0A3D82] transition-colors hover:border-[#1D9BF0] hover:bg-white"
           >
             <LuPencil className="size-3.5" aria-hidden />
           </button>
@@ -279,7 +279,7 @@ export function ProfileClient({
 
         <nav
           aria-label="Menu hồ sơ di động"
-          className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#CFDFE2] bg-white p-1.5 shadow-2xs"
+          className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#CFE0F5] bg-white p-1.5 shadow-2xs"
         >
           {allNavItems.map((item) => {
             const active = activeTab === item.key;
@@ -291,17 +291,17 @@ export function ProfileClient({
                 className={cn(
                   "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all",
                   active
-                    ? "bg-[#073A3B] text-white shadow-xs"
-                    : "text-[#365759] hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                    ? "bg-[#061B42] text-white shadow-xs"
+                    : "text-[#365759] hover:bg-[#F3F8FF] hover:text-[#061B42]",
                 )}
               >
-                <item.icon className={cn("size-3.5", active ? "text-[#96D962]" : "text-[#0F4F50]")} aria-hidden />
+                <item.icon className={cn("size-3.5", active ? "text-[#FFE600]" : "text-[#0A3D82]")} aria-hidden />
                 <span>{item.label}</span>
                 {typeof item.badge === "number" && item.badge > 0 && (
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.2 text-[10.5px] font-extrabold tabular-nums",
-                      active ? "bg-[#96D962] text-[#073A3B]" : "bg-[#EAF4F4] text-[#0F4F50]",
+                      active ? "bg-[#FFE600] text-[#061B42]" : "bg-[#E9F2FE] text-[#0A3D82]",
                     )}
                   >
                     {item.badge}
@@ -318,10 +318,10 @@ export function ProfileClient({
         <aside className="hidden lg:sticky lg:top-24 lg:block">
           <nav
             aria-label="Menu trung tâm hồ sơ cá nhân"
-            className="space-y-4 rounded-[22px] border border-[#CFDFE2] bg-white p-3.5 shadow-[0_12px_32px_-18px_rgba(7,58,59,0.10)]"
+            className="space-y-4 rounded-[22px] border border-[#CFE0F5] bg-white p-3.5 shadow-[0_12px_32px_-18px_rgba(6, 27, 66,0.10)]"
           >
             {/* Thông tin định danh gọn ở đầu cột menu trái */}
-            <div className="border-b border-[#E8F1F2] px-1.5 pt-1 pb-3.5">
+            <div className="border-b border-[#E5EFFC] px-1.5 pt-1 pb-3.5">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -332,19 +332,19 @@ export function ProfileClient({
                   <Avatar
                     name={user.name}
                     src={user.avatarUrl}
-                    className="size-12 rounded-xl text-base ring-1 ring-[#CFDFE2] transition-all group-hover:ring-[#57D061]"
+                    className="size-12 rounded-xl text-base ring-1 ring-[#CFE0F5] transition-all group-hover:ring-[#1D9BF0]"
                   />
-                  <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full border border-white bg-[#073A3B] text-[#96D962] shadow-2xs">
+                  <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full border border-white bg-[#061B42] text-[#FFE600] shadow-2xs">
                     <LuPencil className="size-2.5" aria-hidden />
                   </span>
                 </button>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-extrabold text-[#073A3B]">{user.name}</p>
+                    <p className="truncate text-sm font-extrabold text-[#061B42]">{user.name}</p>
                     {user.verified ? (
                       <span title="Email đã xác minh" className="inline-flex shrink-0">
-                        <LuBadgeCheck className="size-4 text-[#287E29]" aria-label="Email đã xác minh" />
+                        <LuBadgeCheck className="size-4 text-[#0B5ED7]" aria-label="Email đã xác minh" />
                       </span>
                     ) : (
                       <button
@@ -364,9 +364,9 @@ export function ProfileClient({
               {user.admin && (
                 <Link
                   href="/quan-tri"
-                  className="mt-3 flex h-8.5 w-full items-center justify-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F4FAFA] text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#ECF8EC]"
+                  className="mt-3 flex h-8.5 w-full items-center justify-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F4FAFA] text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#ECF8EC]"
                 >
-                  <LuDatabase className="size-3.5 text-[#287E29]" aria-hidden />
+                  <LuDatabase className="size-3.5 text-[#0B5ED7]" aria-hidden />
                   <span>Mở trang Quản trị</span>
                 </Link>
               )}
@@ -388,14 +388,14 @@ export function ProfileClient({
                           className={cn(
                             "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-bold transition-all",
                             active
-                              ? "bg-[#073A3B] text-white shadow-xs"
-                              : "text-[#335355] hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                              ? "bg-[#061B42] text-white shadow-xs"
+                              : "text-[#335355] hover:bg-[#F3F8FF] hover:text-[#061B42]",
                           )}
                         >
                           <item.icon
                             className={cn(
                               "size-4.5 shrink-0 transition-colors",
-                              active ? "text-[#96D962]" : "text-[#0F4F50]/80 group-hover:text-[#287E29]",
+                              active ? "text-[#FFE600]" : "text-[#0A3D82]/80 group-hover:text-[#0B5ED7]",
                             )}
                             aria-hidden
                           />
@@ -404,7 +404,7 @@ export function ProfileClient({
                             <span
                               className={cn(
                                 "rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums",
-                                active ? "bg-[#96D962] text-[#073A3B]" : "bg-[#EEF6F6] text-[#0F4F50]",
+                                active ? "bg-[#FFE600] text-[#061B42]" : "bg-[#EEF6F6] text-[#0A3D82]",
                               )}
                             >
                               {item.badge}
@@ -418,7 +418,7 @@ export function ProfileClient({
               </div>
             ))}
 
-            <div className="border-t border-[#E8F1F2] pt-2.5">
+            <div className="border-t border-[#E5EFFC] pt-2.5">
               <button
                 type="button"
                 onClick={() => void handleLogout()}
@@ -437,12 +437,12 @@ export function ProfileClient({
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-32 animate-pulse rounded-[20px] border border-[#CFDFE2] bg-white" />
+                  <div key={n} className="h-32 animate-pulse rounded-[20px] border border-[#CFE0F5] bg-white" />
                 ))}
               </div>
               <div className="grid gap-5 lg:grid-cols-2">
-                <div className="h-60 animate-pulse rounded-[22px] border border-[#CFDFE2] bg-white" />
-                <div className="h-60 animate-pulse rounded-[22px] border border-[#CFDFE2] bg-white" />
+                <div className="h-60 animate-pulse rounded-[22px] border border-[#CFE0F5] bg-white" />
+                <div className="h-60 animate-pulse rounded-[22px] border border-[#CFE0F5] bg-white" />
               </div>
             </div>
           ) : loadError && !hub ? (
@@ -454,7 +454,7 @@ export function ProfileClient({
               <button
                 type="button"
                 onClick={() => void refreshHub()}
-                className="mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                className="mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white hover:bg-[#0A3D82]"
               >
                 <LuRefreshCw className="size-4" aria-hidden /> Tải lại hồ sơ
               </button>

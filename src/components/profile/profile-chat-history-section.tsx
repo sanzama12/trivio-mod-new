@@ -143,9 +143,9 @@ export function ProfileChatHistorySection({
             <>
               <Link
                 href="/tro-ly"
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
-                <LuMessageSquare className="size-3.5 text-[#96D962]" aria-hidden />
+                <LuMessageSquare className="size-3.5 text-[#FFE600]" aria-hidden />
                 <span>Mở trợ lý AI</span>
               </Link>
               {items.length > 0 && (
@@ -163,7 +163,7 @@ export function ProfileChatHistorySection({
         />
 
         {/* Bật / tắt sử dụng hồ sơ cá nhân để cá nhân hoá AI */}
-        <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCEAEB] bg-[#FBFEFE]">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCEAEB] bg-[#F8FBFF]">
           <ProfileToggleSwitch
             checked={privacy.aiPersonalizationEnabled}
             onChange={(next) => void onToggleAiPersonalization(next)}
@@ -198,9 +198,9 @@ export function ProfileChatHistorySection({
             actions={
               <Link
                 href="/tro-ly"
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
-                <LuMessageSquare className="size-3.5 text-[#96D962]" aria-hidden />
+                <LuMessageSquare className="size-3.5 text-[#FFE600]" aria-hidden />
                 <span>Bắt đầu trò chuyện</span>
               </Link>
             }
@@ -230,27 +230,27 @@ export function ProfileChatHistorySection({
                                 if (e.key === "Enter") void handleRename(conv.id);
                                 if (e.key === "Escape") setEditingId(null);
                               }}
-                              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[#41A336] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#57D061]/15"
+                              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[#1280DC] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15"
                             />
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => void handleRename(conv.id)}
-                              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#073A3B] px-3 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white hover:bg-[#0A3D82]"
                             >
-                              <LuCheck className="size-3.5 text-[#96D962]" aria-hidden /> Lưu
+                              <LuCheck className="size-3.5 text-[#FFE600]" aria-hidden /> Lưu
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 hover:bg-[#F3F9FA]"
+                              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-slate-500 hover:bg-[#F3F8FF]"
                               aria-label="Huỷ đổi tên"
                             >
                               <LuX className="size-4" aria-hidden />
                             </button>
                           </div>
                         ) : (
-                          <h3 className="truncate text-sm font-extrabold text-[#073A3B]">{conv.title}</h3>
+                          <h3 className="truncate text-sm font-extrabold text-[#061B42]">{conv.title}</h3>
                         )}
                         <p className="mt-0.5 text-xs text-[#526E70]">
                           Cập nhật {new Date(conv.updatedAt).toLocaleString("vi-VN")} ·{" "}
@@ -263,16 +263,16 @@ export function ProfileChatHistorySection({
                       <button
                         type="button"
                         onClick={() => setExpandedId(open ? null : conv.id)}
-                        className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-white px-3 text-xs font-bold text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                        className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#CFE0F5] bg-white px-3 text-xs font-bold text-[#355658] transition-colors hover:border-[#0A3D82] hover:bg-[#F3F8FF] hover:text-[#061B42]"
                       >
                         {open ? "Ẩn nội dung" : "Xem lại"}
                       </button>
                       <Link
                         href={`/tro-ly?c=${encodeURIComponent(conv.id)}`}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                       >
                         <span>Tiếp tục</span>
-                        <LuExternalLink className="size-3.5 text-[#96D962]" aria-hidden />
+                        <LuExternalLink className="size-3.5 text-[#FFE600]" aria-hidden />
                       </Link>
                       <button
                         type="button"
@@ -280,7 +280,7 @@ export function ProfileChatHistorySection({
                           setEditingId(conv.id);
                           setDraftTitle(conv.title);
                         }}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-[#355658] transition-colors hover:border-[#0A3D82] hover:bg-[#F3F8FF] hover:text-[#061B42]"
                         title="Đổi tên hội thoại"
                         aria-label="Đổi tên hội thoại"
                       >
@@ -289,7 +289,7 @@ export function ProfileChatHistorySection({
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(conv)}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                         title="Xoá hội thoại"
                         aria-label="Xoá hội thoại"
                       >
@@ -299,14 +299,14 @@ export function ProfileChatHistorySection({
                   </div>
 
                   {open && (
-                    <div className="max-h-72 space-y-2.5 overflow-y-auto border-t border-[#E6F0F1] bg-[#F4F9FA] p-4">
+                    <div className="max-h-72 space-y-2.5 overflow-y-auto border-t border-[#E5EFFC] bg-[#F3F8FF] p-4">
                       {conv.messages.map((m) => (
                         <div
                           key={m.id}
                           className={
                             m.role === "user"
-                              ? "ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#073A3B] px-3.5 py-2.5 text-xs leading-relaxed text-white shadow-2xs"
-                              : "mr-auto max-w-[90%] rounded-2xl rounded-tl-sm border border-[#CFDFE2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-700 shadow-2xs"
+                              ? "ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#061B42] px-3.5 py-2.5 text-xs leading-relaxed text-white shadow-2xs"
+                              : "mr-auto max-w-[90%] rounded-2xl rounded-tl-sm border border-[#CFE0F5] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-700 shadow-2xs"
                           }
                         >
                           <p className="whitespace-pre-line">

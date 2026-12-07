@@ -6,7 +6,7 @@ import type { PremiumIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 export const profileInputCls =
-  "mt-2 h-11 w-full rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-sm font-medium text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#41A336] focus:outline-none focus:ring-4 focus:ring-[#57D061]/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
+  "mt-2 h-11 w-full rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-sm font-medium text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1280DC] focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
 
 export function ProfileCard({
   children,
@@ -18,7 +18,7 @@ export function ProfileCard({
   return (
     <section
       className={cn(
-        "rounded-[22px] border border-[#CFDFE2] bg-white p-5 shadow-[0_12px_32px_-18px_rgba(7,58,59,0.10)] sm:p-6",
+        "rounded-[22px] border border-[#CFE0F5] bg-white p-5 shadow-[0_12px_32px_-18px_rgba(6, 27, 66,0.10)] sm:p-6",
         className,
       )}
     >
@@ -41,11 +41,11 @@ export function ProfileSectionHead({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E8F1F2] pb-4">
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5EFFC] pb-4">
       <div className="flex min-w-0 items-start gap-3.5">
         <IconMedallion icon={icon} tone={tone} size="md" interactive={false} className="mt-0.5" />
         <div className="min-w-0">
-          <h2 className="text-base font-extrabold tracking-tight text-[#073A3B] sm:text-lg">{title}</h2>
+          <h2 className="text-base font-extrabold tracking-tight text-[#061B42] sm:text-lg">{title}</h2>
           {description && <p className="mt-0.5 text-xs leading-relaxed text-[#4C6A6C] sm:text-[13px]">{description}</p>}
         </div>
       </div>
@@ -66,7 +66,7 @@ export function ProfileCallout({
   className?: string;
 }) {
   const styles = {
-    forest: "border-[#C5E2DF] bg-[#F1F9F8] text-[#0F4F50]",
+    forest: "border-[#C5E2DF] bg-[#F1F9F8] text-[#0A3D82]",
     amber: "border-amber-200/90 bg-amber-50/80 text-amber-900",
     rose: "border-rose-200/90 bg-rose-50/80 text-rose-800",
   }[tone];
@@ -95,7 +95,7 @@ export function ProfileToggleSwitch({
   return (
     <div className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-[#F7FBFB]">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-[#073A3B]">{label}</p>
+        <p className="text-sm font-bold text-[#061B42]">{label}</p>
         {description && <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">{description}</p>}
       </div>
       <button
@@ -106,8 +106,8 @@ export function ProfileToggleSwitch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#57D061] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-          checked ? "bg-[#287E29]" : "bg-slate-200",
+          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#1D9BF0] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          checked ? "bg-[#0B5ED7]" : "bg-slate-200",
         )}
       >
         <span
@@ -137,7 +137,7 @@ export function ProfileSegmentedTabs<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] p-1",
+        "inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] p-1",
         className,
       )}
     >
@@ -154,17 +154,17 @@ export function ProfileSegmentedTabs<T extends string>({
             className={cn(
               "inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all sm:text-sm",
               active
-                ? "bg-[#073A3B] text-white shadow-xs"
-                : "text-[#355658] hover:bg-white/70 hover:text-[#073A3B]",
+                ? "bg-[#061B42] text-white shadow-xs"
+                : "text-[#355658] hover:bg-white/70 hover:text-[#061B42]",
             )}
           >
-            {Icon && <Icon className={cn("size-4", active ? "text-[#96D962]" : "text-[#0F4F50]")} aria-hidden />}
+            {Icon && <Icon className={cn("size-4", active ? "text-[#FFE600]" : "text-[#0A3D82]")} aria-hidden />}
             <span>{item.label}</span>
             {typeof item.count === "number" && (
               <span
                 className={cn(
                   "rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums",
-                  active ? "bg-[#96D962] text-[#073A3B]" : "bg-white text-[#0F4F50] ring-1 ring-[#CFDFE2]",
+                  active ? "bg-[#FFE600] text-[#061B42]" : "bg-white text-[#0A3D82] ring-1 ring-[#CFE0F5]",
                 )}
               >
                 {item.count}
@@ -193,7 +193,7 @@ export function ProfileEmptyBlock({
   return (
     <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-[#C5DADC] bg-[#F7FBFB] px-6 py-10 text-center">
       <IconMedallion icon={icon} tone={tone} size="lg" interactive={false} />
-      <p className="mt-3.5 text-sm font-extrabold text-[#073A3B] sm:text-base">{title}</p>
+      <p className="mt-3.5 text-sm font-extrabold text-[#061B42] sm:text-base">{title}</p>
       <p className="mt-1 max-w-md text-xs leading-relaxed text-[#526E70] sm:text-[13px]">{description}</p>
       {actions && <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">{actions}</div>}
     </div>

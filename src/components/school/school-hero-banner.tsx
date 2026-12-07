@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -202,77 +201,35 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
     Boolean(filters.tuition);
 
   return (
-    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[24px] border-2 border-[#CFDFE2] bg-[#073A3B] text-white shadow-[0_6px_0_#CFDFE2]">
+    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[26px] border border-[#93CEFF]/40 bg-[linear-gradient(122deg,#061B42_0%,#0C56C4_48%,#1D9BF0_100%)] text-white shadow-[0_20px_48px_-12px_rgba(6,27,66,0.28)]">
+      {/* ALTAVAL Modern Alpine Diagonal Slope & Solar Accent */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-        {/* ẢNH MINH HOẠ KHUÔN VIÊN ĐẠI HỌC HOẠT HÌNH PIXEL ART 16-BIT */}
-        <Image
-          src="/images/schools/hero-pixel-campus.webp"
-          alt="Khuôn viên học viện đại học phong cách hoạt hình pixel retro RPG ấm áp, tráng lệ"
-          fill
-          priority
-          sizes="(max-width: 1440px) 100vw, 1440px"
-          className="object-cover object-[75%_center] lg:object-[68%_42%] brightness-110 saturate-75 transition-all duration-700"
-        />
-
-        {/* LỚP PHỦ GRADIENT CHIẾN THUẬT: Giữ chữ siêu nét bên trái, toả sáng toà lâu đài pixel bên phải */}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-r from-[#073A3B] via-[#073A3B]/90 to-transparent lg:w-[62%]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-[#0F4F50]/65 via-transparent to-[#073A3B]/20"
-        />
-
-        {/* HIỆU ỨNG PIXEL GRID SCANLINE RETRO TINH TẾ */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px]"
-        />
-
-        {/* CÁC NGÔI SAO PIXEL 8-BIT (✦) TOẢ SÁNG TRÊN BẦU TRỜI HOẠT HÌNH */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
-          {/* Ngôi sao Pixel Vàng Hoàng Gia 1 */}
-          <div className="absolute top-8 right-[33%] hidden lg:block animate-pulse duration-1000">
-            <PixelStar className="size-6 text-amber-300 drop-shadow-[0_0_10px_#f59e0b]" />
-          </div>
-          {/* Ngôi sao Pixel Xanh Ngọc 2 */}
-          <div className="absolute top-16 right-[18%] hidden lg:block animate-pulse duration-700 delay-300">
-            <PixelStar className="size-5 text-cyan-300 drop-shadow-[0_0_8px_#06b6d4]" />
-          </div>
-          {/* Ngôi sao Pixel Hồng Anh Đào 3 */}
-          <div className="absolute top-28 right-[42%] hidden lg:block animate-pulse duration-1000 delay-500">
-            <PixelSparkle className="size-4 text-pink-300 drop-shadow-[0_0_8px_#f472b6]" />
-          </div>
-          {/* Ngôi sao Pixel Bạc 4 */}
-          <div className="absolute top-36 right-[24%] hidden lg:block animate-pulse duration-1000 delay-700">
-            <PixelSparkle className="size-3 text-white drop-shadow-[0_0_6px_#ffffff]" />
-          </div>
-          {/* Ngôi sao Pixel Vàng 5 gần lâu đài */}
-          <div className="absolute bottom-24 right-[40%] hidden lg:block animate-pulse duration-1000 delay-200">
-            <PixelStar className="size-4 text-amber-400 drop-shadow-[0_0_8px_#fbbf24]" />
-          </div>
-        </div>
-
+        <svg viewBox="0 0 1440 280" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <path d="M930 0L1440 0L1440 280L760 280Z" fill="#FFFFFF" fillOpacity="0.1" />
+          <path d="M1040 280C1150 185 1270 135 1440 112L1440 280Z" fill="#FFFFFF" fillOpacity="0.12" />
+          <line x1="860" y1="0" x2="1420" y2="235" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="2" />
+          <circle cx="1215" cy="148" r="36" fill="#FFE600" fillOpacity="0.92" />
+          <circle cx="1215" cy="148" r="54" stroke="#FFE600" strokeOpacity="0.3" strokeWidth="1.5" fill="none" />
+        </svg>
+        <div className="absolute -top-20 right-[10%] h-56 w-56 rounded-full bg-[#FFE600]/16 blur-3xl" />
       </div>
 
-      {/* NỘI DUNG CHÍNH: NGẮN GỌN, SÁT Ô TRƯỜNG */}
-      <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-5">
-        {/* CỘT TRÁI: Heading & Bàn điều khiển tìm kiếm (8 Cột) */}
-        <div className="flex flex-col justify-center lg:col-span-8">
-          <h1 className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[34px]">
+      {/* NỘI DUNG CHÍNH */}
+      <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-5 sm:px-7 sm:py-6 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-6">
+        <div className="flex flex-col justify-center lg:col-span-9">
+          <h1 className="font-sans text-2xl font-black leading-tight tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px]">
             Tìm trường{" "}
-            <span className="bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-100 bg-clip-text text-transparent">
+            <span className="text-[#FFE600]">
               theo tiêu chí của bạn.
             </span>
           </h1>
 
           {/* SEARCH CONSOLE CONTAINER */}
-          <div className="relative mt-3" ref={dropdownRef}>
+          <div className="relative mt-3.5" ref={dropdownRef}>
             <form
               onSubmit={handleSearchSubmit}
               role="search"
-              className="relative flex items-center rounded-2xl border-2 border-slate-300 bg-white p-1.5 pl-3.5 sm:pl-4 shadow-[4px_4px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60"
+              className="relative flex items-center rounded-2xl border border-white/90 bg-white p-1.5 pl-3.5 shadow-[0_14px_34px_-8px_rgba(6,27,66,0.3)] transition-all focus-within:ring-4 focus-within:ring-[#FFE600]/35 sm:pl-4"
             >
               <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
               <input
@@ -305,10 +262,10 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
               <button
                 type="submit"
                 disabled={pending}
-                className="shrink-0 rounded-xl border-2 border-amber-300 bg-amber-200 px-4 sm:px-5 py-2 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-[2px_2px_0px_#d4a94e] transition-all hover:bg-amber-300 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                className="shrink-0 cursor-pointer rounded-xl bg-[#FFE600] px-4 py-2.5 text-xs font-black tracking-wide text-[#061B42] shadow-[0_6px_16px_-4px_rgba(255,214,0,0.55)] ring-1 ring-[#061B42]/10 transition-all hover:bg-[#FFED3D] active:translate-y-px sm:px-5 sm:text-sm"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <PixelStar className="size-3.5 text-slate-950" />
+                  <LuSearch className="size-3.5 text-[#061B42]" aria-hidden />
                   <span>{pending ? "Đang quét…" : "Tìm trường"}</span>
                 </span>
               </button>
@@ -319,7 +276,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
               <div
                 role="listbox"
                 aria-label="Gợi ý trường đại học phù hợp"
-                className="absolute top-[56px] right-0 left-0 z-50 overflow-hidden rounded-2xl border-2 border-[#CFDFE2] bg-white text-slate-900 shadow-2xl"
+                className="absolute top-[56px] right-0 left-0 z-50 overflow-hidden rounded-2xl border-2 border-[#CFE0F5] bg-white text-slate-900 shadow-2xl"
               >
                 {liveSuggestions.length === 0 ? (
                   <div className="px-4 py-4 text-xs font-medium text-slate-500">
@@ -333,7 +290,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                       return (
                         <li
                           key={school.id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#F3F9FA]"
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#F3F8FF]"
                         >
                           <Link
                             href={`/truong/${school.slug}`}
@@ -342,9 +299,9 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           >
                             <SchoolLogo school={school} size="sm" />
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-bold text-[#073A3B]">{school.name}</p>
+                              <p className="truncate text-sm font-bold text-[#061B42]">{school.name}</p>
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                                <span className="rounded bg-[#E8FAE8] px-1.5 py-0.5 font-mono font-bold text-[#1D6320]">
+                                <span className="rounded bg-[#E6F2FF] px-1.5 py-0.5 font-mono font-bold text-[#0A4FA8]">
                                   {school.code}
                                 </span>
                                 {inst.kind !== "truong-dai-hoc" && (
@@ -365,8 +322,8 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                             className={cn(
                               "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors",
                               active
-                                ? "border-[#41A336] bg-[#E8FAE8] text-[#1D6320]"
-                                : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F7FFF0]",
+                                ? "border-[#1280DC] bg-[#E6F2FF] text-[#0A4FA8]"
+                                : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F2F8FF]",
                             )}
                           >
                             {active ? <LuCheck className="size-3.5" aria-hidden /> : <LuPlus className="size-3.5" aria-hidden />}
@@ -388,10 +345,10 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "level" ? null : "level"))}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.level
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100",
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
                   <LuGraduationCap className="size-3.5" />
@@ -405,7 +362,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                 </button>
 
                 {activeDropdown === "level" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-56 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-56 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border border-[#CFE0F5] bg-white p-2 text-slate-800 shadow-[0_20px_48px_rgba(6,27,66,0.2)] duration-150">
                     <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
                       ✦ Bậc đào tạo
                     </p>
@@ -414,7 +371,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                       onClick={() => setLevel(undefined)}
                       className={cn(
                         "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                        !filters.level ? "bg-amber-100 text-slate-900 font-black" : "text-slate-700 hover:bg-primary-50",
+                        !filters.level ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black" : "text-slate-700 hover:bg-primary-50",
                       )}
                     >
                       <span>Tất cả (Đại học & Cao đẳng)</span>
@@ -430,7 +387,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
+                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
                           )}
                         >
@@ -449,10 +406,10 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "region" ? null : "region"))}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.regions?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100"
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white"
                   )}
                 >
                   <LuMapPin className="size-3.5" />
@@ -466,7 +423,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                 </button>
 
                 {activeDropdown === "region" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-52 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-52 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border border-[#CFE0F5] bg-white p-2 text-slate-800 shadow-[0_20px_48px_rgba(6,27,66,0.2)] duration-150">
                     <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
                       ✦ Khu vực trường
                     </p>
@@ -480,7 +437,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
+                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
                           )}
                         >
@@ -499,10 +456,10 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "type" ? null : "type"))}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.types?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100"
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white"
                   )}
                 >
                   <LuGraduationCap className="size-3.5" />
@@ -516,7 +473,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                 </button>
 
                 {activeDropdown === "type" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-52 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-52 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border border-[#CFE0F5] bg-white p-2 text-slate-800 shadow-[0_20px_48px_rgba(6,27,66,0.2)] duration-150">
                     <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
                       ✦ Mô hình đào tạo
                     </p>
@@ -530,7 +487,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
+                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
                           )}
                         >
@@ -549,10 +506,10 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "tuition" ? null : "tuition"))}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.tuition
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/90 text-slate-700 hover:bg-slate-100"
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white"
                   )}
                 >
                   <LuCoins className="size-3.5" />
@@ -566,7 +523,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                 </button>
 
                 {activeDropdown === "tuition" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-56 max-w-full md:right-0 md:left-auto md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-3 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-56 max-w-full md:right-0 md:left-auto md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border border-[#CFE0F5] bg-white p-2 text-slate-800 shadow-[0_20px_48px_rgba(6,27,66,0.2)] duration-150">
                     <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
                       ✦ Mức học phí / năm
                     </p>
@@ -575,7 +532,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                       onClick={() => setTuition(undefined)}
                       className={cn(
                         "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                        !filters.tuition ? "bg-amber-100 text-slate-900 font-black" : "text-slate-700 hover:bg-primary-50"
+                        !filters.tuition ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black" : "text-slate-700 hover:bg-primary-50"
                       )}
                     >
                       <span>Tất cả mức học phí</span>
@@ -591,7 +548,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-amber-100 text-slate-900 font-black"
+                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
                           )}
                         >

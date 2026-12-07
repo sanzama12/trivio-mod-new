@@ -166,17 +166,17 @@ export default async function MajorsPage({ searchParams }: Props) {
         <PersonalizedSuggestions query={filters.q} />
 
         {filtered && activeChips.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#CFDFE2] bg-white px-4 py-2.5 shadow-2xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#CFE0F5] bg-white px-4 py-2.5 shadow-2xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">Đang lọc:</span>
+              <span className="text-xs font-extrabold tracking-wide text-[#061B42] uppercase">Đang lọc:</span>
               {activeChips.map((chip) => (
                 <Link
                   key={chip.key}
                   href={chip.removeHref}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3 py-1 text-xs font-bold text-[#073A3B] transition-colors hover:bg-[#d5f5d6]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#B6D8FE] bg-[#E6F2FF] px-3 py-1 text-xs font-bold text-[#061B42] transition-colors hover:bg-[#D4E8FF]"
                 >
                   <span>{chip.label}</span>
-                  <LuX className="size-3.5 text-[#287E29]" aria-hidden />
+                  <LuX className="size-3.5 text-[#0B5ED7]" aria-hidden />
                 </Link>
               ))}
             </div>
@@ -192,7 +192,7 @@ export default async function MajorsPage({ searchParams }: Props) {
 
         <section aria-label="Kết quả tìm ngành" className="mt-2 min-w-0">
           {items.length === 0 ? (
-            <div className="rounded-2xl border-2 border-[#CFDFE2] bg-white">
+            <div className="rounded-2xl border-2 border-[#CFE0F5] bg-white">
               <EmptyState
                 icon={<LuSearchX />}
                 title="Không có ngành khớp bộ lọc"

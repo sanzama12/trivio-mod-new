@@ -36,15 +36,6 @@ const voices = [
 export function CommunityTestimonials() {
   return (
     <section className={styles.section} aria-labelledby="community-testimonials-title">
-      <Image
-        src="/images/home/aurora-backdrop.jpg"
-        alt=""
-        fill
-        sizes="100vw"
-        className={styles.bgImage}
-        aria-hidden="true"
-      />
-      <span className={styles.bgOverlay} aria-hidden="true" />
       <div className={`container-page ${styles.inner}`}>
         <header className={styles.header}>
           <span>GÓP Ý CHO TROVIO</span>

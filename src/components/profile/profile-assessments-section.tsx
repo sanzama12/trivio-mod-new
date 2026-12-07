@@ -200,9 +200,9 @@ export function ProfileAssessmentsSection({
           actions={
             <Link
               href={filter === "bigfive" ? "/trac-nghiem/big-five" : "/trac-nghiem"}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
             >
-              <LuRotateCcw className="size-3.5 text-[#96D962]" aria-hidden />
+              <LuRotateCcw className="size-3.5 text-[#FFE600]" aria-hidden />
               <span>{filter === "bigfive" ? "Làm Big Five mới" : "Làm bài mới"}</span>
             </Link>
           }
@@ -239,7 +239,7 @@ export function ProfileAssessmentsSection({
                 {filter !== "bigfive" && (
                   <Link
                     href="/trac-nghiem"
-                    className="inline-flex h-10 items-center rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50]"
+                    className="inline-flex h-10 items-center rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white hover:bg-[#0A3D82]"
                   >
                     Làm Holland RIASEC
                   </Link>
@@ -250,8 +250,8 @@ export function ProfileAssessmentsSection({
                     className={cn(
                       "inline-flex h-10 items-center rounded-xl px-4 text-xs font-bold",
                       filter === "bigfive"
-                        ? "bg-[#073A3B] text-white hover:bg-[#0F4F50]"
-                        : "border border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061]",
+                        ? "bg-[#061B42] text-white hover:bg-[#0A3D82]"
+                        : "border border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0]",
                     )}
                   >
                     Làm Big Five OCEAN
@@ -274,7 +274,7 @@ export function ProfileAssessmentsSection({
                   className={cn(
                     "overflow-hidden rounded-2xl border bg-white transition-all",
                     open
-                      ? "border-[#8CC992] shadow-xs"
+                      ? "border-[#7CC2FF] shadow-xs"
                       : "border-[#DCEAEB] hover:border-[#9AD3CE]",
                   )}
                 >
@@ -302,13 +302,13 @@ export function ProfileAssessmentsSection({
                               Chưa phân hóa
                             </span>
                           ) : (
-                            <span className="rounded-md border border-[#8CE093] bg-[#E8FAE8] px-2 py-0.5 font-mono text-xs font-extrabold text-[#1D6320]">
+                            <span className="rounded-md border border-[#8CE093] bg-[#E6F2FF] px-2 py-0.5 font-mono text-xs font-extrabold text-[#0A4FA8]">
                               {item.code.join("")}
                             </span>
                           )}
-                          <h3 className="truncate text-sm font-extrabold text-[#073A3B]">{item.title}</h3>
+                          <h3 className="truncate text-sm font-extrabold text-[#061B42]">{item.title}</h3>
                           {item.id === latestOverallId && (
-                            <span className="rounded-full bg-[#EAF6F5] px-2 py-0.5 text-[11px] font-bold text-[#0F4F50]">
+                            <span className="rounded-full bg-[#EAF6F5] px-2 py-0.5 text-[11px] font-bold text-[#0A3D82]">
                               Mới nhất
                             </span>
                           )}
@@ -328,7 +328,7 @@ export function ProfileAssessmentsSection({
                         type="button"
                         onClick={() => setExpandedId(open ? null : item.id)}
                         aria-expanded={open}
-                        className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl border border-[#CFDFE2] bg-white px-3 text-xs font-bold text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                        className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 text-xs font-bold text-[#355658] transition-colors hover:border-[#0A3D82] hover:bg-[#F3F8FF] hover:text-[#061B42]"
                       >
                         <span>{open ? "Thu gọn" : "Điểm chi tiết"}</span>
                         <LuChevronDown
@@ -339,10 +339,10 @@ export function ProfileAssessmentsSection({
 
                       <Link
                         href={item.detailHref}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#073A3B] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                       >
                         <span>Báo cáo</span>
-                        <LuExternalLink className="size-3.5 text-[#96D962]" aria-hidden />
+                        <LuExternalLink className="size-3.5 text-[#FFE600]" aria-hidden />
                       </Link>
 
                       <button
@@ -350,7 +350,7 @@ export function ProfileAssessmentsSection({
                         onClick={() => handleDownloadReport(item)}
                         title="Tải báo cáo (.txt)"
                         aria-label="Tải xuống báo cáo trắc nghiệm"
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-[#355658] transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-[#355658] transition-colors hover:border-[#0A3D82] hover:bg-[#F3F8FF] hover:text-[#061B42]"
                       >
                         <LuDownload className="size-3.5" aria-hidden />
                       </button>
@@ -361,7 +361,7 @@ export function ProfileAssessmentsSection({
                         onClick={() => setDeleteTarget(item)}
                         title="Xoá kết quả"
                         aria-label="Xoá kết quả trắc nghiệm"
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                       >
                         <LuTrash2 className="size-3.5" aria-hidden />
                       </button>
@@ -369,7 +369,7 @@ export function ProfileAssessmentsSection({
                   </div>
 
                   {open && (
-                    <div className="space-y-3 border-t border-[#E8F1F2] bg-[#F8FCFC] px-4 py-3.5 sm:px-5">
+                    <div className="space-y-3 border-t border-[#E5EFFC] bg-[#F8FCFC] px-4 py-3.5 sm:px-5">
                       {isBigFive && item.oceanRaw && item.oceanNormalized ? (
                         <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
                           {OCEAN_ORDER.map((trait) => {
@@ -378,16 +378,16 @@ export function ProfileAssessmentsSection({
                             const normVal = item.oceanNormalized![trait];
                             return (
                               <div key={trait} className="flex items-center gap-3 py-0.5 text-xs">
-                                <span className="w-40 shrink-0 truncate font-bold text-[#073A3B]">
+                                <span className="w-40 shrink-0 truncate font-bold text-[#061B42]">
                                   {trait} · {meta.label}
                                 </span>
                                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E3EEF0]">
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#0F4F50] to-[#3B8C78]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#0A3D82] to-[#3B8C78]"
                                     style={{ width: `${Math.min(100, Math.max(0, normVal))}%` }}
                                   />
                                 </div>
-                                <span className="w-11 shrink-0 text-right font-mono font-bold text-[#0F4F50] tabular-nums">
+                                <span className="w-11 shrink-0 text-right font-mono font-bold text-[#0A3D82] tabular-nums">
                                   {rawVal}/50
                                 </span>
                               </div>
@@ -405,7 +405,7 @@ export function ProfileAssessmentsSection({
                                   <span
                                     className={cn(
                                       "w-44 shrink-0 truncate",
-                                      isTop ? "font-extrabold text-[#073A3B]" : "font-medium text-[#4A686A]",
+                                      isTop ? "font-extrabold text-[#061B42]" : "font-medium text-[#4A686A]",
                                     )}
                                   >
                                     {code} · {RIASEC_INFO[code].label}
@@ -415,7 +415,7 @@ export function ProfileAssessmentsSection({
                                       className={cn(
                                         "h-full rounded-full",
                                         isTop
-                                          ? "bg-gradient-to-r from-[#0F4F50] to-[#57D061]"
+                                          ? "bg-gradient-to-r from-[#0A3D82] to-[#1D9BF0]"
                                           : "bg-[#8AB0B3]",
                                       )}
                                       style={{ width: `${axis.widthPct}%` }}
@@ -424,7 +424,7 @@ export function ProfileAssessmentsSection({
                                   <span
                                     className={cn(
                                       "w-12 shrink-0 text-right font-mono tabular-nums",
-                                      isTop ? "font-extrabold text-[#1D6320]" : "font-semibold text-[#526E70]",
+                                      isTop ? "font-extrabold text-[#0A4FA8]" : "font-semibold text-[#526E70]",
                                     )}
                                   >
                                     {axis.text}
@@ -435,16 +435,16 @@ export function ProfileAssessmentsSection({
                           </div>
 
                           {!isInvalid && item.recommendedMajors.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E6F0F1] pt-2.5">
+                            <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E5EFFC] pt-2.5">
                               <span className="mr-1 text-[11px] font-bold text-[#526E70]">Ngành gợi ý:</span>
                               {item.recommendedMajors.slice(0, 5).map((m) => (
                                 <Link
                                   key={m.id}
                                   href={`/nganh/${m.slug}`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#F3FCF2]"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1 text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#F3FCF2]"
                                 >
                                   <span>{m.name}</span>
-                                  <LuExternalLink className="size-3 text-[#287E29]" aria-hidden />
+                                  <LuExternalLink className="size-3 text-[#0B5ED7]" aria-hidden />
                                 </Link>
                               ))}
                             </div>

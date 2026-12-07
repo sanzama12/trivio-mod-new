@@ -236,7 +236,7 @@ export function ProfilePersonalSection({
           <Avatar
             name={user.name}
             src={user.avatarUrl}
-            className="size-20 shrink-0 rounded-2xl text-2xl ring-2 ring-[#CFDFE2] shadow-sm"
+            className="size-20 shrink-0 rounded-2xl text-2xl ring-2 ring-[#CFE0F5] shadow-sm"
           />
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -251,9 +251,9 @@ export function ProfilePersonalSection({
                 type="button"
                 disabled={avatarBusy}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0F4F50] disabled:opacity-50 sm:text-sm"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82] disabled:opacity-50 sm:text-sm"
               >
-                <LuCamera className="size-4 text-[#96D962]" aria-hidden />
+                <LuCamera className="size-4 text-[#FFE600]" aria-hidden />
                 <span>{avatarBusy ? "Đang xử lý…" : "Tải ảnh mới lên"}</span>
               </button>
               {user.avatarUrl && (
@@ -261,7 +261,7 @@ export function ProfilePersonalSection({
                   type="button"
                   disabled={avatarBusy}
                   onClick={handleRemoveAvatar}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 sm:text-sm"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 sm:text-sm"
                 >
                   <LuTrash2 className="size-4" aria-hidden />
                   <span>Gỡ ảnh</span>
@@ -393,9 +393,9 @@ export function ProfilePersonalSection({
             <button
               type="submit"
               disabled={savingInfo}
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-6 text-sm font-extrabold text-white shadow-xs transition-colors hover:bg-[#0F4F50] disabled:opacity-50"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#061B42] px-6 text-sm font-extrabold text-white shadow-xs transition-colors hover:bg-[#0A3D82] disabled:opacity-50"
             >
-              <LuCheck className="size-4 text-[#96D962]" aria-hidden />
+              <LuCheck className="size-4 text-[#FFE600]" aria-hidden />
               <span>{savingInfo ? "Đang lưu thay đổi…" : "Lưu thông tin hồ sơ"}</span>
             </button>
           </div>
@@ -417,9 +417,9 @@ export function ProfilePersonalSection({
                   setEmailOpen(true);
                   setEmailError(null);
                 }}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#EEF9EE]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3.5 text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#EEF9EE]"
               >
-                <LuMail className="size-3.5 text-[#0F4F50]" aria-hidden />
+                <LuMail className="size-3.5 text-[#0A3D82]" aria-hidden />
                 <span>Đổi địa chỉ email</span>
               </button>
             ) : null
@@ -429,7 +429,7 @@ export function ProfilePersonalSection({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCEAEB] bg-[#F7FBFB] p-4">
           <div className="min-w-0">
             <p className="text-[11px] font-extrabold tracking-wider text-[#547274] uppercase">Email hiện tại</p>
-            <p className="mt-0.5 truncate text-sm font-bold text-[#073A3B]">{user.email}</p>
+            <p className="mt-0.5 truncate text-sm font-bold text-[#061B42]">{user.email}</p>
           </div>
           {user.verified && (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
@@ -439,7 +439,7 @@ export function ProfilePersonalSection({
         </div>
 
         {emailOpen && (
-          <div className="mt-4 rounded-2xl border border-[#CFDFE2] bg-[#F7FBFB] p-5">
+          <div className="mt-4 rounded-2xl border border-[#CFE0F5] bg-[#F7FBFB] p-5">
             {pendingEmail ? (
               <form onSubmit={handleVerifyEmail} className="space-y-4">
                 <ProfileCallout icon={LuInfo} tone="forest">
@@ -469,7 +469,7 @@ export function ProfilePersonalSection({
                   <button
                     type="submit"
                     disabled={emailBusy || otpCode.length !== 6}
-                    className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50] disabled:opacity-50 sm:text-sm"
+                    className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white hover:bg-[#0A3D82] disabled:opacity-50 sm:text-sm"
                   >
                     {emailBusy ? "Đang xác minh…" : "Xác minh & đổi email"}
                   </button>
@@ -480,7 +480,7 @@ export function ProfilePersonalSection({
                       setOtpCode("");
                       setEmailError(null);
                     }}
-                    className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-white px-4 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:text-sm"
+                    className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#CFE0F5] bg-white px-4 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:text-sm"
                   >
                     Nhập lại email khác
                   </button>
@@ -531,7 +531,7 @@ export function ProfilePersonalSection({
                   <button
                     type="submit"
                     disabled={emailBusy}
-                    className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#073A3B] px-4 text-xs font-bold text-white hover:bg-[#0F4F50] disabled:opacity-50 sm:text-sm"
+                    className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white hover:bg-[#0A3D82] disabled:opacity-50 sm:text-sm"
                   >
                     {emailBusy ? "Đang gửi mã…" : "Gửi mã OTP 6 số"}
                   </button>
@@ -541,7 +541,7 @@ export function ProfilePersonalSection({
                       setEmailOpen(false);
                       setEmailError(null);
                     }}
-                    className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-white px-4 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:text-sm"
+                    className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#CFE0F5] bg-white px-4 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:text-sm"
                   >
                     Huỷ
                   </button>

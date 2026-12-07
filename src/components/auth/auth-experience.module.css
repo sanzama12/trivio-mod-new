@@ -1,12 +1,12 @@
 .page {
-  --auth-primary: #287e29;
-  --auth-primary-bright: #57d061;
-  --auth-primary-dark: #0f4f50;
-  --auth-primary-deep: #073a3b;
-  --auth-tint: #f7fff0;
-  --auth-field: #f3f9fa;
-  --auth-ink: #073a3b;
-  --auth-muted: #4a6b6e;
+  --auth-primary: #0B5ED7;
+  --auth-primary-bright: #1D9BF0;
+  --auth-primary-dark: #0A3D82;
+  --auth-primary-deep: #061B42;
+  --auth-tint: #F2F8FF;
+  --auth-field: #F3F8FF;
+  --auth-ink: #061B42;
+  --auth-muted: #475B78;
 
   min-height: 100dvh;
   display: flex;
@@ -15,9 +15,9 @@
   padding: 20px 24px 24px;
   color: var(--auth-ink);
   background:
-    radial-gradient(circle at 12% 10%, rgb(150 217 98 / 0.34) 0%, transparent 42%),
-    radial-gradient(circle at 88% 88%, rgb(201 247 206 / 0.55) 0%, transparent 46%),
-    #f3f9fa;
+    radial-gradient(circle at 12% 10%, rgb(29 155 240 / 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 88% 88%, rgb(255 230 0 / 0.2) 0%, transparent 46%),
+    #F3F8FF;
 }
 
 .header,
@@ -62,8 +62,8 @@
 }
 
 .back:hover {
-  border-color: #96d962;
-  background: #f7fff0;
+  border-color: #1D9BF0;
+  background: #F2F8FF;
   color: var(--auth-primary-dark);
 }
 
@@ -79,12 +79,12 @@
   min-height: 600px;
   margin: 18px auto;
   overflow: hidden;
-  border: 1.5px solid #cfdfe2;
+  border: 1.5px solid #CFE0F5;
   border-radius: 30px;
   background: #ffffff;
   box-shadow:
-    0 28px 65px -16px rgb(7 58 59 / 0.16),
-    0 4px 16px -4px rgb(7 58 59 / 0.06);
+    0 28px 65px -16px rgb(6 27 66 / 0.16),
+    0 4px 16px -4px rgb(6 27 66 / 0.06);
 }
 
 /* Signature oversized deep-teal curved curtain */
@@ -97,10 +97,10 @@
   height: 100%;
   border-radius: 165px;
   background:
-    radial-gradient(circle at 86% 24%, rgb(87 208 97 / 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 14% 24%, rgb(150 217 98 / 0.22) 0%, transparent 42%),
-    linear-gradient(145deg, var(--auth-primary-dark) 0%, var(--auth-primary-deep) 56%, #052a2b 100%);
-  box-shadow: 0 0 40px rgb(7 58 59 / 0.28);
+    radial-gradient(circle at 86% 22%, rgb(125 211 252 / 0.28) 0%, transparent 40%),
+    radial-gradient(circle at 14% 24%, rgb(125 211 252 / 0.26) 0%, transparent 44%),
+    linear-gradient(142deg, #061B42 0%, #0C56C4 52%, #1D9BF0 100%);
+  box-shadow: 0 0 40px rgb(6 27 66 / 0.28);
   transition: left 0.72s cubic-bezier(0.65, 0, 0.35, 1);
   pointer-events: none;
 }
@@ -159,10 +159,10 @@
   gap: 6px;
   margin-bottom: 18px;
   padding: 6px 14px;
-  border: 1px solid rgb(150 217 98 / 0.45);
+  border: 1px solid rgb(29 155 240 / 0.45);
   border-radius: 9999px;
-  background: rgb(87 208 97 / 0.18);
-  color: #e8ffd4;
+  background: rgb(29 155 240 / 0.18);
+  color: #E6F2FF;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -193,9 +193,9 @@
   justify-content: center;
   gap: 8px;
   padding: 0 28px;
-  border: 2px solid #96d962;
+  border: 2px solid #FFE600;
   border-radius: 9999px;
-  background: rgb(87 208 97 / 0.14);
+  background: rgb(29 155 240 / 0.14);
   color: #ffffff;
   font-size: 15px;
   font-weight: 800;
@@ -208,11 +208,11 @@
 }
 
 .outlineSwitchBtn:hover:not(:disabled) {
-  background: #57d061;
-  border-color: #57d061;
-  color: #073a3b;
+  background: #FFE600;
+  border-color: #FFE600;
+  color: #061B42;
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px -8px rgb(7 58 59 / 0.45);
+  box-shadow: 0 10px 24px -8px rgb(6 27 66 / 0.45);
 }
 
 /* Single live form area gliding to the open half */
@@ -313,9 +313,9 @@
 
 .pillInput:focus {
   outline: none;
-  border-color: #41a336;
+  border-color: #1280DC;
   background: #ffffff;
-  box-shadow: 0 0 0 4px rgb(87 208 97 / 0.18);
+  box-shadow: 0 0 0 4px rgb(29 155 240 / 0.18);
 }
 
 .pillInput[aria-invalid="true"] {
@@ -353,7 +353,7 @@
 }
 
 .inputIconBtn:hover {
-  background: rgb(87 208 97 / 0.14);
+  background: rgb(29 155 240 / 0.14);
   color: var(--auth-primary);
 }
 
@@ -386,12 +386,12 @@
   justify-content: center;
   gap: 8px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #57d061 0%, #96d962 100%);
-  color: #073a3b;
+  background: #FFE600;
+  color: #061B42;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgb(7 58 59 / 0.16), 0 10px 22px -10px rgb(65 163 54 / 0.52);
+  box-shadow: 0 8px 22px -6px rgb(234 179 8 / 0.48), inset 0 -2px 0 rgb(6 27 66 / 0.12);
   transition:
     background 180ms ease,
     transform 160ms ease,
@@ -399,10 +399,10 @@
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #41a336 0%, #57d061 100%);
-  color: #ffffff;
+  background: #FFED3D;
+  color: #061B42;
   transform: translateY(-1px);
-  box-shadow: 0 5px 0 rgb(7 58 59 / 0.18), 0 14px 26px -10px rgb(65 163 54 / 0.6);
+  box-shadow: 0 12px 28px -6px rgb(234 179 8 / 0.6), inset 0 -2px 0 rgb(6 27 66 / 0.14);
 }
 
 .submitBtn:active:not(:disabled) {
@@ -451,8 +451,8 @@
 }
 
 .social a:hover {
-  border-color: #96d962;
-  background: #f7fff0;
+  border-color: #1D9BF0;
+  background: #F2F8FF;
 }
 
 .mobileSwitchHint {
@@ -542,10 +542,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden;
-  border: 1.5px solid #cfdfe2;
+  border: 1.5px solid #CFE0F5;
   border-radius: 30px;
   background: #ffffff;
-  box-shadow: 0 28px 65px -16px rgb(7 58 59 / 0.16);
+  box-shadow: 0 28px 65px -16px rgb(6 27 66 / 0.16);
 }
 
 .story {
@@ -556,7 +556,7 @@
   overflow: hidden;
   padding: 42px 42px 30px;
   border-radius: 0 120px 120px 0;
-  background: linear-gradient(145deg, var(--auth-primary-dark) 0%, var(--auth-primary-deep) 56%, #052a2b 100%);
+  background: linear-gradient(145deg, var(--auth-primary-dark) 0%, var(--auth-primary-deep) 56%, #04122C 100%);
   color: #ffffff;
 }
 
@@ -564,7 +564,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #96d962;
+  color: #FFE600;
   font-size: 12px;
   font-weight: 800;
 }
@@ -585,7 +585,7 @@
 }
 
 .story h2 em {
-  color: #96d962;
+  color: #FFE600;
   font-style: normal;
 }
 
@@ -594,7 +594,7 @@
   z-index: 1;
   margin: 0;
   text-align: center;
-  color: #d6efe8;
+  color: #D8EAFF;
   font-size: 13.5px;
   font-weight: 500;
 }

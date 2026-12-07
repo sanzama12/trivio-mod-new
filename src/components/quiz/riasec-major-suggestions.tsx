@@ -160,7 +160,7 @@ function OccupationProfileComparisonChart({
   const occPath = buildMonotoneSplinePath(occPts, topY, bottomY);
 
   return (
-    <div className="mx-auto max-w-[780px] rounded-xl bg-white px-4 py-5 shadow-[0_2px_12px_rgba(7,58,59,0.04)] sm:px-8 sm:py-6">
+    <div className="mx-auto max-w-[780px] rounded-xl bg-white px-4 py-5 shadow-[0_2px_12px_rgba(6, 27, 66,0.04)] sm:px-8 sm:py-6">
       <svg
         viewBox="0 0 642 182"
         role="img"
@@ -184,7 +184,7 @@ function OccupationProfileComparisonChart({
                 x={x}
                 y={bottomY + 25}
                 textAnchor="middle"
-                className="fill-[#073A3B] text-[14px] font-extrabold"
+                className="fill-[#061B42] text-[14px] font-extrabold"
               >
                 {type}
               </text>
@@ -216,7 +216,7 @@ function OccupationProfileComparisonChart({
       </svg>
 
       {/* Chú giải 2 đường ngay bên dưới R I A S E C */}
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-7 text-xs font-extrabold text-[#073A3B] sm:gap-12 sm:text-[13px]">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-7 text-xs font-extrabold text-[#061B42] sm:gap-12 sm:text-[13px]">
         <div className="inline-flex items-center gap-3">
           <span className="inline-block h-[3.5px] w-12 rounded-full bg-[#065F46]" aria-hidden />
           <span>Hồ sơ của bạn</span>
@@ -380,7 +380,7 @@ export function RiasecMajorSuggestions({
     <div className="space-y-8">
       {/* KHỐI 1: DANH SÁCH NGHỀ PHÙ HỢP THEO O*NET + KHUNG MỞ RỘNG CHI TIẾT SO SÁNH 2 ĐƯỜNG */}
       <section
-        className="overflow-hidden rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white shadow-[0_10px_30px_rgba(7,58,59,0.05)]"
+        className="overflow-hidden rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white shadow-[0_10px_30px_rgba(6, 27, 66,0.05)]"
         aria-labelledby="quiz-occupation-title"
       >
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF2F0] px-5 py-5 sm:px-7 sm:py-6">
@@ -390,7 +390,7 @@ export function RiasecMajorSuggestions({
             </p>
             <h2
               id="quiz-occupation-title"
-              className="mt-1 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl"
+              className="mt-1 text-xl font-extrabold tracking-tight text-[#061B42] sm:text-2xl"
             >
               Nghề phù hợp theo O*NET
             </h2>
@@ -413,7 +413,7 @@ export function RiasecMajorSuggestions({
                 setVisibleMajors(INITIAL_MAJORS_VISIBLE);
                 setExpandedOccCode(null);
               }}
-              className="h-10 cursor-pointer appearance-none rounded-full border border-[#CBD8D5] bg-white pr-9 pl-9 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#0B5D4B] focus:border-[#0B5D4B] focus:outline-none sm:text-[13px]"
+              className="h-10 cursor-pointer appearance-none rounded-full border border-[#CBD8D5] bg-white pr-9 pl-9 text-xs font-bold text-[#061B42] transition-colors hover:border-[#0B5D4B] focus:border-[#0B5D4B] focus:outline-none sm:text-[13px]"
             >
               {FILTER_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -523,7 +523,7 @@ export function RiasecMajorSuggestions({
                             {rank}
                           </span>
                           <div className="min-w-0">
-                            <h3 className="text-[15px] font-bold leading-snug text-[#073A3B] sm:text-[15.5px]">
+                            <h3 className="text-[15px] font-bold leading-snug text-[#061B42] sm:text-[15.5px]">
                               {displayTitle}
                             </h3>
                             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -548,7 +548,7 @@ export function RiasecMajorSuggestions({
                           </div>
 
                           <span
-                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D5E0DD] bg-white px-3.5 text-xs font-semibold text-[#073A3B] transition-colors hover:border-[#0B5D4B]"
+                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D5E0DD] bg-white px-3.5 text-xs font-semibold text-[#061B42] transition-colors hover:border-[#0B5D4B]"
                           >
                             <span>{isExpanded ? "Thu gọn" : "Chi tiết"}</span>
                             <LuChevronDown
@@ -590,9 +590,9 @@ export function RiasecMajorSuggestions({
 
                               <h4 className="mt-5 text-[13.5px] font-extrabold text-[#0B7A53]">Vì sao phù hợp</h4>
                               <p className="mt-2 text-[14px] leading-[1.75] text-slate-700">
-                                <strong className="font-extrabold text-[#073A3B]">O*NET</strong> xếp nghề này ở mức{" "}
+                                <strong className="font-extrabold text-[#061B42]">O*NET</strong> xếp nghề này ở mức{" "}
                                 <span className="lowercase">{fitMeta.label}</span> (tương quan hình dạng{" "}
-                                <strong className="font-mono font-bold text-[#073A3B]">
+                                <strong className="font-mono font-bold text-[#061B42]">
                                   r = {occ.correlation.toFixed(2)}
                                 </strong>
                                 ) vì hồ sơ sở thích của nghề đồng điệu rõ ở các chiều nổi trội:{" "}
@@ -604,7 +604,7 @@ export function RiasecMajorSuggestions({
 
                               {relatedMajors.length > 0 && (
                                 <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-1">
-                                  <span className="text-xs font-bold text-[#073A3B]">
+                                  <span className="text-xs font-bold text-[#061B42]">
                                     {filterValue === "3" || filterValue === "2"
                                       ? "Ngành đào tạo liên quan:"
                                       : "Ngành đại học liên quan:"}
@@ -680,7 +680,7 @@ export function RiasecMajorSuggestions({
                 <button
                   type="button"
                   onClick={() => setVisibleOccs((count) => count + 15)}
-                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD8D5] bg-white text-xs font-bold text-[#073A3B] transition-colors hover:border-[#0B5D4B] hover:bg-[#F5FBF8] sm:text-[13.5px]"
+                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD8D5] bg-white text-xs font-bold text-[#061B42] transition-colors hover:border-[#0B5D4B] hover:bg-[#F5FBF8] sm:text-[13.5px]"
                 >
                   <span>
                     Xem thêm {Math.min(15, occupations.length - visibleOccs)} nghề (còn{" "}
@@ -700,7 +700,7 @@ export function RiasecMajorSuggestions({
           <button
             type="button"
             onClick={onRetake}
-            className="inline-flex h-12 min-w-[210px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0B5D4B] bg-white px-7 text-sm font-bold text-[#073A3B] transition-colors hover:bg-[#F2FAF6]"
+            className="inline-flex h-12 min-w-[210px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0B5D4B] bg-white px-7 text-sm font-bold text-[#061B42] transition-colors hover:bg-[#F2FAF6]"
           >
             <LuRotateCcw className="size-4 text-[#0B5D4B]" aria-hidden />
             <span>Làm lại bài trắc nghiệm</span>
@@ -718,7 +718,7 @@ export function RiasecMajorSuggestions({
       {/* KHỐI 2: NGÀNH ĐẠI HỌC VIỆT NAM ĐÀO TẠO */}
       {status === "ready" && shownMajors.length > 0 && (
         <section
-          className="overflow-hidden rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white p-5 shadow-[0_10px_30px_rgba(7,58,59,0.05)] sm:p-7"
+          className="overflow-hidden rounded-2xl border border-[#E2E8E5] border-t-4 border-t-[#0B5D4B] bg-white p-5 shadow-[0_10px_30px_rgba(6, 27, 66,0.05)] sm:p-7"
           aria-labelledby="quiz-major-title"
         >
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#EEF2F0] pb-4">
@@ -728,7 +728,7 @@ export function RiasecMajorSuggestions({
               </p>
               <h2
                 id="quiz-major-title"
-                className="mt-1 text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl"
+                className="mt-1 text-xl font-extrabold tracking-tight text-[#061B42] sm:text-2xl"
               >
                 Ngành học tại Việt Nam phù hợp với bạn
               </h2>
@@ -739,7 +739,7 @@ export function RiasecMajorSuggestions({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/so-sanh?tab=nganh"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD8D5] bg-white px-4 py-2 text-xs font-bold text-[#073A3B] transition-colors hover:border-[#0B5D4B] hover:bg-[#F4FAF7]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD8D5] bg-white px-4 py-2 text-xs font-bold text-[#061B42] transition-colors hover:border-[#0B5D4B] hover:bg-[#F4FAF7]"
               >
                 <LuArrowLeftRight className="size-3.5 text-[#0B7A53]" aria-hidden />
                 <span>So sánh ngành</span>
@@ -795,7 +795,7 @@ export function RiasecMajorSuggestions({
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-base font-extrabold text-[#073A3B] sm:text-[17px]">
+                    <h3 className="mt-2.5 text-base font-extrabold text-[#061B42] sm:text-[17px]">
                       <Link href={`/nganh/${item.major.slug}`} className="hover:text-[#0B7A53] hover:underline">
                         {item.major.name}
                       </Link>
@@ -814,7 +814,7 @@ export function RiasecMajorSuggestions({
                     {item.programCount > 0 && (
                       <div className="mt-3 rounded-xl border border-[#EAEFEC] bg-white p-3">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-bold text-[#073A3B] tabular-nums">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-[#061B42] tabular-nums">
                             <LuBuilding2 className="size-3.5 text-[#0B7A53]" aria-hidden />
                             {item.schoolCount > 0
                               ? `${item.schoolCount.toLocaleString("vi-VN")} trường · ${item.programCount.toLocaleString("vi-VN")} chương trình`
@@ -849,7 +849,7 @@ export function RiasecMajorSuggestions({
                   <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F0] pt-3">
                     <Link
                       href={`/nganh/${item.major.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#073A3B] hover:text-[#0B7A53] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#061B42] hover:text-[#0B7A53] hover:underline"
                     >
                       <span>Chi tiết ngành &amp; điểm chuẩn</span>
                       <LuArrowUpRight className="size-3.5" aria-hidden />
@@ -877,7 +877,7 @@ export function RiasecMajorSuggestions({
                           "inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors",
                           inCompare
                             ? "border-[#00C853] bg-[#ECFDF5] text-[#065F46]"
-                            : "border-[#DCE6E3] bg-white text-slate-600 hover:border-[#0B5D4B] hover:text-[#073A3B]",
+                            : "border-[#DCE6E3] bg-white text-slate-600 hover:border-[#0B5D4B] hover:text-[#061B42]",
                         )}
                       >
                         {inCompare ? <LuCheck className="size-3.5" aria-hidden /> : <LuArrowLeftRight className="size-3.5" aria-hidden />}
@@ -895,7 +895,7 @@ export function RiasecMajorSuggestions({
               <button
                 type="button"
                 onClick={() => setVisibleMajors((count) => count + 6)}
-                className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD8D5] bg-white text-xs font-bold text-[#073A3B] transition-colors hover:border-[#0B5D4B] hover:bg-[#F5FBF8] sm:text-[13.5px]"
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD8D5] bg-white text-xs font-bold text-[#061B42] transition-colors hover:border-[#0B5D4B] hover:bg-[#F5FBF8] sm:text-[13.5px]"
               >
                 <span>Xem thêm ngành học phù hợp (còn {majors.length - visibleMajors} ngành)</span>
                 <LuChevronDown className="size-4" aria-hidden />

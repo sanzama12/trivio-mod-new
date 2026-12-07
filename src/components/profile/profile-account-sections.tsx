@@ -66,14 +66,14 @@ function PasswordInputBox({
             "h-11 w-full rounded-xl border bg-white px-3.5 pr-11 text-sm font-medium text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition-all focus:outline-none focus:ring-4",
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-              : "border-[#CFDFE2] focus:border-[#41A336] focus:ring-[#57D061]/15",
+              : "border-[#CFE0F5] focus:border-[#1280DC] focus:ring-[#1D9BF0]/15",
           )}
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-[#F3F9FA] hover:text-[#073A3B]"
+          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-[#F3F8FF] hover:text-[#061B42]"
         >
           {visible ? <LuEye className="size-4" aria-hidden /> : <LuEyeOff className="size-4" aria-hidden />}
         </button>
@@ -151,7 +151,7 @@ export function ProfileSecuritySection({
         actions={
           <Link
             href="/quen-mat-khau"
-            className="inline-flex h-9 items-center rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3.5 text-xs font-bold text-[#0F4F50] transition-colors hover:border-[#0F4F50] hover:bg-white hover:text-[#073A3B]"
+            className="inline-flex h-9 items-center rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3.5 text-xs font-bold text-[#0A3D82] transition-colors hover:border-[#0A3D82] hover:bg-white hover:text-[#061B42]"
           >
             Quên mật khẩu?
           </Link>
@@ -196,9 +196,9 @@ export function ProfileSecuritySection({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#073A3B] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0F4F50] disabled:opacity-50"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#061B42] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82] disabled:opacity-50"
           >
-            <LuKeyRound className="size-4 text-[#96D962]" aria-hidden />
+            <LuKeyRound className="size-4 text-[#FFE600]" aria-hidden />
             <span>{saving ? "Đang cập nhật…" : user.hasPassword ? "Cập nhật mật khẩu" : "Thiết lập mật khẩu"}</span>
           </button>
         </div>
@@ -275,18 +275,18 @@ export function ProfileConnectedSection({
       <div className="rounded-2xl border border-[#DCEAEB] bg-gradient-to-br from-[#F7FBFB] to-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#CFDFE2] bg-white shadow-2xs">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#CFE0F5] bg-white shadow-2xs">
               <GoogleIcon className="size-5" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-extrabold text-[#073A3B]">Google Workspace / Gmail</p>
+                <p className="text-sm font-extrabold text-[#061B42]">Google Workspace / Gmail</p>
                 <span
                   className={cn(
                     "rounded-full px-2.5 py-0.5 text-[11px] font-bold",
                     user.hasGoogle
                       ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border border-[#CFDFE2] bg-white text-[#526E70]",
+                      : "border border-[#CFE0F5] bg-white text-[#526E70]",
                   )}
                 >
                   {user.hasGoogle ? "Đã liên kết" : "Chưa liên kết"}
@@ -331,7 +331,7 @@ export function ProfileConnectedSection({
               />
             </div>
           ) : (
-            <span className="rounded-xl border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-semibold text-[#526E70]">
+            <span className="rounded-xl border border-[#CFE0F5] bg-white px-3 py-1.5 text-xs font-semibold text-[#526E70]">
               Chưa cấu hình OAuth trên máy chủ
             </span>
           )}
@@ -346,7 +346,7 @@ export function ProfileConnectedSection({
 
         {unlinkOpen && user.hasGoogle && user.hasPassword && (
           <form onSubmit={handleUnlink} className="mt-4 space-y-3 border-t border-[#E4EFF0] pt-4">
-            <p className="text-xs font-bold text-[#073A3B]">
+            <p className="text-xs font-bold text-[#061B42]">
               Xác thực lại bằng mật khẩu hiện tại để huỷ liên kết Google:
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -358,7 +358,7 @@ export function ProfileConnectedSection({
                   setErrMsg(null);
                 }}
                 placeholder="Nhập mật khẩu hiện tại"
-                className="h-10 min-w-[220px] flex-1 rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-sm font-medium text-slate-800 focus:border-[#41A336] focus:outline-none focus:ring-4 focus:ring-[#57D061]/15"
+                className="h-10 min-w-[220px] flex-1 rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-sm font-medium text-slate-800 focus:border-[#1280DC] focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15"
               />
               <button
                 type="submit"
@@ -370,7 +370,7 @@ export function ProfileConnectedSection({
               <button
                 type="button"
                 onClick={() => setUnlinkOpen(false)}
-                className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#CFDFE2] bg-white px-3.5 text-xs font-bold text-[#355658] hover:bg-[#F3F9FA]"
+                className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-xs font-bold text-[#355658] hover:bg-[#F3F8FF]"
               >
                 Huỷ
               </button>
@@ -406,7 +406,7 @@ export function ProfilePrivacySection({
           description="Thông tin học tập, kết quả trắc nghiệm và lịch sử tư vấn AI luôn được bảo mật riêng tư, chỉ hiển thị với chính chủ tài khoản."
         />
 
-        <div className="divide-y divide-[#E8F1F2] overflow-hidden rounded-2xl border border-[#DCEAEB] bg-[#FBFEFE]">
+        <div className="divide-y divide-[#E5EFFC] overflow-hidden rounded-2xl border border-[#DCEAEB] bg-[#F8FBFF]">
           <ProfileToggleSwitch
             checked={privacy.notificationsEnabled}
             onChange={(next) => void onUpdatePrivacy({ notificationsEnabled: next })}
@@ -433,7 +433,7 @@ export function ProfilePrivacySection({
           <div className="flex items-start gap-3.5">
             <IconMedallion icon={LuDownload} tone="forest" size="md" interactive={false} className="mt-0.5" />
             <div className="max-w-lg">
-              <p className="text-sm font-extrabold text-[#073A3B]">Tải xuống bản sao dữ liệu cá nhân</p>
+              <p className="text-sm font-extrabold text-[#061B42]">Tải xuống bản sao dữ liệu cá nhân</p>
               <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">
                 Xuất tệp JSON chuẩn hoá chứa toàn bộ hồ sơ học tập, kết quả trắc nghiệm, danh sách yêu thích, bản so sánh đã lưu và lịch sử tư vấn của bạn.
               </p>
@@ -442,9 +442,9 @@ export function ProfilePrivacySection({
           <a
             href="/api/account/export"
             download="trovio-ho-so-ca-nhan.json"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-4 text-xs font-bold text-[#073A3B] shadow-2xs transition-colors hover:border-[#0F4F50] hover:bg-[#F3F9FA]"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#CFE0F5] bg-white px-4 text-xs font-bold text-[#061B42] shadow-2xs transition-colors hover:border-[#0A3D82] hover:bg-[#F3F8FF]"
           >
-            <LuDownload className="size-4 text-[#0F4F50]" aria-hidden />
+            <LuDownload className="size-4 text-[#0A3D82]" aria-hidden />
             <span>Tải dữ liệu (JSON)</span>
           </a>
         </div>
@@ -453,7 +453,7 @@ export function ProfilePrivacySection({
           <div className="flex items-start gap-3.5">
             <IconMedallion icon={LuLogOut} tone="slate" size="md" interactive={false} className="mt-0.5" />
             <div className="max-w-lg">
-              <p className="text-sm font-extrabold text-[#073A3B]">Kết thúc phiên làm việc hiện tại</p>
+              <p className="text-sm font-extrabold text-[#061B42]">Kết thúc phiên làm việc hiện tại</p>
               <p className="mt-0.5 text-xs leading-relaxed text-[#526E70]">
                 Đăng xuất tài khoản khỏi trình duyệt này. Tài khoản trên hệ thống không hỗ trợ xoá; Quản trị viên chỉ thực hiện khoá hoặc mở khoá tài khoản khi cần thiết.
               </p>

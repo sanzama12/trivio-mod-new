@@ -77,7 +77,7 @@ export function MajorCard({ item }: { item: MajorListItem }) {
             {major.name}
           </Link>{" "}
           {major.code ? (
-            <span className="inline-block rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-2 py-0.5 align-baseline font-mono text-xs font-extrabold tracking-wide text-[#0F4F50] tabular-nums">
+            <span className="inline-block rounded-md border border-[#CFE0F5] bg-[#F3F8FF] px-2 py-0.5 align-baseline font-mono text-xs font-extrabold tracking-wide text-[#0A3D82] tabular-nums">
               Mã {major.code}
             </span>
           ) : null}
@@ -122,7 +122,7 @@ export function MajorCard({ item }: { item: MajorListItem }) {
 
         <Link
           href={`/nganh/${major.slug}`}
-          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-[#57D061] px-3 text-xs font-extrabold text-[#073A3B] shadow-[0_2px_0_rgba(7,58,59,0.14)] transition-colors hover:bg-[#96D962]"
+          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-[#1D9BF0] px-3 text-xs font-extrabold text-white shadow-[0_2px_0_rgba(6, 27, 66,0.14)] transition-colors hover:bg-[#0B64C0]"
         >
           <span className="truncate">Xem chi tiết</span>
           <LuArrowUpRight className="size-4 shrink-0" aria-hidden />

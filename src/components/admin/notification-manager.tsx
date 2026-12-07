@@ -423,7 +423,7 @@ export function NotificationManager({
       <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-2xs sm:px-5">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-[#073A3B] via-[#3CA648] to-[#E6BE68]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-[#061B42] via-[#3CA648] to-[#E6BE68]"
         />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -476,7 +476,7 @@ export function NotificationManager({
           className={cn(
             "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
             mode === "congratulate"
-              ? "bg-[#073A3B] text-white shadow-xs"
+              ? "bg-[#061B42] text-white shadow-xs"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
           )}
         >
@@ -497,12 +497,12 @@ export function NotificationManager({
           className={cn(
             "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
             mode === "bell"
-              ? "bg-[#073A3B] text-white shadow-xs"
+              ? "bg-[#061B42] text-white shadow-xs"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
           )}
         >
           <LuBellRing
-            className={cn("size-4", mode === "bell" ? "text-[#96D962]" : "text-slate-400")}
+            className={cn("size-4", mode === "bell" ? "text-[#FFE600]" : "text-slate-400")}
             aria-hidden
           />
           <span>Thông báo chuông trên web</span>
@@ -514,7 +514,7 @@ export function NotificationManager({
           <Panel className="overflow-hidden p-5 sm:p-6 lg:self-start">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#CBEFD2] bg-[#EFFAF1] text-[#073A3B]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#CBEFD2] bg-[#EFFAF1] text-[#061B42]">
                   <LuMail className="size-5" aria-hidden />
                 </span>
                 <div>
@@ -563,7 +563,7 @@ export function NotificationManager({
                         className={cn(
                           "group relative flex cursor-pointer flex-col rounded-xl border p-3 text-left transition-all",
                           active
-                            ? "border-[#0F4F50] bg-[#F7FBF9] shadow-2xs ring-1 ring-[#0F4F50]/15"
+                            ? "border-[#0A3D82] bg-[#F7FBF9] shadow-2xs ring-1 ring-[#0A3D82]/15"
                             : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60",
                         )}
                       >
@@ -572,7 +572,7 @@ export function NotificationManager({
                             className={cn(
                               "flex size-7 items-center justify-center rounded-lg border text-xs transition-colors",
                               active
-                                ? "border-[#CBEFD2] bg-white text-[#073A3B]"
+                                ? "border-[#CBEFD2] bg-white text-[#061B42]"
                                 : "border-slate-100 bg-slate-50 text-slate-500",
                             )}
                           >
@@ -624,12 +624,12 @@ export function NotificationManager({
                     className={cn(
                       "flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 text-left transition-colors",
                       recipientMode === "donors"
-                        ? "border-[#0F4F50] bg-[#F7FBF9] text-[#073A3B]"
+                        ? "border-[#0A3D82] bg-[#F7FBF9] text-[#061B42]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold">
-                      <LuHandHeart className="size-3.5 text-[#0F4F50]" aria-hidden />
+                      <LuHandHeart className="size-3.5 text-[#0A3D82]" aria-hidden />
                       Người đã ủng hộ
                     </span>
                     <span className="mt-0.5 text-[11px] text-slate-500">{donors.length} địa chỉ email</span>
@@ -645,12 +645,12 @@ export function NotificationManager({
                     className={cn(
                       "flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 text-left transition-colors",
                       recipientMode === "users"
-                        ? "border-[#0F4F50] bg-[#F7FBF9] text-[#073A3B]"
+                        ? "border-[#0A3D82] bg-[#F7FBF9] text-[#061B42]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold">
-                      <LuUsers className="size-3.5 text-[#0F4F50]" aria-hidden />
+                      <LuUsers className="size-3.5 text-[#0A3D82]" aria-hidden />
                       Tài khoản thành viên
                     </span>
                     <span className="mt-0.5 text-[11px] text-slate-500">
@@ -668,12 +668,12 @@ export function NotificationManager({
                     className={cn(
                       "flex cursor-pointer flex-col rounded-xl border px-3 py-2.5 text-left transition-colors",
                       recipientMode === "manual"
-                        ? "border-[#0F4F50] bg-[#F7FBF9] text-[#073A3B]"
+                        ? "border-[#0A3D82] bg-[#F7FBF9] text-[#061B42]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-bold">
-                      <LuMail className="size-3.5 text-[#0F4F50]" aria-hidden />
+                      <LuMail className="size-3.5 text-[#0A3D82]" aria-hidden />
                       Nhập email trực tiếp
                     </span>
                     <span className="mt-0.5 text-[11px] text-slate-500">Dán 1 hoặc nhiều email</span>
@@ -694,7 +694,7 @@ export function NotificationManager({
                         setStatusMsg(null);
                       }}
                       placeholder={"nguyenan@gmail.com\nTrần Bình <tranbinh@gmail.com>"}
-                      className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0F4F50] focus:ring-2 focus:ring-[#0F4F50]/15 focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0A3D82] focus:ring-2 focus:ring-[#0A3D82]/15 focus:outline-none"
                     />
                     <p className="mt-1.5 text-[11px] text-slate-500">
                       Mẹo: Ghi dạng <code className="rounded bg-white px-1 py-0.5 text-slate-700">Tên &lt;email@domain.com&gt;</code> để thư tự động chào đúng tên người nhận.
@@ -711,7 +711,7 @@ export function NotificationManager({
                             setSendToAll(e.target.checked);
                             setStatusMsg(null);
                           }}
-                          className="size-4 rounded border-slate-300 accent-[#073A3B]"
+                          className="size-4 rounded border-slate-300 accent-[#061B42]"
                         />
                         <span>
                           {recipientMode === "donors"
@@ -731,7 +731,7 @@ export function NotificationManager({
                                 ? setSelectedDonorEmails([])
                                 : setSelectedUserIds([])
                             }
-                            className="text-xs font-semibold text-[#0F4F50] hover:underline"
+                            className="text-xs font-semibold text-[#0A3D82] hover:underline"
                           >
                             Bỏ chọn (
                             {recipientMode === "donors"
@@ -776,12 +776,12 @@ export function NotificationManager({
                                       type="checkbox"
                                       checked={selectedDonorEmails.includes(donor.email)}
                                       onChange={() => toggleDonorEmail(donor.email)}
-                                      className="size-4 rounded border-slate-300 accent-[#073A3B]"
+                                      className="size-4 rounded border-slate-300 accent-[#061B42]"
                                     />
                                     <span className="min-w-0 flex-1">
                                       <span className="flex items-center justify-between gap-2 text-sm font-medium text-slate-900">
                                         <span className="truncate">{donor.name}</span>
-                                        <span className="shrink-0 text-xs font-bold text-[#0F4F50]">
+                                        <span className="shrink-0 text-xs font-bold text-[#0A3D82]">
                                           {formatVnd(donor.amount)}
                                         </span>
                                       </span>
@@ -805,7 +805,7 @@ export function NotificationManager({
                                     type="checkbox"
                                     checked={selectedUserIds.includes(u.id)}
                                     onChange={() => toggleCongratsUser(u.id)}
-                                    className="size-4 rounded border-slate-300 accent-[#073A3B]"
+                                    className="size-4 rounded border-slate-300 accent-[#061B42]"
                                   />
                                   <span className="min-w-0 flex-1">
                                     <span className="block truncate text-sm font-medium text-slate-900">
@@ -882,7 +882,7 @@ export function NotificationManager({
                       setStatusMsg(null);
                     }}
                     placeholder="Viết lời nhắn rõ ràng, tách đoạn hoặc gạch đầu dòng bằng dấu - ..."
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-[#0F4F50] focus:ring-2 focus:ring-[#0F4F50]/15 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-[#0A3D82] focus:ring-2 focus:ring-[#0A3D82]/15 focus:outline-none"
                   />
 
                   {/* Thanh gợi ý cú pháp rõ ràng, dễ hiểu */}
@@ -898,7 +898,7 @@ export function NotificationManager({
                         key={chip.label}
                         type="button"
                         onClick={() => appendBodySnippet(chip.snippet)}
-                        className="cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors hover:border-[#0F4F50]/40 hover:bg-[#F2FBF4] hover:text-[#073A3B]"
+                        className="cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors hover:border-[#0A3D82]/40 hover:bg-[#F2FBF4] hover:text-[#061B42]"
                       >
                         + {chip.label}
                       </button>
@@ -911,7 +911,7 @@ export function NotificationManager({
                   <button
                     type="button"
                     onClick={() => setShowExtraFields((v) => !v)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0F4F50] hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0A3D82] hover:underline"
                   >
                     <LuSlidersHorizontal className="size-3.5" aria-hidden />
                     <span>Tùy chỉnh hộp thông tin nổi bật &amp; nút bấm</span>
@@ -998,7 +998,7 @@ export function NotificationManager({
                   type="checkbox"
                   checked={sendBellAlso}
                   onChange={(e) => setSendBellAlso(e.target.checked)}
-                  className="size-4 rounded border-slate-300 accent-[#073A3B]"
+                  className="size-4 rounded border-slate-300 accent-[#061B42]"
                 />
                 <LuBellRing className="size-4 shrink-0 text-slate-500" aria-hidden />
                 <span>Gửi kèm thông báo chuông trên web nếu email thuộc tài khoản thành viên</span>
@@ -1022,7 +1022,7 @@ export function NotificationManager({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#073A3B] px-5 py-3.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#0F4F50] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#061B42] px-5 py-3.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#0A3D82] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LuSendHorizontal className="size-4 text-[#F4D284]" aria-hidden />
                 <span>
@@ -1270,7 +1270,7 @@ export function NotificationManager({
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
                     rightTab === "preview"
-                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      ? "bg-white text-[#061B42] shadow-2xs"
                       : "text-slate-600 hover:text-slate-900",
                   )}
                 >
@@ -1284,7 +1284,7 @@ export function NotificationManager({
                 className={cn(
                   "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
                   rightTab === "history" || mode === "bell"
-                    ? "bg-white text-[#073A3B] shadow-2xs"
+                    ? "bg-white text-[#061B42] shadow-2xs"
                     : "text-slate-600 hover:text-slate-900",
                 )}
               >
@@ -1301,7 +1301,7 @@ export function NotificationManager({
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
                     previewViewport === "desktop"
-                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      ? "bg-white text-[#061B42] shadow-2xs"
                       : "text-slate-500 hover:text-slate-800",
                   )}
                 >
@@ -1314,7 +1314,7 @@ export function NotificationManager({
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
                     previewViewport === "mobile"
-                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      ? "bg-white text-[#061B42] shadow-2xs"
                       : "text-slate-500 hover:text-slate-800",
                   )}
                 >
@@ -1327,7 +1327,7 @@ export function NotificationManager({
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
                     previewViewport === "text"
-                      ? "bg-white text-[#073A3B] shadow-2xs"
+                      ? "bg-white text-[#061B42] shadow-2xs"
                       : "text-slate-500 hover:text-slate-800",
                   )}
                 >
@@ -1363,7 +1363,7 @@ export function NotificationManager({
                 </div>
                 <div className="text-slate-500">
                   Tiêu đề:{" "}
-                  <strong className="font-bold text-[#073A3B]">{previewEmail.subject}</strong>
+                  <strong className="font-bold text-[#061B42]">{previewEmail.subject}</strong>
                 </div>
               </div>
 

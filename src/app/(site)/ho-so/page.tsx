@@ -24,8 +24,8 @@ export default async function ProfilePage({ searchParams }: Props) {
   const initialHub = await profileHubService.getHub(user.id).catch(() => null);
 
   return (
-    <div className="relative min-h-screen bg-[radial-gradient(ellipse_at_top_right,rgba(150,217,98,0.15),transparent_50%),#F4F9FA] pb-20">
-      <div className="h-1.5 bg-gradient-to-r from-[#57D061] via-[#96D962] to-[#0F4F50]" aria-hidden />
+    <div className="relative min-h-screen bg-[radial-gradient(ellipse_at_top_right,rgba(29, 155, 240,0.15),transparent_50%),#F3F8FF] pb-20">
+      <div className="h-1.5 bg-gradient-to-r from-[#1D9BF0] via-[#FFE600] to-[#0A3D82]" aria-hidden />
       <div className="container-page pt-5 sm:pt-7">
         <div className="mb-4">
           <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Hồ sơ cá nhân" }]} />

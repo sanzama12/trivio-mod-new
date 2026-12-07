@@ -119,51 +119,51 @@ export default async function MajorPage({ params }: Props) {
             className="mb-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
             {/* Khối 1: Khoảng điểm chuẩn THPT lớn rõ ràng */}
-            <div className="rounded-2xl border-[1.5px] border-[#96D962] bg-[#F7FFF0] p-5">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#287E29] uppercase">
+            <div className="rounded-2xl border-[1.5px] border-[#93CEFF] bg-[#F2F8FF] p-5">
+              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0B5ED7] uppercase">
                 <LuTrendingUp className="size-4" aria-hidden /> Khoảng điểm chuẩn THPT
               </div>
               {scores.length > 0 ? (
-                <p className="mt-2.5 text-3xl font-black tracking-tight text-[#073A3B] tabular-nums sm:text-4xl">
+                <p className="mt-2.5 text-3xl font-black tracking-tight text-[#061B42] tabular-nums sm:text-4xl">
                   {Math.min(...scores) === Math.max(...scores)
                     ? formatScore(Math.min(...scores))
                     : `${formatScore(Math.min(...scores))} – ${formatScore(Math.max(...scores))}`}
                 </p>
               ) : (
-                <p className="mt-2.5 text-lg font-bold text-[#4A6B6E]">Đang cập nhật</p>
+                <p className="mt-2.5 text-lg font-bold text-[#475B78]">Đang cập nhật</p>
               )}
-              <p className="mt-2 text-sm leading-relaxed text-[#4A6B6E]">
+              <p className="mt-2 text-sm leading-relaxed text-[#475B78]">
                 Khoảng điểm chuẩn các trường đang xét tuyển ngành này (thang 30).
               </p>
             </div>
 
             {/* Khối 2: Tổ hợp xét tuyển badge lớn dễ nhìn */}
-            <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
-                <LuLayers className="size-4 text-[#41A336]" aria-hidden /> Tổ hợp xét tuyển ({combos.length})
+            <div className="rounded-2xl border-[1.5px] border-[#CFE0F5] bg-[#F3F8FF] p-5">
+              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0A3D82] uppercase">
+                <LuLayers className="size-4 text-[#1280DC]" aria-hidden /> Tổ hợp xét tuyển ({combos.length})
               </div>
               {combos.length > 0 ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {combos.map((c) => (
                     <span
                       key={c}
-                      className="inline-flex items-center rounded-xl border-2 border-[#0F4F50]/20 bg-white px-3.5 py-1.5 text-base font-black text-[#073A3B] shadow-2xs"
+                      className="inline-flex items-center rounded-xl border-2 border-[#0A3D82]/20 bg-white px-3.5 py-1.5 text-base font-black text-[#061B42] shadow-2xs"
                     >
                       {c}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 text-base font-bold text-[#4A6B6E]">Theo phương thức riêng của trường</p>
+                <p className="mt-3 text-base font-bold text-[#475B78]">Theo phương thức riêng của trường</p>
               )}
             </div>
 
             {/* Khối 3: Học phí tham khảo & Phương thức */}
-            <div className="rounded-2xl border-[1.5px] border-[#CFDFE2] bg-[#F3F9FA] p-5 md:col-span-2 lg:col-span-1">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0F4F50] uppercase">
+            <div className="rounded-2xl border-[1.5px] border-[#CFE0F5] bg-[#F3F8FF] p-5 md:col-span-2 lg:col-span-1">
+              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0A3D82] uppercase">
                 <LuCoins className="size-4 text-[#FF6531]" aria-hidden /> Học phí trung bình &amp; Phương thức
               </div>
-              <p className="mt-2.5 text-xl font-black text-[#073A3B] sm:text-2xl">
+              <p className="mt-2.5 text-xl font-black text-[#061B42] sm:text-2xl">
                 {avgTuition != null ? formatTuition(avgTuition) : "Chưa công bố chung"}
               </p>
               {methods.length > 0 && (
@@ -171,13 +171,13 @@ export default async function MajorPage({ params }: Props) {
                   {methods.slice(0, 4).map((m) => (
                     <span
                       key={m}
-                      className="inline-flex items-center rounded-lg border border-[#CFDFE2] bg-white px-2.5 py-1 text-xs font-bold text-[#0F4F50]"
+                      className="inline-flex items-center rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1 text-xs font-bold text-[#0A3D82]"
                     >
                       {m}
                     </span>
                   ))}
                   {methods.length > 4 && (
-                    <span className="inline-flex items-center rounded-lg bg-[#E8FFD4] px-2.5 py-1 text-xs font-bold text-[#287E29]">
+                    <span className="inline-flex items-center rounded-lg bg-[#E6F2FF] px-2.5 py-1 text-xs font-bold text-[#0B5ED7]">
                       +{methods.length - 4} phương thức
                     </span>
                   )}
@@ -186,22 +186,22 @@ export default async function MajorPage({ params }: Props) {
             </div>
           </section>
         )}
-        <p className="text-xs font-bold tracking-wider text-[#287E29] uppercase">Danh sách đào tạo</p>
+        <p className="text-xs font-bold tracking-wider text-[#0B5ED7] uppercase">Danh sách đào tạo</p>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="max-w-xl text-2xl font-extrabold tracking-tight text-[#073A3B]">Các trường đào tạo ngành {major.name}</h2>
+          <h2 className="max-w-xl text-2xl font-extrabold tracking-tight text-[#061B42]">Các trường đào tạo ngành {major.name}</h2>
           <span className="text-sm text-slate-600 break-words">
             Tìm thấy <strong className="text-slate-900">{programs.length}</strong> chương trình
           </span>
         </div>
         <div className="mt-6 space-y-3">
           {programs.map(({ program, school }) => (
-            <article key={program.id} className="flex flex-col gap-4 rounded-2xl border-[1.5px] border-[#CFDFE2] bg-white p-4 shadow-xs transition hover:border-[#57D061] md:flex-row md:items-center">
+            <article key={program.id} className="flex flex-col gap-4 rounded-2xl border-[1.5px] border-[#CFE0F5] bg-white p-4 shadow-xs transition hover:border-[#1D9BF0] md:flex-row md:items-center">
               <SchoolLogo school={school} size="md" />
               <div className="min-w-0 flex-1">
-                <Link href={`/truong/${school.slug}`} className="text-base font-extrabold break-words text-[#073A3B] hover:text-[#287E29] hover:underline">
+                <Link href={`/truong/${school.slug}`} className="text-base font-extrabold break-words text-[#061B42] hover:text-[#0B5ED7] hover:underline">
                   {school.name}
                 </Link>
-                <p className="text-sm text-[#4A6B6E] break-words">
+                <p className="text-sm text-[#475B78] break-words">
                   <Link href={`/chuong-trinh/${program.slug}`} className="hover:underline">
                     {program.name}
                   </Link> · {school.city}
@@ -210,10 +210,10 @@ export default async function MajorPage({ params }: Props) {
               <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                 <span className="break-words">
                   Điểm chuẩn {program.cutoffs[0]?.year ? `${program.cutoffs[0].year}: ` : ""}{" "}
-                  <strong className="rounded-lg bg-[#073A3B] px-2.5 py-1 font-extrabold text-[#96D962]">{program.cutoffs.length ? formatScore(program.cutoffs[0].score) : "Chưa có dữ liệu chính thức"}</strong>
+                  <strong className="rounded-lg bg-[#061B42] px-2.5 py-1 font-extrabold text-[#FFE600]">{program.cutoffs.length ? formatScore(program.cutoffs[0].score) : "Chưa có dữ liệu chính thức"}</strong>
                 </span>
                 <span className="break-words">
-                  Học phí TB: <strong className="text-[#073A3B]">{formatTuition(program.tuitionAvg)}</strong>
+                  Học phí TB: <strong className="text-[#061B42]">{formatTuition(program.tuitionAvg)}</strong>
                 </span>
               </div>
               <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">

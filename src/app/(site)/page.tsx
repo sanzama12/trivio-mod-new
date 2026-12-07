@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { LuArrowRight, LuArrowUpRight, LuCheck } from "@/components/ui/icons";
 import { catalogService } from "@/services";
@@ -53,20 +52,63 @@ export default async function HomePage() {
 
   return (
     <div className={styles.landing}>
-      <section className="relative isolate z-40 overflow-visible bg-[#073A3B]" aria-labelledby="landing-title">
-        <Image src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75" alt="Khuôn viên trường đại học Việt Nam mùa tuyển sinh" fill priority className="object-cover opacity-80" />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/82 via-[#073A3B]/50 to-[#0F4F50]/22" />
-        <div className="container-page relative flex min-h-[290px] flex-col justify-center py-12 sm:min-h-[340px] sm:py-16 lg:min-h-[370px]">
-          <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-lg bg-[#96D962] px-3 py-1 text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+      <section
+        className="relative isolate z-40 overflow-visible bg-[linear-gradient(122deg,#072763_0%,#0E63D1_44%,#1D9BF0_82%,#39B2FF_100%)]"
+        aria-labelledby="landing-title"
+      >
+        {/* ALTAVAL-inspired Diagonal Alpine Snow Slope & Solar Geometric Accent */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <svg
+            viewBox="0 0 1440 440"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
+          >
+            <defs>
+              <linearGradient id="alpine-snow-cut" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.03" />
+              </linearGradient>
+            </defs>
+            {/* Diagonal crisp white/ice architectural plane */}
+            <path d="M880 0L1440 0L1440 440L670 440Z" fill="url(#alpine-snow-cut)" />
+            <path
+              d="M960 440C1080 315 1215 245 1440 210L1440 440Z"
+              fill="#FFFFFF"
+              fillOpacity="0.12"
+            />
+            {/* Modern cable/trajectory vector line & solar beacon node */}
+            <line
+              x1="760"
+              y1="0"
+              x2="1410"
+              y2="345"
+              stroke="#FFFFFF"
+              strokeOpacity="0.32"
+              strokeWidth="2"
+            />
+            <circle cx="1145" cy="204" r="46" fill="#FFE600" fillOpacity="0.92" />
+            <circle cx="1145" cy="204" r="68" stroke="#FFE600" strokeOpacity="0.32" strokeWidth="1.5" fill="none" />
+            <circle cx="968" cy="110" r="10" fill="#FFFFFF" fillOpacity="0.85" />
+          </svg>
+          <div className="absolute -top-24 right-[8%] h-72 w-72 rounded-full bg-[#FFE600]/18 blur-3xl" />
+        </div>
+
+        <div className="container-page relative z-10 flex min-h-[300px] flex-col justify-center py-12 sm:min-h-[350px] sm:py-16 lg:min-h-[390px]">
+          <div className="mb-3.5 inline-flex w-fit items-center gap-2 rounded-full bg-[#FFE600] px-3.5 py-1 text-[11px] font-black tracking-[0.12em] text-[#061B42] uppercase shadow-[0_8px_20px_-4px_rgba(255,230,0,0.45)]">
+            <span className="size-1.5 rounded-full bg-[#061B42]" aria-hidden="true" />
             Cổng dữ liệu tuyển sinh đại học
           </div>
-          <h1 id="landing-title" className="mb-2 max-w-3xl text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-3xl lg:text-[34px]">
-            Tra cứu điểm chuẩn đại học, trường &amp; ngành đào tạo
+          <h1
+            id="landing-title"
+            className="mb-2.5 max-w-3xl text-2xl font-black tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px] lg:leading-[1.14]"
+          >
+            Tra cứu điểm chuẩn đại học,{" "}
+            <span className="text-[#FFE600]">trường &amp; ngành đào tạo</span>
           </h1>
-          <p className="mb-4 max-w-2xl text-xs leading-relaxed text-[#E3F5EC] sm:text-sm">
-            Tìm nhanh theo tên trường, mã ngành, tổ hợp môn xét tuyển, học phí và đối chiếu điểm chuẩn nhiều năm trên toàn quốc.
+          <p className="mb-5 max-w-2xl text-xs font-medium leading-relaxed text-[#E6F3FF] sm:text-[15px]">
+            Tìm nhanh theo tên trường, mã ngành, tổ hợp môn xét tuyển, học phí trung bình và đối chiếu điểm chuẩn nhiều năm trên toàn quốc.
           </p>
-          <div className="max-w-2xl rounded-2xl border-2 border-[#CFDFE2] bg-white p-3 shadow-2xl sm:p-4">
+          <div className="max-w-2xl rounded-[24px] border border-white/90 bg-white/96 p-3 shadow-[0_24px_54px_-12px_rgba(6,27,66,0.32)] backdrop-blur-xl sm:p-4">
             <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
           </div>
         </div>
@@ -83,7 +125,6 @@ export default async function HomePage() {
       </div></section>
 
       <section className={styles.methodSection} aria-labelledby="method-title">
-        <Image src="/images/home/method-ethereal-bg.jpg" alt="" fill sizes="100vw" className={styles.methodBgImage} aria-hidden="true" />
         <div className={`container-page ${styles.section} ${styles.method}`}>
           <MethodShowcase />
           <div className={styles.methodCopy}>
@@ -116,7 +157,6 @@ export default async function HomePage() {
       </div>
 
       <section className={styles.finalSection} aria-labelledby="start-title">
-        <Image src="/images/home/moonlight-banner.jpg" alt="" fill sizes="100vw" className={styles.finalBgImage} aria-hidden="true" />
         <div className={`container-page ${styles.finalInner}`}>
           <span className={styles.eyebrow}>ĐỊNH HƯỚNG NGHỀ NGHIỆP</span>
           <h2 id="start-title">Chưa biết chọn ngành đại học nào?<br /><span>Khám phá sở thích cùng Holland RIASEC.</span></h2>

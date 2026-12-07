@@ -39,7 +39,7 @@ export function QuizProgressCard({
   const ringOffset = RING_CIRCUMFERENCE - (progressPct / 100) * RING_CIRCUMFERENCE;
 
   return (
-    <div className="rounded-[24px] border border-[#C7D8DC] bg-white p-6 shadow-[0_12px_34px_rgba(7,58,59,0.06)]">
+    <div className="rounded-[24px] border border-[#C7D8DC] bg-white p-6 shadow-[0_12px_34px_rgba(6, 27, 66,0.06)]">
       <div className="flex items-center gap-4">
         <div className="relative flex size-[72px] shrink-0 items-center justify-center">
           <svg className="size-[72px] -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
@@ -49,7 +49,7 @@ export function QuizProgressCard({
               cy="32"
               r={RING_RADIUS}
               fill="none"
-              stroke="#41A336"
+              stroke="#1280DC"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={RING_CIRCUMFERENCE}
@@ -57,14 +57,14 @@ export function QuizProgressCard({
               className="transition-all duration-300 motion-reduce:transition-none"
             />
           </svg>
-          <span className="absolute font-mono text-sm font-extrabold text-[#073A3B] tabular-nums">
+          <span className="absolute font-mono text-sm font-extrabold text-[#061B42] tabular-nums">
             {progressPct}%
           </span>
         </div>
 
         <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-500">Tiến độ hoàn thành</p>
-          <p className="mt-0.5 text-2xl font-extrabold text-[#073A3B] tabular-nums">
+          <p className="mt-0.5 text-2xl font-extrabold text-[#061B42] tabular-nums">
             {completedCount}{" "}
             <span className="text-base font-semibold text-slate-400">/ {totalQuestions} câu</span>
           </p>
@@ -80,7 +80,7 @@ export function QuizProgressCard({
       />
 
       <div className="mt-5 border-t border-[#E4EFF1] pt-4">
-        <div className="flex items-center justify-between text-sm font-bold text-[#073A3B]">
+        <div className="flex items-center justify-between text-sm font-bold text-[#061B42]">
           <span>{mapLabel}</span>
           <span className="font-mono text-xs text-slate-500 tabular-nums">
             {page + 1}/{pageCount}
@@ -106,10 +106,10 @@ export function QuizProgressCard({
                 className={cn(
                   "inline-flex min-h-11 cursor-pointer items-center justify-center gap-0.5 rounded-xl border font-mono text-sm font-bold transition-colors tabular-nums",
                   isCurrent
-                    ? "border-[#073A3B] bg-[#073A3B] text-white shadow-2xs"
+                    ? "border-[#061B42] bg-[#061B42] text-white shadow-2xs"
                     : pageDone
-                      ? "border-[#8BD791] bg-[#E8FAE8] text-[#1D6320] hover:border-[#41A336]"
-                      : "border-[#CFDFE2] bg-white text-slate-700 hover:border-[#57D061] hover:text-[#073A3B]",
+                      ? "border-[#8BD791] bg-[#E6F2FF] text-[#0A4FA8] hover:border-[#1280DC]"
+                      : "border-[#CFE0F5] bg-white text-slate-700 hover:border-[#1D9BF0] hover:text-[#061B42]",
                 )}
               >
                 <span>{pageIndex + 1}</span>

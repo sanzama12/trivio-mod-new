@@ -117,7 +117,7 @@ export function SchoolCard({
           <Link href={`/truong/${school.slug}`} className="hover:text-primary-700 hover:underline">
             {school.name}
           </Link>{" "}
-          <span className="inline-block rounded-md border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 align-baseline text-xs font-extrabold text-[#0F4F50]">
+          <span className="inline-block rounded-md border border-[#CFE0F5] bg-[#F3F8FF] px-1.5 py-0.5 align-baseline text-xs font-extrabold text-[#0A3D82]">
             {school.code}
           </span>
         </h2>
@@ -170,7 +170,7 @@ export function SchoolCard({
 
         <Link
           href={`/truong/${school.slug}`}
-          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-[#57D061] px-3 text-xs font-extrabold text-[#073A3B] shadow-[0_2px_0_rgba(7,58,59,0.14)] transition-colors hover:bg-[#96D962]"
+          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-[#1D9BF0] px-3 text-xs font-extrabold text-white shadow-[0_2px_0_rgba(6, 27, 66,0.14)] transition-colors hover:bg-[#0B64C0]"
         >
           <span className="truncate">Xem chi tiết</span>
           <LuArrowUpRight className="size-4 shrink-0" aria-hidden />

@@ -768,17 +768,17 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             setActiveTab("list");
           }}
           className={cn(
-            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#57D061] hover:shadow-md",
-            activeTab === "list" && filterStatus === "all" ? "border-[#073A3B] ring-2 ring-[#073A3B]/10" : "border-slate-200/90",
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D9BF0] hover:shadow-md",
+            activeTab === "list" && filterStatus === "all" ? "border-[#061B42] ring-2 ring-[#061B42]/10" : "border-slate-200/90",
           )}
         >
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-[11px] font-extrabold tracking-wider uppercase">Tổng CTĐT</span>
-            <span className="flex size-8 items-center justify-center rounded-xl bg-[#F3F9FA] text-[#073A3B] transition-colors group-hover:bg-[#E8FAE8] group-hover:text-[#287E29]">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-[#F3F8FF] text-[#061B42] transition-colors group-hover:bg-[#E6F2FF] group-hover:text-[#0B5ED7]">
               <LuBookOpen className="size-4" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold text-[#073A3B] tabular-nums sm:text-3xl">{stats.total}</p>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-[#061B42] tabular-nums sm:text-3xl">{stats.total}</p>
           <p className="mt-1 text-xs text-slate-500">Xem toàn bộ danh sách</p>
         </button>
 
@@ -831,18 +831,18 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             setActiveTab("list");
           }}
           className={cn(
-            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#57D061] hover:shadow-md",
-            activeTab === "list" && filterStatus === "complete" ? "border-[#41A336] ring-2 ring-[#C9F7CE]" : "border-emerald-200/80",
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D9BF0] hover:shadow-md",
+            activeTab === "list" && filterStatus === "complete" ? "border-[#1280DC] ring-2 ring-[#B6D8FE]" : "border-emerald-200/80",
           )}
         >
-          <div className="flex items-center justify-between text-[#287E29]">
+          <div className="flex items-center justify-between text-[#0B5ED7]">
             <span className="text-[11px] font-extrabold tracking-wider uppercase">Đầy đủ dữ liệu</span>
-            <span className="flex size-8 items-center justify-center rounded-xl bg-[#E8FAE8] text-[#287E29]">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-[#E6F2FF] text-[#0B5ED7]">
               <LuCheck className="size-4" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold text-[#287E29] tabular-nums sm:text-3xl">{stats.complete}</p>
-          <p className="mt-1 text-xs text-[#287E29]/80">Đủ cả điểm &amp; học phí</p>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-[#0B5ED7] tabular-nums sm:text-3xl">{stats.complete}</p>
+          <p className="mt-1 text-xs text-[#0B5ED7]/80">Đủ cả điểm &amp; học phí</p>
         </button>
       </div>
 
@@ -861,8 +861,8 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             className={cn(
               "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               activeTab === "quick"
-                ? "bg-[#073A3B] text-white shadow-xs"
-                : "text-slate-600 hover:bg-white/80 hover:text-[#073A3B]",
+                ? "bg-[#061B42] text-white shadow-xs"
+                : "text-slate-600 hover:bg-white/80 hover:text-[#061B42]",
             )}
           >
             <LuPlus className="size-4" aria-hidden />
@@ -876,8 +876,8 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             className={cn(
               "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               activeTab === "import"
-                ? "bg-[#073A3B] text-white shadow-xs"
-                : "text-slate-600 hover:bg-white/80 hover:text-[#073A3B]",
+                ? "bg-[#061B42] text-white shadow-xs"
+                : "text-slate-600 hover:bg-white/80 hover:text-[#061B42]",
             )}
           >
             <LuFileSpreadsheet className="size-4" aria-hidden />
@@ -891,8 +891,8 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             className={cn(
               "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all",
               activeTab === "list"
-                ? "bg-[#073A3B] text-white shadow-xs"
-                : "text-slate-600 hover:bg-white/80 hover:text-[#073A3B]",
+                ? "bg-[#061B42] text-white shadow-xs"
+                : "text-slate-600 hover:bg-white/80 hover:text-[#061B42]",
             )}
           >
             <LuFilter className="size-4" aria-hidden />

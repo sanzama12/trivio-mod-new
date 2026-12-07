@@ -22,17 +22,17 @@ export function OpenSchoolCompareButton({ className }: { className?: string }) {
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-xl border border-[#CFDFE2] bg-white px-3.5 py-2 text-xs font-bold text-[#073A3B] shadow-xs transition-colors hover:bg-[#F3F9FA] sm:text-sm",
-        count > 0 && "border-[#57D061] bg-[#E8FAE8] text-[#073A3B]",
+        "inline-flex items-center gap-2 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-xs font-bold text-[#061B42] shadow-xs transition-colors hover:bg-[#F3F8FF] sm:text-sm",
+        count > 0 && "border-[#1D9BF0] bg-[#E6F2FF] text-[#061B42]",
         className,
       )}
     >
-      <LuScale className="size-4 text-[#287E29]" aria-hidden />
+      <LuScale className="size-4 text-[#0B5ED7]" aria-hidden />
       <span>So sánh trường</span>
       <span
         className={cn(
           "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-black tabular-nums",
-          count > 0 ? "bg-[#073A3B] text-[#96D962]" : "bg-slate-100 text-slate-600",
+          count > 0 ? "bg-[#061B42] text-[#FFE600]" : "bg-slate-100 text-slate-600",
         )}
       >
         {count}/{MAX_SCHOOL_COMPARE}
@@ -64,9 +64,9 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
       aria-label="Danh sách trường đại học đang chọn để so sánh"
       className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4"
     >
-      <div className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#57D061]/80 bg-white px-4 py-3 shadow-[0_18px_44px_rgba(7,58,59,0.22)] sm:px-5 sm:py-3.5">
+      <div className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#1D9BF0]/80 bg-white px-4 py-3 shadow-[0_18px_44px_rgba(6, 27, 66,0.22)] sm:px-5 sm:py-3.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E8FAE8] px-3 py-1 text-xs font-extrabold text-[#1D6320] sm:text-sm">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E6F2FF] px-3 py-1 text-xs font-extrabold text-[#0A4FA8] sm:text-sm">
             <LuScale className="size-4" aria-hidden />
             <span>
               {selected.length}/{MAX_SCHOOL_COMPARE} trường
@@ -77,7 +77,7 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
             {selected.map((school) => (
               <span
                 key={school.id}
-                className="inline-flex max-w-[220px] items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] py-1 pr-1.5 pl-2.5 text-xs font-bold text-[#073A3B] sm:text-[13px]"
+                className="inline-flex max-w-[220px] items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] py-1 pr-1.5 pl-2.5 text-xs font-bold text-[#061B42] sm:text-[13px]"
               >
                 <SchoolLogo school={school} size="xs" />
                 <span className="truncate">{school.shortName || school.name}</span>
@@ -123,12 +123,12 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
             className={cn(
               "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition-colors sm:text-sm",
               canCompare
-                ? "bg-[#073A3B] text-white shadow-xs hover:bg-[#0F4F50]"
-                : "border border-[#CFDFE2] bg-slate-100 text-slate-500 hover:bg-slate-200",
+                ? "bg-[#061B42] text-white shadow-xs hover:bg-[#0A3D82]"
+                : "border border-[#CFE0F5] bg-slate-100 text-slate-500 hover:bg-slate-200",
             )}
           >
             <span>{canCompare ? `So sánh ${selected.length} trường` : "Mở bàn so sánh"}</span>
-            <LuArrowRight className="size-4 text-[#96D962]" aria-hidden />
+            <LuArrowRight className="size-4 text-[#FFE600]" aria-hidden />
           </Link>
         </div>
       </div>

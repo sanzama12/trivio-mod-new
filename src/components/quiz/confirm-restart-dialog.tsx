@@ -29,7 +29,7 @@ export function ConfirmRestartDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#052A2B]/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04122C]/55 p-4 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -40,7 +40,7 @@ export function ConfirmRestartDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="w-full max-w-[520px] rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-[0_24px_64px_rgba(7,58,59,0.24)] sm:p-7"
+        className="w-full max-w-[520px] rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-[0_24px_64px_rgba(6, 27, 66,0.24)] sm:p-7"
       >
         <div className="flex items-start justify-between gap-3">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700">
@@ -56,7 +56,7 @@ export function ConfirmRestartDialog({
           </button>
         </div>
 
-        <h3 id={titleId} className="mt-4 text-xl font-extrabold tracking-tight text-[#073A3B]">
+        <h3 id={titleId} className="mt-4 text-xl font-extrabold tracking-tight text-[#061B42]">
           {title}
         </h3>
         <p id={descId} className="mt-2 text-[15px] leading-relaxed text-slate-600">
@@ -68,7 +68,7 @@ export function ConfirmRestartDialog({
             type="button"
             data-autofocus
             onClick={onCancel}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#CFDFE2] bg-white px-5 py-2.5 text-sm font-bold text-[#073A3B] transition-colors hover:bg-[#F3F9FA]"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-white px-5 py-2.5 text-sm font-bold text-[#061B42] transition-colors hover:bg-[#F3F8FF]"
           >
             Giữ lại bài đang làm
           </button>

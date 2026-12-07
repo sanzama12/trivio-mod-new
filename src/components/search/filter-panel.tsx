@@ -98,9 +98,9 @@ export function FilterPanel({
   const title = isMajors ? "Bộ lọc ngành học" : isSchools ? "Bộ lọc trường học" : "Bộ lọc chương trình";
 
   return (
-    <aside aria-label={title} className={cn("min-w-0 rounded-[20px] border-[1.5px] border-[#CFDFE2] bg-white p-3.5 shadow-[0_4px_0_rgba(7,58,59,0.05)] transition-opacity md:p-4", pending && "opacity-70")}>
+    <aside aria-label={title} className={cn("min-w-0 rounded-[20px] border-[1.5px] border-[#CFE0F5] bg-white p-3.5 shadow-[0_4px_0_rgba(6, 27, 66,0.05)] transition-opacity md:p-4", pending && "opacity-70")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-extrabold text-[#073A3B]">{title}</h2>
+        <h2 className="text-base font-extrabold text-[#061B42]">{title}</h2>
         <div className="flex items-center gap-3">
           {chips.length > 0 && (
             <button
@@ -172,7 +172,7 @@ export function FilterPanel({
 
         {/* 1. Điểm & Phương thức xét tuyển (Chỉ dùng khi lọc chương trình/trường, không áp dụng khi lọc danh mục ngành) */}
         {!isMajors && (
-          <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <Label htmlFor="f-method">Phương thức xét tuyển</Label>
             <select
               id="f-method"
@@ -183,7 +183,7 @@ export function FilterPanel({
                 setScore("");
                 apply({ method: m === "thpt" ? undefined : m, score: undefined });
               }}
-              className="mb-4 h-11 w-full rounded-xl border border-[#CFDFE2] bg-white px-3 text-sm focus:border-primary-600 focus:ring-4 focus:ring-primary-100 focus:outline-none"
+              className="mb-4 h-11 w-full rounded-xl border border-[#CFE0F5] bg-white px-3 text-sm focus:border-primary-600 focus:ring-4 focus:ring-primary-100 focus:outline-none"
             >
               {METHOD_KEYS.map((k) => (
                 <option key={k} value={k}>
@@ -227,9 +227,9 @@ export function FilterPanel({
 
         {/* 2. Danh mục / Nhóm ngành (Ưu tiên lên trên khi đang ở trang Tìm ngành) */}
         {isMajors && groups.length > 0 && (
-          <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <fieldset>
-              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Nhóm ngành / Lĩnh vực</legend>
+              <legend className="mb-3 text-sm font-bold text-[#061B42]">Nhóm ngành / Lĩnh vực</legend>
               <div className="space-y-2.5">
                 {groups.map((g) => (
                   <Checkbox
@@ -246,9 +246,9 @@ export function FilterPanel({
         )}
 
         {/* 3. Khối / Tổ hợp xét tuyển */}
-        <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+        <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
           <fieldset>
-            <legend className="mb-3 text-sm font-bold text-[#073A3B]">Khối / Tổ hợp xét tuyển</legend>
+            <legend className="mb-3 text-sm font-bold text-[#061B42]">Khối / Tổ hợp xét tuyển</legend>
             <div className="space-y-2.5">
               {visibleCombos.map((c) => (
                 <Checkbox
@@ -260,7 +260,7 @@ export function FilterPanel({
               ))}
             </div>
             {combos.length > 5 && (
-              <button type="button" onClick={() => setShowAllCombos((v) => !v)} className="mt-3 text-[13px] font-bold text-[#287E29] hover:underline">
+              <button type="button" onClick={() => setShowAllCombos((v) => !v)} className="mt-3 text-[13px] font-bold text-[#0B5ED7] hover:underline">
                 {showAllCombos ? "Thu gọn" : `Xem thêm ${combos.length - 5} tổ hợp`}
               </button>
             )}
@@ -269,9 +269,9 @@ export function FilterPanel({
 
         {/* 4. Danh mục / Nhóm ngành (Hiển thị sau Tổ hợp khi ở trang chương trình/trường) */}
         {!isMajors && groups.length > 0 && (
-          <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[220px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <fieldset>
-              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Danh mục / Nhóm ngành</legend>
+              <legend className="mb-3 text-sm font-bold text-[#061B42]">Danh mục / Nhóm ngành</legend>
               <div className="space-y-2.5">
                 {groups.map((g) => (
                   <Checkbox
@@ -289,9 +289,9 @@ export function FilterPanel({
 
         {/* 5. Khu vực địa lý (chỉ dành cho Trường & Chương trình) */}
         {!isMajors && (
-          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <fieldset>
-              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Khu vực địa lý</legend>
+              <legend className="mb-3 text-sm font-bold text-[#061B42]">Khu vực địa lý</legend>
               <div className="space-y-2.5">
                 {(Object.keys(REGION_LABELS) as Region[]).map((r) => (
                   <Checkbox key={r} label={REGION_LABELS[r]} checked={draft.regions?.includes(r) ?? false} onChange={() => apply({ regions: toggle(draftRef.current.regions, r) })} />
@@ -303,9 +303,9 @@ export function FilterPanel({
 
         {/* 6. Học phí tối đa / năm (chỉ dành cho Trường & Chương trình) */}
         {!isMajors && (
-          <div className="min-w-0 flex-1 basis-[200px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[200px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <fieldset>
-              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Học phí tối đa / năm</legend>
+              <legend className="mb-3 text-sm font-bold text-[#061B42]">Học phí tối đa / năm</legend>
               <div className="space-y-2.5">
                 <Radio name="tuition" label="Không giới hạn" checked={!draft.tuition} onChange={() => apply({ tuition: undefined })} />
                 {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((k) => (
@@ -318,9 +318,9 @@ export function FilterPanel({
 
         {/* 7. Bậc đào tạo & Loại hình trường */}
         {!isMajors && (
-          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <fieldset>
-              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Bậc đào tạo</legend>
+              <legend className="mb-3 text-sm font-bold text-[#061B42]">Bậc đào tạo</legend>
               <div className="space-y-2.5">
                 <Radio name="level" label="Tất cả bậc" checked={!draft.level} onChange={() => apply({ level: undefined })} />
                 {(Object.keys(EDUCATION_LEVEL_LABELS) as EducationLevel[]).map((lvl) => (
@@ -332,9 +332,9 @@ export function FilterPanel({
         )}
 
         {resultKind === "programs" && (
-          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F9FA]/75 p-3.5">
+          <div className="min-w-0 flex-1 basis-[180px] rounded-2xl border border-[#DDEBED] bg-[#F3F8FF]/75 p-3.5">
             <fieldset>
-              <legend className="mb-3 text-sm font-bold text-[#073A3B]">Loại hình trường</legend>
+              <legend className="mb-3 text-sm font-bold text-[#061B42]">Loại hình trường</legend>
               <div className="space-y-2.5">
                 {(Object.keys(SCHOOL_TYPE_LABELS) as SchoolType[]).map((t) => (
                   <Checkbox key={t} label={SCHOOL_TYPE_LABELS[t]} checked={draft.types?.includes(t) ?? false} onChange={() => apply({ types: toggle(draftRef.current.types, t) })} />

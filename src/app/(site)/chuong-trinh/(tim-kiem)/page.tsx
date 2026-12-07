@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { LuSearch, LuSearchX } from "@/components/ui/icons";
@@ -54,38 +53,40 @@ export default async function SearchPage({ searchParams }: Props) {
       <UsageBeacon key={filters.q ?? ""} kind="search" active={!!filters.q} />
     <div className="container-page min-w-0 py-6 md:py-10">
       <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tìm chương trình" }]} />
-      <section className="relative isolate mt-4 overflow-hidden rounded-[24px] bg-[#073A3B] shadow-[0_14px_34px_rgba(7,58,59,0.18)]">
-        <Image
-          src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=75"
-          alt="Sân trường đại học mùa tuyển sinh"
-          fill
-          sizes="(max-width: 1024px) 100vw, 1280px"
-          className="object-cover opacity-35"
-        />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/95 via-[#0F4F50]/80 to-[#073A3B]/55" />
-        <div className="relative px-5 py-7 sm:px-8 sm:py-9">
-          <p className="inline-flex rounded-full border border-[#57D061]/40 bg-[#57D061]/15 px-3 py-1 text-xs font-extrabold tracking-wide text-[#96D962] uppercase">Sổ tuyển sinh</p>
-          <h1 className="mt-3.5 max-w-3xl text-3xl leading-tight font-extrabold tracking-tight text-white md:text-[42px]">Tìm chương trình đào tạo</h1>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#D6F5E3] md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
+      <section className="relative isolate mt-4 overflow-hidden rounded-[26px] border border-[#93CEFF]/40 bg-[linear-gradient(122deg,#061B42_0%,#0C56C4_48%,#1D9BF0_100%)] shadow-[0_20px_48px_-12px_rgba(6,27,66,0.28)]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <svg viewBox="0 0 1440 260" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+            <path d="M930 0L1440 0L1440 260L760 260Z" fill="#FFFFFF" fillOpacity="0.1" />
+            <path d="M1040 260C1150 175 1270 125 1440 102L1440 260Z" fill="#FFFFFF" fillOpacity="0.12" />
+            <line x1="860" y1="0" x2="1420" y2="215" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="2" />
+            <circle cx="1215" cy="136" r="34" fill="#FFE600" fillOpacity="0.92" />
+          </svg>
+        </div>
+        <div className="relative z-10 px-5 py-7 sm:px-8 sm:py-9">
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#FFE600] px-3.5 py-1 text-[11px] font-black tracking-[0.12em] text-[#061B42] uppercase">Sổ tuyển sinh</p>
+          <h1 className="mt-3.5 max-w-3xl text-3xl leading-tight font-black tracking-[-0.03em] text-white md:text-[42px]">
+            Tìm chương trình <span className="text-[#FFE600]">đào tạo</span>
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-sm font-medium leading-relaxed text-[#E6F3FF] md:text-base">Lọc theo điểm, tổ hợp, học phí và khu vực. Kết quả theo hồ sơ chỉ mang tính tham khảo.</p>
         </div>
       </section>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm break-words text-slate-600">
-          Tìm thấy <strong className="text-[#073A3B]">{result.total}</strong> {filtered ? "chương trình khớp bộ lọc" : "chương trình đào tạo"}
+          Tìm thấy <strong className="text-[#061B42]">{result.total}</strong> {filtered ? "chương trình khớp bộ lọc" : "chương trình đào tạo"}
         </p>
         <OpenCompareButton />
       </div>
       <div className="mt-5 min-w-0">
-        <form action="/chuong-trinh" role="search" className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-2 rounded-2xl border border-[#CFDFE2] bg-white p-2 shadow-xs transition-all focus-within:border-[#57D061] focus-within:ring-4 focus-within:ring-[#57D061]/15 sm:flex-row sm:items-center">
+        <form action="/chuong-trinh" role="search" className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-2 rounded-2xl border border-[#CFE0F5] bg-white p-2 shadow-xs transition-all focus-within:border-[#1D9BF0] focus-within:ring-4 focus-within:ring-[#1D9BF0]/15 sm:flex-row sm:items-center">
           {Object.entries({ ...filters, q: undefined, page: undefined }).map(([k, v]) =>
             v == null || (Array.isArray(v) && v.length === 0) ? null : <input key={k} type="hidden" name={k} value={Array.isArray(v) ? v.join(",") : String(v)} />,
           )}
           <div className="flex min-w-0 flex-1 items-center gap-1">
-            <LuSearch className="ml-2.5 size-4 shrink-0 text-[#0F4F50]" aria-hidden />
+            <LuSearch className="ml-2.5 size-4 shrink-0 text-[#0A3D82]" aria-hidden />
             <label htmlFor="s-q" className="sr-only">
               Từ khoá
             </label>
-            <input id="s-q" name="q" defaultValue={filters.q} placeholder="Tên trường, ngành, mã xét tuyển…" className="h-9 min-w-0 flex-1 bg-transparent text-sm text-[#073A3B] placeholder:text-slate-400 focus:outline-none" />
+            <input id="s-q" name="q" defaultValue={filters.q} placeholder="Tên trường, ngành, mã xét tuyển…" className="h-9 min-w-0 flex-1 bg-transparent text-sm text-[#061B42] placeholder:text-slate-400 focus:outline-none" />
           </div>
           <button className={cn(buttonClass({ size: "sm" }), "w-full sm:w-auto")}>Tìm chương trình</button>
         </form>
@@ -98,7 +99,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
         <section aria-label="Kết quả tìm kiếm" className="min-w-0 lg:order-1">
           {result.total === 0 ? (
-            <div className="rounded-[20px] border border-[#CFDFE2] bg-white shadow-xs">
+            <div className="rounded-[20px] border border-[#CFE0F5] bg-white shadow-xs">
               <EmptyState
                 icon={<LuSearchX />}
                 title="Không có chương trình khớp bộ lọc"

@@ -28,7 +28,7 @@ export function DiffRowBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D0D4] bg-white px-2 py-0.5 text-[10px] font-extrabold tracking-tight text-[#0F4F50] shadow-2xs",
+        "inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D0D4] bg-white px-2 py-0.5 text-[10px] font-extrabold tracking-tight text-[#0A3D82] shadow-2xs",
         className,
       )}
     >
@@ -73,7 +73,7 @@ export function ScoreRangeBar({
 
   return (
     <div className="mt-2.5">
-      <div className="relative h-2.5 w-full rounded-full bg-[#E8F1F2]" aria-hidden="true">
+      <div className="relative h-2.5 w-full rounded-full bg-[#E5EFFC]" aria-hidden="true">
         <div
           className={cn("absolute top-0 h-full rounded-full transition-all", barClass)}
           style={{ left: `${leftPct}%`, width: `${Math.min(100 - leftPct, widthPct)}%` }}
@@ -110,9 +110,9 @@ export function CompareGroupHeaderRow({
       <th
         colSpan={colSpan}
         scope="colgroup"
-        className="px-4 py-2.5 text-left text-[11px] font-extrabold tracking-[0.12em] text-[#0F4F50] uppercase sm:px-5"
+        className="px-4 py-2.5 text-left text-[11px] font-extrabold tracking-[0.12em] text-[#0A3D82] uppercase sm:px-5"
       >
-        <span className="mr-2 rounded bg-[#073A3B] px-1.5 py-0.5 font-mono text-[10px] text-[#96D962]">
+        <span className="mr-2 rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] text-[#FFE600]">
           {step}
         </span>
         {title}

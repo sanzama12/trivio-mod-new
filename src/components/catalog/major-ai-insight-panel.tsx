@@ -30,14 +30,14 @@ export function MajorAiInsightPanel({
   return (
     <section
       aria-label="Phân tích AI khách quan cấp ngành học"
-      className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs"
+      className="overflow-hidden rounded-3xl border border-[#CFE0F5] bg-white shadow-xs"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFDFE2] bg-[#F3F9FA] px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFE0F5] bg-[#F3F8FF] px-5 py-4 sm:px-6">
         <div>
-          <h3 className="text-base font-extrabold text-[#073A3B] sm:text-lg">
+          <h3 className="text-base font-extrabold text-[#061B42] sm:text-lg">
             Tổng hợp &amp; phân tích khác biệt ngành học
           </h3>
-          <p className="mt-0.5 text-xs text-[#486668]">
+          <p className="mt-0.5 text-xs text-[#475B78]">
             Tóm tắt các điểm khác biệt trọng tâm dựa trên dữ liệu đã công bố.
           </p>
         </div>
@@ -46,7 +46,7 @@ export function MajorAiInsightPanel({
           type="button"
           onClick={onRetry}
           disabled={loading}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-white px-3 py-1.5 text-xs font-bold text-[#073A3B] transition-colors hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3 py-1.5 text-xs font-bold text-[#061B42] transition-colors hover:bg-slate-50 disabled:opacity-50"
         >
           <LuRefreshCw className={cn("size-3.5", loading && "animate-spin")} aria-hidden />
           <span>{loading ? "Đang phân tích…" : "Phân tích lại"}</span>
@@ -87,8 +87,8 @@ export function MajorAiInsightPanel({
         ) : insight ? (
           <div className="space-y-5">
             {/* 1. Tổng quan */}
-            <div className="rounded-2xl border border-[#DCE9EA] bg-[#F8FBFC] p-4">
-              <p className="text-xs font-extrabold tracking-wide text-[#0F4F50] uppercase">
+            <div className="rounded-2xl border border-[#DCE9EA] bg-[#F6FAFF] p-4">
+              <p className="text-xs font-extrabold tracking-wide text-[#0A3D82] uppercase">
                 Tổng quan khác biệt giữa các ngành đang so sánh
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-800">{insight.overview}</p>
@@ -97,14 +97,14 @@ export function MajorAiInsightPanel({
             {/* 2. Khác biệt cốt lõi + Học tập/Tố chất & Việc làm/Tài chính */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
-                  <LuCompass className="size-4 text-[#287E29]" aria-hidden />
+                <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#061B42] uppercase">
+                  <LuCompass className="size-4 text-[#0B5ED7]" aria-hidden />
                   <span>Những điểm khác biệt trọng tâm</span>
                 </p>
                 <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-700">
                   {insight.keyDifferences.map((item, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#57D061]" aria-hidden />
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#1D9BF0]" aria-hidden />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -113,7 +113,7 @@ export function MajorAiInsightPanel({
 
               <div className="space-y-3">
                 <div className="rounded-2xl border border-[#BBE5C3] bg-[#F4FFF6] p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#1D6320] uppercase">
+                  <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#0A4FA8] uppercase">
                     <LuBookOpen className="size-4" aria-hidden />
                     <span>Khác biệt nội dung học tập &amp; tố chất phù hợp</span>
                   </p>
@@ -132,7 +132,7 @@ export function MajorAiInsightPanel({
 
             {/* 3. Phân tích từng ngành: Điểm mạnh, Hạn chế & Nhóm học sinh phù hợp */}
             <div>
-              <p className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+              <p className="text-xs font-extrabold tracking-wide text-[#061B42] uppercase">
                 Điểm mạnh, lưu ý &amp; nhóm học sinh phù hợp theo từng ngành
               </p>
               <div
@@ -148,15 +148,15 @@ export function MajorAiInsightPanel({
                       key={b.majorId}
                       className={cn("flex flex-col rounded-2xl border border-slate-200 bg-white p-4", tone.header)}
                     >
-                      <h4 className="text-sm font-extrabold text-[#073A3B]">{b.majorName}</h4>
+                      <h4 className="text-sm font-extrabold text-[#061B42]">{b.majorName}</h4>
 
                       <div className="mt-2.5 flex-1 space-y-2.5 text-xs">
                         <div>
-                          <p className="font-bold text-[#1D6320]">Lợi thế ghi nhận</p>
+                          <p className="font-bold text-[#0A4FA8]">Lợi thế ghi nhận</p>
                           <ul className="mt-1 space-y-1 text-slate-700">
                             {b.strengths.map((s, i) => (
                               <li key={i} className="flex items-start gap-1.5">
-                                <LuCircleCheck className="mt-0.5 size-3.5 shrink-0 text-[#287E29]" aria-hidden />
+                                <LuCircleCheck className="mt-0.5 size-3.5 shrink-0 text-[#0B5ED7]" aria-hidden />
                                 <span>{s}</span>
                               </li>
                             ))}
@@ -175,9 +175,9 @@ export function MajorAiInsightPanel({
                           </ul>
                         </div>
 
-                        <div className="mt-auto rounded-xl border border-[#DCE9EA] bg-[#F8FBFC] p-2.5">
-                          <p className="flex items-center gap-1 font-bold text-[#0F4F50]">
-                            <LuUserCheck className="size-3.5 shrink-0 text-[#287E29]" aria-hidden />
+                        <div className="mt-auto rounded-xl border border-[#DCE9EA] bg-[#F6FAFF] p-2.5">
+                          <p className="flex items-center gap-1 font-bold text-[#0A3D82]">
+                            <LuUserCheck className="size-3.5 shrink-0 text-[#0B5ED7]" aria-hidden />
                             <span>Phù hợp với học sinh nào?</span>
                           </p>
                           <p className="mt-1 leading-relaxed text-slate-700">{b.bestFitProfile}</p>
@@ -206,13 +206,13 @@ export function MajorAiInsightPanel({
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <p className="text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+                <p className="text-xs font-extrabold tracking-wide text-[#061B42] uppercase">
                   Yếu tố học sinh &amp; phụ huynh nên cân nhắc
                 </p>
                 <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
                   {insight.factorsToConsider.map((item, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#0F4F50]" aria-hidden />
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#0A3D82]" aria-hidden />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -221,8 +221,8 @@ export function MajorAiInsightPanel({
             </div>
 
             {/* 5. Kết luận khách quan & Lưu ý minh bạch */}
-            <div className="rounded-2xl border border-[#CFDFE2] bg-[#073A3B] p-4 text-white">
-              <p className="text-xs font-extrabold tracking-wide text-[#96D962] uppercase">Kết luận định hướng mở</p>
+            <div className="rounded-2xl border border-[#CFE0F5] bg-[#061B42] p-4 text-white">
+              <p className="text-xs font-extrabold tracking-wide text-[#FFE600] uppercase">Kết luận định hướng mở</p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-100">{insight.conclusion}</p>
               <p className="mt-2.5 border-t border-white/15 pt-2 text-[11px] text-slate-300">
                 {insight.disclaimer}

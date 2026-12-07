@@ -57,24 +57,24 @@ export default async function DonatePage() {
 
       <section
         aria-labelledby="donation-appeal-title"
-        className="relative overflow-hidden bg-gradient-to-b from-[#E8F4F5] via-[#F3F9FA] to-white pb-14 sm:pb-20"
+        className="relative overflow-hidden bg-gradient-to-b from-[#E6F0FD] via-[#F3F8FF] to-white pb-14 sm:pb-20"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#57D061]/20 blur-3xl"
+          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#1D9BF0]/20 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-16 right-0 h-96 w-96 rounded-full bg-[#0F4F50]/12 blur-3xl"
+          className="pointer-events-none absolute top-16 right-0 h-96 w-96 rounded-full bg-[#0A3D82]/12 blur-3xl"
         />
 
         <div className="container-page relative">
           <nav className="flex items-center gap-2 pt-6 text-xs text-slate-500 sm:text-sm" aria-label="Đường dẫn">
-            <Link href="/" className="transition-colors hover:text-[#287E29]">
+            <Link href="/" className="transition-colors hover:text-[#0B5ED7]">
               Trang chủ
             </Link>
             <LuChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-            <span aria-current="page" className="font-semibold text-[#073A3B]">
+            <span aria-current="page" className="font-semibold text-[#061B42]">
               Ủng hộ Trovio
             </span>
           </nav>
@@ -82,18 +82,18 @@ export default async function DonatePage() {
           <div className="mt-8 grid grid-cols-1 items-start gap-9 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] lg:gap-14">
             <div className="animate-donate-enter grid min-w-0 gap-6">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#C9F7CE] bg-[#E8FAE8] px-3.5 py-1.5 text-xs font-extrabold text-[#287E29] shadow-xs">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#B6D8FE] bg-[#E6F2FF] px-3.5 py-1.5 text-xs font-extrabold text-[#0B5ED7] shadow-xs">
                   <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#57D061] opacity-80" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#57D061] ring-2 ring-[#C9F7CE]" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1D9BF0] opacity-80" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#1D9BF0] ring-2 ring-[#B6D8FE]" />
                   </span>
-                  <LuHeartHandshake className="h-4 w-4 text-[#0F4F50]" aria-hidden />
+                  <LuHeartHandshake className="h-4 w-4 text-[#0A3D82]" aria-hidden />
                   <span>Chung tay vì cộng đồng học sinh</span>
                 </span>
 
                 <h1
                   id="donation-appeal-title"
-                  className="mt-4 text-3xl leading-[1.16] font-extrabold tracking-tight text-[#073A3B] sm:text-4xl lg:text-[42px]"
+                  className="mt-4 text-3xl leading-[1.16] font-extrabold tracking-tight text-[#061B42] sm:text-4xl lg:text-[42px]"
                 >
                   Giữ Trovio luôn mở, miễn phí và chuẩn xác cho mọi sĩ tử.
                 </h1>
@@ -105,18 +105,18 @@ export default async function DonatePage() {
                 </p>
               </div>
 
-              <div className="rounded-[20px] border border-[#CFDFE2] bg-white/95 p-5 shadow-sm backdrop-blur-xs sm:p-6">
-                <h2 className="text-sm font-extrabold tracking-tight text-[#073A3B] sm:text-base">
+              <div className="rounded-[20px] border border-[#CFE0F5] bg-white/95 p-5 shadow-sm backdrop-blur-xs sm:p-6">
+                <h2 className="text-sm font-extrabold tracking-tight text-[#061B42] sm:text-base">
                   Khoản ủng hộ được dùng vào việc gì?
                 </h2>
-                <ul className="mt-3 divide-y divide-[#E8F1F2]">
+                <ul className="mt-3 divide-y divide-[#E5EFFC]">
                   {allocations.map(({ title, detail }) => (
                     <li
                       key={title}
-                      className="rounded-xl px-2.5 py-3 transition-colors duration-200 hover:bg-[#F3F9FA]"
+                      className="rounded-xl px-2.5 py-3 transition-colors duration-200 hover:bg-[#F3F8FF]"
                     >
                       <div className="min-w-0">
-                        <strong className="block text-sm font-bold text-[#073A3B]">{title}</strong>
+                        <strong className="block text-sm font-bold text-[#061B42]">{title}</strong>
                         <p className="mt-0.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">{detail}</p>
                       </div>
                     </li>
@@ -124,7 +124,7 @@ export default async function DonatePage() {
                 </ul>
               </div>
 
-              <figure className="group relative aspect-[16/9] min-h-[220px] w-full overflow-hidden rounded-[20px] border border-[#CFDFE2] bg-[#E8F1F2] shadow-sm">
+              <figure className="group relative aspect-[16/9] min-h-[220px] w-full overflow-hidden rounded-[20px] border border-[#CFE0F5] bg-[#E5EFFC] shadow-sm">
                 <Image
                   src="/images/about/students-planning.webp"
                   alt="Hai học sinh cùng xem thông tin học tập trên máy tính bảng tại khuôn viên trường"
@@ -132,7 +132,7 @@ export default async function DonatePage() {
                   sizes="(max-width: 767px) 100vw, (max-width: 1280px) 44vw, 540px"
                   className="object-cover object-[59%_45%] transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#073A3B]/90 via-[#073A3B]/45 to-transparent px-5 pt-10 pb-4 text-xs font-semibold text-white sm:text-sm">
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061B42]/90 via-[#061B42]/45 to-transparent px-5 pt-10 pb-4 text-xs font-semibold text-white sm:text-sm">
                   Thông tin minh bạch hôm nay, lựa chọn vững vàng ngày mai.
                 </figcaption>
               </figure>
@@ -141,7 +141,7 @@ export default async function DonatePage() {
             <div className="animate-donate-enter relative min-w-0 lg:sticky lg:top-24">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#57D061]/25 via-[#96D962]/20 to-[#0F4F50]/15 opacity-80 blur-2xl"
+                className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#1D9BF0]/25 via-[#FFE600]/20 to-[#0A3D82]/15 opacity-80 blur-2xl"
               />
               <div className="relative">
                 <DonateForm
@@ -151,7 +151,7 @@ export default async function DonatePage() {
                 />
               </div>
               <p className="mx-auto mt-3.5 flex max-w-lg items-start justify-center gap-2 text-center text-xs leading-relaxed text-slate-500">
-                <LuShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#287E29]" aria-hidden />
+                <LuShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0B5ED7]" aria-hidden />
                 <span>
                   Đóng góp hoàn toàn tự nguyện. Hệ thống tự động đối chiếu giao dịch thực tế và bảo vệ tên người ủng hộ
                   trên bảng công khai.
@@ -166,7 +166,7 @@ export default async function DonatePage() {
 
       <section aria-labelledby="gratitude-title" className="bg-white py-14 sm:py-20">
         <div className="container-page">
-          <div className="relative overflow-hidden rounded-3xl border border-[#0F4F50] bg-gradient-to-br from-[#073A3B] via-[#0F4F50] to-[#0A3132] p-7 text-white shadow-[0_24px_60px_rgba(7,58,59,0.25)] sm:p-12">
+          <div className="relative overflow-hidden rounded-3xl border border-[#0A3D82] bg-gradient-to-br from-[#061B42] via-[#0A3D82] to-[#0A3132] p-7 text-white shadow-[0_24px_60px_rgba(6, 27, 66,0.25)] sm:p-12">
             {/* Subtle generated artwork blend + atmospheric glows in background (zero layout shift) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
               <Image
@@ -176,16 +176,16 @@ export default async function DonatePage() {
                 sizes="(max-width: 1280px) 100vw, 1200px"
                 className="object-cover object-right opacity-22 mix-blend-screen [mask-image:radial-gradient(ellipse_at_78%_35%,black_15%,transparent_72%)]"
               />
-              <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#57D061]/25 blur-3xl" />
-              <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#96D962]/20 blur-3xl" />
+              <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#1D9BF0]/25 blur-3xl" />
+              <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#FFE600]/20 blur-3xl" />
             </div>
 
             {/* Live ethereal 3D WebGL scene floating unobtrusively behind the banner copy */}
             <DonateGratitude3DBg />
 
             <div className="relative z-10 max-w-3xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#57D061]/40 bg-[#57D061]/15 px-3.5 py-1.5 text-xs font-bold text-[#96D962] backdrop-blur-xs">
-                <LuSparkles className="h-3.5 w-3.5 text-[#96D962]" aria-hidden /> Lời cảm ơn từ đội ngũ Trovio
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#1D9BF0]/40 bg-[#1D9BF0]/15 px-3.5 py-1.5 text-xs font-bold text-[#FFE600] backdrop-blur-xs">
+                <LuSparkles className="h-3.5 w-3.5 text-[#FFE600]" aria-hidden /> Lời cảm ơn từ đội ngũ Trovio
               </span>
               <h2
                 id="gratitude-title"
@@ -193,7 +193,7 @@ export default async function DonatePage() {
               >
                 Cảm ơn tất cả mọi người đã tin tưởng, ủng hộ và đi cùng Trovio.
               </h2>
-              <p className="mt-3.5 text-sm leading-relaxed text-[#D6F5E3]/95 sm:text-base">
+              <p className="mt-3.5 text-sm leading-relaxed text-[#DCEEFF]/95 sm:text-base">
                 Dù là một khoản đóng góp nhỏ tương đương ly cà phê, một phần tiếp sức hạ tầng hay đơn giản là chia sẻ
                 Trovio tới bạn bè đang chuẩn bị thi đại học — từng sự quan tâm đều là động lực rất lớn để chúng tôi giữ
                 nền tảng sạch đẹp, chính xác và tử tế mỗi ngày.
@@ -204,28 +204,28 @@ export default async function DonatePage() {
               {commitments.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#96D962]/60 hover:bg-white/15"
+                  className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#FFE600]/60 hover:bg-white/15"
                 >
-                  <strong className="block text-sm font-bold text-[#96D962] sm:text-[15px]">{item.label}</strong>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#D6F5E3]/90 sm:text-[13px]">{item.detail}</p>
+                  <strong className="block text-sm font-bold text-[#FFE600] sm:text-[15px]">{item.label}</strong>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#DCEEFF]/90 sm:text-[13px]">{item.detail}</p>
                 </div>
               ))}
             </div>
 
             <div className="relative z-10 mt-8 flex flex-col gap-4 border-t border-white/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-[#D6F5E3]">
+              <p className="text-sm text-[#DCEEFF]">
                 Trân trọng cảm ơn, <span className="ml-1 font-bold text-white">Đội ngũ phát triển Trovio</span>
               </p>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href="#dong-gop"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#41A336] bg-[#57D061] px-6 text-sm font-extrabold text-[#073A3B] shadow-[0_10px_28px_rgba(87,208,97,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#49BA52] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#96D962]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-6 text-sm font-extrabold text-[#061B42] shadow-[0_10px_28px_rgba(29, 155, 240,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFED3D] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE600]"
                 >
                   Gửi thêm đóng góp
                 </a>
                 <Link
                   href="/lien-he"
-                  className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-all duration-200 hover:border-white/50 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#96D962]"
+                  className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-all duration-200 hover:border-white/50 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE600]"
                 >
                   <span>Đồng hành bằng cách khác</span>
                   <LuArrowUpRight

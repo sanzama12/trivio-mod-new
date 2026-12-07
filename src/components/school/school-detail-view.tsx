@@ -282,9 +282,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
       {/* ======================================================== */}
       {/* 1. HERO BANNER + THANH ĐIỀU HƯỚNG 6 TAB */}
       {/* ======================================================== */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs">
+      <section className="relative overflow-hidden rounded-3xl border border-[#CFE0F5] bg-white shadow-xs">
         {/* Ảnh nền bìa trường học */}
-        <div className="relative h-32 w-full overflow-hidden bg-gradient-to-r from-[#073A3B] to-[#0F4F50] sm:h-40">
+        <div className="relative h-32 w-full overflow-hidden bg-gradient-to-r from-[#061B42] to-[#0A3D82] sm:h-40">
           {school.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -296,7 +296,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="absolute inset-0 bg-[#0F4F50]/30" />
+            <div className="absolute inset-0 bg-[#0A3D82]/30" />
           )}
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
         </div>
@@ -311,10 +311,10 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
               <div className="min-w-0 pt-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-[#E8FAE8] px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#287E29]">
+                  <span className="rounded-md bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#0B5ED7]">
                     Mã: {school.code}
                   </span>
-                  <span className="rounded-md bg-[#F3F9FA] px-2.5 py-0.5 text-xs font-semibold text-[#0F4F50]">
+                  <span className="rounded-md bg-[#F3F8FF] px-2.5 py-0.5 text-xs font-semibold text-[#0A3D82]">
                     {schoolType}
                   </span>
                   {institution.kind !== "truong-dai-hoc" && (
@@ -327,7 +327,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   </span>
                 </div>
 
-                <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#073A3B] sm:text-3xl md:text-4xl">
+                <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#061B42] sm:text-3xl md:text-4xl">
                   {school.name}
                 </h1>
                 <p className="mt-0.5 text-sm font-semibold text-slate-600">
@@ -384,7 +384,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
         {/* Thanh 6 tab điều hướng ngang ngay chân khối Hero */}
         <div
           id="school-detail-tabs"
-          className="scroll-mt-20 border-t border-[#E8F1F2] bg-white px-4 sm:px-8"
+          className="scroll-mt-20 border-t border-[#E5EFFC] bg-white px-4 sm:px-8"
         >
           <nav
             role="tablist"
@@ -403,10 +403,10 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   id={`school-tab-${tab.key}`}
                   onClick={() => setActiveTab(tab.key)}
                   className={cn(
-                    "inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-[2.5px] py-3.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[#073A3B]",
+                    "inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-[2.5px] py-3.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[#061B42]",
                     isActive
-                      ? "border-[#073A3B] font-extrabold text-[#073A3B]"
-                      : "border-transparent font-medium text-slate-600 hover:border-[#CFDFE2] hover:text-[#073A3B]",
+                      ? "border-[#061B42] font-extrabold text-[#061B42]"
+                      : "border-transparent font-medium text-slate-600 hover:border-[#CFE0F5] hover:text-[#061B42]",
                   )}
                 >
                   <span>{tab.label}</span>
@@ -414,7 +414,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-                        isActive ? "bg-[#E8FAE8] text-[#287E29]" : "bg-[#F3F9FA] text-slate-600",
+                        isActive ? "bg-[#E6F2FF] text-[#0B5ED7]" : "bg-[#F3F8FF] text-slate-600",
                       )}
                     >
                       {tab.count}
@@ -440,9 +440,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.55fr_1fr]"
         >
           {/* Giới thiệu & Thế mạnh đào tạo */}
-          <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
-              <LuBuilding2 className="size-5 text-[#0F4F50]" aria-hidden />
+          <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-8">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#061B42]">
+              <LuBuilding2 className="size-5 text-[#0A3D82]" aria-hidden />
               <span>Giới thiệu tổng quan</span>
             </h2>
             <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-700">
@@ -464,13 +464,13 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             ) : null}
 
             {majorGroups.length > 0 ? (
-              <div className="mt-6 border-t border-[#E8F1F2] pt-5">
+              <div className="mt-6 border-t border-[#E5EFFC] pt-5">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold text-[#073A3B]">Lĩnh vực đào tạo chính</h3>
+                  <h3 className="text-sm font-bold text-[#061B42]">Lĩnh vực đào tạo chính</h3>
                   <button
                     type="button"
                     onClick={() => switchTab("programs")}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#287E29] hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#0B5ED7] hover:underline"
                   >
                     <span>Xem toàn bộ {programs.length} chương trình</span>
                     <LuArrowRight className="size-3.5" aria-hidden />
@@ -485,10 +485,10 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                         setPendingGroupFilter(g.id);
                         switchTab("programs");
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3 py-1.5 text-xs font-semibold text-[#073A3B] transition-colors hover:border-[#57D061] hover:bg-[#E8FAE8]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3 py-1.5 text-xs font-semibold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#E6F2FF]"
                     >
                       <span>{g.name}</span>
-                      <span className="font-bold text-[#0F4F50] tabular-nums">({g.count})</span>
+                      <span className="font-bold text-[#0A3D82] tabular-nums">({g.count})</span>
                     </button>
                   ))}
                 </div>
@@ -497,19 +497,19 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           </div>
 
           {/* Tóm tắt nhanh các mục chi tiết kèm liên kết chuyển tab */}
-          <aside className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-7">
-            <h2 className="text-base font-extrabold text-[#073A3B]">Tóm tắt tuyển sinh</h2>
+          <aside className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-7">
+            <h2 className="text-base font-extrabold text-[#061B42]">Tóm tắt tuyển sinh</h2>
             <p className="mt-1 text-xs text-slate-600">
               Chọn từng mục để mở bảng dữ liệu chi tiết tương ứng.
             </p>
 
-            <dl className="mt-5 divide-y divide-[#E8F1F2] text-sm">
+            <dl className="mt-5 divide-y divide-[#E5EFFC] text-sm">
               <div className="flex items-start justify-between gap-4 py-3.5 first:pt-0">
                 <div>
                   <dt className="text-xs font-semibold text-slate-500">
                     {latestThptYear ? `Điểm chuẩn THPT ${latestThptYear}` : "Điểm chuẩn THPT"}
                   </dt>
-                  <dd className="mt-0.5 text-base font-extrabold text-[#073A3B] tabular-nums">
+                  <dd className="mt-0.5 text-base font-extrabold text-[#061B42] tabular-nums">
                     {latestThptRange
                       ? latestThptRange.min === latestThptRange.max
                         ? `${formatScore(latestThptRange.min)} điểm`
@@ -520,7 +520,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 <button
                   type="button"
                   onClick={() => switchTab("cutoffs")}
-                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#287E29] hover:underline"
+                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#0B5ED7] hover:underline"
                 >
                   Xem bảng →
                 </button>
@@ -529,14 +529,14 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               <div className="flex items-start justify-between gap-4 py-3.5">
                 <div>
                   <dt className="text-xs font-semibold text-slate-500">Quy mô đào tạo</dt>
-                  <dd className="mt-0.5 text-base font-extrabold text-[#073A3B] tabular-nums">
+                  <dd className="mt-0.5 text-base font-extrabold text-[#061B42] tabular-nums">
                     {majorCount} ngành · {programs.length} chương trình
                   </dd>
                 </div>
                 <button
                   type="button"
                   onClick={() => switchTab("programs")}
-                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#287E29] hover:underline"
+                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#0B5ED7] hover:underline"
                 >
                   Danh sách →
                 </button>
@@ -545,14 +545,14 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               <div className="flex items-start justify-between gap-4 py-3.5">
                 <div>
                   <dt className="text-xs font-semibold text-slate-500">Phương thức xét tuyển</dt>
-                  <dd className="mt-0.5 text-base font-extrabold text-[#073A3B] tabular-nums">
+                  <dd className="mt-0.5 text-base font-extrabold text-[#061B42] tabular-nums">
                     {admissionMethods.length > 0 ? `${admissionMethods.length} phương thức` : "Theo đề án"}
                   </dd>
                 </div>
                 <button
                   type="button"
                   onClick={() => switchTab("admission")}
-                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#287E29] hover:underline"
+                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#0B5ED7] hover:underline"
                 >
                   Đề án →
                 </button>
@@ -561,7 +561,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               <div className="flex items-start justify-between gap-4 py-3.5">
                 <div>
                   <dt className="text-xs font-semibold text-slate-500">Học phí trung bình</dt>
-                  <dd className="mt-0.5 text-base font-extrabold text-[#073A3B] tabular-nums">
+                  <dd className="mt-0.5 text-base font-extrabold text-[#061B42] tabular-nums">
                     {avgTuition !== null
                       ? formatTuition(avgTuition)
                       : "Theo đề án"}
@@ -570,7 +570,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 <button
                   type="button"
                   onClick={() => switchTab("tuition")}
-                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#287E29] hover:underline"
+                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#0B5ED7] hover:underline"
                 >
                   Chi tiết →
                 </button>
@@ -579,7 +579,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               <div className="flex items-start justify-between gap-4 py-3.5 last:pb-0">
                 <div>
                   <dt className="text-xs font-semibold text-slate-500">Cơ sở & liên hệ</dt>
-                  <dd className="mt-0.5 text-base font-extrabold text-[#073A3B]">
+                  <dd className="mt-0.5 text-base font-extrabold text-[#061B42]">
                     {school.campuses && school.campuses.length > 0
                       ? `${school.campuses.length} cơ sở tại ${school.city || regionLabel}`
                       : school.city || regionLabel}
@@ -588,7 +588,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 <button
                   type="button"
                   onClick={() => switchTab("info")}
-                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#287E29] hover:underline"
+                  className="mt-1 shrink-0 cursor-pointer text-xs font-bold text-[#0B5ED7] hover:underline"
                 >
                   Thông tin →
                 </button>
@@ -624,9 +624,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           className="mt-6 space-y-6"
         >
           {/* Các phương thức xét tuyển */}
-          <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
-              <LuCalendarCheck className="size-5 text-[#287E29]" aria-hidden />
+          <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-8">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#061B42]">
+              <LuCalendarCheck className="size-5 text-[#0B5ED7]" aria-hidden />
               <span>Phương thức xét tuyển áp dụng</span>
             </h2>
             <p className="mt-1.5 max-w-3xl text-sm text-slate-600">
@@ -638,24 +638,24 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 {admissionMethods.map((method, index) => (
                   <div
                     key={method.name}
-                    className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA]/70 p-5"
+                    className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF]/70 p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#073A3B] text-xs font-extrabold text-[#96D962]">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#061B42] text-xs font-extrabold text-[#FFE600]">
                           {index + 1}
                         </span>
-                        <h3 className="text-base font-bold leading-snug text-[#073A3B]">
+                        <h3 className="text-base font-bold leading-snug text-[#061B42]">
                           {method.name}
                         </h3>
                       </div>
-                      <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50] tabular-nums">
+                      <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0A3D82] tabular-nums">
                         {method.count} CT
                       </span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-slate-700">{method.desc}</p>
                     {method.requirement ? (
-                      <p className="mt-2 border-t border-[#E8F1F2] pt-2 text-xs font-medium text-slate-600">
+                      <p className="mt-2 border-t border-[#E5EFFC] pt-2 text-xs font-medium text-slate-600">
                         Điều kiện / lưu ý: {method.requirement}
                       </p>
                     ) : null}
@@ -663,7 +663,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 ))}
               </div>
             ) : (
-              <p className="mt-4 rounded-2xl bg-[#F3F9FA] p-4 text-sm text-slate-600">
+              <p className="mt-4 rounded-2xl bg-[#F3F8FF] p-4 text-sm text-slate-600">
                 Thông tin chi tiết về các phương thức xét tuyển đang được cập nhật theo đề án mới nhất của trường.
               </p>
             )}
@@ -671,9 +671,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
           {/* Tổ hợp xét tuyển & Hệ đào tạo */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
-            <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-7">
-              <h3 className="flex items-center gap-2 text-base font-extrabold text-[#073A3B]">
-                <LuBookOpen className="size-4.5 text-[#0F4F50]" aria-hidden />
+            <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-7">
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-[#061B42]">
+                <LuBookOpen className="size-4.5 text-[#0A3D82]" aria-hidden />
                 <span>Tổ hợp môn xét tuyển ({comboStats.length})</span>
               </h3>
               {comboStats.length > 0 ? (
@@ -681,9 +681,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   {comboStats.map((item) => (
                     <span
                       key={item.code}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] px-3 py-1.5 text-xs"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3 py-1.5 text-xs"
                     >
-                      <strong className="font-mono font-extrabold text-[#073A3B]">{item.code}</strong>
+                      <strong className="font-mono font-extrabold text-[#061B42]">{item.code}</strong>
                       <span className="text-slate-500 tabular-nums">· {item.count} CT</span>
                     </span>
                   ))}
@@ -695,14 +695,14 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               )}
             </div>
 
-            <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-7">
-              <h3 className="text-base font-extrabold text-[#073A3B]">Loại hình chương trình</h3>
+            <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-7">
+              <h3 className="text-base font-extrabold text-[#061B42]">Loại hình chương trình</h3>
               {trainingTypeStats.length > 0 ? (
-                <ul className="mt-4 divide-y divide-[#E8F1F2] text-sm">
+                <ul className="mt-4 divide-y divide-[#E5EFFC] text-sm">
                   {trainingTypeStats.map((t) => (
                     <li key={t.label} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                       <span className="font-medium text-slate-700">{t.label}</span>
-                      <span className="rounded-full bg-[#E8FAE8] px-2.5 py-0.5 text-xs font-bold text-[#287E29] tabular-nums">
+                      <span className="rounded-full bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-bold text-[#0B5ED7] tabular-nums">
                         {t.count} CT
                       </span>
                     </li>
@@ -724,7 +724,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           aria-labelledby="school-tab-cutoffs"
           className="mt-6 space-y-5"
         >
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#CFDFE2] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#CFE0F5] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
               <label htmlFor={cutoffSearchId} className="sr-only">
                 Tìm ngành trong bảng điểm chuẩn
@@ -736,7 +736,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 value={cutoffSearch}
                 onChange={(e) => setCutoffSearch(e.target.value)}
                 placeholder="Lọc nhanh tên ngành, mã xét tuyển hoặc tổ hợp..."
-                className="w-full rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] py-2.5 pr-12 pl-10 text-sm text-slate-800 placeholder:text-slate-500 focus:border-[#0F4F50] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] py-2.5 pr-12 pl-10 text-sm text-slate-800 placeholder:text-slate-500 focus:border-[#0A3D82] focus:bg-white focus:outline-none"
               />
               {cutoffSearch ? (
                 <button
@@ -752,13 +752,13 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
             <div className="flex flex-wrap items-center gap-2">
               {hocbaYears.length > 0 ? (
-                <div className="inline-flex rounded-xl border border-[#CFDFE2] bg-[#F3F9FA] p-1">
+                <div className="inline-flex rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] p-1">
                   <button
                     type="button"
                     onClick={() => setCutoffMethod("thpt")}
                     className={cn(
                       "cursor-pointer rounded-lg px-3 py-1 text-xs font-bold transition-colors",
-                      cutoffMethod === "thpt" ? "bg-[#073A3B] text-white" : "text-slate-600 hover:text-[#073A3B]",
+                      cutoffMethod === "thpt" ? "bg-[#061B42] text-white" : "text-slate-600 hover:text-[#061B42]",
                     )}
                   >
                     Điểm thi THPT
@@ -768,7 +768,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     onClick={() => setCutoffMethod("hocba")}
                     className={cn(
                       "cursor-pointer rounded-lg px-3 py-1 text-xs font-bold transition-colors",
-                      cutoffMethod === "hocba" ? "bg-[#073A3B] text-white" : "text-slate-600 hover:text-[#073A3B]",
+                      cutoffMethod === "hocba" ? "bg-[#061B42] text-white" : "text-slate-600 hover:text-[#061B42]",
                     )}
                   >
                     Xét học bạ
@@ -777,7 +777,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               ) : null}
 
               {cutoffMethod === "thpt" && latestThptRange && latestThptYear ? (
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#C9F7CE] bg-[#E8FAE8] px-3 py-1.5 text-xs font-bold text-[#287E29] tabular-nums">
+                <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#B6D8FE] bg-[#E6F2FF] px-3 py-1.5 text-xs font-bold text-[#0B5ED7] tabular-nums">
                   <LuTrendingUp className="size-3.5" aria-hidden />
                   <span>
                     {latestThptYear}: {formatScore(latestThptRange.min)} – {formatScore(latestThptRange.max)} điểm
@@ -788,19 +788,19 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           </div>
 
           {activeCutoffYears.length === 0 ? (
-            <div className="rounded-3xl border border-[#CFDFE2] bg-white p-10 text-center shadow-xs">
+            <div className="rounded-3xl border border-[#CFE0F5] bg-white p-10 text-center shadow-xs">
               <LuTrendingUp className="mx-auto size-10 text-slate-400" />
-              <h2 className="mt-3 text-base font-bold text-[#073A3B]">Chưa có dữ liệu điểm chuẩn công bố</h2>
+              <h2 className="mt-3 text-base font-bold text-[#061B42]">Chưa có dữ liệu điểm chuẩn công bố</h2>
               <p className="mt-1 text-sm text-slate-600">
                 Bảng điểm chuẩn của {school.name} đang được cập nhật theo thông báo chính thức từ nhà trường.
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs">
+            <div className="overflow-hidden rounded-3xl border border-[#CFE0F5] bg-white shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#CFDFE2] bg-[#F3F9FA] text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+                    <tr className="border-b border-[#CFE0F5] bg-[#F3F8FF] text-xs font-extrabold tracking-wide text-[#061B42] uppercase">
                       <th className="whitespace-nowrap px-4 py-3.5">Mã ngành</th>
                       <th className="px-4 py-3.5">Ngành / Chương trình</th>
                       <th className="whitespace-nowrap px-4 py-3.5">Tổ hợp</th>
@@ -814,7 +814,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                       ) : null}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8F1F2]">
+                  <tbody className="divide-y divide-[#E5EFFC]">
                     {cutoffRows.length === 0 ? (
                       <tr>
                         <td
@@ -826,19 +826,19 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                       </tr>
                     ) : (
                       cutoffRows.map(({ program, byYear, delta }) => (
-                        <tr key={program.id} className="transition-colors hover:bg-[#F3F9FA]/60">
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sm font-bold text-[#0F4F50] tabular-nums">
+                        <tr key={program.id} className="transition-colors hover:bg-[#F3F8FF]/60">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sm font-bold text-[#0A3D82] tabular-nums">
                             {program.admissionCode || "—"}
                           </td>
                           <td className="px-4 py-3.5">
                             <Link
                               href={`/chuong-trinh/${program.slug}`}
-                              className="text-[15px] font-bold text-[#073A3B] hover:text-[#287E29] hover:underline"
+                              className="text-[15px] font-bold text-[#061B42] hover:text-[#0B5ED7] hover:underline"
                             >
                               {program.name}
                             </Link>
                             {program.trainingType ? (
-                              <span className="ml-2 inline-block rounded bg-[#F3F9FA] px-2 py-0.5 text-xs font-medium text-slate-600">
+                              <span className="ml-2 inline-block rounded bg-[#F3F8FF] px-2 py-0.5 text-xs font-medium text-slate-600">
                                 {program.trainingType}
                               </span>
                             ) : null}
@@ -854,7 +854,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                                 key={yr}
                                 className={cn(
                                   "px-4 py-3 text-right tabular-nums",
-                                  idx === 0 ? "font-extrabold text-[#287E29]" : "font-semibold text-slate-700",
+                                  idx === 0 ? "font-extrabold text-[#0B5ED7]" : "font-semibold text-slate-700",
                                 )}
                               >
                                 {val !== undefined ? formatScore(val) : "—"}
@@ -870,7 +870,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                                   +{formatScore(delta)}
                                 </span>
                               ) : delta < 0 ? (
-                                <span className="rounded-md bg-[#E8FAE8] px-2 py-0.5 text-xs font-bold text-[#287E29]">
+                                <span className="rounded-md bg-[#E6F2FF] px-2 py-0.5 text-xs font-bold text-[#0B5ED7]">
                                   {formatScore(delta)}
                                 </span>
                               ) : (
@@ -900,8 +900,8 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           className="mt-6 space-y-6"
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
+            <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-8">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#061B42]">
                 <LuCoins className="size-5 text-amber-600" aria-hidden />
                 <span>Học phí trung bình tham khảo</span>
               </h2>
@@ -909,11 +909,11 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 Mức học phí trung bình được tính theo công thức thuật toán chuẩn từ các chương trình đào tạo đã công bố học phí của trường.
               </p>
 
-              <div className="mt-5 rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-5">
-                <span className="text-xs font-bold tracking-wide text-[#0F4F50] uppercase">
+              <div className="mt-5 rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-5">
+                <span className="text-xs font-bold tracking-wide text-[#0A3D82] uppercase">
                   Học phí trung bình / năm học
                 </span>
-                <p className="mt-1 text-2xl font-extrabold text-[#073A3B] tabular-nums sm:text-3xl">
+                <p className="mt-1 text-2xl font-extrabold text-[#061B42] tabular-nums sm:text-3xl">
                   {avgTuition !== null
                     ? formatTuition(avgTuition)
                     : "Đang cập nhật theo đề án mới nhất"}
@@ -924,9 +924,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
-                <LuSparkles className="size-5 text-[#287E29]" aria-hidden />
+            <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-8">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#061B42]">
+                <LuSparkles className="size-5 text-[#0B5ED7]" aria-hidden />
                 <span>Chính sách học bổng & Hỗ trợ tài chính</span>
               </h2>
 
@@ -943,28 +943,28 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           </div>
 
           {tuitionPrograms.length > 0 ? (
-            <div className="overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs">
-              <div className="border-b border-[#E8F1F2] px-6 py-4">
-                <h3 className="text-base font-extrabold text-[#073A3B]">
+            <div className="overflow-hidden rounded-3xl border border-[#CFE0F5] bg-white shadow-xs">
+              <div className="border-b border-[#E5EFFC] px-6 py-4">
+                <h3 className="text-base font-extrabold text-[#061B42]">
                   Học phí chi tiết theo chương trình ({tuitionPrograms.length})
                 </h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#CFDFE2] bg-[#F3F9FA] text-xs font-extrabold tracking-wide text-[#073A3B] uppercase">
+                    <tr className="border-b border-[#CFE0F5] bg-[#F3F8FF] text-xs font-extrabold tracking-wide text-[#061B42] uppercase">
                       <th className="px-5 py-3">Chương trình đào tạo</th>
                       <th className="px-5 py-3">Hệ đào tạo</th>
                       <th className="px-5 py-3 text-right">Học phí TB / năm</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8F1F2]">
+                  <tbody className="divide-y divide-[#E5EFFC]">
                     {tuitionPrograms.map(({ program }) => (
-                      <tr key={program.id} className="hover:bg-[#F3F9FA]/60">
+                      <tr key={program.id} className="hover:bg-[#F3F8FF]/60">
                         <td className="px-5 py-3">
                           <Link
                             href={`/chuong-trinh/${program.slug}`}
-                            className="font-bold text-[#073A3B] hover:text-[#287E29] hover:underline"
+                            className="font-bold text-[#061B42] hover:text-[#0B5ED7] hover:underline"
                           >
                             {program.name}
                           </Link>
@@ -972,7 +972,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                         <td className="px-5 py-3 text-xs font-medium text-slate-600">
                           {program.trainingType || "Chương trình chuẩn"}
                         </td>
-                        <td className="px-5 py-3 text-right font-bold text-[#073A3B] tabular-nums">
+                        <td className="px-5 py-3 text-right font-bold text-[#061B42] tabular-nums">
                           {formatTuition(program.tuitionAvg)}
                         </td>
                       </tr>
@@ -994,36 +994,36 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]"
         >
           {/* Hồ sơ pháp lý & kênh thông tin chính thức */}
-          <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-8">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
-              <LuCompass className="size-5 text-[#287E29]" aria-hidden />
+          <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-8">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#061B42]">
+              <LuCompass className="size-5 text-[#0B5ED7]" aria-hidden />
               <span>Hồ sơ & kênh thông tin chính thức</span>
             </h2>
 
-            <dl className="mt-5 divide-y divide-[#E8F1F2] text-sm">
+            <dl className="mt-5 divide-y divide-[#E5EFFC] text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0">
                 <dt className="text-slate-600">Tên chính thức</dt>
-                <dd className="text-right font-bold text-[#073A3B]">{school.name}</dd>
+                <dd className="text-right font-bold text-[#061B42]">{school.name}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <dt className="text-slate-600">Tên viết tắt</dt>
-                <dd className="font-bold text-[#073A3B]">{school.shortName}</dd>
+                <dd className="font-bold text-[#061B42]">{school.shortName}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <dt className="text-slate-600">Mã trường quy ước</dt>
-                <dd className="font-mono font-extrabold text-[#073A3B]">{school.code}</dd>
+                <dd className="font-mono font-extrabold text-[#061B42]">{school.code}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <dt className="text-slate-600">Loại hình đào tạo</dt>
-                <dd className="font-bold text-[#073A3B]">{schoolType}</dd>
+                <dd className="font-bold text-[#061B42]">{schoolType}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <dt className="text-slate-600">Phân loại đơn vị</dt>
-                <dd className="font-bold text-[#073A3B]">{institution.label}</dd>
+                <dd className="font-bold text-[#061B42]">{institution.label}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <dt className="text-slate-600">Địa phương & khu vực</dt>
-                <dd className="font-bold text-[#073A3B]">
+                <dd className="font-bold text-[#061B42]">
                   {school.city ? `${school.city} · ${regionLabel}` : regionLabel}
                 </dd>
               </div>
@@ -1035,7 +1035,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                       href={school.website}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 font-bold text-[#287E29] hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-[#0B5ED7] hover:underline"
                     >
                       <span className="break-all">{school.website.replace(/^https?:\/\//, "")}</span>
                       <LuArrowUpRight className="size-4 shrink-0" />
@@ -1049,8 +1049,8 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           </div>
 
           {/* Hệ thống cơ sở đào tạo */}
-          <div className="rounded-3xl border border-[#CFDFE2] bg-white p-6 shadow-xs sm:p-7">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#073A3B]">
+          <div className="rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-xs sm:p-7">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#061B42]">
               <LuMapPin className="size-5 text-rose-500" aria-hidden />
               <span>Hệ thống cơ sở đào tạo</span>
             </h2>
@@ -1060,17 +1060,17 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 school.campuses.map((campus, idx) => (
                   <div
                     key={campus}
-                    className="rounded-2xl border border-[#CFDFE2] bg-[#F3F9FA] p-4 transition-colors hover:border-[#57D061]"
+                    className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4 transition-colors hover:border-[#1D9BF0]"
                   >
-                    <p className="text-xs font-bold tracking-wide text-[#0F4F50] uppercase">
+                    <p className="text-xs font-bold tracking-wide text-[#0A3D82] uppercase">
                       {idx === 0 ? "Trụ sở chính" : `Cơ sở đào tạo ${idx + 1}`}
                     </p>
-                    <p className="mt-1 text-sm font-semibold leading-snug text-[#073A3B]">{campus}</p>
+                    <p className="mt-1 text-sm font-semibold leading-snug text-[#061B42]">{campus}</p>
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${school.name} ${campus}`)}`}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#287E29] hover:underline"
+                      className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#0B5ED7] hover:underline"
                     >
                       <LuMapPin className="size-3.5" aria-hidden />
                       <span>Xem bản đồ đường đi</span>
@@ -1078,7 +1078,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   </div>
                 ))
               ) : (
-                <div className="rounded-2xl bg-[#F3F9FA] p-4 text-sm text-slate-600">
+                <div className="rounded-2xl bg-[#F3F8FF] p-4 text-sm text-slate-600">
                   Địa chỉ tại {school.city || regionLabel}. Vui lòng đối chiếu đề án tuyển sinh chính thức để xem chi tiết từng cơ sở đào tạo.
                 </div>
               )}
@@ -1088,8 +1088,8 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
       ) : null}
 
       {/* Chú thích tính chính xác của dữ liệu */}
-      <div className="mt-8 flex items-start gap-2.5 rounded-2xl border border-[#CFDFE2] bg-white p-4 text-xs text-slate-600">
-        <LuInfo className="mt-0.5 size-4 shrink-0 text-[#0F4F50]" aria-hidden />
+      <div className="mt-8 flex items-start gap-2.5 rounded-2xl border border-[#CFE0F5] bg-white p-4 text-xs text-slate-600">
+        <LuInfo className="mt-0.5 size-4 shrink-0 text-[#0A3D82]" aria-hidden />
         <p>
           Dữ liệu tuyển sinh, điểm chuẩn và học phí được Trovio tổng hợp từ thông tin công bố của {school.name}. Thí sinh nên đối chiếu lại tại cổng tuyển sinh chính thức của trường trước khi đăng ký nguyện vọng.
         </p>

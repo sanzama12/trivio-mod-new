@@ -61,13 +61,13 @@ export function AboutTimeline() {
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <header className="mx-auto max-w-2xl text-center">
-        <span className="text-[11px] font-extrabold tracking-[0.17em] text-[#287E29] uppercase">
+        <span className="text-[11px] font-extrabold tracking-[0.17em] text-[#0B5ED7] uppercase">
           Cột mốc hình thành
         </span>
-        <h2 className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#073A3B] sm:text-3xl lg:text-[36px]">
+        <h2 className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#061B42] sm:text-3xl lg:text-[36px]">
           Hành trình xây dựng cổng dữ liệu mở
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#486668] sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-[#475B78] sm:text-base">
           Từng bước hoàn thiện để dữ liệu tuyển sinh ngày càng rõ nguồn gốc, dễ hiểu và đáng tin cậy hơn.
         </p>
       </header>
@@ -77,7 +77,7 @@ export function AboutTimeline() {
       </div>
 
       <div key={active} className={styles.timelinePane}>
-        <div className="mt-7 flex flex-col items-center gap-7 rounded-[24px] border border-[#D4E4E6] bg-white p-6 shadow-[0_16px_40px_-20px_rgba(7,58,59,0.12)] sm:p-9 lg:flex-row lg:gap-11">
+        <div className="mt-7 flex flex-col items-center gap-7 rounded-[24px] border border-[#D3E3F7] bg-white p-6 shadow-[0_16px_40px_-20px_rgba(6, 27, 66,0.12)] sm:p-9 lg:flex-row lg:gap-11">
           <div className="w-full max-w-sm shrink-0">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#DCE9EA] bg-[#EAF3F4]">
               <Image
@@ -92,8 +92,8 @@ export function AboutTimeline() {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#CBE2E0] bg-[#EAF5F4] px-3.5 py-1 text-xs font-bold text-[#0F4F50]">
-                <Icon className="size-3.5 text-[#287E29]" aria-hidden />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#C8DDF5] bg-[#EAF5F4] px-3.5 py-1 text-xs font-bold text-[#0A3D82]">
+                <Icon className="size-3.5 text-[#0B5ED7]" aria-hidden />
                 <span>{item.year}</span>
               </span>
               <span className="font-mono text-xs font-bold text-[#6A888A] tabular-nums">
@@ -101,10 +101,10 @@ export function AboutTimeline() {
               </span>
             </div>
 
-            <h3 className="mt-4 text-xl leading-snug font-extrabold tracking-[-0.015em] text-[#073A3B] sm:text-2xl">
+            <h3 className="mt-4 text-xl leading-snug font-extrabold tracking-[-0.015em] text-[#061B42] sm:text-2xl">
               {item.title}
             </h3>
-            <p className="mt-3 max-w-[68ch] text-sm leading-7 text-[#456365] sm:text-[15.5px]">
+            <p className="mt-3 max-w-[68ch] text-sm leading-7 text-[#475B78] sm:text-[15.5px]">
               {item.description}
             </p>
           </div>

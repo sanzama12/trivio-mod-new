@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -258,65 +257,36 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
     Boolean(filters.tuition);
 
   return (
-    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[24px] border-2 border-[#CFDFE2] bg-[#073A3B] text-white shadow-[0_6px_0_#CFDFE2]">
+    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[26px] border border-[#93CEFF]/40 bg-[linear-gradient(122deg,#061B42_0%,#0C56C4_48%,#1D9BF0_100%)] text-white shadow-[0_20px_48px_-12px_rgba(6,27,66,0.28)]">
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-        <Image
-          src="/images/schools/hero-pixel-campus.webp"
-          alt="Không gian tra cứu ngành học và định hướng nghề nghiệp Trovio"
-          fill
-          priority
-          sizes="(max-width: 1440px) 100vw, 1440px"
-          className="object-cover object-[75%_center] lg:object-[68%_42%] brightness-110 saturate-75 transition-all duration-700"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-r from-[#073A3B] via-[#073A3B]/92 to-transparent lg:w-[68%]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-[#0F4F50]/65 via-transparent to-[#073A3B]/20"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px]"
-        />
-        <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
-          <div className="absolute top-8 right-[33%] hidden lg:block animate-pulse duration-1000">
-            <PixelStar className="size-6 text-amber-300 drop-shadow-[0_0_10px_#f59e0b]" />
-          </div>
-          <div className="absolute top-16 right-[18%] hidden lg:block animate-pulse duration-700 delay-300">
-            <PixelStar className="size-5 text-cyan-300 drop-shadow-[0_0_8px_#06b6d4]" />
-          </div>
-          <div className="absolute top-28 right-[42%] hidden lg:block animate-pulse duration-1000 delay-500">
-            <PixelSparkle className="size-4 text-pink-300 drop-shadow-[0_0_8px_#f472b6]" />
-          </div>
-          <div className="absolute top-36 right-[24%] hidden lg:block animate-pulse duration-1000 delay-700">
-            <PixelSparkle className="size-3 text-white drop-shadow-[0_0_6px_#ffffff]" />
-          </div>
-          <div className="absolute bottom-24 right-[40%] hidden lg:block animate-pulse duration-1000 delay-200">
-            <PixelStar className="size-4 text-amber-400 drop-shadow-[0_0_8px_#fbbf24]" />
-          </div>
-        </div>
+        <svg viewBox="0 0 1440 280" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <path d="M930 0L1440 0L1440 280L760 280Z" fill="#FFFFFF" fillOpacity="0.1" />
+          <path d="M1040 280C1150 185 1270 135 1440 112L1440 280Z" fill="#FFFFFF" fillOpacity="0.12" />
+          <line x1="860" y1="0" x2="1420" y2="235" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="2" />
+          <circle cx="1215" cy="148" r="36" fill="#FFE600" fillOpacity="0.92" />
+          <circle cx="1215" cy="148" r="54" stroke="#FFE600" strokeOpacity="0.3" strokeWidth="1.5" fill="none" />
+        </svg>
+        <div className="absolute -top-20 right-[10%] h-56 w-56 rounded-full bg-[#FFE600]/16 blur-3xl" />
       </div>
 
-      <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-4 sm:px-7 sm:py-5 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-5">
+      <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-5 sm:px-7 sm:py-6 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-6">
         <div className="flex flex-col justify-center lg:col-span-9">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[34px]">
+            <h1 className="font-sans text-2xl font-black leading-tight tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px]">
               Tìm ngành học{" "}
-              <span className="bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-100 bg-clip-text text-transparent">
+              <span className="text-[#FFE600]">
                 theo định hướng của bạn.
               </span>
             </h1>
             {typeof totalMajors === "number" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-extrabold text-[#D6F5E3] backdrop-blur-xs">
-                <LuBookOpen className="size-3.5 text-[#96D962]" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-extrabold text-white backdrop-blur-xs">
+                <LuBookOpen className="size-3.5 text-[#FFE600]" aria-hidden />
                 {totalMajors} ngành đào tạo
               </span>
             )}
           </div>
 
-          <div className="mt-3" ref={dropdownRef}>
+          <div className="mt-3.5" ref={dropdownRef}>
             <div className="relative">
               <form
                 onSubmit={(e) => {
@@ -324,7 +294,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   handleSearchSubmit(e);
                 }}
                 role="search"
-                className="relative flex items-center rounded-2xl border-2 border-slate-300 bg-white p-1.5 pl-3.5 sm:pl-4 shadow-[4px_4px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60"
+                className="relative flex items-center rounded-2xl border border-white/90 bg-white p-1.5 pl-3.5 shadow-[0_14px_34px_-8px_rgba(6,27,66,0.3)] transition-all focus-within:ring-4 focus-within:ring-[#FFE600]/35 sm:pl-4"
               >
                 <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
                 <input
@@ -358,10 +328,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 <button
                   type="submit"
                   disabled={pending}
-                  className="shrink-0 cursor-pointer rounded-xl border-2 border-amber-300 bg-amber-200 px-4 sm:px-5 py-2 text-xs sm:text-sm font-black tracking-wide text-slate-950 shadow-[2px_2px_0px_#d4a94e] transition-all hover:bg-amber-300 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                  className="shrink-0 cursor-pointer rounded-xl bg-[#FFE600] px-4 py-2.5 text-xs font-black tracking-wide text-[#061B42] shadow-[0_6px_16px_-4px_rgba(255,214,0,0.55)] ring-1 ring-[#061B42]/10 transition-all hover:bg-[#FFED3D] active:translate-y-px sm:px-5 sm:text-sm"
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <PixelStar className="size-3.5 text-slate-950" />
+                    <LuSearch className="size-3.5 text-[#061B42]" aria-hidden />
                     <span>{pending ? "Đang lọc…" : "Tìm ngành"}</span>
                   </span>
                 </button>
@@ -371,11 +341,11 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 <div
                   role="listbox"
                   aria-label="Gợi ý ngành đào tạo"
-                  className="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border-2 border-[#CFDFE2] bg-white text-slate-800 shadow-[0_20px_48px_rgba(7,58,59,0.22)]"
+                  className="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border-2 border-[#CFE0F5] bg-white text-slate-800 shadow-[0_20px_48px_rgba(6, 27, 66,0.22)]"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-[#F8FBFC] px-4 py-2 text-[11px] font-bold text-slate-500">
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-[#F6FAFF] px-4 py-2 text-[11px] font-bold text-slate-500">
                     <span>Gợi ý ngành khớp tên Việt / Anh / mã 7 chữ số</span>
-                    <span className="inline-flex items-center gap-1 text-[#287E29]">
+                    <span className="inline-flex items-center gap-1 text-[#0B5ED7]">
                       <LuScale className="size-3" aria-hidden /> Chọn nhanh để so sánh
                     </span>
                   </div>
@@ -387,7 +357,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                       return (
                         <li
                           key={m.id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#F3F9FA]"
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#F3F8FF]"
                         >
                           <Link
                             href={`/nganh/${m.slug}`}
@@ -397,9 +367,9 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             {group && <GroupIcon group={group} className="size-9 rounded-lg" />}
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="truncate text-sm font-extrabold text-[#073A3B]">{m.name}</span>
+                                <span className="truncate text-sm font-extrabold text-[#061B42]">{m.name}</span>
                                 {m.code && (
-                                  <span className="rounded border border-[#CFDFE2] bg-[#F3F9FA] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#0F4F50]">
+                                  <span className="rounded border border-[#CFE0F5] bg-[#F3F8FF] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[#0A3D82]">
                                     {m.code}
                                   </span>
                                 )}
@@ -417,8 +387,8 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors",
                               selected
-                                ? "border-[#41A336] bg-[#E8FAE8] text-[#1D6320]"
-                                : "border-[#CFDFE2] bg-white text-[#073A3B] hover:border-[#57D061] hover:bg-[#F7FFF0]",
+                                ? "border-[#1280DC] bg-[#E6F2FF] text-[#0A4FA8]"
+                                : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F2F8FF]",
                             )}
                           >
                             {selected ? (
@@ -447,10 +417,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "group" ? null : "group"))}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.groups?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
                   <LuLayers className="size-3.5 shrink-0" />
@@ -464,10 +434,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 </button>
 
                 {activeDropdown === "group" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-80 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-80 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFE0F5] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(6, 27, 66,0.2)] duration-150">
                     <div className="flex items-center justify-between border-b border-slate-100 px-2.5 pb-2">
                       <div>
-                        <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                        <p className="text-xs font-extrabold tracking-wider text-[#061B42] uppercase">
                           Nhóm ngành đào tạo
                         </p>
                         <p className="text-[11px] text-slate-500">Có thể chọn nhiều nhóm ngành</p>
@@ -493,12 +463,12 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm transition-colors",
                               isSelected
-                                ? "bg-[#E8FAE8] font-bold text-[#073A3B]"
-                                : "font-medium text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                                ? "bg-[#E6F2FF] font-bold text-[#061B42]"
+                                : "font-medium text-slate-700 hover:bg-[#F3F8FF] hover:text-[#061B42]",
                             )}
                           >
                             <span>{g.name}</span>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
                           </button>
                         );
                       })}
@@ -513,10 +483,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "combo" ? null : "combo"))}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.combos?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
                   <LuBookOpen className="size-3.5 shrink-0" />
@@ -530,10 +500,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 </button>
 
                 {activeDropdown === "combo" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-84 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-84 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFE0F5] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(6, 27, 66,0.2)] duration-150">
                     <div className="flex items-center justify-between border-b border-slate-100 px-2.5 pb-2">
                       <div>
-                        <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                        <p className="text-xs font-extrabold tracking-wider text-[#061B42] uppercase">
                           Tổ hợp môn xét tuyển
                         </p>
                         <p className="text-[11px] text-slate-500">Ngành có trường xét ít nhất 1 tổ hợp đã chọn</p>
@@ -560,8 +530,8 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors",
                               isSelected
-                                ? "bg-[#E8FAE8] text-[#073A3B]"
-                                : "text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                                ? "bg-[#E6F2FF] text-[#061B42]"
+                                : "text-slate-700 hover:bg-[#F3F8FF] hover:text-[#061B42]",
                             )}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
@@ -569,8 +539,8 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                                 className={cn(
                                   "inline-flex min-w-[46px] shrink-0 items-center justify-center rounded-lg border px-2 py-0.5 font-mono text-xs font-extrabold",
                                   isSelected
-                                    ? "border-[#41A336] bg-[#57D061] text-[#073A3B]"
-                                    : "border-[#CFDFE2] bg-[#F3F9FA] text-[#073A3B]",
+                                    ? "border-[#1280DC] bg-[#FFE600] text-[#061B42]"
+                                    : "border-[#CFE0F5] bg-[#F3F8FF] text-[#061B42]",
                                 )}
                               >
                                 {c.code}
@@ -579,7 +549,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                                 {subjectsText}
                               </span>
                             </div>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
                           </button>
                         );
                       })}
@@ -594,10 +564,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "region" ? null : "region"))}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.regions?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
                   <LuMapPin className="size-3.5 shrink-0" />
@@ -611,9 +581,9 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 </button>
 
                 {activeDropdown === "region" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFE0F5] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(6, 27, 66,0.2)] duration-150">
                     <div className="border-b border-slate-100 px-2.5 pb-2">
-                      <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                      <p className="text-xs font-extrabold tracking-wider text-[#061B42] uppercase">
                         Khu vực trường đào tạo
                       </p>
                       <p className="text-[11px] text-slate-500">Chọn vùng có trường tuyển sinh ngành</p>
@@ -629,8 +599,8 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors",
                               isSelected
-                                ? "bg-[#E8FAE8] text-[#073A3B]"
-                                : "text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                                ? "bg-[#E6F2FF] text-[#061B42]"
+                                : "text-slate-700 hover:bg-[#F3F8FF] hover:text-[#061B42]",
                             )}
                           >
                             <div>
@@ -639,7 +609,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                               </span>
                               <span className="block text-[11px] text-slate-500">{REGION_DESCRIPTIONS[reg]}</span>
                             </div>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
                           </button>
                         );
                       })}
@@ -654,10 +624,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "type" ? null : "type"))}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.types?.length
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
                   <LuGraduationCap className="size-3.5 shrink-0" />
@@ -671,9 +641,9 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 </button>
 
                 {activeDropdown === "type" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFE0F5] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(6, 27, 66,0.2)] duration-150">
                     <div className="border-b border-slate-100 px-2.5 pb-2">
-                      <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                      <p className="text-xs font-extrabold tracking-wider text-[#061B42] uppercase">
                         Loại hình trường
                       </p>
                       <p className="text-[11px] text-slate-500">Lọc theo khối trường mở ngành</p>
@@ -690,8 +660,8 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors",
                               isSelected
-                                ? "bg-[#E8FAE8] text-[#073A3B]"
-                                : "text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                                ? "bg-[#E6F2FF] text-[#061B42]"
+                                : "text-slate-700 hover:bg-[#F3F8FF] hover:text-[#061B42]",
                             )}
                           >
                             <div>
@@ -700,7 +670,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                               </span>
                               <span className="block text-[11px] text-slate-500">{info.desc}</span>
                             </div>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
                           </button>
                         );
                       })}
@@ -715,10 +685,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   type="button"
                   onClick={() => setActiveDropdown((prev) => (prev === "tuition" ? null : "tuition"))}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all border-2 border-slate-300 shadow-[3px_3px_0px_#94a3b8] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/25 px-3.5 py-2 text-xs font-bold shadow-xs transition-all sm:text-sm",
                     filters.tuition
-                      ? "bg-amber-100 text-slate-900"
-                      : "bg-white/95 text-slate-700 hover:bg-slate-100",
+                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
                   <LuCoins className="size-3.5 shrink-0" />
@@ -732,9 +702,9 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 </button>
 
                 {activeDropdown === "tuition" && (
-                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:right-0 md:left-auto md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFDFE2] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(7,58,59,0.2)] duration-150">
+                  <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-full md:right-0 md:left-auto md:max-w-none animate-in fade-in zoom-in-95 rounded-2xl border-2 border-[#CFE0F5] bg-white p-2.5 text-slate-800 shadow-[0_18px_42px_rgba(6, 27, 66,0.2)] duration-150">
                     <div className="border-b border-slate-100 px-2.5 pb-2">
-                      <p className="text-xs font-extrabold tracking-wider text-[#073A3B] uppercase">
+                      <p className="text-xs font-extrabold tracking-wider text-[#061B42] uppercase">
                         Học phí tham khảo / năm
                       </p>
                       <p className="text-[11px] text-slate-500">Tính theo mức công bố của chương trình</p>
@@ -746,12 +716,12 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                         className={cn(
                           "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm transition-colors",
                           !filters.tuition
-                            ? "bg-[#E8FAE8] font-bold text-[#073A3B]"
-                            : "font-medium text-slate-700 hover:bg-[#F3F9FA]",
+                            ? "bg-[#E6F2FF] font-bold text-[#061B42]"
+                            : "font-medium text-slate-700 hover:bg-[#F3F8FF]",
                         )}
                       >
                         <span>Tất cả mức học phí</span>
-                        {!filters.tuition && <LuCheck className="size-4 text-[#287E29]" />}
+                        {!filters.tuition && <LuCheck className="size-4 text-[#0B5ED7]" />}
                       </button>
                       {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((r) => {
                         const isSelected = filters.tuition === r;
@@ -763,12 +733,12 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm transition-colors",
                               isSelected
-                                ? "bg-[#E8FAE8] font-bold text-[#073A3B]"
-                                : "font-medium text-slate-700 hover:bg-[#F3F9FA] hover:text-[#073A3B]",
+                                ? "bg-[#E6F2FF] font-bold text-[#061B42]"
+                                : "font-medium text-slate-700 hover:bg-[#F3F8FF] hover:text-[#061B42]",
                             )}
                           >
                             <span>{TUITION_DISPLAY[r]}</span>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#287E29]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
                           </button>
                         );
                       })}

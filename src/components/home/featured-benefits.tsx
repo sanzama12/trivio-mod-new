@@ -208,9 +208,9 @@ export function FeaturedBenefits() {
           >
             <defs>
               <linearGradient id="branch-glow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#41a336" />
-                <stop offset="50%" stopColor="#ff6531" />
-                <stop offset="100%" stopColor="#0f4f50" />
+                <stop offset="0%" stopColor="#1D9BF0" />
+                <stop offset="52%" stopColor="#EAB308" />
+                <stop offset="100%" stopColor="#061B42" />
               </linearGradient>
               <filter id="orb-soft-glow" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -255,7 +255,7 @@ export function FeaturedBenefits() {
                       pulseRefs.current[idx] = el;
                     }}
                     r={active ? "6.5" : "4.8"}
-                    fill={active ? "#ff6531" : "#57d061"}
+                    fill={active ? "#ff6531" : "#1D9BF0"}
                     filter="url(#orb-soft-glow)"
                     opacity="0"
                   />
