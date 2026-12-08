@@ -7,8 +7,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
-  title: "Xu hướng điểm chuẩn",
-  description: "Biến động điểm chuẩn điểm thi THPT của các ngành và chương trình qua nhiều năm, để tham khảo khi chọn trường.",
+  title: "Biến động điểm chuẩn qua các năm",
+  description: "Biến động điểm chuẩn điểm thi THPT của các ngành và chương trình qua các mùa tuyển sinh, để tham khảo khi chọn trường.",
 };
 export const dynamic = "force-dynamic";
 
@@ -48,8 +48,8 @@ export default async function CutoffTrendPage() {
 
   return (
     <div className="container-page py-8">
-      <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Xu hướng điểm chuẩn" }]} />
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">Xu hướng điểm chuẩn</h1>
+      <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Biến động điểm chuẩn" }]} />
+      <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">Biến động điểm chuẩn qua các năm</h1>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
         So sánh điểm chuẩn thi THPT (thang 30) giữa các năm đã có dữ liệu. Biến động cũ không dự đoán điểm chuẩn năm tới.
       </p>

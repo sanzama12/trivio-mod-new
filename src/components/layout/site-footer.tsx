@@ -17,7 +17,7 @@ const cols = [
   {
     title: "Quy tắc gợi ý & Dữ liệu",
     links: [
-      { label: "Xu hướng điểm chuẩn", href: "/xu-huong-diem-chuan" },
+      { label: "Biến động điểm chuẩn", href: "/xu-huong-diem-chuan" },
       { label: "Trắc nghiệm Holland RIASEC", href: "/trac-nghiem" },
       { label: "Nguồn dữ liệu đề án", href: "/cach-goi-y#nguon-du-lieu" },
     ],

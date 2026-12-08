@@ -98,7 +98,7 @@ const HANDBOOKS: readonly HandbookSpec[] = [
     highlights: [
       "So sánh trực tiếp các trường hoặc ngành học trên cùng một bảng tiêu chí",
       "Đối chiếu ngưỡng điểm chuẩn THPT, chỉ tiêu và học phí trung bình",
-      "Theo dõi xu hướng điểm chuẩn tăng – giảm đa năm theo từng ngành",
+      "Theo dõi biến động điểm chuẩn tăng – giảm qua các năm theo từng ngành",
     ],
     chips: ["So sánh trường", "So sánh ngành", "Biến động điểm chuẩn"],
     primaryAction: { label: "Mở bàn cân so sánh", href: "/so-sanh" },

@@ -123,7 +123,7 @@ const psychologyInsights: Array<{
       title: "Tâm lý lo lắng khi ước lượng cơ hội",
       pain: "Không ít thí sinh khó xác định chương trình nào nằm ở nhóm vừa tầm hay cần bứt phá khi đối chiếu điểm chuẩn các năm trước.",
       solution:
-        "Hệ thống đối chiếu điểm chuẩn nhiều năm theo thang phân tầng tham khảo An toàn / Vừa sức / Thử sức cùng biểu đồ xu hướng trực quan để bạn chủ động cân nhắc thứ tự ưu tiên.",
+        "Hệ thống đối chiếu điểm chuẩn qua các năm theo thang phân tầng tham khảo An toàn / Vừa sức / Thử sức cùng biểu đồ biến động trực quan để bạn chủ động cân nhắc thứ tự ưu tiên.",
     },
     {
       step: "04",
@@ -151,20 +151,20 @@ const products: Array<{
       icon: LuScale,
       title: "Tra cứu và so sánh trường · ngành",
       description:
-        "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí trung bình, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
+        "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí trung bình, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn qua các năm.",
       href: "/chuong-trinh",
       label: "Khám phá chương trình",
     },
     {
-      tag: "Dữ liệu nhiều năm",
+      tag: "Qua các kỳ thi",
       tagClass: "border-[1.5px] border-[#041E42] bg-[#E8F4FF] text-[#041E42]",
       badgeClass: "bg-[#FFF000] text-[#041E42]",
       icon: LuChartSpline,
-      title: "Xu hướng điểm chuẩn nhiều năm",
+      title: "Biến động điểm chuẩn qua các năm",
       description:
-        "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (Điểm thi THPT, Xét học bạ) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
+        "Theo dõi mức tăng – giảm điểm chuẩn thực tế theo từng trường, ngành và phương thức xét tuyển (Điểm thi THPT, Xét học bạ) qua các mùa tuyển sinh với nguồn công bố rõ ràng.",
       href: "/xu-huong-diem-chuan",
-      label: "Xem xu hướng điểm chuẩn",
+      label: "Xem biến động điểm chuẩn",
     },
     {
       tag: "Đa chiều",
@@ -487,7 +487,7 @@ export default function AboutPage() {
             <SectionHeader
               kicker="Hệ sinh thái công cụ"
               title="Bốn mảnh ghép cho một quyết định vững vàng"
-              description="Tra cứu đào tạo, theo dõi xu hướng điểm chuẩn, trắc nghiệm đa chiều và so sánh trường ngành trực quan ở cùng một nơi."
+              description="Tra cứu đào tạo, đối chiếu biến động điểm chuẩn qua các năm, trắc nghiệm đa chiều và so sánh trường ngành trực quan ở cùng một nơi."
             />
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">

@@ -30,7 +30,7 @@ export function CutoffTrend({ cutoffs }: { cutoffs: CutoffScore[] }) {
 
   return (
     <div className="mb-6 border-b-2 border-[#041E42]/12 pb-6">
-      <h3 className="mb-2 font-display text-xl font-black text-[#041E42] uppercase">Xu hướng điểm chuẩn</h3>
+      <h3 className="mb-2 font-display text-xl font-black text-[#041E42] uppercase">Biến động điểm chuẩn qua các năm</h3>
       <p className={cn("mb-4 inline-flex items-start gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-bold shadow-[2px_2px_0_#041E42] sm:text-sm", tone)}>
         <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{trend.summary}</span>
@@ -41,7 +41,7 @@ export function CutoffTrend({ cutoffs }: { cutoffs: CutoffScore[] }) {
             viewBox={`0 0 ${w} ${h}`}
             className="h-32 w-full"
             role="img"
-            aria-label={`Xu hướng điểm chuẩn: ${points.map((p) => `${p.year} ${fmt(p.score)}`).join(", ")}`}
+            aria-label={`Biến động điểm chuẩn qua các năm: ${points.map((p) => `${p.year} ${fmt(p.score)}`).join(", ")}`}
           >
             <path d={path} fill="none" stroke="#28A0FA" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />
             {points.map((p, i) => (
