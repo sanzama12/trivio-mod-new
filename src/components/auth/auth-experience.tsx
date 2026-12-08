@@ -55,6 +55,7 @@ export function AuthExperience({
   const [locked, setLocked] = useState<"temporary" | "permanent" | null>(null);
   const [loading, setLoading] = useState(false);
   const submitting = useRef(false);
+  const cardRef = useRef<HTMLElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const leftPanelRef = useRef<HTMLElement>(null);
   const rightPanelRef = useRef<HTMLElement>(null);
@@ -112,6 +113,7 @@ export function AuthExperience({
   }
 
   function clearAnimationStyles() {
+    if (cardRef.current) delete cardRef.current.dataset.animating;
     if (curtainRef.current) curtainRef.current.style.left = "";
     if (leftPanelRef.current) {
       leftPanelRef.current.style.transform = "";
@@ -144,6 +146,7 @@ export function AuthExperience({
     }
 
     switchingRef.current = true;
+    if (cardRef.current) cardRef.current.dataset.animating = "true";
     const toRegister = value === "register";
     const isDesktop = window.innerWidth > 820;
     const duration = isDesktop ? 720 : 380;
@@ -322,10 +325,24 @@ export function AuthExperience({
 
   return (
     <div className={styles.page}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="none"
+        className={styles.alpineBg}
+      >
+        <polygon points="0,0 620,0 320,900 0,900" fill="#28A0FA" opacity="0.14" />
+        <polygon points="980,0 1440,0 1440,900 720,900" fill="#FFFFFF" />
+        <line x1="0" y1="140" x2="1440" y2="680" stroke="#041E42" strokeOpacity="0.08" strokeWidth="2.5" />
+      </svg>
+
       <header className={styles.header}>
         <Link href="/" className={styles.brandTop}>
-          <LogoMark className="size-8" />
-          <span>Trovio</span>
+          <LogoMark className="size-9 rounded-xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42]" />
+          <span className={styles.brandWordmark}>
+            <strong>TROVIO</strong>
+            <small>ĐỊNH HƯỚNG TƯƠNG LAI</small>
+          </span>
         </Link>
         <Link href="/" className={styles.back}>
           <LuArrowLeft aria-hidden /> Về trang chủ
@@ -333,6 +350,7 @@ export function AuthExperience({
       </header>
 
       <main
+        ref={cardRef}
         className={styles.splitCard}
         data-mode={mode}
         aria-label="Xác thực tài khoản Trovio"
@@ -352,7 +370,7 @@ export function AuthExperience({
           <h2>
             Xin chào,
             <br />
-            Chào mừng bạn!
+            <em>Chào mừng bạn!</em>
           </h2>
           <p>Bạn chưa có tài khoản? Tạo tài khoản để lưu điểm chuẩn và theo dõi nguyện vọng.</p>
           <button
@@ -378,7 +396,7 @@ export function AuthExperience({
           <h2>
             Chào mừng
             <br />
-            trở lại!
+            <em>trở lại!</em>
           </h2>
           <p>Đã có tài khoản Trovio? Đăng nhập để tiếp tục xem hồ sơ và ngành đã lưu.</p>
           <button
@@ -396,6 +414,9 @@ export function AuthExperience({
         <section ref={formPaneRef} className={styles.formPane} aria-label={register ? "Biểu mẫu đăng ký" : "Biểu mẫu đăng nhập"}>
           <div ref={formInnerRef} className={styles.formInner}>
             <div className={styles.formHeading}>
+              <span className={styles.formHeadingKicker}>
+                {register ? "KHỞI TẠO HỒ SƠ MỚI" : "CỔNG TÀI KHOẢN TROVIO"}
+              </span>
               <h1>{register ? "Đăng ký" : "Đăng nhập"}</h1>
               <p>
                 {register
@@ -619,10 +640,10 @@ export function AuthExperience({
             </div>
 
             {!register && (
-              <div className="mt-4 rounded-xl border border-[#93CEFF] bg-[#F2F8FF] p-3 text-left text-xs text-[#061B42]">
+              <div className="mt-4 rounded-2xl border-2 border-[#041E42] bg-[#F3F8FF] p-3 text-left text-xs text-[#041E42] shadow-[3px_3px_0_#041E42]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0A3D82]">
-                    <LuShieldCheck className="size-3.5 text-[#1280DC]" aria-hidden /> Tài khoản Admin test
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                    <LuShieldCheck className="size-4 text-[#28A0FA]" aria-hidden /> Tài khoản Admin test
                   </span>
                   <button
                     type="button"
@@ -636,14 +657,14 @@ export function AuthExperience({
                       setErrors({});
                       setMessage("");
                     }}
-                    className="cursor-pointer rounded-lg bg-[#FFE600] px-2.5 py-1 text-[11px] font-extrabold text-[#061B42] transition hover:bg-[#FFED3D]"
+                    className="cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-[11.5px] font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:bg-[#28A0FA] hover:text-white"
                   >
                     Điền nhanh
                   </button>
                 </div>
-                <div className="mt-2 space-y-1">
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1">
-                    <span className="truncate font-mono text-[11.5px] font-bold">admin.test@trovio.vn</span>
+                <div className="mt-2 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#041E42] bg-white px-2.5 py-1.5">
+                    <span className="truncate font-mono text-[11.5px] font-bold text-[#041E42]">admin.test@trovio.vn</span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -653,14 +674,14 @@ export function AuthExperience({
                           window.setTimeout(() => setCopiedCred(null), 1400);
                         } catch {}
                       }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#0B5ED7] hover:underline"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold text-[#1582E6] hover:underline"
                     >
                       {copiedCred === "email" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
                       {copiedCred === "email" ? "Đã chép" : "Chép"}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1">
-                    <span className="truncate font-mono text-[11.5px] font-bold">Trovio@2026Admin</span>
+                  <div className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#041E42] bg-white px-2.5 py-1.5">
+                    <span className="truncate font-mono text-[11.5px] font-bold text-[#041E42]">Trovio@2026Admin</span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -670,7 +691,7 @@ export function AuthExperience({
                           window.setTimeout(() => setCopiedCred(null), 1400);
                         } catch {}
                       }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-bold text-[#0B5ED7] hover:underline"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold text-[#1582E6] hover:underline"
                     >
                       {copiedCred === "password" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
                       {copiedCred === "password" ? "Đã chép" : "Chép"}
@@ -695,7 +716,7 @@ export function AuthExperience({
       </main>
 
       <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} Trovio</span>
+        <span>© {new Date().getFullYear()} TROVIO · ĐỊNH HƯỚNG TƯƠNG LAI</span>
         <Link href="/tro-giup">Cần trợ giúp?</Link>
       </footer>
     </div>
