@@ -54,49 +54,49 @@ const foundations: Array<{
   title: string;
   description: ReactNode;
 }> = [
-  {
-    accentBar: "bg-[#28A0FA]",
-    badgeClass: "bg-[#28A0FA] text-white",
-    icon: PhCompassRose,
-    title: "Tầm nhìn",
-    description:
-      "Mọi học sinh Việt Nam — dù ở thành phố hay vùng xa — đều có quyền tiếp cận dữ liệu tuyển sinh rõ nguồn, dễ đối chiếu và không bị dẫn dắt bởi tin đồn.",
-  },
-  {
-    accentBar: "bg-[#FFF000]",
-    badgeClass: "bg-[#FFF000] text-[#041E42]",
-    icon: LuRocket,
-    title: "Sứ mệnh",
-    description:
-      "Tổ chức lại thông tin trường, ngành, tổ hợp, học phí và quy chế xét tuyển thành một hành trình liền mạch giúp sĩ tử tự tin quyết định tương lai.",
-  },
-  {
-    accentBar: "bg-[#041E42]",
-    badgeClass: "bg-[#041E42] text-[#FFF000]",
-    icon: LuShieldCheck,
-    title: "Giá trị cốt lõi",
-    description: (
-      <ul className="space-y-2 text-left">
-        <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
-          <span>Minh bạch nguồn gốc và công thức gợi ý</span>
-        </li>
-        <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
-          <span>Tôn trọng tối đa quyền riêng tư cá nhân</span>
-        </li>
-        <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
-          <span>Trao quyền quyết định cuối cho người học</span>
-        </li>
-        <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
-          <span>Luôn đối chiếu với công bố mới nhất</span>
-        </li>
-      </ul>
-    ),
-  },
-];
+    {
+      accentBar: "bg-[#28A0FA]",
+      badgeClass: "bg-[#28A0FA] text-white",
+      icon: PhCompassRose,
+      title: "Tầm nhìn",
+      description:
+        "Mọi học sinh Việt Nam — dù ở thành phố hay vùng xa — đều có quyền tiếp cận dữ liệu tuyển sinh rõ nguồn, dễ đối chiếu và không bị dẫn dắt bởi tin đồn.",
+    },
+    {
+      accentBar: "bg-[#FFF000]",
+      badgeClass: "bg-[#FFF000] text-[#041E42]",
+      icon: LuRocket,
+      title: "Sứ mệnh",
+      description:
+        "Tổ chức lại thông tin trường, ngành, tổ hợp, học phí và quy chế xét tuyển thành một hành trình liền mạch giúp sĩ tử tự tin quyết định tương lai.",
+    },
+    {
+      accentBar: "bg-[#041E42]",
+      badgeClass: "bg-[#041E42] text-[#FFF000]",
+      icon: LuShieldCheck,
+      title: "Giá trị cốt lõi",
+      description: (
+        <ul className="space-y-2 text-left">
+          <li className="flex items-start gap-2.5">
+            <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
+            <span>Minh bạch nguồn gốc và công thức gợi ý</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
+            <span>Tôn trọng tối đa quyền riêng tư cá nhân</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
+            <span>Trao quyền quyết định cuối cho người học</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
+            <span>Luôn đối chiếu với công bố mới nhất</span>
+          </li>
+        </ul>
+      ),
+    },
+  ];
 
 const psychologyInsights: Array<{
   step: string;
@@ -104,35 +104,35 @@ const psychologyInsights: Array<{
   pain: string;
   solution: string;
 }> = [
-  {
-    step: "01",
-    title: "Quá tải thông tin & nhầm lẫn phương thức",
-    pain: "Học sinh dễ bị rối khi thông tin điểm chuẩn thi tốt nghiệp THPT, xét học bạ và học phí nằm rải rác ở nhiều nguồn không thống nhất.",
-    solution:
-      "Trovio chuẩn hóa dữ liệu theo từng phương thức xét tuyển (Điểm thi THPT và Xét học bạ thang 30), tính học phí trung bình minh bạch và gắn nhãn “Ước tính” rõ ràng khi chờ số liệu chính thức.",
-  },
-  {
-    step: "02",
-    title: "Hiệu ứng đám đông & bẫy hồ sơ phẳng",
-    pain: "Nhiều bạn chọn ngành theo xu hướng hoặc làm trắc nghiệm cho điểm các nhóm ngang nhau nhưng vẫn bị ép ra kết luận cứng nhắc.",
-    solution:
-      "Bài trắc nghiệm hướng nghiệp Holland RIASEC (O*NET 60 câu) phát hiện hồ sơ phẳng, đối chiếu Pearson với 923 nghề nghiệp O*NET 31.0 và liên kết sang ngành đào tạo Việt Nam đã xác minh.",
-  },
-  {
-    step: "03",
-    title: "Tâm lý lo lắng khi ước lượng cơ hội",
-    pain: "Không ít thí sinh khó xác định chương trình nào nằm ở nhóm vừa tầm hay cần bứt phá khi đối chiếu điểm chuẩn các năm trước.",
-    solution:
-      "Hệ thống đối chiếu điểm chuẩn nhiều năm theo thang phân tầng tham khảo An toàn / Vừa sức / Thử sức cùng biểu đồ xu hướng trực quan để bạn chủ động cân nhắc thứ tự ưu tiên.",
-  },
-  {
-    step: "04",
-    title: "Khó tổng hợp quy chế & đối chiếu nhiều phương án",
-    pain: "Học sinh phải tự đọc hàng chục trang đề án tuyển sinh rời rạc khi muốn đối chiếu học phí trung bình, tổ hợp môn và điểm chuẩn giữa các trường.",
-    solution:
-      "Bảng so sánh trực quan tô màu điểm khác biệt giữa tối đa 3 trường hoặc 3 ngành, kết hợp Trợ lý AI giải đáp quy chế có trích dẫn nguồn.",
-  },
-];
+    {
+      step: "01",
+      title: "Quá tải thông tin & nhầm lẫn phương thức",
+      pain: "Học sinh dễ bị rối khi thông tin điểm chuẩn thi tốt nghiệp THPT, xét học bạ và học phí nằm rải rác ở nhiều nguồn không thống nhất.",
+      solution:
+        "Trovio chuẩn hóa dữ liệu theo từng phương thức xét tuyển (Điểm thi THPT và Xét học bạ thang 30), tính học phí trung bình minh bạch và gắn nhãn “Ước tính” rõ ràng khi chờ số liệu chính thức.",
+    },
+    {
+      step: "02",
+      title: "Hiệu ứng đám đông & bẫy hồ sơ phẳng",
+      pain: "Nhiều bạn chọn ngành theo xu hướng hoặc làm trắc nghiệm cho điểm các nhóm ngang nhau nhưng vẫn bị ép ra kết luận cứng nhắc.",
+      solution:
+        "Bài trắc nghiệm hướng nghiệp Holland RIASEC (O*NET 60 câu) phát hiện hồ sơ phẳng, đối chiếu Pearson với 923 nghề nghiệp O*NET 31.0 và liên kết sang ngành đào tạo Việt Nam đã xác minh.",
+    },
+    {
+      step: "03",
+      title: "Tâm lý lo lắng khi ước lượng cơ hội",
+      pain: "Không ít thí sinh khó xác định chương trình nào nằm ở nhóm vừa tầm hay cần bứt phá khi đối chiếu điểm chuẩn các năm trước.",
+      solution:
+        "Hệ thống đối chiếu điểm chuẩn nhiều năm theo thang phân tầng tham khảo An toàn / Vừa sức / Thử sức cùng biểu đồ xu hướng trực quan để bạn chủ động cân nhắc thứ tự ưu tiên.",
+    },
+    {
+      step: "04",
+      title: "Khó tổng hợp quy chế & đối chiếu nhiều phương án",
+      pain: "Học sinh phải tự đọc hàng chục trang đề án tuyển sinh rời rạc khi muốn đối chiếu học phí trung bình, tổ hợp môn và điểm chuẩn giữa các trường.",
+      solution:
+        "Bảng so sánh trực quan tô màu điểm khác biệt giữa tối đa 3 trường hoặc 3 ngành, kết hợp Trợ lý AI giải đáp quy chế có trích dẫn nguồn.",
+    },
+  ];
 
 const products: Array<{
   tag: string;
@@ -144,51 +144,51 @@ const products: Array<{
   href: string;
   label: string;
 }> = [
-  {
-    tag: "Dữ liệu thực",
-    tagClass: "border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42]",
-    badgeClass: "bg-[#28A0FA] text-white",
-    icon: LuScale,
-    title: "Tra cứu và so sánh trường · ngành",
-    description:
-      "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí trung bình, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
-    href: "/chuong-trinh",
-    label: "Khám phá chương trình",
-  },
-  {
-    tag: "Dữ liệu nhiều năm",
-    tagClass: "border-[1.5px] border-[#041E42] bg-[#E8F4FF] text-[#041E42]",
-    badgeClass: "bg-[#FFF000] text-[#041E42]",
-    icon: LuChartSpline,
-    title: "Xu hướng điểm chuẩn nhiều năm",
-    description:
-      "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (Điểm thi THPT, Xét học bạ) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
-    href: "/xu-huong-diem-chuan",
-    label: "Xem xu hướng điểm chuẩn",
-  },
-  {
-    tag: "Đa chiều",
-    tagClass: "border-[1.5px] border-[#041E42] bg-[#28A0FA] text-white",
-    badgeClass: "bg-[#041E42] text-[#FFF000]",
-    icon: PhCompassRose,
-    title: "Trắc nghiệm sở thích & chọn trường",
-    description:
-      "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET 60 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
-    href: "/trac-nghiem",
-    label: "Làm bài trắc nghiệm",
-  },
-  {
-    tag: "Trợ lý AI",
-    tagClass: "border-[1.5px] border-[#041E42] bg-[#041E42] text-[#FFF000]",
-    badgeClass: "bg-[#FFF000] text-[#041E42]",
-    icon: LuListChecks,
-    title: "Tư vấn tuyển sinh & đối chiếu thông minh",
-    description:
-      "Hỏi đáp trực tiếp quy chế Bộ GD&ĐT, gợi ý ngành học phù hợp, lưu trường & ngành yêu thích và quản lý các bộ so sánh chuyên sâu theo tài khoản.",
-    href: "/tro-ly",
-    label: "Mở Trợ lý AI Trovio",
-  },
-];
+    {
+      tag: "Dữ liệu thực",
+      tagClass: "border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42]",
+      badgeClass: "bg-[#28A0FA] text-white",
+      icon: LuScale,
+      title: "Tra cứu và so sánh trường · ngành",
+      description:
+        "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí trung bình, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
+      href: "/chuong-trinh",
+      label: "Khám phá chương trình",
+    },
+    {
+      tag: "Dữ liệu nhiều năm",
+      tagClass: "border-[1.5px] border-[#041E42] bg-[#E8F4FF] text-[#041E42]",
+      badgeClass: "bg-[#FFF000] text-[#041E42]",
+      icon: LuChartSpline,
+      title: "Xu hướng điểm chuẩn nhiều năm",
+      description:
+        "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (Điểm thi THPT, Xét học bạ) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
+      href: "/xu-huong-diem-chuan",
+      label: "Xem xu hướng điểm chuẩn",
+    },
+    {
+      tag: "Đa chiều",
+      tagClass: "border-[1.5px] border-[#041E42] bg-[#28A0FA] text-white",
+      badgeClass: "bg-[#041E42] text-[#FFF000]",
+      icon: PhCompassRose,
+      title: "Trắc nghiệm sở thích & chọn trường",
+      description:
+        "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET 60 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
+      href: "/trac-nghiem",
+      label: "Làm bài trắc nghiệm",
+    },
+    {
+      tag: "Trợ lý AI",
+      tagClass: "border-[1.5px] border-[#041E42] bg-[#041E42] text-[#FFF000]",
+      badgeClass: "bg-[#FFF000] text-[#041E42]",
+      icon: LuListChecks,
+      title: "Tư vấn tuyển sinh & đối chiếu thông minh",
+      description:
+        "Hỏi đáp trực tiếp quy chế Bộ GD&ĐT, gợi ý ngành học phù hợp, lưu trường & ngành yêu thích và quản lý các bộ so sánh chuyên sâu theo tài khoản.",
+      href: "/tro-ly",
+      label: "Mở Trợ lý AI Trovio",
+    },
+  ];
 
 const commitments = [
   {
@@ -318,7 +318,7 @@ function SectionHeader({
       </span>
       <HeadingTag
         id={headingId}
-        className="mt-3 font-display text-3xl leading-[1.06] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-4xl lg:text-[44px]"
+        className="mt-3 font-display text-3xl leading-[0.98] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-4xl lg:text-[44px]"
       >
         {title}
       </HeadingTag>
@@ -334,76 +334,87 @@ function SectionHeader({
 export default function AboutPage() {
   return (
     <div className="bg-[#F3F8FF] text-[#041E42]">
-      {/* ALTAVAL SWISS-ALPINE HERO + BENTO PHOTO MARQUEE + TẦM NHÌN, SỨ MỆNH, GIÁ TRỊ CỐT LÕI */}
-      <div className="pt-5 pb-16 sm:pt-7 sm:pb-20">
-        <div className="container-page pb-4">
-          <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu" }]} />
-
-          {/* ALTAVAL POSTER HERO BANNER */}
-          <section
-            aria-labelledby="about-h1-title"
-            className="relative isolate mt-3 overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-8 text-white shadow-[6px_6px_0_#041E42] sm:px-9 sm:py-10"
+      {/* ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO (TRÀN TOÀN TRANG ĐỒNG BỘ TRANG CHỦ) */}
+      <section
+        aria-labelledby="about-h1-title"
+        className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] pt-16 text-white md:-mt-20 md:pt-20"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
+          <svg
+            viewBox="0 0 1440 420"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1440 320"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-            >
-              <path d="M 1085 0 L 1440 0 L 1440 190 C 1315 185 1210 238 1095 320 L 955 320 Z" fill="#FFFFFF" />
-              <line x1="740" y1="0" x2="1440" y2="232" stroke="#041E42" strokeWidth="3.5" />
-              <line x1="1205" y1="154" x2="1205" y2="178" stroke="#041E42" strokeWidth="3" />
-              <rect x="1182" y="178" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-              <rect x="1188" y="183" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
-            </svg>
-
-            <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
-                Về nền tảng Trovio
-              </span>
-              <h1
-                id="about-h1-title"
-                className="mt-3.5 font-display text-4xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-[54px]"
-              >
-                <span className="text-[#FFF000]">Giới thiệu Trovio</span> — Cổng tra cứu điểm chuẩn, học phí &amp; hướng nghiệp
-              </h1>
-              <p className="mt-3.5 max-w-2xl text-sm font-medium leading-relaxed text-white/95 sm:text-base">
-                Trovio chuẩn hoá dữ liệu điểm chuẩn THPT, học bạ, mã ngành, học phí trung bình và bộ trắc nghiệm hướng nghiệp Holland RIASEC trên cùng một hệ thống rõ nguồn gốc — giúp học sinh THPT và phụ huynh tự tin chọn đúng ngành, đúng trường.
-              </p>
-
-              <nav
-                aria-label="Lối tắt các công cụ tuyển sinh cốt lõi"
-                className="mt-5 flex flex-wrap items-center gap-2.5"
-              >
-                <Link
-                  href="/truong"
-                  className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-white"
-                >
-                  Tra cứu trường đại học
-                </Link>
-                <Link
-                  href="/nganh"
-                  className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
-                >
-                  Danh mục mã ngành
-                </Link>
-                <Link
-                  href="/trac-nghiem"
-                  className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
-                >
-                  Trắc nghiệm RIASEC
-                </Link>
-                <Link
-                  href="/so-sanh?tab=truong"
-                  className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
-                >
-                  So sánh trường &amp; ngành
-                </Link>
-              </nav>
-            </div>
-          </section>
+            <path
+              d="M 1265 0 L 1440 0 L 1440 252 C 1310 246 1185 308 1035 420 L 895 420 Z"
+              fill="#FFFFFF"
+            />
+            <line x1="910" y1="84" x2="1440" y2="294" stroke="#041E42" strokeWidth="3.5" />
+            <g transform="translate(1215, 205)">
+              <rect x="-10" y="-4" width="20" height="7" rx="2.5" fill="#041E42" />
+              <line x1="0" y1="3" x2="0" y2="24" stroke="#041E42" strokeWidth="3" />
+              <rect x="-24" y="24" width="48" height="32" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
+              <rect x="-17" y="29.5" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+            </g>
+            <circle cx="965" cy="355" r="3" fill="#FFFFFF" fillOpacity="0.85" />
+            <circle cx="1045" cy="312" r="2.3" fill="#FFFFFF" fillOpacity="0.75" />
+          </svg>
         </div>
 
+        <div className="container-page relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-14">
+          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FFF000] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FFF000] [&_svg]:text-white/70">
+            <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu" }]} inverse />
+          </div>
+
+          <div className="mt-4 max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              Về nền tảng Trovio
+            </span>
+            <h1
+              id="about-h1-title"
+              className="mt-3.5 font-display text-4xl leading-[1.15] font-black tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-[54px]"
+            >
+              <span className="text-[#FFF000]">Giới thiệu Trovio</span> — Cổng tra cứu điểm chuẩn, học phí &amp; hướng nghiệp
+            </h1>
+            <p className="mt-3.5 max-w-2xl text-sm font-medium leading-relaxed text-white/95 sm:text-base">
+              Trovio chuẩn hoá dữ liệu điểm chuẩn THPT, học bạ, mã ngành, học phí trung bình và bộ trắc nghiệm hướng nghiệp Holland RIASEC trên cùng một hệ thống rõ nguồn gốc — giúp học sinh THPT và phụ huynh tự tin chọn đúng ngành, đúng trường.
+            </p>
+
+            <nav
+              aria-label="Lối tắt các công cụ tuyển sinh cốt lõi"
+              className="mt-6 flex flex-wrap items-center gap-2.5"
+            >
+              <Link
+                href="/truong"
+                className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-white"
+              >
+                Tra cứu trường đại học
+              </Link>
+              <Link
+                href="/nganh"
+                className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
+              >
+                Danh mục mã ngành
+              </Link>
+              <Link
+                href="/trac-nghiem"
+                className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
+              >
+                Trắc nghiệm RIASEC
+              </Link>
+              <Link
+                href="/so-sanh?tab=truong"
+                className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
+              >
+                So sánh trường &amp; ngành
+              </Link>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      {/* BENTO PHOTO MARQUEE + TẦM NHÌN, SỨ MỆNH, GIÁ TRỊ CỐT LÕI */}
+      <div className="pt-6 pb-16 sm:pt-8 sm:pb-20">
         <AboutBannerCenter />
 
         <Reveal className="container-page pt-14 sm:pt-18">
@@ -577,9 +588,9 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* CÂU HỎI THƯỜNG GẶP & POSTER CTA ALTAVAL */}
+      {/* CÂU HỎI THƯỜNG GẶP */}
       <div className="border-t-2 border-[#041E42] bg-[#E8F3FF] py-16 sm:py-20">
-        <div className="container-page space-y-16 sm:space-y-20">
+        <div className="container-page">
           <Reveal>
             <section aria-labelledby="about-faq-title">
               <SectionHeader
@@ -610,51 +621,49 @@ export default function AboutPage() {
               </div>
             </section>
           </Reveal>
-
-          {/* Khối CTA chuẩn ALTAVAL Swiss-Alpine Poster (#28A0FA + #FFFFFF cắt chéo + #FFF000) */}
-          <section>
-            <div className="relative isolate overflow-hidden rounded-[28px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-9 text-white shadow-[6px_6px_0_#041E42] sm:px-10 sm:py-11">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 1200 260"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-              >
-                <path d="M 1020 0 L 1200 0 L 1200 260 L 885 260 Z" fill="#FFFFFF" />
-              </svg>
-
-              <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
-                <div className="max-w-2xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
-                    <LuBadgeCheck className="size-4 text-[#041E42]" aria-hidden />
-                    Bắt đầu miễn phí không cần tài khoản
-                  </span>
-                  <h2 className="mt-3.5 font-display text-3xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-4xl">
-                    Tìm chương trình, khám phá <span className="text-[#FFF000]">RIASEC</span> &amp; đối chiếu điểm trước khi chọn.
-                  </h2>
-                </div>
-
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href="/chuong-trinh"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
-                  >
-                    <span>Tìm chương trình</span>
-                    <LuArrowRight className="size-4" aria-hidden />
-                  </Link>
-                  <Link
-                    href="/ung-ho"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white px-5 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000]"
-                  >
-                    <LuHeartHandshake className="size-4 text-[#1582E6]" aria-hidden />
-                    <span>Ủng hộ Trovio</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
+
+      {/* FULL-BLEED POSTER CTA ALTAVAL (TRÀN TOÀN TRANG, KHÔNG ĐÓNG KHUÔN) */}
+      <section className="relative isolate overflow-hidden border-t-[2.5px] border-[#041E42] bg-[#28A0FA] py-14 text-white sm:py-16">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 280"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full md:block"
+        >
+          <path d="M 1180 0 L 1440 0 L 1440 280 L 1015 280 Z" fill="#FFFFFF" />
+        </svg>
+
+        <div className="container-page relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              <LuBadgeCheck className="size-4 text-[#041E42]" aria-hidden />
+              Bắt đầu miễn phí không cần tài khoản
+            </span>
+            <h2 className="mt-3.5 font-display text-3xl leading-[1.15] font-black tracking-[-0.02em] text-white uppercase sm:text-4xl">
+              Tìm chương trình, khám phá <span className="text-[#FFF000]">RIASEC</span> &amp; đối chiếu điểm trước khi chọn.
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/chuong-trinh"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
+            >
+              <span>Tìm chương trình</span>
+              <LuArrowRight className="size-4" aria-hidden />
+            </Link>
+            <Link
+              href="/ung-ho"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white px-5 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000]"
+            >
+              <LuHeartHandshake className="size-4 text-[#1582E6]" aria-hidden />
+              <span>Ủng hộ Trovio</span>
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <script
         type="application/ld+json"

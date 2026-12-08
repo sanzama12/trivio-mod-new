@@ -96,7 +96,13 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const heroOverlay = pathname === "/" && !scrolled && !open;
+  const heroOverlay =
+    (pathname === "/" ||
+      pathname === "/gioi-thieu" ||
+      pathname === "/lien-he" ||
+      pathname === "/ung-ho") &&
+    !scrolled &&
+    !open;
   const [mobileQuizOpen, setMobileQuizOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
@@ -275,7 +281,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       )}
                     >
                       <span>{n.label}</span>
-                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#1D9BF0]" />}
+                      {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FFF000]" : "bg-[#1D9BF0]")} />}
                     </Link>
                     <button
                       type="button"
@@ -349,7 +355,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       )}
                     >
                       <span>{n.label}</span>
-                      {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#1D9BF0]" />}
+                      {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FFF000]" : "bg-[#1D9BF0]")} />}
                     </Link>
                     <button
                       type="button"
@@ -414,7 +420,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     )}
                   >
                     {n.label}
-                    {isActive(n.match) && <span aria-hidden className="absolute inset-x-0 -bottom-[22px] h-1 rounded-full bg-[#1D9BF0]" />}
+                    {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FFF000]" : "bg-[#1D9BF0]")} />}
                   </Link>
                 ),
               )}

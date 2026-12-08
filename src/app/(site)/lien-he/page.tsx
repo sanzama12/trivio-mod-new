@@ -147,34 +147,45 @@ export default function ContactPage() {
     <div className="relative min-h-screen bg-[#F3F8FF] text-[#041E42]">
       <DonateLoadingBar />
 
-      {/* Breadcrumb + ALTAVAL Swiss-Alpine Poster Hero */}
-      <div className="container-page pt-5 sm:pt-7">
-        <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Liên hệ" }]} />
-
-        <section
-          aria-labelledby="contact-h1"
-          className="relative isolate mt-3 overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-8 text-white shadow-[6px_6px_0_#041E42] sm:px-9 sm:py-10"
-        >
+      {/* ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO (TRÀN TOÀN TRANG ĐỒNG BỘ TRANG CHỦ) */}
+      <section
+        aria-labelledby="contact-h1"
+        className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] pt-16 text-white md:-mt-20 md:pt-20"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
           <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 300"
+            viewBox="0 0 1440 400"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+            className="absolute inset-0 h-full w-full"
           >
-            <path d="M 1085 0 L 1440 0 L 1440 180 C 1315 175 1210 225 1095 300 L 955 300 Z" fill="#FFFFFF" />
-            <line x1="740" y1="0" x2="1440" y2="218" stroke="#041E42" strokeWidth="3.5" />
-            <line x1="1205" y1="145" x2="1205" y2="168" stroke="#041E42" strokeWidth="3" />
-            <rect x="1182" y="168" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-            <rect x="1188" y="173" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+            <path
+              d="M 1265 0 L 1440 0 L 1440 242 C 1310 236 1185 298 1035 400 L 895 400 Z"
+              fill="#FFFFFF"
+            />
+            <line x1="910" y1="84" x2="1440" y2="282" stroke="#041E42" strokeWidth="3.5" />
+            <g transform="translate(1215, 198)">
+              <rect x="-10" y="-4" width="20" height="7" rx="2.5" fill="#041E42" />
+              <line x1="0" y1="3" x2="0" y2="24" stroke="#041E42" strokeWidth="3" />
+              <rect x="-24" y="24" width="48" height="32" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
+              <rect x="-17" y="29.5" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+            </g>
+            <circle cx="965" cy="340" r="3" fill="#FFFFFF" fillOpacity="0.85" />
+            <circle cx="1045" cy="300" r="2.3" fill="#FFFFFF" fillOpacity="0.75" />
           </svg>
+        </div>
 
-          <header className="max-w-3xl">
+        <div className="container-page relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-14">
+          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FFF000] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FFF000] [&_svg]:text-white/70">
+            <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Liên hệ" }]} inverse />
+          </div>
+
+          <header className="mt-4 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
               <LuSparkles className="size-3.5" aria-hidden /> Kết nối với Trovio
             </span>
             <h1
               id="contact-h1"
-              className="mt-3.5 font-display text-4xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-[54px]"
+              className="mt-3.5 font-display text-4xl leading-[1.15] font-black tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-[54px]"
             >
               <span className="text-[#FFF000]">Liên hệ</span> — Gửi câu hỏi, góp ý &amp; hợp tác tuyển sinh
             </h1>
@@ -183,8 +194,8 @@ export default function ContactPage() {
               Điền form hoặc gửi email trực tiếp — Trovio phản hồi trong 24 giờ làm việc.
             </p>
           </header>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* Main Content */}
       <main className="container-page pb-20">
@@ -440,45 +451,43 @@ export default function ContactPage() {
             </Link>
           </div>
         </section>
-
-        {/* Final CTA Banner — ALTAVAL Swiss-Alpine Poster */}
-        <section className="pt-16 sm:pt-20">
-          <div className="relative isolate overflow-hidden rounded-[28px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-9 text-white shadow-[6px_6px_0_#041E42] sm:px-10 sm:py-11">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1200 260"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-            >
-              <path d="M 1020 0 L 1200 0 L 1200 260 L 885 260 Z" fill="#FFFFFF" />
-            </svg>
-            <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
-                  <LuBadgeCheck className="size-4 text-[#041E42]" aria-hidden /> Miễn phí — không cần đăng ký
-                </div>
-                <h2 className="mt-3.5 font-display text-3xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-4xl">
-                  Khám phá ngay trước khi hỏi — điểm chuẩn, chọn ngành &amp; <span className="text-[#FFF000]">RIASEC</span> đều sẵn sàng.
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/chuong-trinh"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
-                >
-                  Tìm chương trình <LuArrowRight className="size-4" aria-hidden />
-                </Link>
-                <Link
-                  href="/gioi-thieu"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white px-5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFF000]"
-                >
-                  Về Trovio
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
+
+      {/* Final CTA Banner — FULL-BLEED ALTAVAL Swiss-Alpine Poster */}
+      <section className="relative isolate overflow-hidden border-t-[2.5px] border-[#041E42] bg-[#28A0FA] py-14 text-white sm:py-16">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 280"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full md:block"
+        >
+          <path d="M 1180 0 L 1440 0 L 1440 280 L 1015 280 Z" fill="#FFFFFF" />
+        </svg>
+        <div className="container-page relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              <LuBadgeCheck className="size-4 text-[#041E42]" aria-hidden /> Miễn phí — không cần đăng ký
+            </div>
+            <h2 className="mt-3.5 font-display text-3xl leading-[1.15] font-black tracking-[-0.02em] text-white uppercase sm:text-4xl">
+              Khám phá ngay trước khi hỏi — điểm chuẩn, chọn ngành &amp; <span className="text-[#FFF000]">RIASEC</span> đều sẵn sàng.
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/chuong-trinh"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
+            >
+              Tìm chương trình <LuArrowRight className="size-4" aria-hidden />
+            </Link>
+            <Link
+              href="/gioi-thieu"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white px-5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFF000]"
+            >
+              Về Trovio
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* JSON-LD */}
       <script
