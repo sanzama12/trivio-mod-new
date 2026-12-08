@@ -194,7 +194,7 @@ export function ProfileClient({
       title: "Tổng quan",
       items: [
         { key: "overview", label: "Trang tổng quan", icon: LuLayoutDashboard },
-        { key: "personal", label: "Thông tin cá nhân", icon: LuUserRound },
+        { key: "personal", label: "Ảnh đại diện & Email", icon: LuUserRound },
       ],
     },
     {
@@ -269,8 +269,8 @@ export function ProfileClient({
           <button
             type="button"
             onClick={() => selectTab("personal")}
-            title="Chỉnh sửa thông tin cá nhân"
-            aria-label="Chỉnh sửa thông tin cá nhân"
+            title="Đổi ảnh đại diện & email"
+            aria-label="Đổi ảnh đại diện & email"
             className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-[#F7FBFB] text-[#0A3D82] transition-colors hover:border-[#1D9BF0] hover:bg-white"
           >
             <LuPencil className="size-3.5" aria-hidden />
@@ -326,7 +326,7 @@ export function ProfileClient({
                 <button
                   type="button"
                   onClick={() => selectTab("personal")}
-                  title="Đổi ảnh đại diện & thông tin cá nhân"
+                  title="Đổi ảnh đại diện & email"
                   className="group relative shrink-0 cursor-pointer"
                 >
                   <Avatar

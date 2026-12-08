@@ -4,28 +4,20 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   LuBadgeCheck,
   LuCamera,
-  LuCheck,
   LuInfo,
   LuMail,
   LuTrash2,
-  LuUserRound,
 } from "@/components/ui/icons";
 import type { PublicUser } from "@/domain/types";
 import {
-  GRADE_LEVEL_LABELS,
-  GRADE_LEVELS,
   MAX_AVATAR_BYTES,
-  normalizeVnPhone,
   type GradeLevel,
 } from "@/domain/profile-hub";
-import { PROVINCES } from "@/domain/provinces";
 import { Avatar } from "@/components/ui/avatar";
 import { FieldError } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { ProfileCallout, ProfileCard, ProfileSectionHead, profileInputCls } from "./profile-ui";
-
-const ADMISSION_YEARS = Array.from({ length: 12 }, (_, idx) => 2024 + idx);
 
 export function ProfilePersonalSection({
   user,
@@ -38,14 +30,6 @@ export function ProfilePersonalSection({
 }) {
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [name, setName] = useState(user.name);
-  const [phone, setPhone] = useState(personal.phone ?? "");
-  const [province, setProvince] = useState(user.province ?? "");
-  const [gradeLevel, setGradeLevel] = useState<string>(personal.gradeLevel ?? "");
-  const [gradYear, setGradYear] = useState<string>(user.gradYear != null ? String(user.gradYear) : "");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [savingInfo, setSavingInfo] = useState(false);
 
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -107,53 +91,6 @@ export function ProfilePersonalSection({
       setAvatarError("Lỗi kết nối. Vui lòng thử lại.");
     } finally {
       setAvatarBusy(false);
-    }
-  };
-
-  const handleSaveInfo = async (e: FormEvent) => {
-    e.preventDefault();
-    const errs: Record<string, string> = {};
-    const cleanName = name.trim();
-    if (cleanName.length < 2 || cleanName.length > 80) {
-      errs.name = "Họ và tên cần từ 2 đến 80 ký tự.";
-    }
-    const phoneCheck = normalizeVnPhone(phone);
-    if (!phoneCheck.ok) errs.phone = phoneCheck.message;
-    if (gradYear && (!/^\d{4}$/.test(gradYear) || Number(gradYear) < 2024 || Number(gradYear) > 2035)) {
-      errs.gradYear = "Năm dự kiến tuyển sinh phải từ 2024 đến 2035.";
-    }
-    if (Object.keys(errs).length > 0) {
-      setFieldErrors(errs);
-      return;
-    }
-
-    setSavingInfo(true);
-    setFieldErrors({});
-    try {
-      const res = await fetch("/api/account/profile-hub", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "update-personal",
-          name: cleanName,
-          phone: phone.trim() || null,
-          province: province || null,
-          gradeLevel: gradeLevel || null,
-          gradYear: gradYear ? Number(gradYear) : null,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) {
-        if (data?.field) setFieldErrors({ [data.field]: data.message });
-        else toast(data?.message ?? "Không thể lưu thông tin cá nhân.", "error");
-        return;
-      }
-      toast("Đã lưu thông tin cá nhân", "success");
-      await onUpdated();
-    } catch {
-      toast("Lỗi kết nối máy chủ. Vui lòng thử lại.", "error");
-    } finally {
-      setSavingInfo(false);
     }
   };
 
@@ -272,134 +209,6 @@ export function ProfilePersonalSection({
             <FieldError>{avatarError}</FieldError>
           </div>
         </div>
-      </ProfileCard>
-
-      {/* Thông tin cá nhân & học tập */}
-      <ProfileCard>
-        <ProfileSectionHead
-          icon={LuUserRound}
-          tone="emerald"
-          title="Hồ sơ học tập & liên hệ"
-          description="Trovio chỉ lưu thông tin tối thiểu để cá nhân hóa khu vực xét tuyển và năm dự thi — không thu thập CCCD hay địa chỉ nhà."
-        />
-
-        <form onSubmit={handleSaveInfo} className="mt-5 space-y-5" noValidate>
-          <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
-            <div>
-              <label htmlFor="pf-name" className="block text-[11px] font-extrabold tracking-wider text-[#335658] uppercase">
-                Họ và tên <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="pf-name"
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setFieldErrors((p) => ({ ...p, name: "" }));
-                }}
-                autoComplete="name"
-                className={cn(
-                  profileInputCls,
-                  fieldErrors.name && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",
-                )}
-              />
-              <FieldError>{fieldErrors.name}</FieldError>
-            </div>
-
-            <div>
-              <label htmlFor="pf-phone" className="block text-[11px] font-extrabold tracking-wider text-[#335658] uppercase">
-                Số điện thoại <span className="font-normal text-slate-400 normal-case">(tùy chọn)</span>
-              </label>
-              <input
-                id="pf-phone"
-                type="tel"
-                value={phone}
-                placeholder="VD: 0912345678"
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  setFieldErrors((p) => ({ ...p, phone: "" }));
-                }}
-                autoComplete="tel"
-                className={cn(
-                  profileInputCls,
-                  fieldErrors.phone && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",
-                )}
-              />
-              <FieldError>{fieldErrors.phone}</FieldError>
-            </div>
-
-            <div>
-              <label htmlFor="pf-province" className="block text-[11px] font-extrabold tracking-wider text-[#335658] uppercase">
-                Tỉnh / Thành phố <span className="font-normal text-slate-400 normal-case">(tùy chọn)</span>
-              </label>
-              <select
-                id="pf-province"
-                value={province}
-                onChange={(e) => setProvince(e.target.value)}
-                className={profileInputCls}
-              >
-                <option value="">— Chọn tỉnh / thành phố —</option>
-                {PROVINCES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-              <FieldError>{fieldErrors.province}</FieldError>
-            </div>
-
-            <div>
-              <label htmlFor="pf-grade" className="block text-[11px] font-extrabold tracking-wider text-[#335658] uppercase">
-                Khối lớp hiện tại <span className="font-normal text-slate-400 normal-case">(tùy chọn)</span>
-              </label>
-              <select
-                id="pf-grade"
-                value={gradeLevel}
-                onChange={(e) => setGradeLevel(e.target.value)}
-                className={profileInputCls}
-              >
-                <option value="">— Chọn khối lớp —</option>
-                {GRADE_LEVELS.map((g) => (
-                  <option key={g} value={g}>
-                    {GRADE_LEVEL_LABELS[g]}
-                  </option>
-                ))}
-              </select>
-              <FieldError>{fieldErrors.gradeLevel}</FieldError>
-            </div>
-
-            <div>
-              <label htmlFor="pf-year" className="block text-[11px] font-extrabold tracking-wider text-[#335658] uppercase">
-                Năm dự kiến tuyển sinh <span className="font-normal text-slate-400 normal-case">(tùy chọn)</span>
-              </label>
-              <select
-                id="pf-year"
-                value={gradYear}
-                onChange={(e) => setGradYear(e.target.value)}
-                className={profileInputCls}
-              >
-                <option value="">— Chọn năm tuyển sinh —</option>
-                {ADMISSION_YEARS.map((y) => (
-                  <option key={y} value={String(y)}>
-                    Năm {y}
-                  </option>
-                ))}
-              </select>
-              <FieldError>{fieldErrors.gradYear}</FieldError>
-            </div>
-          </div>
-
-          <div className="flex justify-end border-t border-[#EBF2F3] pt-4">
-            <button
-              type="submit"
-              disabled={savingInfo}
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#061B42] px-6 text-sm font-extrabold text-white shadow-xs transition-colors hover:bg-[#0A3D82] disabled:opacity-50"
-            >
-              <LuCheck className="size-4 text-[#FFE600]" aria-hidden />
-              <span>{savingInfo ? "Đang lưu thay đổi…" : "Lưu thông tin hồ sơ"}</span>
-            </button>
-          </div>
-        </form>
       </ProfileCard>
 
       {/* Địa chỉ email (xác minh OTP trước khi thay đổi) */}
