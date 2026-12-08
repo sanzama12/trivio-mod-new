@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuArrowRight, LuArrowUpRight, LuCheck } from "@/components/ui/icons";
+import { LuArrowRight, LuArrowUpRight } from "@/components/ui/icons";
 import { catalogService } from "@/services";
 import { buildHomeSeo, serializeJsonLd } from "@/lib/site-seo";
 import { HeroSearch } from "@/components/home/hero-search";
@@ -9,7 +9,6 @@ import { GroupIcon } from "@/components/ui/group-icon";
 import { SchoolMarquee } from "@/components/home/school-marquee";
 import { FeaturedBenefits } from "@/components/home/featured-benefits";
 import { MajorGroupMotif } from "@/components/home/major-group-motif";
-import { MethodShowcase } from "@/components/home/method-showcase";
 import { CommunityTestimonials } from "@/components/home/community-testimonials";
 import { PersonalizedSuggestions } from "@/components/search/personalized-suggestions";
 import { SchoolSeoArticle } from "@/components/school/school-seo-article";
@@ -230,26 +229,6 @@ export default async function HomePage() {
         <div className={styles.groupGrid}>{groups.filter(({ group }) => group.featured !== false).map(({ group, majorCount, programCount }, index) => <Link href={`/nganh?group=${encodeURIComponent(group.id)}#danh-sach`} key={group.id} data-motif={group.icon} style={{ "--spin-delay": `${-index * 0.9}s` } as React.CSSProperties} className={styles.groupCard}><MajorGroupMotif icon={group.icon} className={styles.groupMotif} /><div className={styles.groupTop}><GroupIcon group={group} className={styles.groupBadge} /><span>/{String(index + 1).padStart(2, "0")}</span><LuArrowUpRight aria-hidden /></div><h3>{group.name}</h3><p>{majorCount.toLocaleString("vi-VN")} ngành học <span>·</span> {programCount.toLocaleString("vi-VN")} chương trình</p></Link>)}</div>
       </div></section>
 
-      <section className={styles.methodSection} aria-labelledby="method-title">
-        <div className={`container-page ${styles.section} ${styles.method}`}>
-          <MethodShowcase />
-          <div className={styles.methodCopy}>
-            <span className={styles.kicker}>XEM TRƯỚC KHI CHỌN</span>
-            <h2 id="method-title">Một lựa chọn tốt<br /><span>cần đủ thông tin.</span></h2>
-            <p>Đối chiếu điểm chuẩn nhiều năm, học phí và phương thức xét tuyển trước khi sắp xếp nguyện vọng.</p>
-            <ul>
-              <li><span className={styles.checkBadge}><LuCheck aria-hidden /></span><span>So sánh trực tiếp các chương trình theo học phí, chỉ tiêu &amp; tổ hợp</span></li>
-              <li><span className={styles.checkBadge}><LuCheck aria-hidden /></span><span>Xem lịch sử điểm chuẩn nhiều năm kèm nguồn công bố minh bạch</span></li>
-              <li><span className={styles.checkBadge}><LuCheck aria-hidden /></span><span>Cân nhắc hài hòa sở thích RIASEC và điều kiện học tập thực tế</span></li>
-            </ul>
-            <div className={styles.methodActions}>
-              <Link href="/chuong-trinh" className={styles.methodCta}>Tra cứu chương trình <LuArrowRight aria-hidden /></Link>
-              <Link href="/cach-goi-y" className={styles.textLink}>Cách Trovio gợi ý <LuArrowUpRight aria-hidden /></Link>
-            </div>
-            <small>Mức gợi ý chỉ để tham khảo; kết quả tuyển sinh phụ thuộc quy định từng năm.</small>
-          </div>
-        </div>
-      </section>
       <CommunityTestimonials />
       <PersonalizedSuggestions />
       <div className={`container-page ${styles.progress}`}><details><summary>Xem quy trình 4 bước chọn ngành &amp; trường đại học <LuArrowRight aria-hidden /></summary><JourneySteps /></details></div>
