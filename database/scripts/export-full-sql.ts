@@ -164,7 +164,7 @@ async function dumpSplitSqlDatabase() {
       console.log(`📦 [File 2/3] ${fqName.padEnd(38)} : ${rows.length} dòng`);
       file2Content += buildBatchInserts(spec, rows);
     }
-    file2Content += `COMMIT;\n-- Tổng số dòng File 2/3: ${count2}\n`;
+    file2Content += `SELECT setval(pg_get_serial_sequence('trovio.co_so_dao_tao', 'ma'), COALESCE((SELECT MAX(ma) FROM trovio.co_so_dao_tao), 1), true);\nCOMMIT;\n-- Tổng số dòng File 2/3: ${count2}\n`;
     const file2Path = join(root, "database", "02_reference_schools_majors.sql");
     writeFileSync(file2Path, file2Content, "utf8");
 
@@ -192,7 +192,7 @@ async function dumpSplitSqlDatabase() {
       console.log(`📦 [File 3/3] ${fqName.padEnd(38)} : ${rows.length} dòng`);
       file3Content += buildBatchInserts(spec, rows);
     }
-    file3Content += `COMMIT;\n\nANALYZE;\n-- Tổng số dòng File 3/3: ${count3}\n`;
+    file3Content += `SELECT setval(pg_get_serial_sequence('trovio.chuong_trinh_phuong_thuc', 'ma'), COALESCE((SELECT MAX(ma) FROM trovio.chuong_trinh_phuong_thuc), 1), true);\nCOMMIT;\n\nANALYZE;\n-- Tổng số dòng File 3/3: ${count3}\n`;
     const file3Path = join(root, "database", "03_programs_cutoffs_and_analytics.sql");
     writeFileSync(file3Path, file3Content, "utf8");
 

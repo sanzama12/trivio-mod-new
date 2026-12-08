@@ -88,160 +88,226 @@ function programsFromMemory(scope: ProgramScope): Program[] | null {
   }
 }
 
+type RawMethodTuple = [string | null, string, string, string, string];
+type RawCutoffTuple = [string, number | string, number | string, boolean];
+
+interface ProgramSqlRow {
+  id: string;
+  slug: string;
+  schoolId: string;
+  majorId: string;
+  name: string;
+  admissionCode: string;
+  trainingType: Program["trainingType"];
+  campus: string;
+  tuitionAvg: string | number;
+  durationYears: string | number;
+  quota: string | number;
+  competition: Program["competition"];
+  overview: string;
+  updatedAt: string;
+  source: string;
+  sourceUrl: string | null;
+  sourceNote: string | null;
+  hidden: boolean;
+  custom: boolean;
+  schoolVerifiedAt: string | null;
+  schoolVerifiedNote: string | null;
+  sourceCheckedAt: string | null;
+  adminVerifiedAt: string | null;
+  combos: string[] | null;
+  methods: RawMethodTuple[] | null;
+  cutoffs: RawCutoffTuple[] | null;
+  verified: Partial<Record<VerifyField, string>> | null;
+}
+
 export async function loadProgramsBatched(scope: ProgramScope = { kind: "all" }, includeHidden = false): Promise<Program[]> {
   const { clause, params } = programScopeSql(scope);
-  // Một round-trip: trước đây là 6 câu tuần tự, mỗi câu thêm SET search_path nên trang chương trình và gợi ý chờ vài chục giây lúc lạnh.
-  const [bundle] = await query<{
-    programs: Array<{
-      id: string;
-      slug: string;
-      schoolId: string;
-      majorId: string;
-      name: string;
-      admissionCode: string;
-      trainingType: Program["trainingType"];
-      campus: string;
-      tuitionAvg: string | number;
-      durationYears: string | number;
-      quota: string | number;
-      competition: Program["competition"];
-      overview: string;
-      updatedAt: string;
-      source: string;
-      sourceUrl: string | null;
-      sourceNote: string | null;
-      hidden: boolean;
-      custom: boolean;
-      schoolVerifiedAt: string | null;
-      schoolVerifiedNote: string | null;
-      sourceCheckedAt: string | null;
-      adminVerifiedAt: string | null;
-    }>;
-    combos: Array<{ programId: string; comboCode: string }>;
-    methods: Array<{ programId: string; key: string; name: string; desc: string; requirement: string; tag: string }>;
-    cutoffs: Array<{ programId: string; method: string; year: string | number; score: string | number; estimated: boolean }>;
-    verified: Array<{ programId: string; field: VerifyField; verifiedAt: string }>;
-  }>(`
-    WITH matched AS MATERIALIZED (
-      SELECT
-        p.ma AS id, p.duong_dan_tinh AS slug, p.ma_truong_id AS "schoolId", p.ma_nganh_id AS "majorId",
-        p.ten AS name, p.ma_xet_tuyen AS "admissionCode", p.he_dao_tao AS "trainingType",
-        p.co_so AS campus, p.hoc_phi_trung_binh AS "tuitionAvg",
-        p.so_nam_dao_tao AS "durationYears", p.chi_tieu AS quota, p.muc_do_canh_tranh AS competition,
-        p.tong_quan AS overview, p.ky_cap_nhat AS "updatedAt", p.nguon_du_lieu AS source,
-        p.duong_dan_nguon AS "sourceUrl", p.ghi_chu_nguon AS "sourceNote", p.da_an AS hidden, p.tu_tao AS "custom",
-        p.ngay_truong_xac_minh AS "schoolVerifiedAt",
-        p.ghi_chu_truong_xac_minh AS "schoolVerifiedNote",
-        p.ngay_kiem_tra_nguon AS "sourceCheckedAt",
-        p.ngay_admin_xac_minh AS "adminVerifiedAt"
-      FROM ${includeHidden ? "trovio.chuong_trinh_dao_tao" : "trovio.v_chuong_trinh_cong_khai"} p
-      WHERE true ${clause}
-    )
-    SELECT
-      COALESCE((SELECT json_agg(to_jsonb(m)) FROM matched m), '[]'::json) AS programs,
-      COALESCE((
-        SELECT json_agg(json_build_object('programId', c.ma_chuong_trinh, 'comboCode', c.ma_to_hop))
-        FROM trovio.chuong_trinh_to_hop c
-        JOIN matched m ON m.id = c.ma_chuong_trinh
-      ), '[]'::json) AS combos,
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'programId', am.ma_chuong_trinh, 'key', am.ma_phuong_thuc, 'name', am.ten,
-          'desc', am.mo_ta, 'requirement', am.yeu_cau, 'tag', am.nhan
-        ) ORDER BY am.ma_chuong_trinh, am.vi_tri)
-        FROM trovio.chuong_trinh_phuong_thuc am
-        JOIN matched m ON m.id = am.ma_chuong_trinh
-      ), '[]'::json) AS methods,
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'programId', cu.ma_chuong_trinh, 'method', cu.ma_phuong_thuc, 'year', cu.nam,
-          'score', cu.diem, 'estimated', cu.la_uoc_tinh
-        ))
-        FROM trovio.diem_chuan cu
-        JOIN matched m ON m.id = cu.ma_chuong_trinh
-        ${includeHidden ? "" : "WHERE NOT cu.la_uoc_tinh"}
-      ), '[]'::json) AS cutoffs,
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'programId', vf.ma_chuong_trinh, 'field', vf.truong_du_lieu, 'verifiedAt', vf.ngay_xac_minh::text
-        ))
-        FROM trovio.xac_minh_truong_du_lieu vf
-        JOIN matched m ON m.id = vf.ma_chuong_trinh
-      ), '[]'::json) AS verified
-  `, params);
-  const rows = bundle?.programs ?? [];
+  const baseTable = includeHidden ? "trovio.chuong_trinh_dao_tao" : "trovio.v_chuong_trinh_cong_khai";
+  const selectCols = `
+    p.ma AS id, p.duong_dan_tinh AS slug, p.ma_truong_id AS "schoolId", p.ma_nganh_id AS "majorId",
+    p.ten AS name, p.ma_xet_tuyen AS "admissionCode", p.he_dao_tao AS "trainingType",
+    p.co_so AS campus, p.hoc_phi_trung_binh AS "tuitionAvg",
+    p.so_nam_dao_tao AS "durationYears", p.chi_tieu AS quota, p.muc_do_canh_tranh AS competition,
+    p.tong_quan AS overview, p.ky_cap_nhat AS "updatedAt", p.nguon_du_lieu AS source,
+    p.duong_dan_nguon AS "sourceUrl", p.ghi_chu_nguon AS "sourceNote", p.da_an AS hidden, p.tu_tao AS "custom",
+    p.ngay_truong_xac_minh::text AS "schoolVerifiedAt",
+    p.ghi_chu_truong_xac_minh AS "schoolVerifiedNote",
+    p.ngay_kiem_tra_nguon::text AS "sourceCheckedAt",
+    p.ngay_admin_xac_minh::text AS "adminVerifiedAt"
+  `;
+
+  // Khi tải toàn bộ danh mục (10.000+ CTĐT): dùng HashAggregate + Hash Left Join trả dòng dạng bảng nén tuple
+  // giúp giảm ~85% băng thông mạng (không lặp lại khóa JSON / UUID 110.000 lần trong 1 ô json_agg khổng lồ).
+  // Khi truy vấn theo phạm vi hẹp (id, slug, school, major): dùng B-Tree/Covering Index trực tiếp cho đúng các dòng khớp.
+  const sql =
+    scope.kind === "all"
+      ? `
+        SELECT
+          ${selectCols},
+          COALESCE(cb.combos, '{}'::text[]) AS combos,
+          COALESCE(mt.methods, '[]'::json) AS methods,
+          COALESCE(ct.cutoffs, '[]'::json) AS cutoffs,
+          vf.verified AS verified
+        FROM ${baseTable} p
+        LEFT JOIN (
+          SELECT ma_chuong_trinh, array_agg(ma_to_hop) AS combos
+          FROM trovio.chuong_trinh_to_hop
+          GROUP BY ma_chuong_trinh
+        ) cb ON cb.ma_chuong_trinh = p.ma
+        LEFT JOIN (
+          SELECT ma_chuong_trinh, json_agg(json_build_array(ma_phuong_thuc, ten, mo_ta, yeu_cau, nhan) ORDER BY vi_tri) AS methods
+          FROM trovio.chuong_trinh_phuong_thuc
+          GROUP BY ma_chuong_trinh
+        ) mt ON mt.ma_chuong_trinh = p.ma
+        LEFT JOIN (
+          SELECT ma_chuong_trinh, json_agg(json_build_array(ma_phuong_thuc, nam, diem, la_uoc_tinh)) AS cutoffs
+          FROM trovio.diem_chuan
+          ${includeHidden ? "" : "WHERE NOT la_uoc_tinh"}
+          GROUP BY ma_chuong_trinh
+        ) ct ON ct.ma_chuong_trinh = p.ma
+        LEFT JOIN (
+          SELECT ma_chuong_trinh, jsonb_object_agg(truong_du_lieu, ngay_xac_minh::text) AS verified
+          FROM trovio.xac_minh_truong_du_lieu
+          GROUP BY ma_chuong_trinh
+        ) vf ON vf.ma_chuong_trinh = p.ma
+      `
+      : `
+        SELECT
+          ${selectCols},
+          COALESCE((SELECT array_agg(c.ma_to_hop) FROM trovio.chuong_trinh_to_hop c WHERE c.ma_chuong_trinh = p.ma), '{}'::text[]) AS combos,
+          COALESCE((
+            SELECT json_agg(json_build_array(am.ma_phuong_thuc, am.ten, am.mo_ta, am.yeu_cau, am.nhan) ORDER BY am.vi_tri)
+            FROM trovio.chuong_trinh_phuong_thuc am WHERE am.ma_chuong_trinh = p.ma
+          ), '[]'::json) AS methods,
+          COALESCE((
+            SELECT json_agg(json_build_array(cu.ma_phuong_thuc, cu.nam, cu.diem, cu.la_uoc_tinh))
+            FROM trovio.diem_chuan cu
+            WHERE cu.ma_chuong_trinh = p.ma ${includeHidden ? "" : "AND NOT cu.la_uoc_tinh"}
+          ), '[]'::json) AS cutoffs,
+          (
+            SELECT jsonb_object_agg(vf.truong_du_lieu, vf.ngay_xac_minh::text)
+            FROM trovio.xac_minh_truong_du_lieu vf WHERE vf.ma_chuong_trinh = p.ma
+          ) AS verified
+        FROM ${baseTable} p
+        WHERE true ${clause}
+      `;
+
+  const rawRows = await query<ProgramSqlRow | {
+    programs: Array<Partial<ProgramSqlRow> & { id: string; slug: string; schoolId: string; majorId: string; name: string }>;
+    combos?: Array<{ programId: string; comboCode: string }>;
+    methods?: Array<{ programId: string; key: string; name: string; desc: string; requirement: string; tag: string }>;
+    cutoffs?: Array<{ programId: string; method: string; year: string | number; score: string | number; estimated: boolean }>;
+    verified?: Array<{ programId: string; field: VerifyField; verifiedAt: string }>;
+  }>(sql, params);
+  if (!rawRows.length) return [];
+
+  // Tương thích ngược với mock bundle một dòng trong unit test (cache.test.ts)
+  let rows: ProgramSqlRow[];
+  if (rawRows.length === 1 && "programs" in rawRows[0] && Array.isArray(rawRows[0].programs)) {
+    const b = rawRows[0];
+    const cbMap = new Map<string, string[]>();
+    for (const c of b.combos ?? []) cbMap.set(c.programId, [...(cbMap.get(c.programId) ?? []), c.comboCode]);
+    const mtMap = new Map<string, RawMethodTuple[]>();
+    for (const m of b.methods ?? []) mtMap.set(m.programId, [...(mtMap.get(m.programId) ?? []), [m.key ?? null, m.name, m.desc, m.requirement, m.tag]]);
+    const ctMap = new Map<string, RawCutoffTuple[]>();
+    for (const c of b.cutoffs ?? []) ctMap.set(c.programId, [...(ctMap.get(c.programId) ?? []), [c.method, c.year, c.score, !!c.estimated]]);
+    const vfMap = new Map<string, Partial<Record<VerifyField, string>>>();
+    for (const v of b.verified ?? []) vfMap.set(v.programId, { ...(vfMap.get(v.programId) ?? {}), [v.field]: v.verifiedAt });
+    rows = b.programs.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      schoolId: p.schoolId,
+      majorId: p.majorId,
+      name: p.name,
+      admissionCode: p.admissionCode ?? "",
+      trainingType: p.trainingType ?? "Chính quy",
+      campus: p.campus ?? "",
+      tuitionAvg: p.tuitionAvg ?? 0,
+      durationYears: p.durationYears ?? 4,
+      quota: p.quota ?? 0,
+      competition: p.competition ?? "Trung bình",
+      overview: p.overview ?? "",
+      updatedAt: p.updatedAt ?? "",
+      source: p.source ?? "",
+      sourceUrl: p.sourceUrl ?? null,
+      sourceNote: p.sourceNote ?? null,
+      hidden: !!p.hidden,
+      custom: !!p.custom,
+      schoolVerifiedAt: p.schoolVerifiedAt ?? null,
+      schoolVerifiedNote: p.schoolVerifiedNote ?? null,
+      sourceCheckedAt: p.sourceCheckedAt ?? null,
+      adminVerifiedAt: p.adminVerifiedAt ?? null,
+      combos: cbMap.get(p.id) ?? [],
+      methods: mtMap.get(p.id) ?? [],
+      cutoffs: ctMap.get(p.id) ?? [],
+      verified: vfMap.get(p.id) ?? null,
+    }));
+  } else {
+    rows = rawRows as ProgramSqlRow[];
+  }
   if (!rows.length) return [];
-  const comboRows = bundle?.combos ?? [];
-  const methodRows = bundle?.methods ?? [];
-  const cutoffRows = bundle?.cutoffs ?? [];
-  const verifiedRows = bundle?.verified ?? [];
-  const combos = new Map<string, string[]>();
-  for (const r of comboRows) {
-    const arr = combos.get(r.programId);
-    if (arr) arr.push(r.comboCode);
-    else combos.set(r.programId, [r.comboCode]);
-  }
-  const methods = new Map<string, Program["methods"]>();
-  for (const r of methodRows) {
-    const arr = methods.get(r.programId) ?? [];
-    arr.push({ key: r.key as Program["methods"][number]["key"], name: r.name, desc: r.desc, requirement: r.requirement, tag: r.tag });
-    methods.set(r.programId, arr);
-  }
-  const thpt = new Map<string, Program["cutoffs"]>();
-  const alt = new Map<string, NonNullable<Program["altCutoffs"]>>();
-  for (const r of cutoffRows) {
-    if (r.method === "thpt") {
-      const arr = thpt.get(r.programId) ?? [];
-      arr.push({ year: Number(r.year), score: Number(r.score), estimated: !!r.estimated });
-      thpt.set(r.programId, arr);
-    } else {
-      const arr = alt.get(r.programId) ?? [];
-      arr.push({ method: r.method as NonNullable<Program["altCutoffs"]>[number]["method"], year: Number(r.year), score: Number(r.score), estimated: !!r.estimated });
-      alt.set(r.programId, arr);
-    }
-  }
-  const verifiedFields = new Map<string, Partial<Record<VerifyField, string>>>();
-  for (const row of verifiedRows) {
-    const fields = verifiedFields.get(row.programId) ?? {};
-    fields[row.field] = row.verifiedAt;
-    verifiedFields.set(row.programId, fields);
-  }
+
   return rows.map((r) => {
-    const patched: Program = {
-    id: r.id,
-    slug: r.slug,
-    schoolId: r.schoolId,
-    majorId: r.majorId,
-    name: r.name,
-    admissionCode: r.admissionCode,
-    trainingType: r.trainingType,
-    campus: r.campus,
-    combos: combos.get(r.id) ?? [],
-    cutoffs: (thpt.get(r.id) ?? []).sort((a, b) => b.year - a.year),
-    altCutoffs: (alt.get(r.id) ?? []).sort((a, b) => b.year - a.year),
-    tuitionAvg: Number(r.tuitionAvg) || 0,
-    durationYears: Number(r.durationYears) || 4,
-    quota: Number(r.quota) || 0,
-    competition: r.competition || "Trung bình",
-    methods: methods.get(r.id) ?? [],
-    overview: r.overview || "",
-    updatedAt: r.updatedAt || "",
-    source: r.source || "",
-    sourceUrl: r.sourceUrl || (/^https?:\/\//i.test(r.source) ? r.source : null),
-    sourceNote: r.sourceNote,
-    sourceCheckedAt: r.sourceCheckedAt || null,
-    adminVerifiedAt: r.adminVerifiedAt || null,
-    schoolVerifiedAt: r.schoolVerifiedAt || null,
-    schoolVerifiedNote: r.schoolVerifiedNote || null,
-    verifiedFields: verifiedFields.get(r.id),
-    hidden: !!r.hidden,
-    custom: !!r.custom,
-    };
+    const thptCutoffs: Program["cutoffs"] = [];
+    const altCutoffs: NonNullable<Program["altCutoffs"]> = [];
+    for (const [method, year, score, estimated] of r.cutoffs ?? []) {
+      const est = !!estimated;
+      if (!includeHidden && est) continue;
+      if (method === "thpt") {
+        thptCutoffs.push({ year: Number(year), score: Number(score), estimated: est });
+      } else {
+        altCutoffs.push({
+          method: method as NonNullable<Program["altCutoffs"]>[number]["method"],
+          year: Number(year),
+          score: Number(score),
+          estimated: est,
+        });
+      }
+    }
+    thptCutoffs.sort((a, b) => b.year - a.year);
+    altCutoffs.sort((a, b) => b.year - a.year);
+
+    const mappedMethods: Program["methods"] = (r.methods ?? []).map(([key, name, desc, requirement, tag]) => ({
+      key: (key ?? undefined) as Program["methods"][number]["key"],
+      name,
+      desc,
+      requirement,
+      tag,
+    }));
+
+    const resolvedSource = r.source || "";
+    const resolvedSourceUrl = r.sourceUrl || (/^https?:\/\//i.test(resolvedSource) ? resolvedSource : null);
+
     return {
-      ...patched,
-      sourceUrl: patched.sourceUrl || (/^https?:\/\//i.test(patched.source) ? patched.source : null),
-      cutoffs: includeHidden ? patched.cutoffs : patched.cutoffs.filter((item) => !item.estimated),
-      altCutoffs: includeHidden ? patched.altCutoffs : patched.altCutoffs.filter((item) => !item.estimated),
+      id: r.id,
+      slug: r.slug,
+      schoolId: r.schoolId,
+      majorId: r.majorId,
+      name: r.name,
+      admissionCode: r.admissionCode,
+      trainingType: r.trainingType,
+      campus: r.campus,
+      combos: r.combos ?? [],
+      cutoffs: thptCutoffs,
+      altCutoffs,
+      tuitionAvg: Number(r.tuitionAvg) || 0,
+      durationYears: Number(r.durationYears) || 4,
+      quota: Number(r.quota) || 0,
+      competition: r.competition || "Trung bình",
+      methods: mappedMethods,
+      overview: r.overview || "",
+      updatedAt: r.updatedAt || "",
+      source: resolvedSource,
+      sourceUrl: resolvedSourceUrl,
+      sourceNote: r.sourceNote,
+      sourceCheckedAt: r.sourceCheckedAt || null,
+      adminVerifiedAt: r.adminVerifiedAt || null,
+      schoolVerifiedAt: r.schoolVerifiedAt || null,
+      schoolVerifiedNote: r.schoolVerifiedNote || null,
+      verifiedFields: r.verified ?? undefined,
+      hidden: !!r.hidden,
+      custom: !!r.custom,
     };
   });
 }

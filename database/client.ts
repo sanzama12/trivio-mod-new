@@ -26,9 +26,9 @@ export function getPool(): Pool {
       allowExitOnIdle: true,
       connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 15000,
 
-      // Ngắt truy vấn/khóa treo để pool không bị giữ cạn tài nguyên.
-      statement_timeout: process.env.NODE_ENV === "production" ? 15000 : 30000,
-      query_timeout: process.env.NODE_ENV === "production" ? 15000 : 30000,
+      // Ngắt truy vấn/khóa treo để pool không bị giữ cạn tài nguyên (30s đủ cho nạp lạnh 10.800+ CTĐT trên Serverless).
+      statement_timeout: 30000,
+      query_timeout: 30000,
       lock_timeout: 5000,
 
       // Duy trì kết nối TCP sống, chống đứt kết nối qua Cloud NAT / Firewalls

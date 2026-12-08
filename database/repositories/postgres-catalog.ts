@@ -396,7 +396,6 @@ async function syncSavedMajorsCrosswalk(
     const onetRows = await client.query<{ ma_onet_soc: string }>(`SELECT ma_onet_soc FROM trovio.nghe_nghiep_onet`);
     const validOnetCodes = new Set(onetRows.rows.map((r) => r.ma_onet_soc));
 
-    const riasecBatch: Array<{ id: string; riasec: string[] }> = [];
     const mappingBatch: Array<ReturnType<typeof buildVerifiedMappingsForMajor>[number]> = [];
     const profileBatch: Array<{
       majorId: string;
@@ -407,9 +406,6 @@ async function syncSavedMajorsCrosswalk(
     }> = [];
 
     for (const major of majors) {
-      const riasec = inferCuratedMajorRiasec(major);
-      riasecBatch.push({ id: major.id, riasec });
-
       if (validOnetCodes.size > 0) {
         mappingBatch.push(...buildVerifiedMappingsForMajor(major, { validOnetCodes }));
       }
@@ -425,14 +421,6 @@ async function syncSavedMajorsCrosswalk(
         });
       }
     }
-
-    await client.query(
-      `UPDATE trovio.nganh_dao_tao m
-       SET riasec = u.riasec
-       FROM jsonb_to_recordset($1::jsonb) AS u(id text, riasec text[])
-       WHERE m.ma = u.id`,
-      [JSON.stringify(riasecBatch)],
-    );
 
     if (mappingBatch.length > 0) {
       await client.query(
@@ -974,29 +962,12 @@ async function getImportContextBundle() {
         FROM trovio.nhom_nganh g WHERE NOT g.da_an
       ), '[]'::json) AS groups
   `);
-  const majorsRaw = await query<any>(`
-    SELECT
-      m.ma AS id, m.duong_dan_tinh AS slug, COALESCE(m.ma_nganh, '') AS code, m.ten AS name,
-      m.ma_nhom_nganh AS "groupId", '' AS summary, '' AS description,
-      m.da_an AS hidden, m.tu_tao AS "custom",
-      COALESCE(to_jsonb(m)->'riasec', '[]'::jsonb) AS riasec
-    FROM trovio.nganh_dao_tao m
-  `);
-  const majors: Major[] = majorsRaw.map((m) => ({
-    ...m,
-    riasec: inferCuratedMajorRiasec(m),
-  }));
-  const programs = await listProgramIdentities();
-  const comboRows = await query<{ code: string }>(`SELECT ma AS code FROM trovio.to_hop_mon`);
-  const groups = await query<MajorGroup>(`
-    SELECT ma AS id, duong_dan_tinh AS slug, ten AS name, bieu_tuong AS icon, tong_mau AS tone
-    FROM trovio.nhom_nganh
-    WHERE NOT da_an
-    ORDER BY vi_tri, ten
-  `);
   return {
     schools: row?.schools ?? [],
-    majors: row?.majors ?? [],
+    majors: (row?.majors ?? []).map((m) => ({
+      ...m,
+      riasec: inferCuratedMajorRiasec(m),
+    })),
     programs: row?.programs ?? [],
     comboCodes: row?.comboCodes ?? [],
     groups: row?.groups ?? [],

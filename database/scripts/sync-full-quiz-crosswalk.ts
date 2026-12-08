@@ -140,10 +140,8 @@ async function main() {
   try {
     await client.query("BEGIN");
 
-    // 1. Đảm bảo các cột cần thiết luôn tồn tại
+    // 1. Đảm bảo các cột mô tả tiếng Việt trên bảng O*NET luôn tồn tại (không biến đổi lược đồ nganh_dao_tao)
     await client.query(`
-      ALTER TABLE trovio.nganh_dao_tao
-        ADD COLUMN IF NOT EXISTS riasec TEXT[] NOT NULL DEFAULT '{}';
       ALTER TABLE trovio.nghe_nghiep_onet
         ADD COLUMN IF NOT EXISTS mo_ta_tieng_viet TEXT,
         ADD COLUMN IF NOT EXISTS cong_viec_thuong_lam TEXT[] NOT NULL DEFAULT '{}';
@@ -373,7 +371,7 @@ async function main() {
       );
     }
 
-    // 4. Tính và cập nhật bộ 3 nhãn `riasec` thực nghiệm cho toàn bộ ngành trong `trovio.nganh_dao_tao`
+    // 4. Tính bộ 3 nhãn `riasec` thực nghiệm trong bộ nhớ để đồng bộ snapshot lịch sử trắc nghiệm
     const directOccsByMajor = new Map<string, OnetOccupationRecord[]>();
     for (const m of allMappings) {
       if (m.relationType !== "direct") continue;
@@ -384,22 +382,10 @@ async function main() {
       directOccsByMajor.set(m.majorId, list);
     }
 
-    const majorRiasecUpdates: Array<{ id: string; riasec: [RiasecType, RiasecType, RiasecType] }> = [];
     const majorRiasecMap = new Map<string, [RiasecType, RiasecType, RiasecType]>();
     for (const major of majorsRes.rows) {
       const riasec = computeEmpiricalMajorRiasec(major, directOccsByMajor.get(major.id) ?? []);
-      majorRiasecUpdates.push({ id: major.id, riasec });
       majorRiasecMap.set(major.id, riasec);
-    }
-
-    for (const batch of chunkArray(majorRiasecUpdates, 1000)) {
-      await client.query(
-        `UPDATE trovio.nganh_dao_tao m
-         SET riasec = u.riasec
-         FROM jsonb_to_recordset($1::jsonb) AS u(id text, riasec text[])
-         WHERE m.ma = u.id`,
-        [JSON.stringify(batch)],
-      );
     }
 
     // 5. Điền mô tả tiếng Việt & công việc thường làm cho toàn bộ nghề O*NET còn trống
@@ -559,7 +545,7 @@ async function main() {
       mapped_occs: number;
       verified_links: number;
       verified_visible_majors: number;
-      majors_with_riasec: number;
+      visible_majors: number;
       comp_profiles: number;
     }>(`
       SELECT
@@ -568,7 +554,7 @@ async function main() {
         (SELECT COUNT(DISTINCT ma_onet_soc)::int FROM trovio.lien_ket_nganh_nghe WHERE trang_thai_xac_minh = 'verified') AS mapped_occs,
         (SELECT COUNT(*)::int FROM trovio.lien_ket_nganh_nghe WHERE trang_thai_xac_minh = 'verified') AS verified_links,
         (SELECT COUNT(DISTINCT l.ma_nganh_id)::int FROM trovio.lien_ket_nganh_nghe l JOIN trovio.nganh_dao_tao m ON m.ma = l.ma_nganh_id WHERE l.trang_thai_xac_minh = 'verified' AND NOT m.da_an) AS verified_visible_majors,
-        (SELECT COUNT(*)::int FROM trovio.nganh_dao_tao WHERE NOT da_an AND cardinality(riasec) = 3) AS majors_with_riasec,
+        (SELECT COUNT(*)::int FROM trovio.nganh_dao_tao WHERE NOT da_an) AS visible_majors,
         (SELECT COUNT(*)::int FROM trovio.ho_so_so_sanh_nganh WHERE trang_thai_xac_minh = 'verified') AS comp_profiles
     `);
 

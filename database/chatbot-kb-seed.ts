@@ -5,6 +5,7 @@ import { postgresReferenceCatalogRepository } from "./repositories/postgres-cata
 import { postgresMajorCareerRepository } from "./repositories/postgres-extras";
 import type { MajorCareerInfo } from "@/domain/types";
 import { normalizeVi } from "@/lib/text";
+import { isCollegeInstitution } from "@/lib/school-compare-utils";
 import { RIASEC_INFO } from "@/domain/riasec";
 import { REGION_LABELS, SCHOOL_TYPE_LABELS } from "@/services/program.filters";
 import { computeAverageTuition } from "@/lib/format";
@@ -559,7 +560,11 @@ export async function buildMassiveChatbotDataset(): Promise<{
     const avgFee = computeAverageTuition(ps);
     const topCombos = [...new Set(ps.flatMap((p) => p.combos))].slice(0, 8);
 
-    const typeLabel = SCHOOL_TYPE_LABELS[school.type] ?? "Trường đại học";
+    const isCollege = isCollegeInstitution(school);
+    const rawTypeLabel = SCHOOL_TYPE_LABELS[school.type] ?? "Công lập";
+    const typeLabel = isCollege
+      ? `Trường cao đẳng (${rawTypeLabel.toLowerCase()})`
+      : `Trường đại học / học viện (${rawTypeLabel.toLowerCase()})`;
     const regionLabel = REGION_LABELS[school.region] ?? "Việt Nam";
     const cutoffPhrase =
       latestYear && minCutoff != null && maxCutoff != null
@@ -620,7 +625,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
     if (strippedName !== school.name) {
       pushLexicon(strippedName, "school", school.id, 9);
     }
-    const coreName = school.name.replace(/^(Trường\s+)?(Đại\s+học|Học\s+viện)\s+/i, "").trim();
+    const coreName = school.name.replace(/^(Trường\s+)?(Đại\s+học|Học\s+viện|Cao\s+đẳng)\s+/i, "").trim();
     if (coreName !== school.name && coreName.length >= 4) {
       pushLexicon(coreName, "school", school.id, 8);
     }
@@ -727,7 +732,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
         normPhrase(`to hop ${combo.code} xet nganh nao`),
       ],
       keywords: [normPhrase(combo.code), `khoi ${normPhrase(combo.code)}`, `to hop ${normPhrase(combo.code)}`],
-      answerSummary: `Tổ hợp ${combo.code} gồm 3 môn: ${subNames.join(", ")}. Trên hệ thống Trovio hiện có ${matchingPrograms.length.toLocaleString("vi-VN")} chương trình đào tạo đại học sử dụng tổ hợp ${combo.code} để xét tuyển.`,
+      answerSummary: `Tổ hợp ${combo.code} gồm 3 môn: ${subNames.join(", ")}. Trên hệ thống Trovio hiện có ${matchingPrograms.length.toLocaleString("vi-VN")} chương trình đào tạo đại học – cao đẳng sử dụng tổ hợp ${combo.code} để xét tuyển.`,
       structuredFacts: {
         code: combo.code,
         subjects: subNames,
@@ -752,7 +757,7 @@ export async function buildMassiveChatbotDataset(): Promise<{
       title: `Nhóm ngành ${group.name}`,
       questionPatterns: [normPhrase(`nhom nganh ${group.name} gom nhung nganh nao`)],
       keywords: [normPhrase(group.name), `nhom nganh ${normPhrase(group.name)}`],
-      answerSummary: `Nhóm ngành ${group.name} trên Trovio quy tụ ${groupMajors.length} ngành đào tạo đại học${group.description ? ` (${group.description})` : ""}. Một số ngành tiêu biểu: ${groupMajors.slice(0, 6).map((m) => m.name).join(", ")}.`,
+      answerSummary: `Nhóm ngành ${group.name} trên Trovio quy tụ ${groupMajors.length} ngành đào tạo đại học & cao đẳng${group.description ? ` (${group.description})` : ""}. Một số ngành tiêu biểu: ${groupMajors.slice(0, 6).map((m) => m.name).join(", ")}.`,
       structuredFacts: {
         groupId: group.id,
         majorCount: groupMajors.length,
