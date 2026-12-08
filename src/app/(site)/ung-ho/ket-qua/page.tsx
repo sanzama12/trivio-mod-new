@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/ung-ho/ket-qua/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LuCircleCheck, LuCircleHelp, LuArrowRight } from "@/components/ui/icons";
@@ -6,7 +8,9 @@ import { DonationResultCelebration } from "@/components/donate/donation-result-c
 
 export const metadata: Metadata = { title: "Kết quả ủng hộ", robots: { index: false, follow: false } };
 
-export default async function DonationResultPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function DonationResultPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const params = await searchParams;
   const txnRef = typeof params.txnRef === "string" ? params.txnRef : "";
   let donation = /^[A-Za-z0-9_]{1,100}$/.test(txnRef) ? await donationService.getByTxnRef(txnRef) : null;

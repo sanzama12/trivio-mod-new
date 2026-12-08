@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/ung-ho/page";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,6 +46,7 @@ const commitments = [
 ];
 
 export default async function DonatePage() {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView />;
   const [donors, summary, user] = await Promise.all([
     donationService.getAllPublicDonors(),
     donationService.getPublicSummary(),

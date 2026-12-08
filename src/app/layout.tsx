@@ -3,9 +3,10 @@ import { Barlow_Condensed, Be_Vietnam_Pro, Playfair_Display } from "next/font/go
 import { Suspense, type ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getSiteUrl, SITE_NAME } from "@/lib/site-seo";
+import { getUiVersion } from "@/lib/ui-version.server";
 import { Providers } from "./providers";
 import { NavProgress } from "@/components/layout/nav-progress";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { DualSiteFooter } from "@/components/layout/dual-site-footer";
 import { FooterFrame } from "@/components/layout/footer-frame";
 import "./globals.css";
 
@@ -87,17 +88,22 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const user = await getCurrentUser();
+  const [user, uiVersion] = await Promise.all([getCurrentUser(), getUiVersion()]);
   const session = user ? { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl } : null;
   return (
-    <html lang="vi" className={`${font.variable} ${displayFont.variable} ${serifFont.variable}`} data-scroll-behavior="smooth">
+    <html
+      lang="vi"
+      data-ui={uiVersion}
+      className={`${font.variable} ${displayFont.variable} ${serifFont.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body>
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
-        <Providers user={session}>
+        <Providers user={session} initialUiVersion={uiVersion}>
           {children}
-          <FooterFrame><SiteFooter /></FooterFrame>
+          <FooterFrame><DualSiteFooter /></FooterFrame>
         </Providers>
       </body>
     </html>

@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/truong/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
@@ -34,7 +36,9 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default async function SchoolsPage({ searchParams }: Props) {
+export default async function SchoolsPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const filters = parseSchoolDirectoryFilters(await searchParams);
 
   const [result, allSchools] = await Promise.all([

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { DualSiteFooter } from "@/components/layout/dual-site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { buttonClass } from "@/components/ui/button";
 
@@ -21,7 +21,7 @@ export default function NotFound() {
           </Link>
         </div>
       </main>
-      <SiteFooter />
+      <DualSiteFooter />
     </div>
   );
 }

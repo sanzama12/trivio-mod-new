@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/truong/[slug]/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
@@ -26,7 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function SchoolPage({ params }: Props) {
+export default async function SchoolPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { params } = props;
   const { slug } = await params;
   const school = await catalogService.getSchoolBySlug(slug);
   if (!school) notFound();

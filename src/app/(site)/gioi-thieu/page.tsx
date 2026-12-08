@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/gioi-thieu/page";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -331,7 +333,8 @@ function SectionHeader({
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView />;
   return (
     <div className="bg-[#F3F8FF] text-[#041E42]">
       {/* ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO (TRÀN TOÀN TRANG ĐỒNG BỘ TRANG CHỦ) */}

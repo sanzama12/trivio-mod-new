@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/chuong-trinh/[slug]/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,7 +40,9 @@ const sections = [
   { id: "hoc-phi", label: "Học phí & Học bổng" },
 ];
 
-export default async function ProgramDetailPage({ params }: Props) {
+export default async function ProgramDetailPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { params } = props;
   const detail = await programService.getBySlug((await params).slug);
   if (!detail) notFound();
   const yearRows = await programYearService.list(detail.program.id);

@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-[#CFE0F5] bg-white shadow-card", className)} {...rest} />;
+  return <div className={cn("rounded-2xl border border-[#CFE0F5] [[data-ui=classic]_&]:border-[#CFDFE2] bg-white shadow-card", className)} {...rest} />;
 }
 
 export function CardHeader({ title, action, subtitle, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {

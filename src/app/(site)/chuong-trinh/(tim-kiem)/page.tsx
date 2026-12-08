@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/chuong-trinh/(tim-kiem)/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
@@ -35,7 +37,9 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default async function SearchPage({ searchParams }: Props) {
+export default async function SearchPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const filters = parseProgramFilters(await searchParams);
   const [result, combos, subjects, groups] = await Promise.all([
     programService.search(filters),

@@ -1,0 +1,171 @@
+/* Hiệu ứng chuyển động 60fps cho trang Giới thiệu (Collage Marquee, Timeline & Scroll Reveal). */
+
+/* ===== Asymmetric Bento Photo Strip ===== */
+.collageSection {
+  margin-top: 0.85rem;
+}
+
+.collageBleed {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 4px;
+}
+
+.collageMarqueeTrack {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.collageGroup {
+  display: flex;
+  flex-shrink: 0;
+  gap: 14px;
+  padding-right: 14px;
+  height: clamp(320px, 31vw, 430px);
+}
+
+.collageColStack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+.collageColStackWidth {
+  width: clamp(235px, 23vw, 350px);
+}
+
+.collageColTallWidth {
+  width: clamp(280px, 28vw, 420px);
+  flex-shrink: 0;
+}
+
+.collageColWideWidth {
+  width: clamp(340px, 34vw, 510px);
+  flex-shrink: 0;
+}
+
+.collageTile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e6f1f2;
+  border: 1px solid rgba(207, 223, 226, 0.9);
+  box-shadow: 0 12px 28px -14px rgba(7, 58, 59, 0.18);
+  min-height: 0;
+  height: 100%;
+}
+
+.collageTile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 58, 59, 0.04) 0%, transparent 45%, rgba(7, 58, 59, 0.18) 100%);
+}
+
+.collagePhoto {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collageTile:hover .collagePhoto {
+  transform: scale(1.04);
+}
+
+.collageToggle {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(150, 217, 98, 0.38);
+  background: rgba(7, 58, 59, 0.84);
+  padding: 6px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f2fbf6;
+  box-shadow: 0 8px 20px rgba(7, 58, 59, 0.24);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.collageToggle:hover {
+  background: #073a3b;
+  border-color: #96d962;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .collageGroup {
+    height: 270px;
+    gap: 10px;
+    padding-right: 10px;
+  }
+
+  .collageColStack {
+    gap: 10px;
+  }
+
+  .collageColStackWidth {
+    width: 190px;
+  }
+
+  .collageColTallWidth {
+    width: 225px;
+  }
+
+  .collageColWideWidth {
+    width: 275px;
+  }
+
+  .collageTile {
+    border-radius: 14px;
+  }
+}
+
+/* ===== Timeline ===== */
+.timelinePane {
+  animation: dmTimelineIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes dmTimelineIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.navStrip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.navStrip::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Reveal khi cuộn tới ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.revealVisible {
+  opacity: 1;
+  transform: none;
+}

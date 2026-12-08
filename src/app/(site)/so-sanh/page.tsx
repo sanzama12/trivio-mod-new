@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/so-sanh/page";
 import type { Metadata } from "next";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { Breadcrumb } from "@/components/ui/misc";
@@ -35,7 +37,9 @@ const BREADCRUMB_LABELS: Record<CompareTab, string> = {
   "chuong-trinh": "So sánh chương trình",
 };
 
-export default async function ComparePage({ searchParams }: Props) {
+export default async function ComparePage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const sp = await searchParams;
   const rawTab = typeof sp.tab === "string" ? sp.tab : "";
   const tab: CompareTab =

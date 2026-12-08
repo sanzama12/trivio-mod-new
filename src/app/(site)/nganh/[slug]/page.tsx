@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/nganh/[slug]/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,7 +27,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: data ? `Ngành ${data.major.name}` : "Không tìm thấy ngành" };
 }
 
-export default async function MajorPage({ params }: Props) {
+export default async function MajorPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { params } = props;
   const data = await catalogService.getMajorBySlug((await params).slug);
   if (!data) notFound();
   const { major, group } = data;

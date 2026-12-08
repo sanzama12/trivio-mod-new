@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/nganh/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LuSearchX, LuX } from "@/components/ui/icons";
@@ -37,7 +39,9 @@ const PAGE_SIZE = 16;
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default async function MajorsPage({ searchParams }: Props) {
+export default async function MajorsPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const filters = parseMajorDirectoryFilters(await searchParams);
 
   const [items, allMajors, combos, subjects, groupDefs] = await Promise.all([

@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/trac-nghiem/page";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -27,11 +29,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RiasecPage({
-  searchParams,
-}: {
+export default async function RiasecPage(props: {
   searchParams?: Promise<{ resultId?: string | string[] }>;
 }) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const {
+  searchParams,
+} = props;
   const params = searchParams ? await searchParams : undefined;
   const rawResultId = params?.resultId;
   const initialResultId =

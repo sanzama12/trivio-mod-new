@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/lien-he/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -110,7 +112,8 @@ const contactJsonLd = [
   },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView />;
   const contactCards = [
     {
       title: "Địa chỉ",

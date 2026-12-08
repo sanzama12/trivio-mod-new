@@ -6,15 +6,19 @@
  */
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
+import { useUiVersion } from "@/lib/ui-version-context";
 
-const ChatWidget = dynamic(() => import("@/components/chat/chat-widget").then((m) => m.ChatWidget), { ssr: false });
+const CabinChatWidget = dynamic(() => import("@/components/chat/chat-widget").then((m) => m.ChatWidget), { ssr: false });
+const ClassicChatWidget = dynamic(() => import("@/classic/components/chat/chat-widget").then((m) => m.ChatWidget), { ssr: false });
 const GuidedTour = dynamic(() => import("@/components/tour/guided-tour").then((m) => m.GuidedTour), { ssr: false });
 const CookieBanner = dynamic(() => import("./cookie-banner").then((m) => m.CookieBanner), { ssr: false });
 const SessionWatch = dynamic(() => import("./session-watch").then((m) => m.SessionWatch), { ssr: false });
+
 export function LazyWidgets() {
+  const { isClassic } = useUiVersion();
   return (
     <>
-      <ChatWidget />
+      {isClassic ? <ClassicChatWidget /> : <CabinChatWidget />}
       <CookieBanner />
       <SessionWatch />
       <Suspense fallback={null}>

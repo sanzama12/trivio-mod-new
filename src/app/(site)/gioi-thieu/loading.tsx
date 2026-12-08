@@ -1,4 +1,9 @@
-export default function AboutLoading() {
+"use client";
+
+import { useUiVersion } from "@/lib/ui-version-context";
+import ClassicLoadingView from "@/classic/app/(site)/gioi-thieu/loading";
+
+function CabinAboutLoading() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F3F8FF] via-white to-white" role="status" aria-busy="true" aria-live="polite">
       {/* Thanh loading ngang */}
@@ -22,4 +27,10 @@ export default function AboutLoading() {
       </div>
     </div>
   );
+}
+
+
+export default function DualLoading() {
+  const { isClassic } = useUiVersion();
+  return isClassic ? <ClassicLoadingView /> : <CabinAboutLoading />;
 }

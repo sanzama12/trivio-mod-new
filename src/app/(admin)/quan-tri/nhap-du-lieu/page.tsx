@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(admin)/quan-tri/nhap-du-lieu/page";
 import type { Metadata } from "next";
 import { LuDownload } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminImportPage() {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView />;
   const user = await adminPage("/quan-tri/nhap-du-lieu");
   const [history, options, unifiedRows] = await Promise.all([
     importService.history(10),

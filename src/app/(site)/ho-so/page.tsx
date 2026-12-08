@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/ho-so/page";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -13,7 +15,9 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<{ tab?: string; linked?: string; error?: string }> };
 
-export default async function ProfilePage({ searchParams }: Props) {
+export default async function ProfilePage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const { tab, linked, error } = await searchParams;
   const user = await getCurrentUser();
   if (!user) {

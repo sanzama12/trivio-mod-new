@@ -54,6 +54,49 @@
   --shadow-elevated: 0 20px 44px -12px rgb(6 27 66 / 0.16);
 }
 
+/* Giao diện Web Cũ trước Cabin (Dungmori Fresh Green & Teal-Forest Palette) */
+html[data-ui="classic"] {
+  --color-success-50: #f4fff4;
+  --color-success-100: #d9f9dc;
+  --color-success-500: #41a336;
+  --color-success-600: #2e8429;
+  --color-success-700: #0f4f50;
+
+  --color-paper-50: #f3f9fa;
+  --color-paper-100: #e9f3f4;
+  --color-paper-200: #ddebed;
+  --color-paper-300: #cfdfe2;
+
+  --color-primary-50: #f7fff0;
+  --color-primary-100: #e8ffd4;
+  --color-primary-200: #c9f7ce;
+  --color-primary-300: #96d962;
+  --color-primary-400: #57d061;
+  --color-primary-500: #41a336;
+  --color-primary-600: #287e29;
+  --color-primary-700: #0f4f50;
+  --color-primary-800: #073a3b;
+  --color-primary-900: #052a2b;
+
+  --color-accent-50: #fff4ee;
+  --color-accent-100: #ffe5d6;
+  --color-accent-200: #ffc7a6;
+  --color-accent-400: #ff7a45;
+  --color-accent-500: #ff6531;
+  --color-accent-700: #d94a14;
+  --color-accent-800: #a3340b;
+
+  --color-riasec-r: #0f4f50;
+  --color-riasec-i: #287e29;
+  --color-riasec-a: #e14d2a;
+  --color-riasec-s: #41a336;
+  --color-riasec-e: #ff6531;
+  --color-riasec-c: #526b70;
+
+  --shadow-card: 0 4px 12px rgb(7 58 59 / 0.06);
+  --shadow-elevated: 0 10px 26px rgb(7 58 59 / 0.12);
+}
+
 @utility container-page {
   width: 100%;
   max-width: 1280px;
@@ -405,4 +448,35 @@
 
 .chat-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #041e42;
+}
+
+html[data-ui="classic"] .chat-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    rgb(148 163 184 / 0.85) 0%,
+    rgb(248 250 252) 45%,
+    rgb(125 211 252) 55%,
+    rgb(148 163 184 / 0.85) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-ui="classic"] .chat-scrollbar {
+  scrollbar-color: rgb(87 208 97 / 0.6) rgb(15 23 42 / 0.6);
+}
+
+html[data-ui="classic"] .chat-scrollbar::-webkit-scrollbar-track {
+  background: rgb(15 23 42 / 0.65);
+}
+
+html[data-ui="classic"] .chat-scrollbar::-webkit-scrollbar-thumb {
+  background: rgb(87 208 97 / 0.58);
+  border: 2px solid rgb(15 23 42 / 0.65);
+}
+
+html[data-ui="classic"] .chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgb(150 217 98 / 0.9);
 }

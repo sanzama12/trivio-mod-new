@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LuArrowRight, LuArrowUpRight } from "@/components/ui/icons";
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView />;
   const [groups, schools, majors] = await Promise.all([
     catalogService.getGroupsWithCounts().catch(() => []),
     catalogService.listSchools().catch(() => []),

@@ -10,22 +10,20 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LuCloud, LuFileDown, LuListOrdered, LuLock, LuX } from "@/components/ui/icons";
 import { useTrovio, type PendingIntent } from "@/stores/trovio-store";
+import { buttonClass } from "@/components/ui/button";
+import { useUiVersion } from "@/lib/ui-version-context";
 import { GoogleButton } from "./google-button";
 import { useModal } from "@/components/ui/use-modal";
 
 interface GateOptions {
   title: string;
   reason: string;
-  /** Thao tác sẽ tự thực hiện sau khi đăng nhập xong. */
   intent?: PendingIntent;
-  /** Mềm: có nút "Để sau" (dùng cho lời nhắc, không chặn thao tác). */
   soft?: boolean;
 }
 
 interface Gate {
-  /** Đã đăng nhập → chạy `action` và trả true; chưa → mở hộp thoại, trả false. */
   requireLogin: (opts: GateOptions, action?: () => void) => boolean;
-  /** Lời nhắc mềm (tối đa 1 lần mỗi phiên trình duyệt). */
   nudge: (opts: Omit<GateOptions, "soft">) => void;
 }
 
@@ -41,6 +39,7 @@ const BENEFITS = [
 
 export function LoginGateProvider({ children }: { children: ReactNode }) {
   const { user, setPendingIntent } = useTrovio();
+  const { isClassic } = useUiVersion();
   const [open, setOpen] = useState<(GateOptions & { next: string }) | null>(null);
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -81,7 +80,55 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
   return (
     <GateContext.Provider value={{ requireLogin, nudge }}>
       {children}
-      {open && (
+      {open && isClassic && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" onClick={close} data-print-hide>
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gate-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md rounded-t-2xl bg-white p-6 shadow-elevated sm:rounded-2xl"
+          >
+            <button type="button" onClick={close} className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center absolute top-3 right-3 size-10 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Đóng">
+              <LuX className="size-5" />
+            </button>
+            <span className="flex size-12 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+              <LuLock className="size-6" aria-hidden />
+            </span>
+            <h2 id="gate-title" className="mt-4 text-lg font-semibold text-slate-900">
+              {open.title}
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">{open.reason}</p>
+            <ul className="mt-4 space-y-2">
+              {BENEFITS.map((b) => (
+                <li key={b.text} className="flex items-center gap-2.5 text-sm text-slate-700">
+                  <b.icon className="size-4 shrink-0 text-primary-600" aria-hidden /> {b.text}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 space-y-3">
+              <GoogleButton next={next} />
+              <Link href={`/dang-nhap?next=${enc}`} className={buttonClass({ full: true })}>
+                Đăng nhập bằng email
+              </Link>
+            </div>
+            <p className="mt-4 text-center text-sm text-slate-600">
+              Chưa có tài khoản?{" "}
+              <Link href={`/dang-ky?next=${enc}`} className="font-semibold text-primary-600 hover:underline">
+                Đăng ký miễn phí
+              </Link>
+            </p>
+            <p className="mt-3 text-center text-xs text-slate-600">Toàn bộ dữ liệu được lưu trực tiếp trên cơ sở dữ liệu tài khoản của bạn.</p>
+            {open.soft && (
+              <button type="button" onClick={close} className="mt-3 w-full text-center text-sm text-slate-600 underline-offset-4 hover:underline">
+                Để sau
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {open && !isClassic && (
         <div
           className="fixed inset-0 z-[70] flex items-end justify-center bg-[#041E42]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
           onClick={close}

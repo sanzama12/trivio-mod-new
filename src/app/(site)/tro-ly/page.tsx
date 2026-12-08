@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(site)/tro-ly/page";
 import type { Metadata } from "next";
 import { ChatWorkspace } from "@/components/chat/chat-workspace";
 
@@ -8,7 +10,9 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<{ c?: string }> };
 
-export default async function ChatbotPage({ searchParams }: Props) {
+export default async function ChatbotPage(props: Props) {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView {...props} />;
+  const { searchParams } = props;
   const { c } = await searchParams;
   return (
     <main className="w-full border-t-2 border-[#041E42] bg-[#F3F8FF]">

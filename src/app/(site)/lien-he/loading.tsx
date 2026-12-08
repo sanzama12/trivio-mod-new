@@ -1,4 +1,9 @@
-export default function ContactLoading() {
+"use client";
+
+import { useUiVersion } from "@/lib/ui-version-context";
+import ClassicLoadingView from "@/classic/app/(site)/lien-he/loading";
+
+function CabinContactLoading() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F3F8FF] via-white to-white" role="status" aria-busy="true" aria-live="polite">
       {/* Thanh loading ngang */}
@@ -30,4 +35,10 @@ export default function ContactLoading() {
       </div>
     </div>
   );
+}
+
+
+export default function DualLoading() {
+  const { isClassic } = useUiVersion();
+  return isClassic ? <ClassicLoadingView /> : <CabinContactLoading />;
 }

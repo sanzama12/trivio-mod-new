@@ -67,8 +67,8 @@ const STYLE: Record<
   info: {
     Icon: LuInfo,
     tone: "forest",
-    containerBorder: "border-[#B8D4D8] hover:border-[#0A3D82]/50",
-    progress: "bg-[#0A3D82]",
+    containerBorder: "border-[#B8D4D8] hover:border-[#0A3D82]/50 [[data-ui=classic]_&]:hover:border-[#0F4F50]/50",
+    progress: "bg-[#0A3D82] [[data-ui=classic]_&]:bg-[#0F4F50]",
   },
   warning: {
     Icon: LuTriangleAlert,
@@ -127,7 +127,7 @@ function ToastItem({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       className={cn(
-        "pointer-events-auto group relative flex w-full max-w-[480px] sm:min-w-[380px] flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-[0_18px_42px_rgba(6, 27, 66,0.16)] transition-all duration-200",
+        "pointer-events-auto group relative flex w-full max-w-[480px] sm:min-w-[380px] flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-[0_18px_42px_rgba(6,27,66,0.16)] [[data-ui=classic]_&]:shadow-[0_18px_42px_rgba(7,58,59,0.16)] transition-all duration-200",
         s.containerBorder,
         closing
           ? "animate-out fade-out slide-out-to-top-2 sm:slide-out-to-right-2 duration-180"

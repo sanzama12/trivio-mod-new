@@ -1,3 +1,5 @@
+import { getUiVersion } from "@/lib/ui-version.server";
+import ClassicPageView from "@/classic/app/(admin)/quan-tri/thong-bao/page";
 import type { Metadata } from "next";
 import { LuBellRing, LuMailCheck, LuSend, LuUsers } from "@/components/ui/icons";
 import { adminPage } from "@/lib/admin-page";
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminNotificationsPage() {
+  if ((await getUiVersion()) === "classic") return <ClassicPageView />;
   await adminPage("/quan-tri/thong-bao");
   const [batches, recipients, donors] = await Promise.all([
     notificationService.listAdminBatches(30),

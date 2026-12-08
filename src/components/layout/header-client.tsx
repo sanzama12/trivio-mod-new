@@ -29,6 +29,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { NotificationBell } from "@/components/layout/notification-bell";
+import { UiVersionToggle } from "@/components/layout/ui-version-toggle";
 import { Logo } from "./logo";
 
 const QUIZ_ITEMS = [
@@ -427,6 +428,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   </Link>
                 ),
               )}
+              <UiVersionToggle compact={level >= 2} />
             </nav>
           </div>
 
@@ -581,6 +583,9 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                   </Link>
                 ),
               )}
+              <div className="pt-1 sm:col-span-2">
+                <UiVersionToggle variant="mobile" onAfterToggle={() => setOpen(false)} />
+              </div>
             </div>
           </nav>
         )}
