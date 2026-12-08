@@ -100,8 +100,62 @@ export function EnterpriseContactForm() {
     );
   }
 
+  const activeTypeLabel = types.find((item) => item.value === formData.requestType)?.label ?? "Liên hệ";
+  const isDonationTopic = formData.requestType === "UngHo";
+
   return (
     <div>
+      {/* Dải tiêu đề Phiếu Thư Điện Tử ALTAVAL đổi màu ấn tượng theo đối tượng & chủ đề */}
+      <div
+        className={cn(
+          "relative isolate mb-6 overflow-hidden rounded-2xl border-2 border-[#041E42] p-4 shadow-[4px_4px_0_#041E42] transition-colors duration-200 sm:p-5",
+          isEnterprise
+            ? "bg-[#041E42] text-white"
+            : isDonationTopic
+              ? "bg-[#FFF000] text-[#041E42]"
+              : "bg-[#28A0FA] text-white",
+        )}
+      >
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 -z-10 w-28 [clip-path:polygon(38%_0,100%_0,100%_100%,0%_100%)]",
+            isEnterprise ? "bg-[#28A0FA]" : "bg-white",
+          )}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase",
+              isDonationTopic
+                ? "bg-[#041E42] text-[#FFF000]"
+                : "bg-[#FFF000] text-[#041E42]",
+            )}
+          >
+            {isEnterprise
+              ? "Hộp thư Đối tác & Học thuật"
+              : isDonationTopic
+                ? "Đối soát Ủng hộ ưu tiên"
+                : "Hộp thư Hỗ trợ Sĩ tử"}
+          </span>
+          <span
+            className={cn(
+              "rounded-md border-[1.5px] border-[#041E42] bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#041E42]",
+            )}
+          >
+            TO: {siteContact.email}
+          </span>
+        </div>
+        <p
+          className={cn(
+            "mt-2.5 font-display text-lg leading-tight font-black tracking-wide uppercase sm:text-xl",
+            isDonationTopic ? "text-[#041E42]" : "text-white",
+          )}
+        >
+          Chủ đề thư: [Trovio] {activeTypeLabel}
+        </p>
+      </div>
+
       <div
         className="mb-7 flex w-fit flex-wrap gap-1.5 rounded-xl border-2 border-[#041E42] bg-[#F3F8FF] p-1.5 shadow-[2px_2px_0_#041E42]"
         role="tablist"

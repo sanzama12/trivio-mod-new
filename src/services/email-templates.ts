@@ -1,9 +1,11 @@
 /**
- * HTML & Plain-text Email Templates — Bộ mẫu email tối giản, tinh tế & lấp lánh của Trovio:
- * 1) `donation`     — Thư cảm ơn ủng hộ (Ngọc trai sáng, điểm nhấn Lục bảo & Ánh sao Vàng Champagne)
- * 2) `birthday`     — Thiệp mừng sinh nhật (Trắng ngà ấm, điểm nhấn Hổ phách & Ánh sao Hồng Kim)
- * 3) `announcement` — Thông báo tuyển sinh (Trắng sứ thanh lịch, điểm nhấn Xanh rừng & Ánh sao Ngọc)
- * Kèm mẫu email mã xác thực / khôi phục bảo mật đồng bộ nhận diện.
+ * HTML & Plain-text Email Templates — Bộ mẫu Email phong cách Poster ALTAVAL Swiss-Alpine của Trovio:
+ * Đồng bộ tuyệt đối với giao diện Web (#28A0FA Xanh trời · #FFFFFF Trắng tuyết cắt chéo · #FFF000 Vàng · #041E42 Xanh đêm,
+ * viền 2px–2.5px #041E42 & đổ bóng khối 4px–6px sắc nét), kết hợp màu nhấn ấn tượng theo từng ngữ cảnh thư:
+ * 1) `donation`     — Thư cảm ơn ủng hộ (Poster Xanh trời #28A0FA cắt chéo Trắng #FFFFFF & Vàng năng lượng #FFF000)
+ * 2) `birthday`     — Thiệp mừng sinh nhật (Poster Vàng rực rỡ #FFF000 cắt chéo Trắng & Đỏ Hồng lễ hội #FF3B6B)
+ * 3) `announcement` — Thông báo tuyển sinh (Poster Xanh đêm #041E42 cắt chéo Xanh trời #28A0FA & Vàng #FFF000)
+ * 4) `security`     — Mã OTP xác thực / khôi phục mật khẩu (Poster Bảo mật Xanh đêm #041E42 & Két mã Vàng #FFF000)
  * Mọi dữ liệu động từ người dùng đều được escape HTML nghiêm ngặt trước khi render.
  */
 
@@ -44,38 +46,42 @@ export interface SecurityEmailInput {
   securityNote?: string;
 }
 
-interface SparkleMinimalPalette {
+interface AltavalEmailPalette {
   canvasBg: string;
   cardBorder: string;
-  shimmerBarFallback: string;
-  shimmerBarGradient: string;
-  headerWash: string;
-  headerBorder: string;
-  brandIconBg: string;
-  brandIconBorder: string;
-  brandIconColor: string;
+  cardShadowColor: string;
+  topStripeGradient: string;
+  topStripeFallback: string;
+  heroBgFallback: string;
+  heroDiagonalGradient: string;
+  brandBoxBg: string;
+  brandBoxText: string;
+  brandNameColor: string;
+  brandSubColor: string;
   badgeBg: string;
-  badgeBorder: string;
   badgeText: string;
-  eyebrowColor: string;
-  sparkleGold: string;
-  headingColor: string;
+  eyebrowBg: string;
+  eyebrowText: string;
+  heroTitleColor: string;
   bodyColor: string;
   accentColor: string;
   inlineChipBg: string;
   inlineChipBorder: string;
   inlineChipText: string;
+  listBoxBg: string;
+  listBoxBorder: string;
+  bulletBg: string;
+  bulletText: string;
   highlightBg: string;
-  highlightGradient: string;
-  highlightBorder: string;
+  highlightAccentBar: string;
   highlightLabelColor: string;
   highlightValueColor: string;
   noteBg: string;
-  noteBorder: string;
+  noteTitleColor: string;
   ctaBg: string;
-  ctaGradient: string;
-  ctaBorder: string;
   ctaText: string;
+  ctaShadowColor: string;
+  footerBg: string;
   dividerLine: string;
 }
 
@@ -102,7 +108,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
   donation: {
     key: "donation",
     name: "Thư cảm ơn ủng hộ",
-    shortDesc: "Xác nhận khoản đóng góp và gửi lời cảm ơn rõ ràng, trang nhã tới người ủng hộ",
+    shortDesc: "Poster Xanh trời #28A0FA & Vàng #FFF000 — xác nhận đóng góp và tri ân người ủng hộ",
     badge: "Thư cảm ơn ủng hộ",
     heroHeading: "Cảm ơn bạn đã đồng hành",
     title: "Xác nhận và cảm ơn bạn đã ủng hộ Trovio",
@@ -121,7 +127,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
   birthday: {
     key: "birthday",
     name: "Thiệp mừng sinh nhật",
-    shortDesc: "Gửi lời chúc sinh nhật ấm áp, rõ ràng và khích lệ tinh thần học tập",
+    shortDesc: "Poster Vàng rực rỡ #FFF000 & Hồng lễ hội #FF3B6B — chúc mừng tuổi mới ấn tượng",
     badge: "Thiệp mừng sinh nhật",
     heroHeading: "Chúc mừng sinh nhật",
     title: "Chúc bạn tuổi mới nhiều niềm vui và vững bước tương lai",
@@ -140,7 +146,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
   announcement: {
     key: "announcement",
     name: "Thông báo tuyển sinh",
-    shortDesc: "Thông báo ngắn gọn, rõ ràng về cập nhật điểm chuẩn, trường học hoặc tính năng mới",
+    shortDesc: "Poster Xanh đêm #041E42 & Xanh trời #28A0FA — thông báo điểm chuẩn & tính năng mới",
     badge: "Thông báo từ Trovio",
     heroHeading: "Cập nhật mới trên hệ thống",
     title: "Thông báo cập nhật dữ liệu tuyển sinh mới nhất",
@@ -160,119 +166,130 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
 
 export const DEFAULT_CONGRATULATION_TEMPLATE = READY_EMAIL_TEMPLATES.donation;
 
-const PALETTES: Record<ReadyEmailTemplateKey, SparkleMinimalPalette> = {
+const PALETTES: Record<ReadyEmailTemplateKey, AltavalEmailPalette> = {
+  // 1. ỦNG HỘ: Xanh trời chủ đạo #28A0FA cắt chéo Trắng tuyết #FFFFFF + Vàng năng lượng #FFF000
   donation: {
-    canvasBg: "#F4F8F6",
-    cardBorder: "#DFECE6",
-    shimmerBarFallback: "#0A3D82",
-    shimmerBarGradient:
-      "linear-gradient(90deg,#061B42 0%,#0E69C2 32%,#F3CF7A 64%,#3CA648 84%,#061B42 100%)",
-    headerWash:
-      "radial-gradient(circle at 88% 0%,rgba(243,207,122,0.22) 0%,transparent 48%),radial-gradient(circle at 12% 0%,rgba(29, 155, 240,0.12) 0%,transparent 44%),linear-gradient(180deg,#F9FCFA 0%,#FFFFFF 100%)",
-    headerBorder: "#ECF3F0",
-    brandIconBg: "#EFFAF1",
-    brandIconBorder: "#CBEFD2",
-    brandIconColor: "#0A3D82",
-    badgeBg: "#FFFDF6",
-    badgeBorder: "#EDE0B8",
-    badgeText: "#8A5A12",
-    eyebrowColor: "#1F6E32",
-    sparkleGold: "#CFA045",
-    headingColor: "#061B42",
-    bodyColor: "#334155",
-    accentColor: "#0A3D82",
-    inlineChipBg: "#F2FBF4",
-    inlineChipBorder: "#CBEFD2",
-    inlineChipText: "#0C4A9E",
-    highlightBg: "#F9FCFA",
-    highlightGradient: "linear-gradient(135deg,#F7FBF9 0%,#FFFDF7 100%)",
-    highlightBorder: "#DCEBE3",
-    highlightLabelColor: "#8A5A12",
-    highlightValueColor: "#061B42",
-    noteBg: "#FAFDFB",
-    noteBorder: "#E3EFE8",
-    ctaBg: "#061B42",
-    ctaGradient: "linear-gradient(135deg,#061B42 0%,#0F5456 60%,#196944 100%)",
-    ctaBorder: "#061B42",
-    ctaText: "#FFFFFF",
-    dividerLine: "#E6EFEA",
+    canvasBg: "#EAF4FF",
+    cardBorder: "#041E42",
+    cardShadowColor: "#041E42",
+    topStripeFallback: "#FFF000",
+    topStripeGradient: "linear-gradient(90deg,#FFF000 0%,#FFF000 35%,#28A0FA 35%,#28A0FA 72%,#041E42 72%,#041E42 100%)",
+    heroBgFallback: "#28A0FA",
+    heroDiagonalGradient: "linear-gradient(122deg,#28A0FA 0%,#28A0FA 79.5%,#FFFFFF 79.8%,#FFFFFF 100%)",
+    brandBoxBg: "#FFF000",
+    brandBoxText: "#041E42",
+    brandNameColor: "#FFFFFF",
+    brandSubColor: "#E6F4FF",
+    badgeBg: "#FFF000",
+    badgeText: "#041E42",
+    eyebrowBg: "#041E42",
+    eyebrowText: "#FFF000",
+    heroTitleColor: "#FFFFFF",
+    bodyColor: "#1E3557",
+    accentColor: "#041E42",
+    inlineChipBg: "#FFF000",
+    inlineChipBorder: "#041E42",
+    inlineChipText: "#041E42",
+    listBoxBg: "#F3F8FF",
+    listBoxBorder: "#BFD9F8",
+    bulletBg: "#FFF000",
+    bulletText: "#041E42",
+    highlightBg: "#FFFDF0",
+    highlightAccentBar: "#FFF000",
+    highlightLabelColor: "#1582E6",
+    highlightValueColor: "#041E42",
+    noteBg: "#E8F4FF",
+    noteTitleColor: "#041E42",
+    ctaBg: "#FFF000",
+    ctaText: "#041E42",
+    ctaShadowColor: "#041E42",
+    footerBg: "#041E42",
+    dividerLine: "#D5E6FA",
   },
+  // 2. SINH NHẬT: Vàng rực rỡ #FFF000 cắt chéo Trắng tuyết #FFFFFF + Đỏ Hồng lễ hội ấn tượng #FF3B6B & Xanh trời #28A0FA
   birthday: {
-    canvasBg: "#FAF6F3",
-    cardBorder: "#EFE3DA",
-    shimmerBarFallback: "#C26D3A",
-    shimmerBarGradient:
-      "linear-gradient(90deg,#9A3412 0%,#E07A3C 34%,#F7D78C 64%,#DB5A6B 86%,#9A3412 100%)",
-    headerWash:
-      "radial-gradient(circle at 88% 0%,rgba(247,215,140,0.28) 0%,transparent 50%),radial-gradient(circle at 14% 0%,rgba(244,114,182,0.10) 0%,transparent 42%),linear-gradient(180deg,#FFFBF8 0%,#FFFFFF 100%)",
-    headerBorder: "#F5ECE5",
-    brandIconBg: "#FFF7ED",
-    brandIconBorder: "#FED7AA",
-    brandIconColor: "#9A3412",
-    badgeBg: "#FFFBEB",
-    badgeBorder: "#F5DC9B",
-    badgeText: "#92400E",
-    eyebrowColor: "#B45309",
-    sparkleGold: "#D49B38",
-    headingColor: "#431407",
-    bodyColor: "#3F3A36",
-    accentColor: "#9A3412",
-    inlineChipBg: "#FFF8F1",
-    inlineChipBorder: "#FCD9B6",
-    inlineChipText: "#9A3412",
-    highlightBg: "#FFFDF9",
-    highlightGradient: "linear-gradient(135deg,#FFFBF5 0%,#FFF6F7 100%)",
-    highlightBorder: "#F2DFC8",
-    highlightLabelColor: "#92400E",
-    highlightValueColor: "#7C2D12",
-    noteBg: "#FFFCF9",
-    noteBorder: "#F3E6D8",
-    ctaBg: "#9A3412",
-    ctaGradient: "linear-gradient(135deg,#8C2D19 0%,#B45309 65%,#C26D2D 100%)",
-    ctaBorder: "#8C2D19",
+    canvasBg: "#FFF9E6",
+    cardBorder: "#041E42",
+    cardShadowColor: "#041E42",
+    topStripeFallback: "#FF3B6B",
+    topStripeGradient: "linear-gradient(90deg,#FF3B6B 0%,#FF3B6B 34%,#FFF000 34%,#FFF000 70%,#28A0FA 70%,#28A0FA 100%)",
+    heroBgFallback: "#FFF000",
+    heroDiagonalGradient: "linear-gradient(122deg,#FFF000 0%,#FFF000 73%,#FFFFFF 73.3%,#FFFFFF 100%)",
+    brandBoxBg: "#041E42",
+    brandBoxText: "#FFF000",
+    brandNameColor: "#041E42",
+    brandSubColor: "#2C456B",
+    badgeBg: "#FF3B6B",
+    badgeText: "#FFFFFF",
+    eyebrowBg: "#041E42",
+    eyebrowText: "#FFF000",
+    heroTitleColor: "#041E42",
+    bodyColor: "#1E3557",
+    accentColor: "#041E42",
+    inlineChipBg: "#FFE4EC",
+    inlineChipBorder: "#041E42",
+    inlineChipText: "#9F1239",
+    listBoxBg: "#FFFDF2",
+    listBoxBorder: "#F5D97E",
+    bulletBg: "#FF3B6B",
+    bulletText: "#FFFFFF",
+    highlightBg: "#FFF2F6",
+    highlightAccentBar: "#FF3B6B",
+    highlightLabelColor: "#C81E51",
+    highlightValueColor: "#041E42",
+    noteBg: "#F3F8FF",
+    noteTitleColor: "#041E42",
+    ctaBg: "#28A0FA",
     ctaText: "#FFFFFF",
-    dividerLine: "#F0E5DA",
+    ctaShadowColor: "#041E42",
+    footerBg: "#041E42",
+    dividerLine: "#E6E0C8",
   },
+  // 3. THÔNG BÁO & BẢO MẬT: Xanh đêm #041E42 cắt chéo Xanh trời #28A0FA + Vàng tiêu điểm #FFF000
   announcement: {
-    canvasBg: "#F4F7F9",
-    cardBorder: "#E1EAEF",
-    shimmerBarFallback: "#061B42",
-    shimmerBarGradient:
-      "linear-gradient(90deg,#061B42 0%,#146356 40%,#7AD96A 72%,#061B42 100%)",
-    headerWash:
-      "radial-gradient(circle at 86% 0%,rgba(122,217,106,0.16) 0%,transparent 46%),radial-gradient(circle at 15% 0%,rgba(20,99,86,0.09) 0%,transparent 42%),linear-gradient(180deg,#F8FBFD 0%,#FFFFFF 100%)",
-    headerBorder: "#EBF1F4",
-    brandIconBg: "#F0FAF3",
-    brandIconBorder: "#CBEFD2",
-    brandIconColor: "#061B42",
-    badgeBg: "#F4FBF6",
-    badgeBorder: "#CDEED5",
-    badgeText: "#0A3D82",
-    eyebrowColor: "#0A3D82",
-    sparkleGold: "#C89B3C",
-    headingColor: "#0F172A",
-    bodyColor: "#334155",
-    accentColor: "#061B42",
-    inlineChipBg: "#F2FAF5",
-    inlineChipBorder: "#CFEFD6",
-    inlineChipText: "#061B42",
-    highlightBg: "#F8FCFA",
-    highlightGradient: "linear-gradient(135deg,#F6FBF9 0%,#F9FAFB 100%)",
-    highlightBorder: "#DCE8E5",
-    highlightLabelColor: "#0A3D82",
-    highlightValueColor: "#061B42",
-    noteBg: "#F9FCFB",
-    noteBorder: "#E3ECEA",
-    ctaBg: "#061B42",
-    ctaGradient: "linear-gradient(135deg,#061B42 0%,#0A3D82 100%)",
-    ctaBorder: "#061B42",
-    ctaText: "#FFFFFF",
-    dividerLine: "#E6EEF0",
+    canvasBg: "#EAF3FF",
+    cardBorder: "#041E42",
+    cardShadowColor: "#28A0FA",
+    topStripeFallback: "#28A0FA",
+    topStripeGradient: "linear-gradient(90deg,#28A0FA 0%,#28A0FA 45%,#FFF000 45%,#FFF000 78%,#041E42 78%,#041E42 100%)",
+    heroBgFallback: "#041E42",
+    heroDiagonalGradient: "linear-gradient(122deg,#041E42 0%,#041E42 73%,#28A0FA 73.3%,#28A0FA 100%)",
+    brandBoxBg: "#28A0FA",
+    brandBoxText: "#FFFFFF",
+    brandNameColor: "#FFFFFF",
+    brandSubColor: "#BFDDFC",
+    badgeBg: "#FFF000",
+    badgeText: "#041E42",
+    eyebrowBg: "#28A0FA",
+    eyebrowText: "#FFFFFF",
+    heroTitleColor: "#FFFFFF",
+    bodyColor: "#1E3557",
+    accentColor: "#041E42",
+    inlineChipBg: "#E8F4FF",
+    inlineChipBorder: "#041E42",
+    inlineChipText: "#041E42",
+    listBoxBg: "#F3F8FF",
+    listBoxBorder: "#BFD9F8",
+    bulletBg: "#FFF000",
+    bulletText: "#041E42",
+    highlightBg: "#E8F4FF",
+    highlightAccentBar: "#28A0FA",
+    highlightLabelColor: "#1582E6",
+    highlightValueColor: "#041E42",
+    noteBg: "#FFFDF2",
+    noteTitleColor: "#041E42",
+    ctaBg: "#FFF000",
+    ctaText: "#041E42",
+    ctaShadowColor: "#041E42",
+    footerBg: "#041E42",
+    dividerLine: "#D5E6FA",
   },
 };
 
 const SANS_FONT_STACK =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const DISPLAY_FONT_STACK =
+  "'Barlow Condensed', 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
 
 function escapeHtml(value: string): string {
   return value
@@ -313,30 +330,30 @@ function applyPlaceholders(
     .replaceAll("{ngay}", ctx.today);
 }
 
-function formatInlineSafeHtml(escapedLine: string, palette: SparkleMinimalPalette): string {
+function formatInlineSafeHtml(escapedLine: string, palette: AltavalEmailPalette): string {
   return escapedLine
     .replace(
       /\[\[([^\]]+)\]\]/g,
-      `<span style="display:inline-block;padding:1px 8px;border-radius:6px;background-color:${palette.inlineChipBg};border:1px solid ${palette.inlineChipBorder};color:${palette.inlineChipText};font-weight:600;">$1</span>`,
+      `<span style="display:inline-block;padding:1px 8px;border-radius:6px;background-color:${palette.inlineChipBg};border:1.5px solid ${palette.inlineChipBorder};color:${palette.inlineChipText};font-weight:800;">$1</span>`,
     )
-    .replace(/\*\*([^*]+)\*\*/g, `<strong style="color:${palette.accentColor};font-weight:700;">$1</strong>`)
-    .replace(/\*([^*]+)\*/g, `<em style="color:#475569;">$1</em>`);
+    .replace(/\*\*([^*]+)\*\*/g, `<strong style="color:${palette.accentColor};font-weight:800;">$1</strong>`)
+    .replace(/\*([^*]+)\*/g, `<em style="color:#475B78;">$1</em>`);
 }
 
-function buildSparkleDividerHtml(palette: SparkleMinimalPalette): string {
+function buildPosterDividerHtml(palette: AltavalEmailPalette): string {
   return `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;">
       <tr>
-        <td style="border-bottom:1px solid ${palette.dividerLine};font-size:0;line-height:0;">&nbsp;</td>
-        <td width="44" align="center" valign="middle" style="font-size:12px;line-height:1;color:${palette.sparkleGold};">
-          &#10023; &#10022; &#10023;
+        <td style="border-bottom:2px solid ${palette.dividerLine};font-size:0;line-height:0;">&nbsp;</td>
+        <td width="54" align="center" valign="middle">
+          <span style="display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid #041E42;background-color:#FFF000;font-size:10px;line-height:1.2;font-weight:900;color:#041E42;">&#10022;</span>
         </td>
-        <td style="border-bottom:1px solid ${palette.dividerLine};font-size:0;line-height:0;">&nbsp;</td>
+        <td style="border-bottom:2px solid ${palette.dividerLine};font-size:0;line-height:0;">&nbsp;</td>
       </tr>
     </table>`;
 }
 
-function formatRichBodyHtml(text: string, palette: SparkleMinimalPalette): string {
+function formatRichBodyHtml(text: string, palette: AltavalEmailPalette): string {
   const lines = text.trim().split(/\r?\n/);
   const blocks: string[] = [];
   let listItems: string[] = [];
@@ -348,7 +365,7 @@ function formatRichBodyHtml(text: string, palette: SparkleMinimalPalette): strin
       .map((line) => formatInlineSafeHtml(escapeHtml(line), palette))
       .join("<br/>");
     blocks.push(
-      `<p style="margin:0 0 14px;font-size:15px;line-height:1.76;color:${palette.bodyColor};text-align:left;">${joined}</p>`,
+      `<p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:${palette.bodyColor};text-align:left;">${joined}</p>`,
     );
     paragraphLines = [];
   };
@@ -359,13 +376,15 @@ function formatRichBodyHtml(text: string, palette: SparkleMinimalPalette): strin
       .map(
         (item) =>
           `<tr>
-            <td valign="top" width="22" style="padding:0 0 9px;font-size:12.5px;line-height:1.72;color:${palette.sparkleGold};font-weight:700;">&#10022;</td>
-            <td valign="top" style="padding:0 0 9px;font-size:14.5px;line-height:1.72;color:${palette.bodyColor};text-align:left;">${formatInlineSafeHtml(escapeHtml(item), palette)}</td>
+            <td valign="top" width="28" style="padding:0 0 10px;">
+              <span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:999px;border:1.5px solid #041E42;background-color:${palette.bulletBg};color:${palette.bulletText};font-size:10px;font-weight:900;">&#10003;</span>
+            </td>
+            <td valign="top" style="padding:0 0 10px;font-size:14.5px;line-height:1.68;color:${palette.bodyColor};font-weight:600;text-align:left;">${formatInlineSafeHtml(escapeHtml(item), palette)}</td>
           </tr>`,
       )
       .join("");
     blocks.push(
-      `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 14px;padding:12px 16px 4px;border-radius:12px;background-color:${palette.noteBg};border:1px solid ${palette.noteBorder};">${itemsHtml}</table>`,
+      `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:6px 0 16px;padding:14px 16px 6px;border-radius:16px;background-color:${palette.listBoxBg};border:2px solid #041E42;">${itemsHtml}</table>`,
     );
     listItems = [];
   };
@@ -380,7 +399,7 @@ function formatRichBodyHtml(text: string, palette: SparkleMinimalPalette): strin
     if (line === "---" || line === "***") {
       flushParagraph();
       flushList();
-      blocks.push(buildSparkleDividerHtml(palette));
+      blocks.push(buildPosterDividerHtml(palette));
       continue;
     }
     if (line.startsWith("## ")) {
@@ -388,7 +407,7 @@ function formatRichBodyHtml(text: string, palette: SparkleMinimalPalette): strin
       flushList();
       const headingText = formatInlineSafeHtml(escapeHtml(line.slice(3).trim()), palette);
       blocks.push(
-        `<div style="margin:18px 0 8px;font-size:12.5px;line-height:1.45;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${palette.accentColor};">&#10022;&nbsp; ${headingText}</div>`,
+        `<div style="margin:18px 0 8px;font-family:${DISPLAY_FONT_STACK};font-size:14px;line-height:1.4;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:${palette.accentColor};">&#9656;&nbsp; ${headingText}</div>`,
       );
       continue;
     }
@@ -417,7 +436,7 @@ function stripMarkdownForText(raw: string): string {
 
 function renderEmailShellHtml(params: {
   subject: string;
-  palette: SparkleMinimalPalette;
+  palette: AltavalEmailPalette;
   badge: string;
   eyebrow: string;
   title: string;
@@ -433,45 +452,45 @@ function renderEmailShellHtml(params: {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>${escapeHtml(subject)}</title>
   </head>
-  <body style="margin:0;padding:28px 12px 36px;background-color:${palette.canvasBg};font-family:${SANS_FONT_STACK};-webkit-font-smoothing:antialiased;color:${palette.bodyColor};">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" align="center" style="max-width:560px;margin:0 auto;background-color:#FFFFFF;border:1px solid ${palette.cardBorder};border-radius:20px;overflow:hidden;box-shadow:0 12px 34px rgba(15,38,39,0.06);font-family:${SANS_FONT_STACK};">
-      <!-- Dải ánh sáng lấp lánh mảnh phía trên -->
+  <body style="margin:0;padding:28px 12px 38px;background-color:${palette.canvasBg};font-family:${SANS_FONT_STACK};-webkit-font-smoothing:antialiased;color:${palette.bodyColor};">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" align="center" style="max-width:580px;margin:0 auto;background-color:#FFFFFF;border:2.5px solid ${palette.cardBorder};border-radius:24px;overflow:hidden;box-shadow:6px 6px 0 ${palette.cardShadowColor};font-family:${SANS_FONT_STACK};">
+      <!-- Dải màu nhận diện Poster ALTAVAL phía trên -->
       <tr>
-        <td style="height:4px;background-color:${palette.shimmerBarFallback};background-image:${palette.shimmerBarGradient};font-size:0;line-height:0;">&nbsp;</td>
+        <td style="height:6px;background-color:${palette.topStripeFallback};background-image:${palette.topStripeGradient};border-bottom:2px solid #041E42;font-size:0;line-height:0;">&nbsp;</td>
       </tr>
 
-      <!-- Thanh nhận diện thương hiệu & Nhãn thư -->
+      <!-- HERO POSTER BANNER CẮT CHÉO SWISS-ALPINE -->
       <tr>
-        <td style="padding:22px 28px 18px;background-color:#FFFFFF;background-image:${palette.headerWash};border-bottom:1px solid ${palette.headerBorder};">
+        <td style="padding:24px 28px 22px;background-color:${palette.heroBgFallback};background-image:${palette.heroDiagonalGradient};border-bottom:2.5px solid #041E42;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
             <tr>
               <td valign="middle" align="left">
                 <table role="presentation" cellspacing="0" cellpadding="0">
                   <tr>
-                    <td valign="middle" align="center" style="width:30px;height:30px;border-radius:9px;background-color:${palette.brandIconBg};border:1px solid ${palette.brandIconBorder};font-size:14px;line-height:30px;color:${palette.brandIconColor};font-weight:700;">
-                      &#10022;
+                    <td valign="middle" align="center" style="width:36px;height:36px;border-radius:10px;background-color:${palette.brandBoxBg};border:2px solid #041E42;box-shadow:2px 2px 0 #041E42;font-size:16px;line-height:32px;color:${palette.brandBoxText};font-weight:900;">
+                      &#9733;
                     </td>
-                    <td valign="middle" style="padding-left:10px;">
-                      <div style="font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-0.01em;color:#061B42;">Trovio</div>
-                      <div style="margin-top:1px;font-size:11px;line-height:1.3;color:#64748B;">Định hướng Đại học &amp; Cao đẳng</div>
+                    <td valign="middle" style="padding-left:11px;">
+                      <div style="font-family:${DISPLAY_FONT_STACK};font-size:20px;line-height:1.05;font-weight:900;letter-spacing:0.03em;text-transform:uppercase;color:${palette.brandNameColor};">TROVIO</div>
+                      <div style="margin-top:2px;font-size:10.5px;line-height:1.25;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:${palette.brandSubColor};">Định hướng tương lai</div>
                     </td>
                   </tr>
                 </table>
               </td>
               <td valign="middle" align="right">
-                <span style="display:inline-block;padding:4px 11px;border-radius:999px;background-color:${palette.badgeBg};border:1px solid ${palette.badgeBorder};font-size:11.5px;line-height:1.35;font-weight:700;color:${palette.badgeText};">
-                  &#10022;&nbsp; ${escapeHtml(badge)}
+                <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:${palette.badgeBg};border:2px solid #041E42;box-shadow:2px 2px 0 #041E42;font-family:${DISPLAY_FONT_STACK};font-size:12px;line-height:1.25;font-weight:900;letter-spacing:0.05em;text-transform:uppercase;color:${palette.badgeText};">
+                  ${escapeHtml(badge)}
                 </span>
               </td>
             </tr>
           </table>
 
-          <!-- Cụm tiêu đề chính thoáng, rõ ràng -->
-          <div style="margin-top:20px;">
-            <div style="font-size:11.5px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${palette.eyebrowColor};">
-              <span style="color:${palette.sparkleGold};">&#10023;</span>&nbsp; ${escapeHtml(eyebrow)} &nbsp;<span style="color:${palette.sparkleGold};">&#10023;</span>
-            </div>
-            <h1 style="margin:7px 0 0;font-size:22px;line-height:1.36;font-weight:800;letter-spacing:-0.015em;color:${palette.headingColor};">
+          <!-- Cụm tiêu đề chính phong cách Poster -->
+          <div style="margin-top:20px;max-width:390px;">
+            <span style="display:inline-block;padding:3px 10px;border-radius:6px;background-color:${palette.eyebrowBg};border:1.5px solid #041E42;font-family:${DISPLAY_FONT_STACK};font-size:11.5px;line-height:1.35;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:${palette.eyebrowText};">
+              &#10022;&nbsp; ${escapeHtml(eyebrow)}
+            </span>
+            <h1 style="margin:10px 0 0;font-family:${DISPLAY_FONT_STACK};font-size:26px;line-height:1.18;font-weight:900;letter-spacing:-0.01em;text-transform:uppercase;color:${palette.heroTitleColor};">
               ${escapeHtml(title)}
             </h1>
           </div>
@@ -480,19 +499,19 @@ function renderEmailShellHtml(params: {
 
       <!-- Nội dung chính của bức thư -->
       <tr>
-        <td style="padding:24px 28px 22px;background-color:#FFFFFF;">
+        <td style="padding:26px 28px 24px;background-color:#FFFFFF;">
           ${innerBodyHtml}
         </td>
       </tr>
 
-      <!-- Chân thư tối giản, minh bạch -->
+      <!-- Chân thư đồng bộ Xanh Đêm #041E42 của Footer website -->
       <tr>
-        <td style="padding:16px 28px 20px;background-color:#FAFCFB;border-top:1px solid ${palette.headerBorder};">
-          <div style="font-size:12px;line-height:1.6;color:#64748B;">
+        <td style="padding:18px 28px 22px;background-color:${palette.footerBg};border-top:2.5px solid #041E42;color:#D8EAFF;">
+          <div style="font-size:12px;line-height:1.6;color:#D8EAFF;">
             ${footerMetaText}
           </div>
-          <div style="margin-top:4px;font-size:11.5px;line-height:1.5;color:#94A3B8;">
-            <span style="color:${palette.sparkleGold};">&#10022;</span> Trovio — Cổng dữ liệu tuyển sinh &amp; định hướng ngành học Việt Nam
+          <div style="margin-top:5px;font-size:11.5px;line-height:1.5;color:#9CC8F7;font-weight:600;">
+            <span style="color:#FFF000;">&#9733;</span> Trovio — Cổng dữ liệu tuyển sinh &amp; định hướng ngành học Việt Nam
           </div>
         </td>
       </tr>
@@ -563,13 +582,14 @@ export function buildCongratulationEmail(input: CongratulationEmailInput = {}): 
 
   const highlightHtml =
     hLabel && hValue
-      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:${palette.highlightBg};background-image:${palette.highlightGradient};border:1px solid ${palette.highlightBorder};border-radius:14px;">
+      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:${palette.highlightBg};border:2px solid #041E42;border-radius:16px;box-shadow:4px 4px 0 #041E42;overflow:hidden;">
            <tr>
+             <td width="8" style="background-color:${palette.highlightAccentBar};border-right:2px solid #041E42;font-size:0;line-height:0;">&nbsp;</td>
              <td style="padding:14px 18px;">
-               <div style="font-size:11px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${palette.highlightLabelColor};">
-                 <span style="color:${palette.sparkleGold};">&#10022;</span>&nbsp; ${escapeHtml(hLabel)}
+               <div style="font-family:${DISPLAY_FONT_STACK};font-size:12px;line-height:1.35;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:${palette.highlightLabelColor};">
+                 &#10022;&nbsp; ${escapeHtml(hLabel)}
                </div>
-               <div style="margin-top:4px;font-size:18px;line-height:1.4;font-weight:800;color:${palette.highlightValueColor};">
+               <div style="margin-top:4px;font-family:${DISPLAY_FONT_STACK};font-size:21px;line-height:1.3;font-weight:900;color:${palette.highlightValueColor};">
                  ${escapeHtml(hValue)}
                </div>
              </td>
@@ -577,14 +597,14 @@ export function buildCongratulationEmail(input: CongratulationEmailInput = {}): 
          </table>`
       : "";
 
-  const sparkleNoteHtml = `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 14px;border-radius:12px;background-color:${palette.noteBg};border:1px dashed ${palette.cardBorder};">
+  const posterNoteHtml = `
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 14px;border-radius:14px;background-color:${palette.noteBg};border:2px solid #041E42;">
       <tr>
-        <td style="padding:12px 16px;">
-          <div style="font-size:13.5px;line-height:1.45;font-weight:700;color:${palette.accentColor};">
-            <span style="color:${palette.sparkleGold};">&#10022;</span>&nbsp; ${escapeHtml(medallionTitle)}
+        <td style="padding:13px 16px;">
+          <div style="font-size:14px;line-height:1.45;font-weight:800;color:${palette.noteTitleColor};">
+            &#9733;&nbsp; ${escapeHtml(medallionTitle)}
           </div>
-          <div style="margin-top:3px;font-size:13.5px;line-height:1.6;color:#475569;">
+          <div style="margin-top:4px;font-size:13.5px;line-height:1.6;color:#354B6B;font-weight:500;">
             ${escapeHtml(medallionSubtitle)}
           </div>
         </td>
@@ -592,11 +612,11 @@ export function buildCongratulationEmail(input: CongratulationEmailInput = {}): 
     </table>`;
 
   const ctaHtml = ctaUrl
-    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0 6px;">
+    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:20px 0 8px;">
          <tr>
            <td align="left">
-             <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:11px 22px;border-radius:11px;background-color:${palette.ctaBg};background-image:${palette.ctaGradient};border:1px solid ${palette.ctaBorder};color:${palette.ctaText};text-decoration:none;font-size:13.5px;line-height:1.4;font-weight:700;">
-               <span style="color:#FBE3A4;">&#10022;</span>&nbsp; ${escapeHtml(ctaLabel)} &nbsp;&rarr;
+             <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:12px 24px;border-radius:12px;background-color:${palette.ctaBg};border:2px solid #041E42;box-shadow:3px 3px 0 ${palette.ctaShadowColor};color:${palette.ctaText};text-decoration:none;font-family:${DISPLAY_FONT_STACK};font-size:15px;line-height:1.3;font-weight:900;letter-spacing:0.05em;text-transform:uppercase;">
+               ${escapeHtml(ctaLabel)} &nbsp;&rarr;
              </a>
            </td>
          </tr>
@@ -604,7 +624,7 @@ export function buildCongratulationEmail(input: CongratulationEmailInput = {}): 
     : "";
 
   const innerBodyHtml = `
-    <div style="margin:0 0 14px;font-size:15.5px;line-height:1.5;font-weight:700;color:#0F172A;">
+    <div style="margin:0 0 14px;font-size:16px;line-height:1.5;font-weight:800;color:#041E42;">
       ${escapeHtml(greeting)}
     </div>
 
@@ -612,21 +632,21 @@ export function buildCongratulationEmail(input: CongratulationEmailInput = {}): 
 
     ${highlightHtml}
 
-    ${sparkleNoteHtml}
+    ${posterNoteHtml}
 
-    <p style="margin:12px 0 0;font-size:14.5px;line-height:1.7;color:${palette.bodyColor};">
+    <p style="margin:12px 0 0;font-size:14.5px;line-height:1.7;color:${palette.bodyColor};font-weight:500;">
       ${escapeHtml(closingText)}
     </p>
 
     ${ctaHtml}
 
-    <div style="margin-top:20px;padding-top:14px;border-top:1px solid ${palette.dividerLine};font-size:14px;line-height:1.6;color:#475569;">
+    <div style="margin-top:22px;padding-top:14px;border-top:2px solid ${palette.dividerLine};font-size:14px;line-height:1.6;color:#354B6B;">
       Trân trọng,<br/>
-      <strong style="color:${palette.headingColor};font-weight:700;">${escapeHtml(signature)}</strong>
+      <strong style="color:#041E42;font-weight:800;">${escapeHtml(signature)}</strong>
     </div>`;
 
   const footerMetaText = ctx.email
-    ? `Thư được gửi tới <strong style="color:#334155;font-weight:600;">${escapeHtml(ctx.email)}</strong> &middot; Ngày ${escapeHtml(today)}`
+    ? `Thư được gửi tới <strong style="color:#FFF000;font-weight:700;">${escapeHtml(ctx.email)}</strong> &middot; Ngày ${escapeHtml(today)}`
     : `Phát hành ngày ${escapeHtml(today)}`;
 
   const html = renderEmailShellHtml({
@@ -670,29 +690,29 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
   const safeUrl = sanitizeHttpUrl(input.actionUrl);
 
   const codeBlockHtml = input.code
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:#F8FCFA;border:1px solid #CBEFD2;border-radius:14px;">
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background-color:#F3F8FF;border:2.5px solid #041E42;border-radius:18px;box-shadow:4px 4px 0 #28A0FA;">
          <tr>
-           <td align="center" style="padding:18px 20px;">
-             <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#0A3D82;">
-               &#10022; Mã xác minh của bạn &#10022;
-             </div>
-             <div style="margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:28px;line-height:1.25;font-weight:800;letter-spacing:0.26em;color:#061B42;">
+           <td align="center" style="padding:20px 22px;">
+             <span style="display:inline-block;padding:3px 12px;border-radius:999px;background-color:#FFF000;border:1.5px solid #041E42;font-family:${DISPLAY_FONT_STACK};font-size:11.5px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:#041E42;">
+               &#9733; Mã xác minh của bạn &#9733;
+             </span>
+             <div style="margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;line-height:1.25;font-weight:900;letter-spacing:0.28em;color:#041E42;">
                ${escapeHtml(input.code)}
              </div>
-             <div style="margin-top:6px;font-size:12.5px;color:#64748B;">
+             <div style="margin-top:8px;font-size:12.5px;font-weight:600;color:#354B6B;">
                ${escapeHtml(input.validityNote)}
              </div>
            </td>
          </tr>
        </table>`
-    : `<p style="margin:12px 0;font-size:13.5px;line-height:1.65;color:#475569;">${escapeHtml(input.validityNote)}</p>`;
+    : `<p style="margin:12px 0;font-size:13.5px;line-height:1.65;color:#354B6B;font-weight:600;">${escapeHtml(input.validityNote)}</p>`;
 
   const actionHtml = safeUrl
-    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0;">
+    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:20px 0;">
          <tr>
            <td align="left">
-             <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:11px 22px;border-radius:11px;background-color:#061B42;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:700;">
-               <span style="color:#FBE3A4;">&#10022;</span>&nbsp; ${escapeHtml(input.actionLabel || "Tiếp tục xác nhận")} &nbsp;&rarr;
+             <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:12px 24px;border-radius:12px;background-color:#FFF000;border:2px solid #041E42;box-shadow:3px 3px 0 #041E42;color:#041E42;text-decoration:none;font-family:${DISPLAY_FONT_STACK};font-size:15px;font-weight:900;letter-spacing:0.05em;text-transform:uppercase;">
+               ${escapeHtml(input.actionLabel || "Tiếp tục xác nhận")} &nbsp;&rarr;
              </a>
            </td>
          </tr>
@@ -704,21 +724,21 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
     "Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email — tài khoản của bạn vẫn an toàn.";
 
   const innerBodyHtml = `
-    <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#334155;">
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#1E3557;font-weight:500;">
       ${escapeHtml(input.intro)}
     </p>
     ${codeBlockHtml}
     ${actionHtml}
-    <p style="margin:14px 0 0;font-size:13.5px;line-height:1.65;color:#64748B;">
+    <p style="margin:14px 0 0;font-size:13px;line-height:1.65;color:#475B78;">
       ${escapeHtml(securityNote)}
     </p>
-    <div style="margin-top:20px;padding-top:14px;border-top:1px solid ${palette.dividerLine};font-size:14px;line-height:1.6;color:#475569;">
+    <div style="margin-top:22px;padding-top:14px;border-top:2px solid ${palette.dividerLine};font-size:14px;line-height:1.6;color:#354B6B;">
       Trân trọng,<br/>
-      <strong style="color:#061B42;font-weight:700;">Đội ngũ Trovio</strong>
+      <strong style="color:#041E42;font-weight:800;">Đội ngũ Trovio</strong>
     </div>`;
 
   const footerMetaText = input.recipientEmail
-    ? `Thư bảo mật gửi tới <strong style="color:#334155;font-weight:600;">${escapeHtml(input.recipientEmail)}</strong> &middot; Ngày ${escapeHtml(today)}`
+    ? `Thư bảo mật gửi tới <strong style="color:#FFF000;font-weight:700;">${escapeHtml(input.recipientEmail)}</strong> &middot; Ngày ${escapeHtml(today)}`
     : `Phát hành ngày ${escapeHtml(today)}`;
 
   return {
