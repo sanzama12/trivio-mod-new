@@ -112,7 +112,7 @@ export function CompareGroupHeaderRow({
         scope="colgroup"
         className="px-4 py-2.5 text-left text-[11px] font-extrabold tracking-[0.12em] text-[#0A3D82] uppercase sm:px-5"
       >
-        <span className="mr-2 rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] text-[#FFE600]">
+        <span className="mr-2 rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] text-[#F9E382]">
           {step}
         </span>
         {title}

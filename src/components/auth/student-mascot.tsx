@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import styles from "./auth-experience.module.css";
 
 /**
- * Minh họa poster Swiss-Alpine ALTAVAL: Cáp treo Gondola vàng #FFF000 vượt đỉnh tuyết trắng #FFFFFF
- * trên nền trời xanh #28A0FA và nét viền #041E42 sắc nét.
+ * Minh họa poster Swiss-Alpine ALTAVAL: Cáp treo Gondola vàng #FCEB92 vượt đỉnh tuyết trắng #FFFFFF
+ * trên nền trời xanh #6AB7EC và nét viền #041E42 sắc nét.
  */
 export function StudentMascot({
   covered,
@@ -44,7 +44,7 @@ export function StudentMascot({
           cx="196"
           cy="164"
           r="122"
-          fill="#1B8CE6"
+          fill="#4E9CD8"
           stroke="#041E42"
           strokeWidth="4"
         />
@@ -54,7 +54,7 @@ export function StudentMascot({
           cx="124"
           cy="96"
           r="24"
-          fill="#FFF000"
+          fill="#FCEB92"
           stroke="#041E42"
           strokeWidth="3.5"
         />
@@ -109,7 +109,7 @@ export function StudentMascot({
           />
           <polygon
             points="258,90 286,98 258,107"
-            fill="#FFF000"
+            fill="#FCEB92"
             stroke="#041E42"
             strokeWidth="3"
             strokeLinejoin="round"
@@ -125,10 +125,10 @@ export function StudentMascot({
             strokeWidth="4"
           />
 
-          {/* Cabin Gondola vàng #FFF000 */}
+          {/* Cabin Gondola vàng #FCEB92 */}
           <g className={styles.head}>
             {/* Thanh treo cabin */}
-            <circle cx="192" cy="143" r="5" fill="#FFF000" stroke="#041E42" strokeWidth="3" />
+            <circle cx="192" cy="143" r="5" fill="#FCEB92" stroke="#041E42" strokeWidth="3" />
             <line x1="192" y1="148" x2="192" y2="168" stroke="#041E42" strokeWidth="4" />
             <rect
               x="176"
@@ -155,7 +155,7 @@ export function StudentMascot({
               width="90"
               height="60"
               rx="15"
-              fill="#FFF000"
+              fill="#FCEB92"
               stroke="#041E42"
               strokeWidth="4"
             />
@@ -182,11 +182,11 @@ export function StudentMascot({
             <g className={styles.eyes}>
               <path
                 d="M164 190 L171 190"
-                stroke="#28A0FA"
+                stroke="#6AB7EC"
                 strokeWidth="3.5"
                 strokeLinecap="round"
               />
-              <circle cx="209" cy="197" r="6" fill="#28A0FA" stroke="#041E42" strokeWidth="2.5" />
+              <circle cx="209" cy="197" r="6" fill="#6AB7EC" stroke="#041E42" strokeWidth="2.5" />
             </g>
             {/* Sọc xanh dưới thân cabin */}
             <rect
@@ -220,7 +220,7 @@ export function StudentMascot({
             stroke="#041E42"
             strokeWidth="3"
           />
-          <circle cx="18" cy="16" r="6" fill="#28A0FA" stroke="#041E42" strokeWidth="2.2" />
+          <circle cx="18" cy="16" r="6" fill="#6AB7EC" stroke="#041E42" strokeWidth="2.2" />
           <text
             x="31"
             y="20"

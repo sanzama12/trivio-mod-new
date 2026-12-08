@@ -281,11 +281,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       data-tour="nav-quiz"
                       className={cn(
                         "relative inline-flex cursor-pointer items-center py-2 transition-colors",
-                        isActive(n.match) || quizOpen ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#1280DC]",
+                        isActive(n.match) || quizOpen ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#3E8DCA]",
                       )}
                     >
                       <span>{n.label}</span>
-                      {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FFF000]" : "bg-[#1D9BF0]")} />}
+                      {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FCEB92]" : "bg-[#58AAE4]")} />}
                     </Link>
                     <button
                       type="button"
@@ -299,7 +299,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       aria-label="Mở danh sách bài trắc nghiệm"
                       className={cn(
                         "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#EBF5FF]",
-                        isActive(n.match) || quizOpen ? "text-[#0A3D82]" : "text-[#061B42]/80 hover:text-[#1280DC]",
+                        isActive(n.match) || quizOpen ? "text-[#0A3D82]" : "text-[#061B42]/80 hover:text-[#3E8DCA]",
                       )}
                     >
                       <LuChevronDown className={cn("size-3.5 transition-transform duration-200", quizOpen && "rotate-180")} aria-hidden />
@@ -355,11 +355,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       aria-current={isActive(n.match) ? "page" : undefined}
                       className={cn(
                         "relative inline-flex cursor-pointer items-center py-2 transition-colors",
-                        isActive(n.match) || compareOpen ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#1280DC]",
+                        isActive(n.match) || compareOpen ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#3E8DCA]",
                       )}
                     >
                       <span>{n.label}</span>
-                      {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FFF000]" : "bg-[#1D9BF0]")} />}
+                      {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FCEB92]" : "bg-[#58AAE4]")} />}
                     </Link>
                     <button
                       type="button"
@@ -373,7 +373,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                       aria-label="Mở tùy chọn so sánh"
                       className={cn(
                         "ml-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[#EBF5FF]",
-                        isActive(n.match) || compareOpen ? "text-[#0A3D82]" : "text-[#061B42]/80 hover:text-[#1280DC]",
+                        isActive(n.match) || compareOpen ? "text-[#0A3D82]" : "text-[#061B42]/80 hover:text-[#3E8DCA]",
                       )}
                     >
                       <LuChevronDown className={cn("size-3.5 transition-transform duration-200", compareOpen && "rotate-180")} aria-hidden />
@@ -420,11 +420,11 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
                     aria-current={isActive(n.match) ? "page" : undefined}
                     className={cn(
                       "relative py-2 transition-colors",
-                      isActive(n.match) ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#1280DC]",
+                      isActive(n.match) ? "font-bold text-[#0A3D82]" : "font-semibold text-[#061B42]/80 hover:text-[#3E8DCA]",
                     )}
                   >
                     {n.label}
-                    {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FFF000]" : "bg-[#1D9BF0]")} />}
+                    {isActive(n.match) && <span aria-hidden className={cn("absolute inset-x-0 -bottom-[22px] h-1 rounded-full", heroOverlay ? "bg-[#FCEB92]" : "bg-[#58AAE4]")} />}
                   </Link>
                 ),
               )}
@@ -475,7 +475,7 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
             ) : (
               <Link
                 href={`/dang-nhap?next=${encodeURIComponent(pathname)}`}
-                className="inline-flex h-10 items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 text-xs font-black tracking-wide text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF54D] sm:px-5 sm:text-[13px]"
+                className="inline-flex h-10 items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-4 text-xs font-black tracking-wide text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FEF3AD] sm:px-5 sm:text-[13px]"
               >
                 Đăng nhập
               </Link>

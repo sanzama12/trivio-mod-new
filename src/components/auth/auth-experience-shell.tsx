@@ -15,7 +15,7 @@ export function AuthExperienceShell({ children }: { children: ReactNode }) {
         preserveAspectRatio="none"
         className={styles.alpineBg}
       >
-        <polygon points="0,0 620,0 320,900 0,900" fill="#28A0FA" opacity="0.14" />
+        <polygon points="0,0 620,0 320,900 0,900" fill="#6AB7EC" opacity="0.14" />
         <polygon points="980,0 1440,0 1440,900 720,900" fill="#FFFFFF" />
         <line x1="0" y1="140" x2="1440" y2="680" stroke="#041E42" strokeOpacity="0.08" strokeWidth="2.5" />
       </svg>

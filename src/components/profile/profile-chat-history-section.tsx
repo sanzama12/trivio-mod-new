@@ -145,7 +145,7 @@ export function ProfileChatHistorySection({
                 href="/tro-ly"
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
-                <LuMessageSquare className="size-3.5 text-[#FFE600]" aria-hidden />
+                <LuMessageSquare className="size-3.5 text-[#F9E382]" aria-hidden />
                 <span>Mở trợ lý AI</span>
               </Link>
               {items.length > 0 && (
@@ -200,7 +200,7 @@ export function ProfileChatHistorySection({
                 href="/tro-ly"
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
-                <LuMessageSquare className="size-3.5 text-[#FFE600]" aria-hidden />
+                <LuMessageSquare className="size-3.5 text-[#F9E382]" aria-hidden />
                 <span>Bắt đầu trò chuyện</span>
               </Link>
             }
@@ -230,7 +230,7 @@ export function ProfileChatHistorySection({
                                 if (e.key === "Enter") void handleRename(conv.id);
                                 if (e.key === "Escape") setEditingId(null);
                               }}
-                              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[#1280DC] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15"
+                              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[#3E8DCA] bg-white px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-[#58AAE4]/15"
                             />
                             <button
                               type="button"
@@ -238,7 +238,7 @@ export function ProfileChatHistorySection({
                               onClick={() => void handleRename(conv.id)}
                               className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white hover:bg-[#0A3D82]"
                             >
-                              <LuCheck className="size-3.5 text-[#FFE600]" aria-hidden /> Lưu
+                              <LuCheck className="size-3.5 text-[#F9E382]" aria-hidden /> Lưu
                             </button>
                             <button
                               type="button"
@@ -272,7 +272,7 @@ export function ProfileChatHistorySection({
                         className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                       >
                         <span>Tiếp tục</span>
-                        <LuExternalLink className="size-3.5 text-[#FFE600]" aria-hidden />
+                        <LuExternalLink className="size-3.5 text-[#F9E382]" aria-hidden />
                       </Link>
                       <button
                         type="button"

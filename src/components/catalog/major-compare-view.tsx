@@ -224,7 +224,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               <button
                 type="button"
                 onClick={openAddPicker}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-4 py-2.5 text-sm font-extrabold text-[#061B42] shadow-2xs transition-colors hover:bg-[#FFED3D]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#F9E382] px-4 py-2.5 text-sm font-extrabold text-[#061B42] shadow-2xs transition-colors hover:bg-[#FDF0A2]"
               >
                 <LuPlus className="size-4" aria-hidden />
                 <span>Thêm ngành</span>
@@ -350,7 +350,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               key={`empty-major-slot-${i}`}
               type="button"
               onClick={openAddPicker}
-              className="flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-200 bg-paper-50/60 p-4 text-xs font-bold text-slate-500 transition-colors hover:border-[#1D9BF0] hover:bg-[#F2F8FF] hover:text-[#061B42]"
+              className="flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-200 bg-paper-50/60 p-4 text-xs font-bold text-slate-500 transition-colors hover:border-[#58AAE4] hover:bg-[#F2F8FF] hover:text-[#061B42]"
             >
               <LuPlus className="size-4.5" aria-hidden />
               <span>Thêm ngành thứ {selectedIds.length + i + 1}</span>
@@ -362,7 +362,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
         {hydrated && savedMajorComparisons.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5 text-xs">
             <span className="inline-flex items-center gap-1 font-bold text-slate-500">
-              <LuBookmark className="size-3.5 text-[#0B5ED7]" aria-hidden />
+              <LuBookmark className="size-3.5 text-[#3576BC]" aria-hidden />
               Đã lưu:
             </span>
             {savedMajorComparisons.slice(0, 5).map((entry) => (
@@ -373,7 +373,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                 <button
                   type="button"
                   onClick={() => handleRestoreSavedComparison(entry.ids)}
-                  className="cursor-pointer hover:text-[#0B5ED7] hover:underline"
+                  className="cursor-pointer hover:text-[#3576BC] hover:underline"
                 >
                   {entry.labels.join(" vs ")}
                 </button>
@@ -453,7 +453,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
             <button
               type="button"
               onClick={openAddPicker}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#FFE600] px-5 py-2.5 text-sm font-extrabold text-[#061B42] hover:bg-[#FFED3D]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#F9E382] px-5 py-2.5 text-sm font-extrabold text-[#061B42] hover:bg-[#FDF0A2]"
             >
               <LuPlus className="size-4" aria-hidden />
               <span>{activeMajors.length === 0 ? "Chọn ngành học" : "Chọn ngành thứ 2"}</span>
@@ -482,11 +482,11 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
                     diffOnly
-                      ? "border-[#1280DC] bg-[#E6F2FF] text-[#061B42]"
+                      ? "border-[#3E8DCA] bg-[#E6F2FF] text-[#061B42]"
                       : "border-[#CFE0F5] bg-white text-slate-700 hover:bg-slate-50",
                   )}
                 >
-                  <LuEye className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                  <LuEye className="size-3.5 text-[#3576BC]" aria-hidden />
                   <span>{diffOnly ? "Đang lọc: Chỉ sự khác biệt" : "Chỉ hiển thị sự khác biệt"}</span>
                 </button>
 
@@ -518,7 +518,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                             <button
                               type="button"
                               onClick={() => setHiddenCriteria([])}
-                              className="cursor-pointer text-[11px] font-bold text-[#0B5ED7] hover:underline"
+                              className="cursor-pointer text-[11px] font-bold text-[#3576BC] hover:underline"
                             >
                               Hiện tất cả
                             </button>
@@ -572,7 +572,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   onClick={handleSaveComparison}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3 py-2 text-xs font-bold text-[#061B42] transition-colors hover:bg-[#F3F8FF]"
                 >
-                  <LuBookmark className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                  <LuBookmark className="size-3.5 text-[#3576BC]" aria-hidden />
                   <span>Lưu kết quả</span>
                 </button>
                 <button
@@ -580,7 +580,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   onClick={handleShareComparison}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#061B42] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                 >
-                  <LuShare2 className="size-3.5 text-[#FFE600]" aria-hidden />
+                  <LuShare2 className="size-3.5 text-[#F9E382]" aria-hidden />
                   <span>Chia sẻ</span>
                 </button>
               </div>
@@ -609,7 +609,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                     "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
                     selectedGroup === g.id
                       ? "bg-[#061B42] text-white"
-                      : "border border-[#CFE0F5] bg-white text-slate-600 hover:border-[#1D9BF0] hover:text-[#061B42]",
+                      : "border border-[#CFE0F5] bg-white text-slate-600 hover:border-[#58AAE4] hover:text-[#061B42]",
                   )}
                 >
                   {g.step}. {g.shortTitle}
@@ -718,7 +718,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                               <Link
                                 href={`/nganh/${major.slug}`}
                                 aria-label={`Mở trang chi tiết ngành ${major.name}`}
-                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-[#1D9BF0] hover:text-[#061B42]"
+                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:border-[#58AAE4] hover:text-[#061B42]"
                               >
                                 <LuExternalLink className="size-3.5" aria-hidden />
                               </Link>
@@ -752,7 +752,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                                 className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#E4F0F2] sm:px-5"
                               >
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFE600]">
+                                  <span className="rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F9E382]">
                                     {group.step}
                                   </span>
                                   <span className="text-xs font-extrabold tracking-wide text-[#061B42] uppercase">
@@ -849,7 +849,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                                                   <span
                                                     className={cn(
                                                       "mt-1.5 size-1.5 shrink-0 rounded-full",
-                                                      activeDiffTone ? activeDiffTone.diffBullet : "bg-[#0B5ED7]",
+                                                      activeDiffTone ? activeDiffTone.diffBullet : "bg-[#3576BC]",
                                                     )}
                                                     aria-hidden
                                                   />
@@ -915,7 +915,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
               <div className="flex flex-col gap-3 border-b border-[#CFE0F5] bg-[#F3F8FF] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFE600]">
+                    <span className="rounded bg-[#061B42] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#F9E382]">
                       04
                     </span>
                     <h3 className="text-base font-extrabold text-[#061B42]">
@@ -932,7 +932,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                       value={schoolQuery}
                       onChange={(e) => setSchoolQuery(e.target.value)}
                       placeholder="Lọc tên trường, tỉnh/TP…"
-                      className="w-48 rounded-xl border border-[#CFE0F5] bg-white py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-[#1D9BF0] focus:outline-none"
+                      className="w-48 rounded-xl border border-[#CFE0F5] bg-white py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-[#58AAE4] focus:outline-none"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -1007,7 +1007,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                               <div className="min-w-0 flex-1">
                                 <Link
                                   href={`/truong/${s.slug}`}
-                                  className="line-clamp-2 text-xs leading-snug font-bold text-[#061B42] hover:text-[#0B5ED7] hover:underline"
+                                  className="line-clamp-2 text-xs leading-snug font-bold text-[#061B42] hover:text-[#3576BC] hover:underline"
                                 >
                                   {s.name}
                                 </Link>
@@ -1026,7 +1026,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                                       href={s.admissionUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-0.5 text-[#0B5ED7] hover:underline"
+                                      className="inline-flex items-center gap-0.5 text-[#3576BC] hover:underline"
                                     >
                                       <span>Cổng tuyển sinh</span>
                                       <LuExternalLink className="size-2.5" aria-hidden />
@@ -1120,7 +1120,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Nhập tên ngành (Việt/Anh) hoặc mã ngành, VD: Công nghệ thông tin, CS, 7480201, Marketing…"
-                  className="w-full rounded-xl border border-[#CFE0F5] bg-white py-2.5 pr-4 pl-10 text-sm font-medium text-slate-900 focus:border-[#1D9BF0] focus:ring-2 focus:ring-[#1D9BF0]/25 focus:outline-none"
+                  className="w-full rounded-xl border border-[#CFE0F5] bg-white py-2.5 pr-4 pl-10 text-sm font-medium text-slate-900 focus:border-[#58AAE4] focus:ring-2 focus:ring-[#58AAE4]/25 focus:outline-none"
                 />
               </div>
 
@@ -1145,7 +1145,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                     className={cn(
                       "cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors",
                       searchGroupId === g.id
-                        ? "bg-[#0B5ED7] text-white"
+                        ? "bg-[#3576BC] text-white"
                         : "border border-[#CFE0F5] bg-white text-slate-600 hover:bg-slate-100",
                     )}
                   >
@@ -1175,7 +1175,7 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                         "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all",
                         isSelected
                           ? "cursor-not-allowed border-[#B6D8FE] bg-[#EBF5FF] opacity-75"
-                          : "border-slate-200 bg-white hover:border-[#1D9BF0] hover:bg-[#F2F8FF]",
+                          : "border-slate-200 bg-white hover:border-[#58AAE4] hover:bg-[#F2F8FF]",
                       )}
                     >
                       <div className="min-w-0">

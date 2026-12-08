@@ -8,10 +8,10 @@
 .logo { width: 64px; height: 64px; border-radius: 15px; }
 .school:hover { color: #0A3D82; background: #E6F2FF; }
 .controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-.pause, .more { display: grid; place-items: center; width: 38px; height: 38px; border: 1.5px solid #FFE600; border-radius: 50%; background: #F2F8FF; color: #0A3D82; cursor: pointer; transition: background .2s; }
+.pause, .more { display: grid; place-items: center; width: 38px; height: 38px; border: 1.5px solid #F9E382; border-radius: 50%; background: #F2F8FF; color: #0A3D82; cursor: pointer; transition: background .2s; }
 .pause svg, .more svg { width: 16px; height: 16px; }
-.pause:hover, .more:hover { background: #1D9BF0; color: #061B42; border-color: #1D9BF0; }
-.school:focus-visible, .pause:focus-visible, .more:focus-visible { outline: 2px solid #1280DC; outline-offset: -2px; }
+.pause:hover, .more:hover { background: #58AAE4; color: #061B42; border-color: #58AAE4; }
+.school:focus-visible, .pause:focus-visible, .more:focus-visible { outline: 2px solid #3E8DCA; outline-offset: -2px; }
 @media (min-width: 1280px) {
   .strip { width: min(1440px, calc(100vw - 64px)); margin-inline: calc((100% - min(1440px, calc(100vw - 64px))) / 2); }
 }

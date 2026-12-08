@@ -201,15 +201,15 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
     Boolean(filters.tuition);
 
   return (
-    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] text-white shadow-[6px_6px_0_#041E42]">
+    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[26px] border-[2.5px] border-[#041E42] bg-[#6AB7EC] text-white shadow-[6px_6px_0_#041E42]">
       {/* ALTAVAL Flat Pure-White Diagonal Mountain Slope & Cable Line */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
         <svg viewBox="0 0 1440 280" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path d="M 1040 0 L 1440 0 L 1440 165 C 1290 165 1175 215 1045 280 L 735 280 Z" fill="#FFFFFF" />
           <line x1="680" y1="0" x2="1440" y2="215" stroke="#041E42" strokeWidth="3.5" />
           <line x1="1175" y1="140" x2="1175" y2="162" stroke="#041E42" strokeWidth="3" />
-          <rect x="1152" y="162" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-          <rect x="1158" y="167" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+          <rect x="1152" y="162" width="46" height="30" rx="9" fill="#FCEB92" stroke="#041E42" strokeWidth="2.5" />
+          <rect x="1158" y="167" width="34" height="14" rx="4" fill="#6AB7EC" stroke="#041E42" strokeWidth="1.5" />
         </svg>
       </div>
 
@@ -217,7 +217,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
       <div className="relative z-10 grid grid-cols-1 items-center gap-4 px-5 py-5 sm:px-7 sm:py-6 lg:grid-cols-12 lg:gap-6 lg:px-9 lg:py-6">
         <div className="flex flex-col justify-center lg:col-span-9">
           <h1 className="font-display text-3xl font-black leading-[0.96] tracking-[-0.02em] text-white uppercase sm:text-5xl">
-            <span className="text-[#FFF000]">Tìm trường</span> đại học &amp; học viện
+            <span className="text-[#FCEB92]">Tìm trường</span> đại học &amp; học viện
           </h1>
 
           {/* SEARCH CONSOLE CONTAINER */}
@@ -225,7 +225,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
             <form
               onSubmit={handleSearchSubmit}
               role="search"
-              className="relative flex items-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 pl-3.5 shadow-[4px_4px_0_#041E42] transition-all focus-within:ring-4 focus-within:ring-[#FFF000]/55 sm:pl-4"
+              className="relative flex items-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 pl-3.5 shadow-[4px_4px_0_#041E42] transition-all focus-within:ring-4 focus-within:ring-[#FCEB92]/55 sm:pl-4"
             >
               <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
               <input
@@ -258,7 +258,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
               <button
                 type="submit"
                 disabled={pending}
-                className="shrink-0 cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-4 py-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-all hover:bg-[#041E42] hover:text-[#FFF000] sm:px-5 sm:text-base"
+                className="shrink-0 cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-4 py-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-all hover:bg-[#041E42] hover:text-[#FCEB92] sm:px-5 sm:text-base"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <LuSearch className="size-3.5" aria-hidden />
@@ -318,8 +318,8 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                             className={cn(
                               "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors",
                               active
-                                ? "border-[#1280DC] bg-[#E6F2FF] text-[#0A4FA8]"
-                                : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F2F8FF]",
+                                ? "border-[#3E8DCA] bg-[#E6F2FF] text-[#0A4FA8]"
+                                : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#58AAE4] hover:bg-[#F2F8FF]",
                             )}
                           >
                             {active ? <LuCheck className="size-3.5" aria-hidden /> : <LuPlus className="size-3.5" aria-hidden />}
@@ -343,7 +343,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.level
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
@@ -367,7 +367,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                       onClick={() => setLevel(undefined)}
                       className={cn(
                         "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                        !filters.level ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black" : "text-slate-700 hover:bg-primary-50",
+                        !filters.level ? "bg-[#F9E382] text-[#061B42] border-[#F9E382] font-black" : "text-slate-700 hover:bg-primary-50",
                       )}
                     >
                       <span>Tất cả (Đại học & Cao đẳng)</span>
@@ -383,7 +383,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
+                              ? "bg-[#F9E382] text-[#061B42] border-[#F9E382] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
                           )}
                         >
@@ -404,7 +404,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.regions?.length
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white"
                   )}
                 >
@@ -433,7 +433,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
+                              ? "bg-[#F9E382] text-[#061B42] border-[#F9E382] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
                           )}
                         >
@@ -454,7 +454,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.types?.length
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white"
                   )}
                 >
@@ -483,7 +483,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
+                              ? "bg-[#F9E382] text-[#061B42] border-[#F9E382] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
                           )}
                         >
@@ -504,7 +504,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.tuition
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white"
                   )}
                 >
@@ -528,7 +528,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                       onClick={() => setTuition(undefined)}
                       className={cn(
                         "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
-                        !filters.tuition ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black" : "text-slate-700 hover:bg-primary-50"
+                        !filters.tuition ? "bg-[#F9E382] text-[#061B42] border-[#F9E382] font-black" : "text-slate-700 hover:bg-primary-50"
                       )}
                     >
                       <span>Tất cả mức học phí</span>
@@ -544,7 +544,7 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                           className={cn(
                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold transition-colors",
                             isSelected
-                              ? "bg-[#FFE600] text-[#061B42] border-[#FFE600] font-black"
+                              ? "bg-[#F9E382] text-[#061B42] border-[#F9E382] font-black"
                               : "text-slate-700 hover:bg-primary-50 hover:text-primary-800"
                           )}
                         >

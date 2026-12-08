@@ -257,7 +257,7 @@ export function ProfileClient({
               <div className="flex items-center gap-1.5">
                 <p className="truncate text-sm font-extrabold text-[#061B42]">{user.name}</p>
                 {user.verified ? (
-                  <LuBadgeCheck className="size-4 shrink-0 text-[#0B5ED7]" aria-label="Email đã xác minh" />
+                  <LuBadgeCheck className="size-4 shrink-0 text-[#3576BC]" aria-label="Email đã xác minh" />
                 ) : (
                   <LuCircleAlert className="size-4 shrink-0 text-amber-500" aria-label="Chưa xác minh email" />
                 )}
@@ -271,7 +271,7 @@ export function ProfileClient({
             onClick={() => selectTab("personal")}
             title="Đổi ảnh đại diện & email"
             aria-label="Đổi ảnh đại diện & email"
-            className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-[#F7FBFB] text-[#0A3D82] transition-colors hover:border-[#1D9BF0] hover:bg-white"
+            className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CFE0F5] bg-[#F7FBFB] text-[#0A3D82] transition-colors hover:border-[#58AAE4] hover:bg-white"
           >
             <LuPencil className="size-3.5" aria-hidden />
           </button>
@@ -295,13 +295,13 @@ export function ProfileClient({
                     : "text-[#365759] hover:bg-[#F3F8FF] hover:text-[#061B42]",
                 )}
               >
-                <item.icon className={cn("size-3.5", active ? "text-[#FFE600]" : "text-[#0A3D82]")} aria-hidden />
+                <item.icon className={cn("size-3.5", active ? "text-[#F9E382]" : "text-[#0A3D82]")} aria-hidden />
                 <span>{item.label}</span>
                 {typeof item.badge === "number" && item.badge > 0 && (
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.2 text-[10.5px] font-extrabold tabular-nums",
-                      active ? "bg-[#FFE600] text-[#061B42]" : "bg-[#E9F2FE] text-[#0A3D82]",
+                      active ? "bg-[#F9E382] text-[#061B42]" : "bg-[#E9F2FE] text-[#0A3D82]",
                     )}
                   >
                     {item.badge}
@@ -332,9 +332,9 @@ export function ProfileClient({
                   <Avatar
                     name={user.name}
                     src={user.avatarUrl}
-                    className="size-12 rounded-xl text-base ring-1 ring-[#CFE0F5] transition-all group-hover:ring-[#1D9BF0]"
+                    className="size-12 rounded-xl text-base ring-1 ring-[#CFE0F5] transition-all group-hover:ring-[#58AAE4]"
                   />
-                  <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full border border-white bg-[#061B42] text-[#FFE600] shadow-2xs">
+                  <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full border border-white bg-[#061B42] text-[#F9E382] shadow-2xs">
                     <LuPencil className="size-2.5" aria-hidden />
                   </span>
                 </button>
@@ -344,7 +344,7 @@ export function ProfileClient({
                     <p className="truncate text-sm font-extrabold text-[#061B42]">{user.name}</p>
                     {user.verified ? (
                       <span title="Email đã xác minh" className="inline-flex shrink-0">
-                        <LuBadgeCheck className="size-4 text-[#0B5ED7]" aria-label="Email đã xác minh" />
+                        <LuBadgeCheck className="size-4 text-[#3576BC]" aria-label="Email đã xác minh" />
                       </span>
                     ) : (
                       <button
@@ -364,9 +364,9 @@ export function ProfileClient({
               {user.admin && (
                 <Link
                   href="/quan-tri"
-                  className="mt-3 flex h-8.5 w-full items-center justify-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F4FAFA] text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#ECF8EC]"
+                  className="mt-3 flex h-8.5 w-full items-center justify-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F4FAFA] text-xs font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#ECF8EC]"
                 >
-                  <LuDatabase className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                  <LuDatabase className="size-3.5 text-[#3576BC]" aria-hidden />
                   <span>Mở trang Quản trị</span>
                 </Link>
               )}
@@ -395,7 +395,7 @@ export function ProfileClient({
                           <item.icon
                             className={cn(
                               "size-4.5 shrink-0 transition-colors",
-                              active ? "text-[#FFE600]" : "text-[#0A3D82]/80 group-hover:text-[#0B5ED7]",
+                              active ? "text-[#F9E382]" : "text-[#0A3D82]/80 group-hover:text-[#3576BC]",
                             )}
                             aria-hidden
                           />
@@ -404,7 +404,7 @@ export function ProfileClient({
                             <span
                               className={cn(
                                 "rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums",
-                                active ? "bg-[#FFE600] text-[#061B42]" : "bg-[#EEF6F6] text-[#0A3D82]",
+                                active ? "bg-[#F9E382] text-[#061B42]" : "bg-[#EEF6F6] text-[#0A3D82]",
                               )}
                             >
                               {item.badge}

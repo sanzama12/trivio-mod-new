@@ -34,7 +34,7 @@ export function UiVersionToggle({
         className={cn(
           "flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all",
           isCabin
-            ? "border-2 border-[#041E42] bg-[#FFF000] font-bold text-[#041E42] shadow-[2px_2px_0_#041E42]"
+            ? "border-2 border-[#041E42] bg-[#FCEB92] font-bold text-[#041E42] shadow-[2px_2px_0_#041E42]"
             : "border border-[#57D061]/70 bg-[#F7FFF0] font-semibold text-[#073A3B] hover:bg-[#E8FFD4]/70",
           isPending && "opacity-85",
         )}
@@ -57,7 +57,7 @@ export function UiVersionToggle({
           <span
             className={cn(
               "size-4 rounded-full shadow-xs transition-transform duration-200",
-              isCabin ? "translate-x-4 bg-[#28A0FA]" : "translate-x-0 bg-white",
+              isCabin ? "translate-x-4 bg-[#6AB7EC]" : "translate-x-0 bg-white",
             )}
           />
         </span>
@@ -85,7 +85,7 @@ export function UiVersionToggle({
       className={cn(
         "group inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs transition-all duration-150 select-none",
         isCabin
-          ? "border-2 border-[#041E42] bg-[#FFF000] font-black text-[#041E42] shadow-[2px_2px_0_#041E42] hover:-translate-y-0.5 hover:bg-[#FFF54D]"
+          ? "border-2 border-[#041E42] bg-[#FCEB92] font-black text-[#041E42] shadow-[2px_2px_0_#041E42] hover:-translate-y-0.5 hover:bg-[#FEF3AD]"
           : "border border-[#57D061] bg-[#F7FFF0] font-bold text-[#073A3B] shadow-[0_2px_6px_rgba(7,58,59,0.08)] hover:border-[#287E29] hover:bg-[#E8FFD4]",
         isPending && "opacity-85",
       )}
@@ -100,7 +100,7 @@ export function UiVersionToggle({
         <span
           className={cn(
             "size-3 rounded-full transition-transform duration-200",
-            isCabin ? "translate-x-3 bg-[#28A0FA]" : "translate-x-0 bg-[#0F4F50]",
+            isCabin ? "translate-x-3 bg-[#6AB7EC]" : "translate-x-0 bg-[#0F4F50]",
           )}
         />
       </span>

@@ -23,7 +23,7 @@ export function PasswordInput({
       <button
         type="button"
         onClick={() => setShow((v) => !v)}
-        className="absolute top-1/2 right-2 inline-flex size-9 min-h-9 min-w-9 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#041E42] transition hover:bg-[#E8F4FF] hover:text-[#28A0FA]"
+        className="absolute top-1/2 right-2 inline-flex size-9 min-h-9 min-w-9 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#041E42] transition hover:bg-[#E8F4FF] hover:text-[#6AB7EC]"
         aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
       >
         {show ? <LuEyeOff className="size-4" /> : <LuEye className="size-4" />}
@@ -36,7 +36,7 @@ export function PasswordInput({
 export function PasswordStrength({ value }: { value: string }) {
   if (!value) return null;
   const s = passwordStrength(value);
-  const color = s <= 1 ? "bg-danger-500" : s === 2 ? "bg-[#FFF000]" : "bg-[#28A0FA]";
+  const color = s <= 1 ? "bg-danger-500" : s === 2 ? "bg-[#FCEB92]" : "bg-[#6AB7EC]";
   return (
     <div className="mt-2" aria-live="polite">
       <div className="flex gap-1.5">

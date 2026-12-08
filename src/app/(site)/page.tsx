@@ -55,7 +55,7 @@ export default async function HomePage() {
     <div className={styles.landing}>
       {/* ALTAVAL-STYLE FULL-BLEED SWISS ALPINE POSTER HERO */}
       <section
-        className="relative isolate z-40 -mt-16 overflow-visible bg-[#28A0FA] pt-16 md:-mt-20 md:pt-20"
+        className="relative isolate z-40 -mt-16 overflow-visible bg-[#6AB7EC] pt-16 md:-mt-20 md:pt-20"
         aria-labelledby="landing-title"
       >
         {/* LAYER 1 (z-0): 100% Solid Pure Snow-White Diagonal Mountain Slope & Blue Ridge Cutout */}
@@ -88,7 +88,7 @@ export default async function HomePage() {
             aria-hidden="true"
             className="relative z-10 grid grid-cols-2 items-baseline select-none pt-1"
           >
-            <span className="font-display text-[clamp(3.6rem,11.2vw,9.6rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#FFF000] uppercase">
+            <span className="font-display text-[clamp(3.6rem,11.2vw,9.6rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#FCEB92] uppercase">
               ĐỊNH
             </span>
             <span className="text-right font-display text-[clamp(3.6rem,11.2vw,9.6rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#041E42] uppercase">
@@ -109,8 +109,8 @@ export default async function HomePage() {
             {/* Center gondola pulley carriage riding directly on the cable at x=640, y=119 */}
             <g transform="translate(640, 119) rotate(15.5)">
               <rect x="-23" y="-10" width="46" height="14" rx="4.5" fill="#041E42" />
-              <circle cx="-12" cy="-3" r="3.5" fill="#FFF000" />
-              <circle cx="12" cy="-3" r="3.5" fill="#FFF000" />
+              <circle cx="-12" cy="-3" r="3.5" fill="#FCEB92" />
+              <circle cx="12" cy="-3" r="3.5" fill="#FCEB92" />
             </g>
             {/* Steel suspension arm descending from the pulley straight into the top clamp of the Yellow Search Box */}
             <path
@@ -129,8 +129,8 @@ export default async function HomePage() {
             <g transform="translate(1015, 223)">
               <rect x="-9" y="-4.5" width="18" height="7" rx="2.5" fill="#041E42" />
               <line x1="0" y1="2.5" x2="0" y2="20" stroke="#041E42" strokeWidth="2.6" />
-              <rect x="-19" y="20" width="38" height="26" rx="8.5" fill="#FFF000" stroke="#041E42" strokeWidth="2.3" />
-              <rect x="-13.5" y="24.5" width="27" height="12" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.4" />
+              <rect x="-19" y="20" width="38" height="26" rx="8.5" fill="#FCEB92" stroke="#041E42" strokeWidth="2.3" />
+              <rect x="-13.5" y="24.5" width="27" height="12" rx="4" fill="#6AB7EC" stroke="#041E42" strokeWidth="1.4" />
             </g>
           </svg>
 
@@ -139,7 +139,7 @@ export default async function HomePage() {
             <div aria-hidden="true" className="hidden lg:block" />
 
             {/* Centerpiece: Yellow Gondola-Framed Panoramic Search Console */}
-            <div className="relative mx-auto w-full max-w-[590px] rounded-[26px] border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 shadow-[0_20px_42px_rgba(4,30,66,0.26)] sm:p-2.5">
+            <div className="relative mx-auto w-full max-w-[590px] rounded-[26px] border-[2.5px] border-[#041E42] bg-[#FCEB92] p-2 shadow-[0_20px_42px_rgba(4,30,66,0.26)] sm:p-2.5">
               {/* Top Gondola Roof Clamp Bracket (Desktop) */}
               <span
                 aria-hidden="true"
@@ -181,11 +181,11 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Iconic Solid Circular #FFF000 Stamp CTA */}
+            {/* Iconic Solid Circular #FCEB92 Stamp CTA */}
             <div className="flex items-center justify-center lg:flex-col lg:items-end lg:justify-end">
               <Link
                 href="/trac-nghiem"
-                className="group flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 text-center font-display text-[15px] leading-[0.98] font-black tracking-tight text-[#041E42] uppercase shadow-[0_12px_26px_rgba(4,30,66,0.24)] transition-transform duration-200 hover:scale-105 hover:-rotate-3 sm:size-28 sm:text-[17.5px]"
+                className="group flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-[2.5px] border-[#041E42] bg-[#FCEB92] p-2 text-center font-display text-[15px] leading-[0.98] font-black tracking-tight text-[#041E42] uppercase shadow-[0_12px_26px_rgba(4,30,66,0.24)] transition-transform duration-200 hover:scale-105 hover:-rotate-3 sm:size-28 sm:text-[17.5px]"
               >
                 <span>Trắc nghiệm</span>
                 <span>RIASEC</span>

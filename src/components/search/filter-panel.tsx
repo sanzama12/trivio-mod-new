@@ -260,7 +260,7 @@ export function FilterPanel({
               ))}
             </div>
             {combos.length > 5 && (
-              <button type="button" onClick={() => setShowAllCombos((v) => !v)} className="mt-3 text-[13px] font-bold text-[#0B5ED7] hover:underline">
+              <button type="button" onClick={() => setShowAllCombos((v) => !v)} className="mt-3 text-[13px] font-bold text-[#3576BC] hover:underline">
                 {showAllCombos ? "Thu gọn" : `Xem thêm ${combos.length - 5} tổ hợp`}
               </button>
             )}

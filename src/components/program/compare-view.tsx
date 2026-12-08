@@ -50,7 +50,7 @@ export function CompareView() {
         {/* 3 bước hướng dẫn trực quan */}
         <div className="mx-auto mt-8 grid max-w-2xl gap-4 text-left sm:grid-cols-3">
           <div className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#FFE600]">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#F9E382]">
               1
             </span>
             <p className="mt-3 text-sm font-bold text-[#061B42]">Tìm kiếm chương trình</p>
@@ -58,7 +58,7 @@ export function CompareView() {
           </div>
 
           <div className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#FFE600]">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#F9E382]">
               2
             </span>
             <p className="mt-3 text-sm font-bold text-[#061B42]">Bấm nút &quot;So sánh&quot;</p>
@@ -66,7 +66,7 @@ export function CompareView() {
           </div>
 
           <div className="rounded-2xl border border-[#CFE0F5] bg-[#F3F8FF] p-4">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#FFE600]">
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#061B42] text-xs font-black text-[#F9E382]">
               3
             </span>
             <p className="mt-3 text-sm font-bold text-[#061B42]">Xem bảng đối chiếu</p>
@@ -77,7 +77,7 @@ export function CompareView() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/chuong-trinh"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-6 py-3.5 text-sm font-extrabold text-[#061B42] shadow-sm transition hover:bg-[#FFED3D]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#F9E382] px-6 py-3.5 text-sm font-extrabold text-[#061B42] shadow-sm transition hover:bg-[#FDF0A2]"
           >
             <LuSearch className="size-4" />
             <span>Đi đến trang Tìm chương trình để chọn</span>

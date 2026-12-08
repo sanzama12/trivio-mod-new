@@ -31,7 +31,7 @@ export function DonateLoadingBar() {
       }`}
     >
       <div
-        className="relative h-full rounded-r-full bg-gradient-to-r from-[#1D9BF0] via-[#FFE600] to-[#FF6531] shadow-[0_0_14px_rgba(29, 155, 240,0.6)] transition-[width] duration-300 ease-out"
+        className="relative h-full rounded-r-full bg-gradient-to-r from-[#58AAE4] via-[#F9E382] to-[#FF6531] shadow-[0_0_14px_rgba(88,170,228,0.6)] transition-[width] duration-300 ease-out"
         style={{ width: `${progress}%` }}
       >
         <span className="absolute top-0 right-0 h-full w-10 bg-gradient-to-r from-transparent to-[#FFE5D6]" />

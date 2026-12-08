@@ -443,7 +443,7 @@ export function NotificationManager({
             </div>
           </div>
 
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
             <LuSparkles className="size-3.5 text-[#041E42]" aria-hidden />
             <span>Mẫu thư Poster ALTAVAL</span>
           </span>
@@ -462,12 +462,12 @@ export function NotificationManager({
           className={cn(
             "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-black tracking-wider uppercase transition-all",
             mode === "congratulate"
-              ? "bg-[#041E42] text-[#FFF000]"
+              ? "bg-[#041E42] text-[#FCEB92]"
               : "text-[#041E42] hover:bg-[#F3F8FF]",
           )}
         >
           <LuSparkles
-            className={cn("size-4", mode === "congratulate" ? "text-[#FFF000]" : "text-[#1582E6]")}
+            className={cn("size-4", mode === "congratulate" ? "text-[#FCEB92]" : "text-[#4898D6]")}
             aria-hidden
           />
           <span>Gửi Email theo mẫu</span>
@@ -483,12 +483,12 @@ export function NotificationManager({
           className={cn(
             "inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-black tracking-wider uppercase transition-all",
             mode === "bell"
-              ? "bg-[#041E42] text-[#FFF000]"
+              ? "bg-[#041E42] text-[#FCEB92]"
               : "text-[#041E42] hover:bg-[#F3F8FF]",
           )}
         >
           <LuBellRing
-            className={cn("size-4", mode === "bell" ? "text-[#FFF000]" : "text-[#1582E6]")}
+            className={cn("size-4", mode === "bell" ? "text-[#FCEB92]" : "text-[#4898D6]")}
             aria-hidden
           />
           <span>Thông báo chuông trên web</span>
@@ -534,13 +534,13 @@ export function NotificationManager({
                         ? "bg-[#FF3B6B]"
                         : key === "announcement"
                           ? "bg-[#041E42]"
-                          : "bg-[#28A0FA]";
+                          : "bg-[#6AB7EC]";
                     const iconBadgeCls =
                       key === "birthday"
-                        ? "bg-[#FFF000] text-[#041E42]"
+                        ? "bg-[#FCEB92] text-[#041E42]"
                         : key === "announcement"
-                          ? "bg-[#041E42] text-[#FFF000]"
-                          : "bg-[#28A0FA] text-white";
+                          ? "bg-[#041E42] text-[#FCEB92]"
+                          : "bg-[#6AB7EC] text-white";
 
                     return (
                       <button
@@ -565,7 +565,7 @@ export function NotificationManager({
                         <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1.5", accentBarCls)} />
                         {active && (
                           <div className="mb-1.5 flex items-center justify-end">
-                            <span className="inline-flex items-center gap-0.5 rounded-full border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
+                            <span className="inline-flex items-center gap-0.5 rounded-full border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
                               Đang chọn
                             </span>
                           </div>
@@ -614,7 +614,7 @@ export function NotificationManager({
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-extrabold">
-                      <LuHandHeart className="size-3.5 text-[#1582E6]" aria-hidden />
+                      <LuHandHeart className="size-3.5 text-[#4898D6]" aria-hidden />
                       Người đã ủng hộ
                     </span>
                     <span className="mt-0.5 text-[11px] text-[#354B6B]">{donors.length} địa chỉ email</span>
@@ -635,7 +635,7 @@ export function NotificationManager({
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-extrabold">
-                      <LuUsers className="size-3.5 text-[#1582E6]" aria-hidden />
+                      <LuUsers className="size-3.5 text-[#4898D6]" aria-hidden />
                       Tài khoản thành viên
                     </span>
                     <span className="mt-0.5 text-[11px] text-[#354B6B]">
@@ -658,7 +658,7 @@ export function NotificationManager({
                     )}
                   >
                     <span className="flex items-center gap-1.5 text-xs font-extrabold">
-                      <LuMail className="size-3.5 text-[#1582E6]" aria-hidden />
+                      <LuMail className="size-3.5 text-[#4898D6]" aria-hidden />
                       Nhập email trực tiếp
                     </span>
                     <span className="mt-0.5 text-[11px] text-[#354B6B]">Dán 1 hoặc nhiều email</span>
@@ -883,7 +883,7 @@ export function NotificationManager({
                         key={chip.label}
                         type="button"
                         onClick={() => appendBodySnippet(chip.snippet)}
-                        className="cursor-pointer rounded-md border border-[#041E42]/25 bg-white px-2 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FFF000]"
+                        className="cursor-pointer rounded-md border border-[#041E42]/25 bg-white px-2 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FCEB92]"
                       >
                         + {chip.label}
                       </button>
@@ -1007,7 +1007,7 @@ export function NotificationManager({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-5 py-3.5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-5 py-3.5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FCEB92] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LuSendHorizontal className="size-4" aria-hidden />
                 <span>
@@ -1334,7 +1334,7 @@ export function NotificationManager({
                       {mailerStatus.from || "Trovio <no-reply@trovio.vn>"}
                     </strong>
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                     <LuSparkles className="size-3 text-[#041E42]" aria-hidden />
                     Xem trước trực tiếp
                   </span>
@@ -1348,7 +1348,7 @@ export function NotificationManager({
                 </div>
                 <div className="text-[#354B6B]">
                   Tiêu đề:{" "}
-                  <strong className="font-extrabold text-[#1582E6]">{previewEmail.subject}</strong>
+                  <strong className="font-extrabold text-[#4898D6]">{previewEmail.subject}</strong>
                 </div>
               </div>
 

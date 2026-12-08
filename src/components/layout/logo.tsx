@@ -12,14 +12,14 @@ export function LogoMark({ className, tone = "brand" }: { className?: string; to
       className={cn(
         "inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
         tone === "white"
-          ? "bg-[#1D9BF0] shadow-[0_6px_16px_rgba(29,155,240,0.35)]"
-          : "bg-gradient-to-br from-[#1D9BF0] to-[#0B64C0] shadow-[0_6px_16px_-3px_rgba(29,155,240,0.42)]",
+          ? "bg-[#58AAE4] shadow-[0_6px_16px_rgba(88,170,228,0.35)]"
+          : "bg-gradient-to-br from-[#58AAE4] to-[#3A82C4] shadow-[0_6px_16px_-3px_rgba(88,170,228,0.42)]",
         className,
       )}
     >
       <svg viewBox="0 0 24 24" fill="none" className="size-5.5">
         <path d={LOGO_BOOK_PATH} stroke="#FFFFFF" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={LOGO_STAR_PATH} fill="#FFE600" stroke="#FFE600" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d={LOGO_STAR_PATH} fill="#F9E382" stroke="#F9E382" strokeWidth="1.2" strokeLinejoin="round" />
       </svg>
     </span>
   );
@@ -44,7 +44,7 @@ export function Logo({ tone = "brand", href = "/", compact = false, taglineFromS
             className={cn(
               "mt-0.5 text-[10.5px] font-extrabold tracking-[0.06em] uppercase",
               taglineFromSm && "hidden sm:block",
-              tone === "white" ? "text-[#FFF000]" : "text-[#041E42]/75",
+              tone === "white" ? "text-[#FCEB92]" : "text-[#041E42]/75",
             )}
           >
             Định hướng tương lai

@@ -49,7 +49,7 @@ export function QuizProgressCard({
               cy="32"
               r={RING_RADIUS}
               fill="none"
-              stroke="#1280DC"
+              stroke="#3E8DCA"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={RING_CIRCUMFERENCE}
@@ -108,8 +108,8 @@ export function QuizProgressCard({
                   isCurrent
                     ? "border-[#061B42] bg-[#061B42] text-white shadow-2xs"
                     : pageDone
-                      ? "border-[#8BD791] bg-[#E6F2FF] text-[#0A4FA8] hover:border-[#1280DC]"
-                      : "border-[#CFE0F5] bg-white text-slate-700 hover:border-[#1D9BF0] hover:text-[#061B42]",
+                      ? "border-[#8BD791] bg-[#E6F2FF] text-[#0A4FA8] hover:border-[#3E8DCA]"
+                      : "border-[#CFE0F5] bg-white text-slate-700 hover:border-[#58AAE4] hover:text-[#061B42]",
                 )}
               >
                 <span>{pageIndex + 1}</span>

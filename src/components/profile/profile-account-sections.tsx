@@ -66,7 +66,7 @@ function PasswordInputBox({
             "h-11 w-full rounded-xl border bg-white px-3.5 pr-11 text-sm font-medium text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition-all focus:outline-none focus:ring-4",
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-              : "border-[#CFE0F5] focus:border-[#1280DC] focus:ring-[#1D9BF0]/15",
+              : "border-[#CFE0F5] focus:border-[#3E8DCA] focus:ring-[#58AAE4]/15",
           )}
         />
         <button
@@ -198,7 +198,7 @@ export function ProfileSecuritySection({
             disabled={saving}
             className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#061B42] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82] disabled:opacity-50"
           >
-            <LuKeyRound className="size-4 text-[#FFE600]" aria-hidden />
+            <LuKeyRound className="size-4 text-[#F9E382]" aria-hidden />
             <span>{saving ? "Đang cập nhật…" : user.hasPassword ? "Cập nhật mật khẩu" : "Thiết lập mật khẩu"}</span>
           </button>
         </div>
@@ -358,7 +358,7 @@ export function ProfileConnectedSection({
                   setErrMsg(null);
                 }}
                 placeholder="Nhập mật khẩu hiện tại"
-                className="h-10 min-w-[220px] flex-1 rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-sm font-medium text-slate-800 focus:border-[#1280DC] focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15"
+                className="h-10 min-w-[220px] flex-1 rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-sm font-medium text-slate-800 focus:border-[#3E8DCA] focus:outline-none focus:ring-4 focus:ring-[#58AAE4]/15"
               />
               <button
                 type="submit"

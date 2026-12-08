@@ -41,7 +41,7 @@
 
 .fieldInput:focus {
   outline: none;
-  border-color: #28a0fa;
+  border-color: #6ab7ec;
   box-shadow: 3px 3px 0 #041e42;
 }
 
@@ -59,7 +59,7 @@
 .fieldTextarea:focus + .fieldLabel,
 .fieldTextarea:not(:placeholder-shown) + .fieldLabel {
   transform: translateY(-1.35rem) scale(0.78);
-  color: #1582e6;
+  color: #4898d6;
   font-weight: 800;
 }
 

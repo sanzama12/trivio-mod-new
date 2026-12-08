@@ -87,7 +87,7 @@ export function GoogleButton({
     variant: "outline",
     full: true,
     className: cn(
-      "rounded-full border-2 border-[#041E42] bg-white font-extrabold text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#FFF000] hover:text-[#041E42] hover:shadow-[4px_4px_0_#041E42]",
+      "rounded-full border-2 border-[#041E42] bg-white font-extrabold text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#FCEB92] hover:text-[#041E42] hover:shadow-[4px_4px_0_#041E42]",
       (disabled || loading) && "pointer-events-none opacity-60",
     ),
   });

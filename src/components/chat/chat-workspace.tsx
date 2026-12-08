@@ -168,7 +168,7 @@ export function ChatWorkspace({
               onClick={() => {
                 session.reset();
               }}
-              className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-3 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
+              className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-3 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#6AB7EC] hover:text-white"
             >
               <LuSquarePen className="size-3.5" aria-hidden />
               Cuộc trò chuyện mới
@@ -176,7 +176,7 @@ export function ChatWorkspace({
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="inline-flex size-8.5 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42]/25 bg-[#F3F8FF] text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FFF000]"
+              className="inline-flex size-8.5 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42]/25 bg-[#F3F8FF] text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FCEB92]"
               aria-label="Thu gọn thanh lịch sử"
               title="Thu gọn"
             >
@@ -216,7 +216,7 @@ export function ChatWorkspace({
                         )}
                       >
                         <LuMessageSquare
-                          className={cn("size-3.5 shrink-0", isCurrent ? "text-[#1582E6]" : "text-slate-400")}
+                          className={cn("size-3.5 shrink-0", isCurrent ? "text-[#4898D6]" : "text-slate-400")}
                           aria-hidden
                         />
                         <span className="truncate">{conv.title}</span>
@@ -242,8 +242,8 @@ export function ChatWorkspace({
 
       {/* Main Chat workspace */}
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* ALTAVAL Swiss-Alpine Poster Header Bar (#28A0FA Sky Blue + Diagonal #FFFFFF Snow Cutout) */}
-        <header className="relative isolate flex shrink-0 items-center justify-between gap-2 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] px-3.5 py-2.5 text-white">
+        {/* ALTAVAL Swiss-Alpine Poster Header Bar (#6AB7EC Sky Blue + Diagonal #FFFFFF Snow Cutout) */}
+        <header className="relative isolate flex shrink-0 items-center justify-between gap-2 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#6AB7EC] px-3.5 py-2.5 text-white">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-36 bg-white [clip-path:polygon(34%_0,100%_0,100%_100%,0%_100%)]"
@@ -254,7 +254,7 @@ export function ChatWorkspace({
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="hidden size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000] md:inline-flex"
+                className="hidden size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FCEB92] md:inline-flex"
                 aria-label="Mở thanh lịch sử"
                 title="Mở lịch sử"
               >
@@ -269,7 +269,7 @@ export function ChatWorkspace({
                 >
                   TriOVO GPT
                 </h2>
-                <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] leading-none font-black tracking-wider text-[#041E42] uppercase">
+                <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-[10.5px] leading-none font-black tracking-wider text-[#041E42] uppercase">
                   AI 24/7
                 </span>
               </div>
@@ -285,8 +285,8 @@ export function ChatWorkspace({
                 "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors",
                 isPage && "md:hidden",
                 showHistoryPanel
-                  ? "bg-[#041E42] text-[#FFF000]"
-                  : "bg-white text-[#041E42] hover:bg-[#FFF000]",
+                  ? "bg-[#041E42] text-[#FCEB92]"
+                  : "bg-white text-[#041E42] hover:bg-[#FCEB92]",
               )}
               aria-label="Lịch sử trò chuyện"
               title="Lịch sử"
@@ -300,7 +300,7 @@ export function ChatWorkspace({
                 session.reset();
                 if (!isPage) setDrawerOpen(false);
               }}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FCEB92]"
               aria-label="Cuộc trò chuyện mới"
               title="Chat mới"
             >
@@ -311,7 +311,7 @@ export function ChatWorkspace({
               <Link
                 href="/tro-ly"
                 onClick={onClose}
-                className="inline-flex size-8 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+                className="inline-flex size-8 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FCEB92]"
                 aria-label="Mở trang chat toàn màn hình"
                 title="Mở toàn màn hình"
               >
@@ -323,7 +323,7 @@ export function ChatWorkspace({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#041E42] hover:text-[#FFF000]"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#041E42] hover:text-[#FCEB92]"
                 aria-label="Đóng trợ lý"
                 title="Đóng"
               >
@@ -363,7 +363,7 @@ export function ChatWorkspace({
                       session.reset();
                       setDrawerOpen(false);
                     }}
-                    className="cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] hover:bg-[#28A0FA] hover:text-white"
+                    className="cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] hover:bg-[#6AB7EC] hover:text-white"
                   >
                     + Chat mới
                   </button>
@@ -405,7 +405,7 @@ export function ChatWorkspace({
                   </ul>
                 ) : (
                   <div className="rounded-2xl border-2 border-dashed border-[#041E42]/30 bg-white p-6 text-center">
-                    <LuHistory className="mx-auto size-6 text-[#1582E6]" />
+                    <LuHistory className="mx-auto size-6 text-[#4898D6]" />
                     <p className="mt-2 text-xs font-bold text-[#041E42]">Chưa có lịch sử trò chuyện</p>
                   </div>
                 )}
@@ -417,7 +417,7 @@ export function ChatWorkspace({
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
-                    className="font-display text-xs font-black text-[#1582E6] uppercase underline"
+                    className="font-display text-xs font-black text-[#4898D6] uppercase underline"
                   >
                     Đóng
                   </button>
@@ -440,7 +440,7 @@ export function ChatWorkspace({
               <>
                 {session.messages.length === 0 ? (
                   <div className="my-auto flex flex-col items-center justify-center py-4 text-center">
-                    <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-[11px] font-black tracking-[0.12em] text-[#1582E6] uppercase">
+                    <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-[11px] font-black tracking-[0.12em] text-[#4898D6] uppercase">
                       Cố vấn tuyển sinh AI 24/7
                     </span>
                     <h3
@@ -461,10 +461,10 @@ export function ChatWorkspace({
                           type="button"
                           disabled={session.busy || session.quota?.text.remaining === 0}
                           onClick={() => void session.send(starter)}
-                          className="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#041E42] bg-white px-3.5 py-2.5 text-left text-xs font-bold text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] disabled:opacity-50"
+                          className="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#041E42] bg-white px-3.5 py-2.5 text-left text-xs font-bold text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FCEB92] disabled:opacity-50"
                         >
                           <span>{starter}</span>
-                          <LuArrowRight className="size-3.5 shrink-0 text-[#1582E6] transition-transform group-hover:translate-x-0.5 group-hover:text-[#041E42]" aria-hidden />
+                          <LuArrowRight className="size-3.5 shrink-0 text-[#4898D6] transition-transform group-hover:translate-x-0.5 group-hover:text-[#041E42]" aria-hidden />
                         </button>
                       ))}
                     </div>
@@ -495,7 +495,7 @@ export function ChatWorkspace({
             <button
               type="button"
               onClick={scrollToBottom}
-              className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:bg-[#28A0FA] hover:text-white"
+              className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:bg-[#6AB7EC] hover:text-white"
               aria-label="Cuộn xuống tin nhắn mới nhất"
             >
               <LuArrowDown className="size-3.5" aria-hidden />
@@ -524,7 +524,7 @@ export function ChatWorkspace({
                   <button
                     type="button"
                     onClick={() => session.setPendingImage(null)}
-                    className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-[#041E42]/20 bg-white text-[#041E42] hover:bg-[#FFF000]"
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-[#041E42]/20 bg-white text-[#041E42] hover:bg-[#FCEB92]"
                     aria-label="Bỏ ảnh"
                   >
                     <LuX className="size-3.5" />
@@ -550,12 +550,12 @@ export function ChatWorkspace({
                 Câu hỏi của bạn
               </label>
 
-              <div className="flex items-end gap-2 rounded-[20px] border-2 border-[#041E42] bg-white px-2.5 py-2 shadow-[4px_4px_0_#041E42] transition-all focus-within:border-[#28A0FA]">
+              <div className="flex items-end gap-2 rounded-[20px] border-2 border-[#041E42] bg-white px-2.5 py-2 shadow-[4px_4px_0_#041E42] transition-all focus-within:border-[#6AB7EC]">
                 <button
                   type="button"
                   onClick={() => session.fileInputRef.current?.click()}
                   disabled={session.busy || session.preparingImage || session.quota?.image.remaining === 0}
-                  className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FFF000] disabled:opacity-40"
+                  className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FCEB92] disabled:opacity-40"
                   aria-label="Đính kèm ảnh"
                   title="Đính kèm ảnh"
                 >
@@ -577,7 +577,7 @@ export function ChatWorkspace({
                 <button
                   type="submit"
                   disabled={!canSend}
-                  className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:bg-[#28A0FA] hover:text-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
+                  className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:bg-[#6AB7EC] hover:text-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
                   aria-label="Gửi câu hỏi"
                   title="Gửi"
                 >

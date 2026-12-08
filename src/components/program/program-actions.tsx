@@ -38,8 +38,8 @@ export function CompareButton({
         className={cn(
           "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-3.5 py-1.5 font-display text-xs font-black tracking-wider uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5",
           active
-            ? "bg-[#041E42] text-[#FFF000]"
-            : "bg-white text-[#041E42] hover:bg-[#FFF000]",
+            ? "bg-[#041E42] text-[#FCEB92]"
+            : "bg-white text-[#041E42] hover:bg-[#FCEB92]",
         )}
       >
         <LuScale className="size-3.5" aria-hidden />
@@ -57,8 +57,8 @@ export function CompareButton({
         "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#041E42] font-display font-black tracking-wider uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#041E42]",
         full ? "min-h-11 w-full px-5 py-2.5 text-sm" : "min-h-9 px-4 py-1.5 text-xs",
         active
-          ? "bg-[#041E42] text-[#FFF000]"
-          : "bg-[#FFF000] text-[#041E42] hover:bg-[#28A0FA] hover:text-white",
+          ? "bg-[#041E42] text-[#FCEB92]"
+          : "bg-[#FCEB92] text-[#041E42] hover:bg-[#6AB7EC] hover:text-white",
       )}
     >
       {active ? <LuCheck className="size-4" aria-hidden /> : <LuArrowLeftRight className="size-4" aria-hidden />}
@@ -90,9 +90,9 @@ export function CompareBar() {
         >
           <div className="flex items-center gap-3 rounded-full border-[2.5px] border-[#041E42] bg-white py-2 pr-2.5 pl-4 shadow-[5px_5px_0_#041E42]">
             <div className="flex items-center gap-2">
-              <span className="flex size-2.5 rounded-full border border-[#041E42] bg-[#FFF000]" />
+              <span className="flex size-2.5 rounded-full border border-[#041E42] bg-[#FCEB92]" />
               <span className="font-display text-sm font-black tracking-wide text-[#041E42] uppercase">
-                Đang chọn <span className="text-[#1582E6]">{compare.length}/{MAX_COMPARE}</span> chương trình
+                Đang chọn <span className="text-[#4898D6]">{compare.length}/{MAX_COMPARE}</span> chương trình
               </span>
             </div>
 
@@ -109,7 +109,7 @@ export function CompareBar() {
             <button
               type="button"
               onClick={() => setShowModal(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:bg-[#28A0FA] hover:text-white sm:text-sm"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:bg-[#6AB7EC] hover:text-white sm:text-sm"
             >
               <LuScale className="size-4" />
               <span>So sánh ngay</span>
@@ -134,15 +134,15 @@ export function OpenCompareButton({ className }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] sm:text-sm",
-          count > 0 && "bg-[#FFF000] text-[#041E42]",
+          "inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FCEB92] sm:text-sm",
+          count > 0 && "bg-[#FCEB92] text-[#041E42]",
           className,
         )}
       >
         <LuScale className="size-4 text-[#041E42]" />
         <span>Bảng so sánh</span>
         {count > 0 ? (
-          <span className="flex size-5 items-center justify-center rounded-full border border-[#041E42] bg-[#041E42] text-[10px] font-black text-[#FFF000]">
+          <span className="flex size-5 items-center justify-center rounded-full border border-[#041E42] bg-[#041E42] text-[10px] font-black text-[#FCEB92]">
             {count}
           </span>
         ) : null}

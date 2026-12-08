@@ -50,7 +50,7 @@ export function SiteFooter() {
             <ul className="space-y-3 text-sm">
               {c.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="transition-colors hover:text-[#FFE600]">
+                  <Link href={l.href} className="transition-colors hover:text-[#F9E382]">
                     {l.label}
                   </Link>
                 </li>
@@ -62,10 +62,10 @@ export function SiteFooter() {
           <h2 className="mb-4 text-sm font-bold text-white">Liên hệ</h2>
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-2">
-              <LuMail className="size-4 shrink-0 text-[#1D9BF0]" />
-              {siteContact.demo ? <span>Chưa có email hỗ trợ</span> : <a href={`mailto:${siteContact.email}`} className="hover:text-[#FFE600]">{siteContact.email}</a>}
+              <LuMail className="size-4 shrink-0 text-[#58AAE4]" />
+              {siteContact.demo ? <span>Chưa có email hỗ trợ</span> : <a href={`mailto:${siteContact.email}`} className="hover:text-[#F9E382]">{siteContact.email}</a>}
             </li>
-{siteContact.phone && <li className="flex items-center gap-2"><LuPhone className="size-4 text-[#1D9BF0]" /><a href={`tel:${siteContact.phone}`} className="hover:text-[#FFE600]">{siteContact.phone}</a></li>}
+{siteContact.phone && <li className="flex items-center gap-2"><LuPhone className="size-4 text-[#58AAE4]" /><a href={`tel:${siteContact.phone}`} className="hover:text-[#F9E382]">{siteContact.phone}</a></li>}
 
           </ul>
         </div>

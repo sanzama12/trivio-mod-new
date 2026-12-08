@@ -331,7 +331,7 @@ export function AuthExperience({
         preserveAspectRatio="none"
         className={styles.alpineBg}
       >
-        <polygon points="0,0 620,0 320,900 0,900" fill="#28A0FA" opacity="0.14" />
+        <polygon points="0,0 620,0 320,900 0,900" fill="#6AB7EC" opacity="0.14" />
         <polygon points="980,0 1440,0 1440,900 720,900" fill="#FFFFFF" />
         <line x1="0" y1="140" x2="1440" y2="680" stroke="#041E42" strokeOpacity="0.08" strokeWidth="2.5" />
       </svg>
@@ -643,7 +643,7 @@ export function AuthExperience({
               <div className="mt-4 rounded-2xl border-2 border-[#041E42] bg-[#F3F8FF] p-3 text-left text-xs text-[#041E42] shadow-[3px_3px_0_#041E42]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
-                    <LuShieldCheck className="size-4 text-[#28A0FA]" aria-hidden /> Tài khoản Admin test
+                    <LuShieldCheck className="size-4 text-[#6AB7EC]" aria-hidden /> Tài khoản Admin test
                   </span>
                   <button
                     type="button"
@@ -657,7 +657,7 @@ export function AuthExperience({
                       setErrors({});
                       setMessage("");
                     }}
-                    className="cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-[11.5px] font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:bg-[#28A0FA] hover:text-white"
+                    className="cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-1 font-display text-[11.5px] font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:bg-[#6AB7EC] hover:text-white"
                   >
                     Điền nhanh
                   </button>
@@ -674,7 +674,7 @@ export function AuthExperience({
                           window.setTimeout(() => setCopiedCred(null), 1400);
                         } catch {}
                       }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold text-[#1582E6] hover:underline"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold text-[#4898D6] hover:underline"
                     >
                       {copiedCred === "email" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
                       {copiedCred === "email" ? "Đã chép" : "Chép"}
@@ -691,7 +691,7 @@ export function AuthExperience({
                           window.setTimeout(() => setCopiedCred(null), 1400);
                         } catch {}
                       }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold text-[#1582E6] hover:underline"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold text-[#4898D6] hover:underline"
                     >
                       {copiedCred === "password" ? <LuCheck className="size-3" /> : <LuCopy className="size-3" />}
                       {copiedCred === "password" ? "Đã chép" : "Chép"}

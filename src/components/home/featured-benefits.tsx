@@ -144,7 +144,7 @@ export function FeaturedBenefits() {
         {/* SWISS-ALPINE POSTER HEADER */}
         <header className="mb-10 flex flex-col items-start justify-between gap-5 border-b-2 border-[#041E42]/12 pb-7 lg:flex-row lg:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
               <LuBookOpen className="size-3.5" aria-hidden />
               Tủ sách định hướng Trovio
             </span>
@@ -153,7 +153,7 @@ export function FeaturedBenefits() {
               className="mt-3.5 font-display text-[clamp(2.35rem,4.5vw,4.05rem)] leading-[1.14] font-black tracking-[-0.02em] text-[#041E42] uppercase"
             >
               Bốn cuốn cẩm nang,{" "}
-              <span className="mt-1.5 inline-block rounded-lg border-2 border-[#041E42] bg-[#28A0FA] px-3.5 pt-3 pb-1.5 leading-[1.02] text-[#FFF000] shadow-[3px_3px_0_#041E42]">
+              <span className="mt-1.5 inline-block rounded-lg border-2 border-[#041E42] bg-[#6AB7EC] px-3.5 pt-3 pb-1.5 leading-[1.02] text-[#FCEB92] shadow-[3px_3px_0_#041E42]">
                 ấn để lật mở
               </span>
             </h2>
@@ -163,7 +163,7 @@ export function FeaturedBenefits() {
             <button
               type="button"
               onClick={() => setOpenIndex(null)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FCEB92]"
             >
               <LuX className="size-3.5" aria-hidden />
               Gập tất cả sách lại
@@ -203,8 +203,8 @@ export function FeaturedBenefits() {
                         className={cn(
                           styles.coverFront,
                           "p-5 pl-8 sm:p-6 sm:pl-9",
-                          book.theme === "sky" && "bg-[#28A0FA] text-white",
-                          book.theme === "yellow" && "bg-[#FFF000] text-[#041E42]",
+                          book.theme === "sky" && "bg-[#6AB7EC] text-white",
+                          book.theme === "yellow" && "bg-[#FCEB92] text-[#041E42]",
                           book.theme === "navy" && "bg-[#041E42] text-white",
                           book.theme === "snow" && "bg-white text-[#041E42]",
                         )}
@@ -219,8 +219,8 @@ export function FeaturedBenefits() {
                               styles.coverEditionPill,
                               "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-2.5 py-0.5 font-display text-[11px] font-black tracking-[0.08em] whitespace-nowrap uppercase",
                               book.theme === "yellow"
-                                ? "bg-[#041E42] text-[#FFF000]"
-                                : "bg-[#FFF000] text-[#041E42]",
+                                ? "bg-[#041E42] text-[#FCEB92]"
+                                : "bg-[#FCEB92] text-[#041E42]",
                             )}
                           >
                             {book.editionTag}
@@ -246,9 +246,9 @@ export function FeaturedBenefits() {
                             <span
                               className={cn(
                                 "block",
-                                book.theme === "sky" && "text-[#FFF000]",
+                                book.theme === "sky" && "text-[#FCEB92]",
                                 book.theme === "yellow" && "text-[#041E42]",
-                                book.theme === "navy" && "text-[#FFF000]",
+                                book.theme === "navy" && "text-[#FCEB92]",
                                 book.theme === "snow" && "text-[#041E42]",
                               )}
                             >
@@ -260,7 +260,7 @@ export function FeaturedBenefits() {
                                 book.theme === "sky" && "text-white",
                                 book.theme === "yellow" && "text-[#041E42]",
                                 book.theme === "navy" && "text-white",
-                                book.theme === "snow" && "text-[#28A0FA]",
+                                book.theme === "snow" && "text-[#6AB7EC]",
                               )}
                             >
                               {book.coverLine2}
@@ -296,8 +296,8 @@ export function FeaturedBenefits() {
                               styles.coverStamp,
                               "ml-auto flex size-16 shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#041E42] text-center font-display text-[11px] leading-[0.95] font-black uppercase shadow-[3px_3px_0_#041E42]",
                               book.theme === "yellow"
-                                ? "bg-[#041E42] text-[#FFF000]"
-                                : "bg-[#FFF000] text-[#041E42]",
+                                ? "bg-[#041E42] text-[#FCEB92]"
+                                : "bg-[#FCEB92] text-[#041E42]",
                             )}
                           >
                             <span>Lật</span>
@@ -314,8 +314,8 @@ export function FeaturedBenefits() {
                           book.theme === "navy"
                             ? "bg-[#041E42] text-white"
                             : book.theme === "yellow"
-                              ? "bg-[#FFF000] text-[#041E42]"
-                              : "bg-[#28A0FA] text-white",
+                              ? "bg-[#FCEB92] text-[#041E42]"
+                              : "bg-[#6AB7EC] text-white",
                         )}
                       >
                         <InsideLeftArtwork theme={book.theme} />
@@ -326,7 +326,7 @@ export function FeaturedBenefits() {
                               "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase",
                               book.theme === "yellow"
                                 ? "bg-white text-[#041E42]"
-                                : "bg-[#FFF000] text-[#041E42]",
+                                : "bg-[#FCEB92] text-[#041E42]",
                             )}
                           >
                             CUỐN {book.volume} / 04
@@ -334,7 +334,7 @@ export function FeaturedBenefits() {
                           <button
                             type="button"
                             onClick={() => setOpenIndex(null)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-white px-2.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-white px-2.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FCEB92]"
                           >
                             <LuX className="size-3.5" aria-hidden />
                             Đóng bìa
@@ -345,7 +345,7 @@ export function FeaturedBenefits() {
                           <p
                             className={cn(
                               "font-display text-4xl leading-[0.88] font-black tracking-[-0.03em] uppercase sm:text-[2.65rem]",
-                              book.theme === "yellow" ? "text-[#041E42]" : "text-[#FFF000]",
+                              book.theme === "yellow" ? "text-[#041E42]" : "text-[#FCEB92]",
                             )}
                           >
                             {book.coverLine1}
@@ -391,7 +391,7 @@ export function FeaturedBenefits() {
                     >
                       <div className="min-h-0">
                         <div className="flex items-center justify-between gap-2 border-b border-[#041E42]/12 pb-2">
-                          <span className="font-display text-xs font-black tracking-[0.1em] text-[#1582E6] uppercase">
+                          <span className="font-display text-xs font-black tracking-[0.1em] text-[#4898D6] uppercase">
                             {book.insideKicker}
                           </span>
                           <span className="font-mono text-[11px] font-bold text-slate-400">
@@ -412,7 +412,7 @@ export function FeaturedBenefits() {
                               key={item}
                               className="flex items-start gap-2 rounded-xl border border-[#041E42]/12 bg-[#F3F8FF] px-2.5 py-1.5 text-[11.5px] font-semibold leading-snug text-[#041E42] sm:text-xs"
                             >
-                              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-[#041E42] bg-[#FFF000] text-[#041E42]">
+                              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-[#041E42] bg-[#FCEB92] text-[#041E42]">
                                 <LuCheck className="size-2.5" aria-hidden />
                               </span>
                               <span>{item}</span>
@@ -426,7 +426,7 @@ export function FeaturedBenefits() {
                         <Link
                           href={book.primaryAction.href}
                           tabIndex={isOpen ? 0 : -1}
-                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-3.5 py-1.5 font-display text-[13px] font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
+                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-3.5 py-1.5 font-display text-[13px] font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#6AB7EC] hover:text-white"
                         >
                           <span>{book.primaryAction.label}</span>
                           <LuArrowUpRight className="size-3.5" aria-hidden />
@@ -436,7 +436,7 @@ export function FeaturedBenefits() {
                           <Link
                             href={book.secondaryAction.href}
                             tabIndex={isOpen ? 0 : -1}
-                            className="inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase hover:text-[#1582E6] hover:underline"
+                            className="inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase hover:text-[#4898D6] hover:underline"
                           >
                             <span>{book.secondaryAction.label}</span>
                             <LuArrowRight className="size-3.5" aria-hidden />
@@ -463,16 +463,16 @@ function CoverPosterArtwork({ theme }: { theme: HandbookSpec["theme"] }) {
       : theme === "yellow"
         ? "#FFFFFF"
         : theme === "navy"
-          ? "#28A0FA"
+          ? "#6AB7EC"
           : "#E5F2FF";
   const lowerRidgeColor =
     theme === "sky"
       ? "#FFFFFF"
       : theme === "yellow"
-        ? "#28A0FA"
+        ? "#6AB7EC"
         : theme === "navy"
-          ? "#28A0FA"
-          : "#28A0FA";
+          ? "#6AB7EC"
+          : "#6AB7EC";
 
   return (
     <svg
@@ -508,7 +508,7 @@ function CoverPosterArtwork({ theme }: { theme: HandbookSpec["theme"] }) {
         width="26"
         height="17"
         rx="4.5"
-        fill="#FFF000"
+        fill="#FCEB92"
         stroke={theme === "navy" ? "#FFFFFF" : "#041E42"}
         strokeWidth="2"
       />
@@ -527,7 +527,7 @@ function InsideLeftArtwork({ theme }: { theme: HandbookSpec["theme"] }) {
     >
       <path
         d="M 205 0 L 300 0 L 300 170 Z"
-        fill={theme === "yellow" ? "#FFFFFF" : theme === "navy" ? "#28A0FA" : "#FFFFFF"}
+        fill={theme === "yellow" ? "#FFFFFF" : theme === "navy" ? "#6AB7EC" : "#FFFFFF"}
         fillOpacity="0.22"
       />
       <line x1="0" y1="78" x2="300" y2="215" stroke="#041E42" strokeOpacity="0.24" strokeWidth="2" />

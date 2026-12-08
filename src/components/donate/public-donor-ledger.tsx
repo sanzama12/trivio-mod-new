@@ -74,7 +74,7 @@ export function PublicDonorLedger({
       <div className="container-page">
         <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
               <LuUsers className="h-3.5 w-3.5 text-[#041E42]" aria-hidden />
               Minh bạch cộng đồng
             </span>
@@ -86,7 +86,7 @@ export function PublicDonorLedger({
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-[#354B6B] sm:text-base">
               Toàn bộ{" "}
-              <span className="font-extrabold text-[#1582E6] tabular-nums">
+              <span className="font-extrabold text-[#4898D6] tabular-nums">
                 {totalCount.toLocaleString("vi-VN")} lượt
               </span>{" "}
               đóng góp đã xác nhận thành công. Tên hiển thị được che một phần để bảo vệ quyền riêng tư cá nhân.
@@ -96,10 +96,10 @@ export function PublicDonorLedger({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:w-[540px]">
             <div className="col-span-2 rounded-[20px] border-2 border-[#041E42] bg-white p-4 shadow-[3px_3px_0_#041E42] sm:col-span-1">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#354B6B]">
-                <LuCoins className="h-3.5 w-3.5 text-[#1582E6]" aria-hidden />
+                <LuCoins className="h-3.5 w-3.5 text-[#4898D6]" aria-hidden />
                 Tổng đã nhận
               </span>
-              <strong className="mt-1.5 block font-display text-xl font-black whitespace-nowrap text-[#1582E6] tabular-nums sm:text-2xl">
+              <strong className="mt-1.5 block font-display text-xl font-black whitespace-nowrap text-[#4898D6] tabular-nums sm:text-2xl">
                 {money(summary.totalAmount)}
               </strong>
             </div>
@@ -127,7 +127,7 @@ export function PublicDonorLedger({
         </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <label className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl border-2 border-[#041E42] bg-white px-3.5 shadow-[2px_2px_0_#041E42] focus-within:border-[#28A0FA] sm:w-80">
+          <label className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl border-2 border-[#041E42] bg-white px-3.5 shadow-[2px_2px_0_#041E42] focus-within:border-[#6AB7EC] sm:w-80">
             <LuSearch className="h-4 w-4 shrink-0 text-[#041E42]" aria-hidden />
             <input
               type="search"
@@ -151,7 +151,7 @@ export function PublicDonorLedger({
                 onClick={() => setSortBy("recent")}
                 className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg px-3 font-display text-xs font-black tracking-wider uppercase transition-all duration-200 sm:text-sm ${
                   sortBy === "recent"
-                    ? "bg-[#041E42] text-[#FFF000]"
+                    ? "bg-[#041E42] text-[#FCEB92]"
                     : "text-[#041E42] hover:bg-[#F3F8FF]"
                 }`}
               >
@@ -163,7 +163,7 @@ export function PublicDonorLedger({
                 onClick={() => setSortBy("highest")}
                 className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg px-3 font-display text-xs font-black tracking-wider uppercase transition-all duration-200 sm:text-sm ${
                   sortBy === "highest"
-                    ? "bg-[#041E42] text-[#FFF000]"
+                    ? "bg-[#041E42] text-[#FCEB92]"
                     : "text-[#041E42] hover:bg-[#F3F8FF]"
                 }`}
               >
@@ -173,7 +173,7 @@ export function PublicDonorLedger({
 
             <Link
               href="/ung-ho/lich-su"
-              className="group inline-flex min-h-[46px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-5 font-display text-sm font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
+              className="group inline-flex min-h-[46px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-5 font-display text-sm font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FCEB92]"
             >
               <span>Tra cứu giao dịch của bạn</span>
               <LuArrowUpRight
@@ -201,7 +201,7 @@ export function PublicDonorLedger({
                   <th scope="col" className="hidden px-5 py-3.5 sm:table-cell">
                     Thời gian
                   </th>
-                  <th scope="col" className="px-4 py-3.5 text-right text-[#FFF000] sm:px-5">
+                  <th scope="col" className="px-4 py-3.5 text-right text-[#FCEB92] sm:px-5">
                     Đóng góp
                   </th>
                 </tr>
@@ -219,7 +219,7 @@ export function PublicDonorLedger({
                       <span className="flex min-w-0 items-center gap-3">
                         <span
                           aria-hidden
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[1.5px] border-[#041E42] bg-[#FFF000] font-display text-sm font-black text-[#041E42] transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#28A0FA] group-hover:text-white"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[1.5px] border-[#041E42] bg-[#FCEB92] font-display text-sm font-black text-[#041E42] transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#6AB7EC] group-hover:text-white"
                         >
                           {donor.name.charAt(0).toLocaleUpperCase("vi-VN")}
                         </span>
@@ -235,13 +235,13 @@ export function PublicDonorLedger({
                     </td>
                     <td className="hidden px-5 py-4 md:table-cell">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-[#041E42] bg-[#E8F4FF] px-2.5 py-1 text-xs font-extrabold whitespace-nowrap text-[#041E42]">
-                        <LuBadgeCheck className="h-3.5 w-3.5 text-[#1582E6]" aria-hidden /> Đã xác nhận
+                        <LuBadgeCheck className="h-3.5 w-3.5 text-[#4898D6]" aria-hidden /> Đã xác nhận
                       </span>
                     </td>
                     <td className="hidden px-5 py-4 text-xs font-medium whitespace-nowrap text-[#354B6B] tabular-nums sm:table-cell">
                       {formatDate(donor.paidAt)}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-display text-base font-black whitespace-nowrap text-[#1582E6] tabular-nums sm:px-5 sm:text-lg">
+                    <td className="px-4 py-3.5 text-right font-display text-base font-black whitespace-nowrap text-[#4898D6] tabular-nums sm:px-5 sm:text-lg">
                       {money(donor.amount)}
                     </td>
                   </tr>
@@ -254,7 +254,7 @@ export function PublicDonorLedger({
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  className="min-h-[44px] cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#041E42] px-6 font-display text-sm font-black tracking-wider text-[#FFF000] uppercase shadow-[2px_2px_0_#28A0FA] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
+                  className="min-h-[44px] cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#041E42] px-6 font-display text-sm font-black tracking-wider text-[#FCEB92] uppercase shadow-[2px_2px_0_#6AB7EC] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6AB7EC] hover:text-white"
                 >
                   {expanded
                     ? "Thu gọn danh sách"

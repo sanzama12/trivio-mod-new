@@ -59,7 +59,7 @@ export function SchoolCard({
       className={cn(
         "group flex h-full flex-col overflow-hidden rounded-[22px] border-2 border-[#041E42] bg-white p-4 transition-all duration-150 sm:p-5",
         comparing
-          ? "ring-2 ring-[#FFF000] shadow-[5px_5px_0_#041E42]"
+          ? "ring-2 ring-[#FCEB92] shadow-[5px_5px_0_#041E42]"
           : "shadow-[4px_4px_0_#041E42] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#041E42]",
       )}
     >
@@ -70,7 +70,7 @@ export function SchoolCard({
             {schoolType}
           </span>
           {institution.kind !== "truong-dai-hoc" && (
-            <span className="shrink-0 rounded-full border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
+            <span className="shrink-0 rounded-full border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
               {institution.label}
             </span>
           )}
@@ -108,16 +108,16 @@ export function SchoolCard({
         <Link
           href={`/truong/${school.slug}`}
           aria-label={`Xem trường ${school.name}`}
-          className="flex size-16 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 shadow-[2px_2px_0_#041E42] focus-visible:outline-2 focus-visible:outline-[#28A0FA]"
+          className="flex size-16 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 shadow-[2px_2px_0_#041E42] focus-visible:outline-2 focus-visible:outline-[#6AB7EC]"
         >
           <SchoolLogo school={school} size="md" className="size-13" />
         </Link>
 
         <h2 className="mt-3 min-h-[2.75rem] text-base font-extrabold leading-snug text-[#041E42]">
-          <Link href={`/truong/${school.slug}`} className="hover:text-[#1582E6] hover:underline">
+          <Link href={`/truong/${school.slug}`} className="hover:text-[#4898D6] hover:underline">
             {school.name}
           </Link>{" "}
-          <span className="inline-block rounded-md border border-[#041E42] bg-[#FFF000] px-1.5 py-0.5 align-baseline font-mono text-xs font-black text-[#041E42]">
+          <span className="inline-block rounded-md border border-[#041E42] bg-[#FCEB92] px-1.5 py-0.5 align-baseline font-mono text-xs font-black text-[#041E42]">
             {school.code}
           </span>
         </h2>
@@ -145,7 +145,7 @@ export function SchoolCard({
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-[#041E42]/12 pt-2">
             <dt className="shrink-0 font-semibold text-[#354B6B]">Điểm ({ADMISSION_METHODS[summary.method].short})</dt>
-            <dd className="truncate text-right font-extrabold tabular-nums text-[#1582E6]" title={cutoffLabel ?? undefined}>
+            <dd className="truncate text-right font-extrabold tabular-nums text-[#4898D6]" title={cutoffLabel ?? undefined}>
               {cutoffLabel}
             </dd>
           </div>
@@ -160,7 +160,7 @@ export function SchoolCard({
           className={cn(
             "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#041E42] px-3 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-colors",
             comparing
-              ? "bg-[#041E42] text-[#FFF000]"
+              ? "bg-[#041E42] text-[#FCEB92]"
               : "bg-white text-[#041E42] hover:bg-[#F3F8FF]",
           )}
         >
@@ -170,7 +170,7 @@ export function SchoolCard({
 
         <Link
           href={`/truong/${school.slug}`}
-          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-[1.5px] border-[#041E42] bg-[#28A0FA] px-3 font-display text-sm font-black tracking-wider text-white uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000] hover:text-[#041E42]"
+          className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-[1.5px] border-[#041E42] bg-[#6AB7EC] px-3 font-display text-sm font-black tracking-wider text-white uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FCEB92] hover:text-[#041E42]"
         >
           <span className="truncate">Xem chi tiết</span>
           <LuArrowUpRight className="size-4 shrink-0" aria-hidden />

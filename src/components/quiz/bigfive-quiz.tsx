@@ -477,13 +477,13 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   <button
                     type="button"
                     onClick={() => setTab("results")}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#EBF5FF]"
                   >
-                    <LuSparkles className="size-4 text-[#0B5ED7]" aria-hidden />
+                    <LuSparkles className="size-4 text-[#3576BC]" aria-hidden />
                     <span>Xem kết quả đã lưu</span>
                   </button>
                 )}
-                <span className="rounded-xl border border-[#B6D8FE] bg-[#EBF5FF] px-3.5 py-2 font-mono text-sm font-extrabold text-[#0B5ED7] tabular-nums">
+                <span className="rounded-xl border border-[#B6D8FE] bg-[#EBF5FF] px-3.5 py-2 font-mono text-sm font-extrabold text-[#3576BC] tabular-nums">
                   {currentPageDoneCount}/{PAGE_SIZE} câu trang này
                 </span>
               </div>
@@ -502,13 +502,13 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
             {restoredCount > 0 && restoredCount < BIGFIVE_QUESTIONS.length && (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B6D8FE] bg-[#F2F8FF] px-4 py-3.5 text-sm text-[#061B42] sm:text-[15px]">
                 <div className="flex items-start gap-2.5">
-                  <LuBookmarkCheck className="mt-0.5 size-5 shrink-0 text-[#0B5ED7]" aria-hidden />
+                  <LuBookmarkCheck className="mt-0.5 size-5 shrink-0 text-[#3576BC]" aria-hidden />
                   <div>
                     <p className="font-bold">
                       Đã khôi phục tiến độ làm dở ({restoredCount}/{BIGFIVE_QUESTIONS.length} câu)
                       {migratedFromGuest ? " từ phiên trước đó" : ""}.
                     </p>
-                    <p className="mt-0.5 text-xs text-[#0B5ED7] sm:text-sm">
+                    <p className="mt-0.5 text-xs text-[#3576BC] sm:text-sm">
                       Bạn đang ở trang {page + 1}/{PAGE_COUNT}. Tiếp tục chọn để hoàn thành bài trắc nghiệm.
                     </p>
                   </div>
@@ -518,7 +518,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                     <button
                       type="button"
                       onClick={() => moveTo(incompletePage)}
-                      className="cursor-pointer rounded-xl border border-[#B6D8FE] bg-white px-3.5 py-2 text-xs font-bold text-[#0B5ED7] transition hover:bg-[#E6F2FF] sm:text-sm"
+                      className="cursor-pointer rounded-xl border border-[#B6D8FE] bg-white px-3.5 py-2 text-xs font-bold text-[#3576BC] transition hover:bg-[#E6F2FF] sm:text-sm"
                     >
                       Đến trang chưa làm ({incompletePage + 1})
                     </button>
@@ -559,7 +559,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                         >
                           <div className="min-w-0 flex-1">
                             <span className="font-bold text-[#061B42]">
-                              <span className="mr-2 font-extrabold text-[#0B5ED7] tabular-nums">
+                              <span className="mr-2 font-extrabold text-[#3576BC] tabular-nums">
                                 Câu hỏi {index + 1}:
                               </span>
                               {question.text}
@@ -567,7 +567,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                             <p
                               className={cn(
                                 "mt-1 text-sm font-semibold",
-                                Number.isInteger(value) ? "text-[#0B5ED7]" : "text-danger-700",
+                                Number.isInteger(value) ? "text-[#3576BC]" : "text-danger-700",
                               )}
                             >
                               Đã chọn: {optionLabel}
@@ -576,7 +576,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                           <button
                             type="button"
                             onClick={() => moveTo(targetPage, question.id)}
-                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFE0F5] bg-white px-3.5 py-1.5 text-sm font-bold text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
+                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFE0F5] bg-white px-3.5 py-1.5 text-sm font-bold text-[#061B42] hover:border-[#58AAE4] hover:bg-[#EBF5FF]"
                           >
                             <LuPencil className="size-3.5" aria-hidden />
                             Sửa
@@ -607,10 +607,10 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                               : "border-[#C4D6DA]",
                         )}
                       >
-                        <legend className="px-2.5 text-[16px] font-extrabold tracking-tight text-[#0B5ED7] sm:text-[17.5px]">
+                        <legend className="px-2.5 text-[16px] font-extrabold tracking-tight text-[#3576BC] sm:text-[17.5px]">
                           <span className="inline-flex items-center gap-1.5">
                             <span>Câu hỏi {qNumber}</span>
-                            {isAnswered && <LuCheck className="size-4 text-[#0B5ED7]" aria-hidden />}
+                            {isAnswered && <LuCheck className="size-4 text-[#3576BC]" aria-hidden />}
                           </span>
                         </legend>
 
@@ -648,7 +648,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                                 <span
                                   aria-hidden="true"
                                   className={cn(
-                                    "flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 bg-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#0B5ED7] sm:size-6",
+                                    "flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 bg-white transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3576BC] sm:size-6",
                                     isChecked
                                       ? "border-[#061B42]"
                                       : "border-[#7F9DA3] group-hover:border-[#061B42]",
@@ -697,7 +697,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                       className="inline-flex min-h-[52px] min-w-[220px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#061B42] px-10 py-3 text-base font-extrabold tracking-wide text-white uppercase shadow-[0_8px_20px_rgba(6, 27, 66,0.2)] transition-all hover:bg-[#0A3D82] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:text-[17px]"
                     >
                       <span>{submitting ? "Đang chấm điểm..." : "Hoàn thành & nộp bài"}</span>
-                      <LuArrowRight className="size-5 text-[#FFE600]" aria-hidden />
+                      <LuArrowRight className="size-5 text-[#F9E382]" aria-hidden />
                     </button>
                   ) : (
                     <div className="flex flex-wrap items-center justify-center gap-3">
@@ -707,7 +707,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                         className="inline-flex min-h-[52px] min-w-[230px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#061B42] px-8 py-3 text-base font-extrabold tracking-wide text-white uppercase shadow-[0_8px_20px_rgba(6, 27, 66,0.2)] transition-all hover:bg-[#0A3D82] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:text-[17px]"
                       >
                         <span>Tiếp tục · Trang {page + 2}/{PAGE_COUNT}</span>
-                        <LuArrowRight className="size-5 text-[#FFE600]" aria-hidden />
+                        <LuArrowRight className="size-5 text-[#F9E382]" aria-hidden />
                       </button>
                       {allCompleted && (
                         <button
@@ -771,7 +771,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
               disabled={!draftLoaded || submitting}
               statusNode={
                 lastSavedAt !== null && completed > 0 ? (
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0B5ED7] sm:text-sm">
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#3576BC] sm:text-sm">
                     <LuCheck className="size-4" aria-hidden />
                     Đã tự động lưu nháp
                   </span>
@@ -802,14 +802,14 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
               <div className="rounded-2xl border border-[#CFE0F5] bg-white/95 px-4 py-3 shadow-2xs sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-extrabold text-[#061B42] sm:text-sm">
-                    <LuHistory className="size-4 text-[#0B5ED7]" aria-hidden />
+                    <LuHistory className="size-4 text-[#3576BC]" aria-hidden />
                     <span>Lịch sử làm bài Big Five của bạn ({historyItems.length} lần)</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {!store.user && (
                       <Link
                         href="/dang-nhap?next=/trac-nghiem/big-five"
-                        className="text-xs font-bold text-[#0B5ED7] hover:underline"
+                        className="text-xs font-bold text-[#3576BC] hover:underline"
                       >
                         Đăng nhập để đồng bộ dài hạn vào hồ sơ
                       </Link>
@@ -819,7 +819,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                       onClick={startNewAttempt}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#061B42] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0A3D82]"
                     >
-                      <LuRotateCcw className="size-3.5 text-[#FFE600]" aria-hidden />
+                      <LuRotateCcw className="size-3.5 text-[#F9E382]" aria-hidden />
                       <span>Làm lại bài mới</span>
                     </button>
                   </div>
@@ -834,7 +834,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                         className={cn(
                           "inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs transition-colors",
                           selected
-                            ? "border-[#1280DC] bg-[#E6F2FF] font-bold text-[#061B42]"
+                            ? "border-[#3E8DCA] bg-[#E6F2FF] font-bold text-[#061B42]"
                             : "border-[#DCE8EA] bg-[#F6FAFF] text-slate-600 hover:border-[#8BD791]",
                         )}
                       >
@@ -893,7 +893,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF4F6] px-3 py-1 text-xs font-bold text-[#061B42]">
-                    <LuCheck className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                    <LuCheck className="size-3.5 text-[#3576BC]" aria-hidden />
                     {new Date(activeResult.completedAt).toLocaleDateString("vi-VN")}
                   </span>
                 </div>
@@ -994,9 +994,9 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   {store.user && (
                     <Link
                       href="/ho-so?tab=assessments"
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-4 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-4 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#EBF5FF]"
                     >
-                      <LuHistory className="size-4 text-[#0B5ED7]" aria-hidden />
+                      <LuHistory className="size-4 text-[#3576BC]" aria-hidden />
                       <span>Hồ sơ cá nhân</span>
                     </Link>
                   )}
@@ -1089,7 +1089,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   href="/trac-nghiem"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 py-2 text-xs font-bold text-white hover:bg-[#0A3D82]"
                 >
-                  <LuCompass className="size-4 text-[#FFE600]" aria-hidden />
+                  <LuCompass className="size-4 text-[#F9E382]" aria-hidden />
                   <span>{hollandContext?.hasHollandResult ? "Mở báo cáo Holland" : "Làm bài Holland (60 câu)"}</span>
                 </Link>
               </div>
@@ -1118,7 +1118,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                           <Link
                             key={item.major.id}
                             href={`/nganh/${item.major.slug}`}
-                            className="group rounded-xl border border-[#DCE8EA] bg-[#FBFDFE] p-3.5 transition-colors hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
+                            className="group rounded-xl border border-[#DCE8EA] bg-[#FBFDFE] p-3.5 transition-colors hover:border-[#58AAE4] hover:bg-[#EBF5FF]"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-mono text-[11px] font-bold text-slate-500">
@@ -1128,7 +1128,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                                 {item.similarityLabelVi}
                               </span>
                             </div>
-                            <p className="mt-1.5 text-sm font-extrabold text-[#061B42] group-hover:text-[#0B5ED7]">
+                            <p className="mt-1.5 text-sm font-extrabold text-[#061B42] group-hover:text-[#3576BC]">
                               {item.major.name}
                             </p>
                             <p className="mt-1 line-clamp-2 text-[11.5px] text-slate-500">
@@ -1156,12 +1156,12 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                       href="/trac-nghiem"
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#061B42] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#0A3D82] sm:text-sm"
                     >
-                      <LuCompass className="size-4 text-[#FFE600]" aria-hidden />
+                      <LuCompass className="size-4 text-[#F9E382]" aria-hidden />
                       <span>Khám phá sở thích nghề nghiệp (Holland 60 câu)</span>
                     </Link>
                     <Link
                       href="/nganh"
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-4 py-2.5 text-xs font-bold text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#EBF5FF] sm:text-sm"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-4 py-2.5 text-xs font-bold text-[#061B42] hover:border-[#58AAE4] hover:bg-[#EBF5FF] sm:text-sm"
                     >
                       <span>Chủ động xem danh mục ngành học</span>
                       <LuArrowUpRight className="size-3.5" aria-hidden />
@@ -1220,7 +1220,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   href={IPIP_HOME_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#0B5ED7] underline underline-offset-4 hover:text-[#061B42]"
+                  className="font-semibold text-[#3576BC] underline underline-offset-4 hover:text-[#061B42]"
                 >
                   International Personality Item Pool (IPIP)
                 </a>{" "}
@@ -1229,7 +1229,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   href={IPIP_SCALE_50_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#0B5ED7] underline underline-offset-4 hover:text-[#061B42]"
+                  className="font-semibold text-[#3576BC] underline underline-offset-4 hover:text-[#061B42]"
                 >
                   bộ 50 câu Big-Five Factor Markers (IPIP-BFM-50)
                 </a>
@@ -1252,7 +1252,7 @@ export function BigFiveQuiz({ initialResultId }: { initialResultId?: string | nu
                   href={IPIP_PERMISSION_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#0B5ED7] underline underline-offset-4 hover:text-[#061B42]"
+                  className="font-semibold text-[#3576BC] underline underline-offset-4 hover:text-[#061B42]"
                 >
                   IPIP Permission Policy
                 </a>

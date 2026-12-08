@@ -75,7 +75,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
         </p>
         <Link
           href={next}
-          className="mt-6 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition hover:-translate-x-px hover:-translate-y-px hover:bg-[#28A0FA] hover:text-white hover:shadow-[5px_5px_0_#041E42]"
+          className="mt-6 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition hover:-translate-x-px hover:-translate-y-px hover:bg-[#6AB7EC] hover:text-white hover:shadow-[5px_5px_0_#041E42]"
         >
           Tiếp tục <LuArrowRight className="size-4" aria-hidden />
         </Link>
@@ -122,8 +122,8 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
                 error
                   ? "border-danger-500 bg-rose-50 shadow-[2px_2px_0_#ef4444]"
                   : d
-                    ? "border-[#041E42] bg-[#FFF000] shadow-[3px_3px_0_#041E42]"
-                    : "border-[#041E42] bg-[#F8FBFF] shadow-[2px_2px_0_rgb(4_30_66/0.16)] focus:bg-white focus:shadow-[3px_3px_0_#28A0FA]",
+                    ? "border-[#041E42] bg-[#FCEB92] shadow-[3px_3px_0_#041E42]"
+                    : "border-[#041E42] bg-[#F8FBFF] shadow-[2px_2px_0_rgb(4_30_66/0.16)] focus:bg-white focus:shadow-[3px_3px_0_#6AB7EC]",
               )}
             />
           ))}
@@ -143,7 +143,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
         type="button"
         disabled={code.length < LEN || loading}
         onClick={verify}
-        className="mt-5 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition hover:-translate-x-px hover:-translate-y-px hover:bg-[#28A0FA] hover:text-white hover:shadow-[5px_5px_0_#041E42] disabled:cursor-not-allowed disabled:opacity-55"
+        className="mt-5 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition hover:-translate-x-px hover:-translate-y-px hover:bg-[#6AB7EC] hover:text-white hover:shadow-[5px_5px_0_#041E42] disabled:cursor-not-allowed disabled:opacity-55"
       >
         {loading ? "Đang xác thực…" : "Xác thực tài khoản"} <LuArrowRight className="size-4" aria-hidden />
       </button>
@@ -156,7 +156,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
           ) : (
             <button
               type="button"
-              className="cursor-pointer font-extrabold text-[#1582E6] underline underline-offset-3"
+              className="cursor-pointer font-extrabold text-[#4898D6] underline underline-offset-3"
               onClick={async () => {
                 try {
                   const res = await fetch("/api/auth/verify-email/resend", {
@@ -182,7 +182,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
           )}
         </span>
 
-        <Link href={next} className="font-extrabold text-[#041E42] hover:text-[#1582E6] hover:underline">
+        <Link href={next} className="font-extrabold text-[#041E42] hover:text-[#4898D6] hover:underline">
           Để sau →
         </Link>
       </div>
@@ -191,7 +191,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
         Nhập sai địa chỉ?{" "}
         <Link
           href={`/dang-ky?next=${encodeURIComponent(next)}`}
-          className="font-extrabold text-[#1582E6] underline underline-offset-3"
+          className="font-extrabold text-[#4898D6] underline underline-offset-3"
         >
           Đổi email khác
         </Link>

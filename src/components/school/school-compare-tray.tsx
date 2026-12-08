@@ -22,8 +22,8 @@ export function OpenSchoolCompareButton({ className }: { className?: string }) {
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] sm:text-sm",
-        count > 0 && "bg-[#FFF000] text-[#041E42]",
+        "inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FCEB92] sm:text-sm",
+        count > 0 && "bg-[#FCEB92] text-[#041E42]",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function OpenSchoolCompareButton({ className }: { className?: string }) {
       <span
         className={cn(
           "flex h-5 min-w-5 items-center justify-center rounded-full border border-[#041E42] px-1.5 text-[10px] font-black tabular-nums",
-          count > 0 ? "bg-[#041E42] text-[#FFF000]" : "bg-[#E8F4FF] text-[#041E42]",
+          count > 0 ? "bg-[#041E42] text-[#FCEB92]" : "bg-[#E8F4FF] text-[#041E42]",
         )}
       >
         {count}/{MAX_SCHOOL_COMPARE}
@@ -66,7 +66,7 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
     >
       <div className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-[24px] border-[2.5px] border-[#041E42] bg-white px-4 py-3 shadow-[6px_6px_0_#041E42] sm:px-5 sm:py-3.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase sm:text-sm">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase sm:text-sm">
             <LuScale className="size-4" aria-hidden />
             <span>
               {selected.length}/{MAX_SCHOOL_COMPARE} trường
@@ -123,8 +123,8 @@ export function SchoolCompareFloatingBar({ schools }: { schools: School[] }) {
             className={cn(
               "inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] px-5 py-2 font-display text-xs font-black tracking-wider uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 sm:text-sm",
               canCompare
-                ? "bg-[#FFF000] text-[#041E42] hover:bg-[#28A0FA] hover:text-white"
-                : "bg-[#E8F4FF] text-[#041E42] hover:bg-[#FFF000]",
+                ? "bg-[#FCEB92] text-[#041E42] hover:bg-[#6AB7EC] hover:text-white"
+                : "bg-[#E8F4FF] text-[#041E42] hover:bg-[#FCEB92]",
             )}
           >
             <span>{canCompare ? `So sánh ${selected.length} trường` : "Mở bàn so sánh"}</span>

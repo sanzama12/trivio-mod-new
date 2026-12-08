@@ -142,16 +142,16 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-md overflow-hidden rounded-t-[26px] border-[2.5px] border-[#041E42] bg-white text-[#041E42] shadow-[7px_7px_0_#041E42] sm:rounded-[26px]"
           >
-            <div className="relative flex items-center justify-between border-b-2 border-[#041E42] bg-[#28A0FA] px-5 py-3.5 text-white">
+            <div className="relative flex items-center justify-between border-b-2 border-[#041E42] bg-[#6AB7EC] px-5 py-3.5 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
                   TÀI KHOẢN TROVIO
                 </span>
               </div>
               <button
                 type="button"
                 onClick={close}
-                className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42] transition hover:bg-white"
+                className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42] transition hover:bg-white"
                 aria-label="Đóng"
               >
                 <LuX className="size-4" />
@@ -178,14 +178,14 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
                 <GoogleButton next={next} />
                 <Link
                   href={`/dang-nhap?next=${enc}`}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FFF000] px-5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition hover:-translate-x-px hover:-translate-y-px hover:bg-[#28A0FA] hover:text-white hover:shadow-[5px_5px_0_#041E42]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[4px_4px_0_#041E42] transition hover:-translate-x-px hover:-translate-y-px hover:bg-[#6AB7EC] hover:text-white hover:shadow-[5px_5px_0_#041E42]"
                 >
                   Đăng nhập bằng email
                 </Link>
               </div>
               <p className="mt-4 text-center text-sm font-semibold text-[#354B6B]">
                 Chưa có tài khoản?{" "}
-                <Link href={`/dang-ky?next=${enc}`} className="font-extrabold text-[#1582E6] underline underline-offset-3">
+                <Link href={`/dang-ky?next=${enc}`} className="font-extrabold text-[#4898D6] underline underline-offset-3">
                   Đăng ký miễn phí
                 </Link>
               </p>

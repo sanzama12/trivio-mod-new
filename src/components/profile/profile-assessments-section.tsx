@@ -202,7 +202,7 @@ export function ProfileAssessmentsSection({
               href={filter === "bigfive" ? "/trac-nghiem/big-five" : "/trac-nghiem"}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
             >
-              <LuRotateCcw className="size-3.5 text-[#FFE600]" aria-hidden />
+              <LuRotateCcw className="size-3.5 text-[#F9E382]" aria-hidden />
               <span>{filter === "bigfive" ? "Làm Big Five mới" : "Làm bài mới"}</span>
             </Link>
           }
@@ -251,7 +251,7 @@ export function ProfileAssessmentsSection({
                       "inline-flex h-10 items-center rounded-xl px-4 text-xs font-bold",
                       filter === "bigfive"
                         ? "bg-[#061B42] text-white hover:bg-[#0A3D82]"
-                        : "border border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0]",
+                        : "border border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#58AAE4]",
                     )}
                   >
                     Làm Big Five OCEAN
@@ -342,7 +342,7 @@ export function ProfileAssessmentsSection({
                         className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#061B42] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                       >
                         <span>Báo cáo</span>
-                        <LuExternalLink className="size-3.5 text-[#FFE600]" aria-hidden />
+                        <LuExternalLink className="size-3.5 text-[#F9E382]" aria-hidden />
                       </Link>
 
                       <button
@@ -415,7 +415,7 @@ export function ProfileAssessmentsSection({
                                       className={cn(
                                         "h-full rounded-full",
                                         isTop
-                                          ? "bg-gradient-to-r from-[#0A3D82] to-[#1D9BF0]"
+                                          ? "bg-gradient-to-r from-[#0A3D82] to-[#58AAE4]"
                                           : "bg-[#8AB0B3]",
                                       )}
                                       style={{ width: `${axis.widthPct}%` }}
@@ -441,10 +441,10 @@ export function ProfileAssessmentsSection({
                                 <Link
                                   key={m.id}
                                   href={`/nganh/${m.slug}`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1 text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#F3FCF2]"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1 text-xs font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#F3FCF2]"
                                 >
                                   <span>{m.name}</span>
-                                  <LuExternalLink className="size-3 text-[#0B5ED7]" aria-hidden />
+                                  <LuExternalLink className="size-3 text-[#3576BC]" aria-hidden />
                                 </Link>
                               ))}
                             </div>

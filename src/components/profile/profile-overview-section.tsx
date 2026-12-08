@@ -132,7 +132,7 @@ export function ProfileOverviewSection({
             key={s.label}
             type="button"
             onClick={() => onNavigate(s.tab)}
-            className="group relative flex cursor-pointer flex-col items-start overflow-hidden rounded-[20px] border border-[#CFE0F5] bg-white p-4 text-left shadow-[0_10px_26px_-18px_rgba(6, 27, 66,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D9BF0] hover:shadow-md sm:p-5"
+            className="group relative flex cursor-pointer flex-col items-start overflow-hidden rounded-[20px] border border-[#CFE0F5] bg-white p-4 text-left shadow-[0_10px_26px_-18px_rgba(6, 27, 66,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#58AAE4] hover:shadow-md sm:p-5"
           >
             <div className="flex w-full items-center justify-between">
               <IconMedallion icon={s.icon} tone={s.tone} size="md" />
@@ -162,7 +162,7 @@ export function ProfileOverviewSection({
               <button
                 type="button"
                 onClick={() => onNavigate("assessments")}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#CFE0F5] bg-[#F3F8FF] px-3 text-xs font-bold text-[#0A3D82] transition-colors hover:border-[#1D9BF0] hover:bg-[#EEF9EE] hover:text-[#061B42]"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#CFE0F5] bg-[#F3F8FF] px-3 text-xs font-bold text-[#0A3D82] transition-colors hover:border-[#58AAE4] hover:bg-[#EEF9EE] hover:text-[#061B42]"
               >
                 <span>Lịch sử bài làm</span>
                 <LuArrowRight className="size-3.5" aria-hidden />
@@ -222,10 +222,10 @@ export function ProfileOverviewSection({
                       <Link
                         key={m.id}
                         href={`/nganh/${m.slug}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 py-1.5 text-xs font-bold text-[#061B42] transition-all hover:border-[#1D9BF0] hover:bg-[#F3FCF2] hover:text-[#1D6821]"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 py-1.5 text-xs font-bold text-[#061B42] transition-all hover:border-[#58AAE4] hover:bg-[#F3FCF2] hover:text-[#1D6821]"
                       >
                         <span>{m.name}</span>
-                        <LuArrowUpRight className="size-3 text-[#1280DC]" aria-hidden />
+                        <LuArrowUpRight className="size-3 text-[#3E8DCA]" aria-hidden />
                       </Link>
                     ))}
                   </div>
@@ -245,11 +245,11 @@ export function ProfileOverviewSection({
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82]"
                   >
                     <span>Làm Holland RIASEC</span>
-                    <LuArrowRight className="size-3.5 text-[#FFE600]" aria-hidden />
+                    <LuArrowRight className="size-3.5 text-[#F9E382]" aria-hidden />
                   </Link>
                   <Link
                     href="/trac-nghiem/big-five"
-                    className="inline-flex h-9 items-center rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#F4FCF4]"
+                    className="inline-flex h-9 items-center rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-xs font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#F4FCF4]"
                   >
                     Big Five OCEAN
                   </Link>
@@ -275,7 +275,7 @@ export function ProfileOverviewSection({
             <span className="inline-flex items-center gap-2">
               <span>Nhật ký hoạt động gần đây</span>
               {overview.recentActivities.length > 0 && (
-                <span className="rounded-full bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-extrabold text-[#0B5ED7] tabular-nums">
+                <span className="rounded-full bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-extrabold text-[#3576BC] tabular-nums">
                   {overview.recentActivities.length}
                 </span>
               )}
@@ -303,14 +303,14 @@ export function ProfileOverviewSection({
                         <button
                           type="button"
                           onClick={() => onNavigate("donations")}
-                          className="mt-1 block cursor-pointer text-left text-sm leading-snug font-bold text-[#061B42] hover:text-[#0B5ED7] hover:underline sm:text-[15px]"
+                          className="mt-1 block cursor-pointer text-left text-sm leading-snug font-bold text-[#061B42] hover:text-[#3576BC] hover:underline sm:text-[15px]"
                         >
                           {act.title}
                         </button>
                       ) : act.href ? (
                         <Link
                           href={act.href}
-                          className="mt-1 block text-sm leading-snug font-bold text-[#061B42] hover:text-[#0B5ED7] hover:underline sm:text-[15px]"
+                          className="mt-1 block text-sm leading-snug font-bold text-[#061B42] hover:text-[#3576BC] hover:underline sm:text-[15px]"
                         >
                           {act.title}
                         </Link>
@@ -345,7 +345,7 @@ export function ProfileOverviewSection({
                 </Link>
                 <Link
                   href="/nganh"
-                  className="inline-flex h-9 items-center rounded-xl border border-[#CFE0F5] bg-white px-4 text-xs font-bold text-[#061B42] hover:border-[#1D9BF0]"
+                  className="inline-flex h-9 items-center rounded-xl border border-[#CFE0F5] bg-white px-4 text-xs font-bold text-[#061B42] hover:border-[#58AAE4]"
                 >
                   Danh mục ngành học
                 </Link>

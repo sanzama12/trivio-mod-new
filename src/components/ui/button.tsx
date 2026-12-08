@@ -6,16 +6,16 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "acc
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const secondary =
-  "border border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F2F8FF] shadow-2xs [[data-ui=classic]_&]:border-[#CFDFE2] [[data-ui=classic]_&]:text-[#073A3B] [[data-ui=classic]_&]:hover:border-[#57D061] [[data-ui=classic]_&]:hover:bg-[#F7FFF0] [[data-ui=classic]_&]:shadow-none";
+  "border border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#58AAE4] hover:bg-[#F2F8FF] shadow-2xs [[data-ui=classic]_&]:border-[#CFDFE2] [[data-ui=classic]_&]:text-[#073A3B] [[data-ui=classic]_&]:hover:border-[#57D061] [[data-ui=classic]_&]:hover:bg-[#F7FFF0] [[data-ui=classic]_&]:shadow-none";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#FFE600] text-[#061B42] hover:bg-[#FFED3D] shadow-[0_6px_18px_-4px_rgba(255,214,0,0.48),inset_0_-2px_0_rgba(6,27,66,0.12)] ring-1 ring-[#061B42]/10 disabled:bg-slate-200 disabled:text-slate-500 [[data-ui=classic]_&]:bg-[#57D061] [[data-ui=classic]_&]:text-[#073A3B] [[data-ui=classic]_&]:hover:bg-[#96D962] [[data-ui=classic]_&]:shadow-[0_3px_0_rgba(7,58,59,0.16)] [[data-ui=classic]_&]:ring-0 [[data-ui=classic]_&]:disabled:bg-primary-200 [[data-ui=classic]_&]:disabled:text-[#073A3B]",
+    "bg-[#F9E382] text-[#061B42] hover:bg-[#FDF0A2] shadow-[0_6px_18px_-4px_rgba(249,227,130,0.48),inset_0_-2px_0_rgba(6,27,66,0.12)] ring-1 ring-[#061B42]/10 disabled:bg-slate-200 disabled:text-slate-500 [[data-ui=classic]_&]:bg-[#57D061] [[data-ui=classic]_&]:text-[#073A3B] [[data-ui=classic]_&]:hover:bg-[#96D962] [[data-ui=classic]_&]:shadow-[0_3px_0_rgba(7,58,59,0.16)] [[data-ui=classic]_&]:ring-0 [[data-ui=classic]_&]:disabled:bg-primary-200 [[data-ui=classic]_&]:disabled:text-[#073A3B]",
   secondary,
   outline: secondary,
   ghost: "text-[#0A4694] hover:bg-[#E6F2FF] [[data-ui=classic]_&]:text-[#0F4F50] [[data-ui=classic]_&]:hover:bg-[#E8FFD4]/70",
   accent:
-    "bg-[#1D9BF0] text-white hover:bg-[#1280DC] shadow-[0_8px_20px_-6px_rgba(29,155,240,0.45)] [[data-ui=classic]_&]:bg-[#FF6531] [[data-ui=classic]_&]:hover:bg-[#FF7A00] [[data-ui=classic]_&]:shadow-[0_3px_0_rgba(163,52,11,0.18)]",
+    "bg-[#58AAE4] text-white hover:bg-[#3E8DCA] shadow-[0_8px_20px_-6px_rgba(88,170,228,0.45)] [[data-ui=classic]_&]:bg-[#FF6531] [[data-ui=classic]_&]:hover:bg-[#FF7A00] [[data-ui=classic]_&]:shadow-[0_3px_0_rgba(163,52,11,0.18)]",
   danger: "bg-danger-700 text-white hover:bg-danger-700/90",
   white:
     "bg-white text-[#061B42] hover:bg-[#F2F8FF] shadow-sm [[data-ui=classic]_&]:text-[#0F4F50] [[data-ui=classic]_&]:hover:bg-[#F7FFF0]",
@@ -31,7 +31,7 @@ const sizes: Record<ButtonSize, string> = {
 export function buttonClass(opts: { variant?: ButtonVariant; size?: ButtonSize; full?: boolean; className?: string } = {}) {
   const { variant = "primary", size = "md", full, className } = opts;
   return cn(
-    "inline-flex shrink-0 items-center justify-center font-extrabold [[data-ui=classic]_&]:font-bold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D9BF0] [[data-ui=classic]_&]:focus-visible:outline-[#41A336] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex shrink-0 items-center justify-center font-extrabold [[data-ui=classic]_&]:font-bold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58AAE4] [[data-ui=classic]_&]:focus-visible:outline-[#41A336] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60",
     variants[variant],
     sizes[size],
     full && "w-full",

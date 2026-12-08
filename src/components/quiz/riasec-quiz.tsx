@@ -821,13 +821,13 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                   <button
                     type="button"
                     onClick={() => setTab("results")}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-sm font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#EBF5FF]"
                   >
-                    <LuSparkles className="size-4 text-[#0B5ED7]" aria-hidden />
+                    <LuSparkles className="size-4 text-[#3576BC]" aria-hidden />
                     <span>Xem kết quả đã lưu</span>
                   </button>
                 )}
-                <span className="rounded-xl border border-[#B6D8FE] bg-[#EBF5FF] px-3.5 py-2 font-mono text-sm font-extrabold text-[#0B5ED7] tabular-nums">
+                <span className="rounded-xl border border-[#B6D8FE] bg-[#EBF5FF] px-3.5 py-2 font-mono text-sm font-extrabold text-[#3576BC] tabular-nums">
                   {currentPageDoneCount}/{PAGE_SIZE} câu trang này
                 </span>
               </div>
@@ -847,13 +847,13 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
             {restoredCount > 0 && restoredCount < RIASEC_QUESTIONS.length && (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B6D8FE] bg-[#F2F8FF] px-4 py-3.5 text-sm text-[#061B42] sm:text-[15px]">
                 <div className="flex items-start gap-2.5">
-                  <LuBookmarkCheck className="mt-0.5 size-5 shrink-0 text-[#0B5ED7]" aria-hidden />
+                  <LuBookmarkCheck className="mt-0.5 size-5 shrink-0 text-[#3576BC]" aria-hidden />
                   <div>
                     <p className="font-bold">
                       Đã khôi phục tiến độ làm dở ({restoredCount}/{RIASEC_QUESTIONS.length} câu)
                       {migratedFromGuest ? " từ phiên trước đó" : ""}.
                     </p>
-                    <p className="mt-0.5 text-xs text-[#0B5ED7] sm:text-sm">
+                    <p className="mt-0.5 text-xs text-[#3576BC] sm:text-sm">
                       Bạn đang ở trang {page + 1}/{PAGE_COUNT}. Tiếp tục chọn để hoàn thành bài trắc nghiệm.
                     </p>
                   </div>
@@ -863,7 +863,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                     <button
                       type="button"
                       onClick={() => moveTo(incompletePage)}
-                      className="cursor-pointer rounded-xl border border-[#B6D8FE] bg-white px-3.5 py-2 text-xs font-bold text-[#0B5ED7] transition hover:bg-[#E6F2FF] sm:text-sm"
+                      className="cursor-pointer rounded-xl border border-[#B6D8FE] bg-white px-3.5 py-2 text-xs font-bold text-[#3576BC] transition hover:bg-[#E6F2FF] sm:text-sm"
                     >
                       Đến trang chưa làm ({incompletePage + 1})
                     </button>
@@ -904,7 +904,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                         >
                           <div className="min-w-0 flex-1">
                             <span className="font-bold text-[#061B42]">
-                              <span className="mr-2 font-extrabold text-[#0B5ED7] tabular-nums">
+                              <span className="mr-2 font-extrabold text-[#3576BC] tabular-nums">
                                 Câu {index + 1}:
                               </span>
                               {question.text}
@@ -912,7 +912,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                             <p
                               className={cn(
                                 "mt-1 text-sm font-semibold",
-                                Number.isInteger(value) ? "text-[#0B5ED7]" : "text-danger-700",
+                                Number.isInteger(value) ? "text-[#3576BC]" : "text-danger-700",
                               )}
                             >
                               Đã chọn: {optionLabel}
@@ -921,7 +921,7 @@ export function RiasecQuiz({ initialResultId }: { initialResultId?: string | nul
                           <button
                             type="button"
                             onClick={() => moveTo(targetPage, question.id)}
-                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFE0F5] bg-white px-3.5 py-1.5 text-sm font-bold text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#EBF5FF]"
+                            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CFE0F5] bg-white px-3.5 py-1.5 text-sm font-bold text-[#061B42] hover:border-[#58AAE4] hover:bg-[#EBF5FF]"
                           >
                             <LuPencil className="size-3.5" aria-hidden />
                             Sửa

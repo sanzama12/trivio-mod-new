@@ -768,13 +768,13 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             setActiveTab("list");
           }}
           className={cn(
-            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D9BF0] hover:shadow-md",
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#58AAE4] hover:shadow-md",
             activeTab === "list" && filterStatus === "all" ? "border-[#061B42] ring-2 ring-[#061B42]/10" : "border-slate-200/90",
           )}
         >
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-[11px] font-extrabold tracking-wider uppercase">Tổng CTĐT</span>
-            <span className="flex size-8 items-center justify-center rounded-xl bg-[#F3F8FF] text-[#061B42] transition-colors group-hover:bg-[#E6F2FF] group-hover:text-[#0B5ED7]">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-[#F3F8FF] text-[#061B42] transition-colors group-hover:bg-[#E6F2FF] group-hover:text-[#3576BC]">
               <LuBookOpen className="size-4" />
             </span>
           </div>
@@ -831,18 +831,18 @@ export function UnifiedEntryHub({ userName, schools: initialSchools, majors: ini
             setActiveTab("list");
           }}
           className={cn(
-            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D9BF0] hover:shadow-md",
-            activeTab === "list" && filterStatus === "complete" ? "border-[#1280DC] ring-2 ring-[#B6D8FE]" : "border-emerald-200/80",
+            "group rounded-2xl border bg-white p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#58AAE4] hover:shadow-md",
+            activeTab === "list" && filterStatus === "complete" ? "border-[#3E8DCA] ring-2 ring-[#B6D8FE]" : "border-emerald-200/80",
           )}
         >
-          <div className="flex items-center justify-between text-[#0B5ED7]">
+          <div className="flex items-center justify-between text-[#3576BC]">
             <span className="text-[11px] font-extrabold tracking-wider uppercase">Đầy đủ dữ liệu</span>
-            <span className="flex size-8 items-center justify-center rounded-xl bg-[#E6F2FF] text-[#0B5ED7]">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-[#E6F2FF] text-[#3576BC]">
               <LuCheck className="size-4" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold text-[#0B5ED7] tabular-nums sm:text-3xl">{stats.complete}</p>
-          <p className="mt-1 text-xs text-[#0B5ED7]/80">Đủ cả điểm &amp; học phí</p>
+          <p className="mt-2 font-mono text-2xl font-extrabold text-[#3576BC] tabular-nums sm:text-3xl">{stats.complete}</p>
+          <p className="mt-1 text-xs text-[#3576BC]/80">Đủ cả điểm &amp; học phí</p>
         </button>
       </div>
 

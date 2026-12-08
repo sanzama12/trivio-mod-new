@@ -1,11 +1,11 @@
 /**
  * HTML & Plain-text Email Templates — Bộ mẫu Email phong cách Poster ALTAVAL Swiss-Alpine của Trovio:
- * Đồng bộ tuyệt đối với giao diện Web (#28A0FA Xanh trời · #FFFFFF Trắng tuyết cắt chéo · #FFF000 Vàng · #041E42 Xanh đêm,
+ * Đồng bộ tuyệt đối với giao diện Web (#6AB7EC Xanh trời · #FFFFFF Trắng tuyết cắt chéo · #FCEB92 Vàng · #041E42 Xanh đêm,
  * viền 2px–2.5px #041E42 & đổ bóng khối 4px–6px sắc nét), kết hợp màu nhấn ấn tượng theo từng ngữ cảnh thư:
- * 1) `donation`     — Thư cảm ơn ủng hộ (Poster Xanh trời #28A0FA cắt chéo Trắng #FFFFFF & Vàng năng lượng #FFF000)
- * 2) `birthday`     — Thiệp mừng sinh nhật (Poster Vàng rực rỡ #FFF000 cắt chéo Trắng & Đỏ Hồng lễ hội #FF3B6B)
- * 3) `announcement` — Thông báo tuyển sinh (Poster Xanh đêm #041E42 cắt chéo Xanh trời #28A0FA & Vàng #FFF000)
- * 4) `security`     — Mã OTP xác thực / khôi phục mật khẩu (Poster Bảo mật Xanh đêm #041E42 & Két mã Vàng #FFF000)
+ * 1) `donation`     — Thư cảm ơn ủng hộ (Poster Xanh trời #6AB7EC cắt chéo Trắng #FFFFFF & Vàng năng lượng #FCEB92)
+ * 2) `birthday`     — Thiệp mừng sinh nhật (Poster Vàng rực rỡ #FCEB92 cắt chéo Trắng & Đỏ Hồng lễ hội #FF3B6B)
+ * 3) `announcement` — Thông báo tuyển sinh (Poster Xanh đêm #041E42 cắt chéo Xanh trời #6AB7EC & Vàng #FCEB92)
+ * 4) `security`     — Mã OTP xác thực / khôi phục mật khẩu (Poster Bảo mật Xanh đêm #041E42 & Két mã Vàng #FCEB92)
  * Mọi dữ liệu động từ người dùng đều được escape HTML nghiêm ngặt trước khi render.
  */
 
@@ -108,7 +108,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
   donation: {
     key: "donation",
     name: "Thư cảm ơn ủng hộ",
-    shortDesc: "Poster Xanh trời #28A0FA & Vàng #FFF000 — xác nhận đóng góp và tri ân người ủng hộ",
+    shortDesc: "Poster Xanh trời #6AB7EC & Vàng #FCEB92 — xác nhận đóng góp và tri ân người ủng hộ",
     badge: "Thư cảm ơn ủng hộ",
     heroHeading: "Cảm ơn bạn đã đồng hành",
     title: "Xác nhận và cảm ơn bạn đã ủng hộ Trovio",
@@ -127,7 +127,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
   birthday: {
     key: "birthday",
     name: "Thiệp mừng sinh nhật",
-    shortDesc: "Poster Vàng rực rỡ #FFF000 & Hồng lễ hội #FF3B6B — chúc mừng tuổi mới ấn tượng",
+    shortDesc: "Poster Vàng rực rỡ #FCEB92 & Hồng lễ hội #FF3B6B — chúc mừng tuổi mới ấn tượng",
     badge: "Thiệp mừng sinh nhật",
     heroHeading: "Chúc mừng sinh nhật",
     title: "Chúc bạn tuổi mới nhiều niềm vui và vững bước tương lai",
@@ -146,7 +146,7 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
   announcement: {
     key: "announcement",
     name: "Thông báo tuyển sinh",
-    shortDesc: "Poster Xanh đêm #041E42 & Xanh trời #28A0FA — thông báo điểm chuẩn & tính năng mới",
+    shortDesc: "Poster Xanh đêm #041E42 & Xanh trời #6AB7EC — thông báo điểm chuẩn & tính năng mới",
     badge: "Thông báo từ Trovio",
     heroHeading: "Cập nhật mới trên hệ thống",
     title: "Thông báo cập nhật dữ liệu tuyển sinh mới nhất",
@@ -167,62 +167,62 @@ export const READY_EMAIL_TEMPLATES: Record<ReadyEmailTemplateKey, ReadyEmailTemp
 export const DEFAULT_CONGRATULATION_TEMPLATE = READY_EMAIL_TEMPLATES.donation;
 
 const PALETTES: Record<ReadyEmailTemplateKey, AltavalEmailPalette> = {
-  // 1. ỦNG HỘ: Xanh trời chủ đạo #28A0FA cắt chéo Trắng tuyết #FFFFFF + Vàng năng lượng #FFF000
+  // 1. ỦNG HỘ: Xanh trời chủ đạo #6AB7EC cắt chéo Trắng tuyết #FFFFFF + Vàng năng lượng #FCEB92
   donation: {
     canvasBg: "#EAF4FF",
     cardBorder: "#041E42",
     cardShadowColor: "#041E42",
-    topStripeFallback: "#FFF000",
-    topStripeGradient: "linear-gradient(90deg,#FFF000 0%,#FFF000 35%,#28A0FA 35%,#28A0FA 72%,#041E42 72%,#041E42 100%)",
-    heroBgFallback: "#28A0FA",
-    heroDiagonalGradient: "linear-gradient(122deg,#28A0FA 0%,#28A0FA 79.5%,#FFFFFF 79.8%,#FFFFFF 100%)",
-    brandBoxBg: "#FFF000",
+    topStripeFallback: "#FCEB92",
+    topStripeGradient: "linear-gradient(90deg,#FCEB92 0%,#FCEB92 35%,#6AB7EC 35%,#6AB7EC 72%,#041E42 72%,#041E42 100%)",
+    heroBgFallback: "#6AB7EC",
+    heroDiagonalGradient: "linear-gradient(122deg,#6AB7EC 0%,#6AB7EC 79.5%,#FFFFFF 79.8%,#FFFFFF 100%)",
+    brandBoxBg: "#FCEB92",
     brandBoxText: "#041E42",
     brandNameColor: "#FFFFFF",
     brandSubColor: "#E6F4FF",
-    badgeBg: "#FFF000",
+    badgeBg: "#FCEB92",
     badgeText: "#041E42",
     eyebrowBg: "#041E42",
-    eyebrowText: "#FFF000",
+    eyebrowText: "#FCEB92",
     heroTitleColor: "#FFFFFF",
     bodyColor: "#1E3557",
     accentColor: "#041E42",
-    inlineChipBg: "#FFF000",
+    inlineChipBg: "#FCEB92",
     inlineChipBorder: "#041E42",
     inlineChipText: "#041E42",
     listBoxBg: "#F3F8FF",
     listBoxBorder: "#BFD9F8",
-    bulletBg: "#FFF000",
+    bulletBg: "#FCEB92",
     bulletText: "#041E42",
     highlightBg: "#FFFDF0",
-    highlightAccentBar: "#FFF000",
-    highlightLabelColor: "#1582E6",
+    highlightAccentBar: "#FCEB92",
+    highlightLabelColor: "#4898D6",
     highlightValueColor: "#041E42",
     noteBg: "#E8F4FF",
     noteTitleColor: "#041E42",
-    ctaBg: "#FFF000",
+    ctaBg: "#FCEB92",
     ctaText: "#041E42",
     ctaShadowColor: "#041E42",
     footerBg: "#041E42",
     dividerLine: "#D5E6FA",
   },
-  // 2. SINH NHẬT: Vàng rực rỡ #FFF000 cắt chéo Trắng tuyết #FFFFFF + Đỏ Hồng lễ hội ấn tượng #FF3B6B & Xanh trời #28A0FA
+  // 2. SINH NHẬT: Vàng rực rỡ #FCEB92 cắt chéo Trắng tuyết #FFFFFF + Đỏ Hồng lễ hội ấn tượng #FF3B6B & Xanh trời #6AB7EC
   birthday: {
     canvasBg: "#FFF9E6",
     cardBorder: "#041E42",
     cardShadowColor: "#041E42",
     topStripeFallback: "#FF3B6B",
-    topStripeGradient: "linear-gradient(90deg,#FF3B6B 0%,#FF3B6B 34%,#FFF000 34%,#FFF000 70%,#28A0FA 70%,#28A0FA 100%)",
-    heroBgFallback: "#FFF000",
-    heroDiagonalGradient: "linear-gradient(122deg,#FFF000 0%,#FFF000 73%,#FFFFFF 73.3%,#FFFFFF 100%)",
+    topStripeGradient: "linear-gradient(90deg,#FF3B6B 0%,#FF3B6B 34%,#FCEB92 34%,#FCEB92 70%,#6AB7EC 70%,#6AB7EC 100%)",
+    heroBgFallback: "#FCEB92",
+    heroDiagonalGradient: "linear-gradient(122deg,#FCEB92 0%,#FCEB92 73%,#FFFFFF 73.3%,#FFFFFF 100%)",
     brandBoxBg: "#041E42",
-    brandBoxText: "#FFF000",
+    brandBoxText: "#FCEB92",
     brandNameColor: "#041E42",
     brandSubColor: "#2C456B",
     badgeBg: "#FF3B6B",
     badgeText: "#FFFFFF",
     eyebrowBg: "#041E42",
-    eyebrowText: "#FFF000",
+    eyebrowText: "#FCEB92",
     heroTitleColor: "#041E42",
     bodyColor: "#1E3557",
     accentColor: "#041E42",
@@ -239,28 +239,28 @@ const PALETTES: Record<ReadyEmailTemplateKey, AltavalEmailPalette> = {
     highlightValueColor: "#041E42",
     noteBg: "#F3F8FF",
     noteTitleColor: "#041E42",
-    ctaBg: "#28A0FA",
+    ctaBg: "#6AB7EC",
     ctaText: "#FFFFFF",
     ctaShadowColor: "#041E42",
     footerBg: "#041E42",
     dividerLine: "#E6E0C8",
   },
-  // 3. THÔNG BÁO & BẢO MẬT: Xanh đêm #041E42 cắt chéo Xanh trời #28A0FA + Vàng tiêu điểm #FFF000
+  // 3. THÔNG BÁO & BẢO MẬT: Xanh đêm #041E42 cắt chéo Xanh trời #6AB7EC + Vàng tiêu điểm #FCEB92
   announcement: {
     canvasBg: "#EAF3FF",
     cardBorder: "#041E42",
-    cardShadowColor: "#28A0FA",
-    topStripeFallback: "#28A0FA",
-    topStripeGradient: "linear-gradient(90deg,#28A0FA 0%,#28A0FA 45%,#FFF000 45%,#FFF000 78%,#041E42 78%,#041E42 100%)",
+    cardShadowColor: "#6AB7EC",
+    topStripeFallback: "#6AB7EC",
+    topStripeGradient: "linear-gradient(90deg,#6AB7EC 0%,#6AB7EC 45%,#FCEB92 45%,#FCEB92 78%,#041E42 78%,#041E42 100%)",
     heroBgFallback: "#041E42",
-    heroDiagonalGradient: "linear-gradient(122deg,#041E42 0%,#041E42 73%,#28A0FA 73.3%,#28A0FA 100%)",
-    brandBoxBg: "#28A0FA",
+    heroDiagonalGradient: "linear-gradient(122deg,#041E42 0%,#041E42 73%,#6AB7EC 73.3%,#6AB7EC 100%)",
+    brandBoxBg: "#6AB7EC",
     brandBoxText: "#FFFFFF",
     brandNameColor: "#FFFFFF",
     brandSubColor: "#BFDDFC",
-    badgeBg: "#FFF000",
+    badgeBg: "#FCEB92",
     badgeText: "#041E42",
-    eyebrowBg: "#28A0FA",
+    eyebrowBg: "#6AB7EC",
     eyebrowText: "#FFFFFF",
     heroTitleColor: "#FFFFFF",
     bodyColor: "#1E3557",
@@ -270,15 +270,15 @@ const PALETTES: Record<ReadyEmailTemplateKey, AltavalEmailPalette> = {
     inlineChipText: "#041E42",
     listBoxBg: "#F3F8FF",
     listBoxBorder: "#BFD9F8",
-    bulletBg: "#FFF000",
+    bulletBg: "#FCEB92",
     bulletText: "#041E42",
     highlightBg: "#E8F4FF",
-    highlightAccentBar: "#28A0FA",
-    highlightLabelColor: "#1582E6",
+    highlightAccentBar: "#6AB7EC",
+    highlightLabelColor: "#4898D6",
     highlightValueColor: "#041E42",
     noteBg: "#FFFDF2",
     noteTitleColor: "#041E42",
-    ctaBg: "#FFF000",
+    ctaBg: "#FCEB92",
     ctaText: "#041E42",
     ctaShadowColor: "#041E42",
     footerBg: "#041E42",
@@ -346,7 +346,7 @@ function buildPosterDividerHtml(palette: AltavalEmailPalette): string {
       <tr>
         <td style="border-bottom:2px solid ${palette.dividerLine};font-size:0;line-height:0;">&nbsp;</td>
         <td width="54" align="center" valign="middle">
-          <span style="display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid #041E42;background-color:#FFF000;font-size:10px;line-height:1.2;font-weight:900;color:#041E42;">&#10022;</span>
+          <span style="display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid #041E42;background-color:#FCEB92;font-size:10px;line-height:1.2;font-weight:900;color:#041E42;">&#10022;</span>
         </td>
         <td style="border-bottom:2px solid ${palette.dividerLine};font-size:0;line-height:0;">&nbsp;</td>
       </tr>
@@ -511,7 +511,7 @@ function renderEmailShellHtml(params: {
             ${footerMetaText}
           </div>
           <div style="margin-top:5px;font-size:11.5px;line-height:1.5;color:#9CC8F7;font-weight:600;">
-            <span style="color:#FFF000;">&#9733;</span> Trovio — Cổng dữ liệu tuyển sinh &amp; định hướng ngành học Việt Nam
+            <span style="color:#FCEB92;">&#9733;</span> Trovio — Cổng dữ liệu tuyển sinh &amp; định hướng ngành học Việt Nam
           </div>
         </td>
       </tr>
@@ -646,7 +646,7 @@ export function buildCongratulationEmail(input: CongratulationEmailInput = {}): 
     </div>`;
 
   const footerMetaText = ctx.email
-    ? `Thư được gửi tới <strong style="color:#FFF000;font-weight:700;">${escapeHtml(ctx.email)}</strong> &middot; Ngày ${escapeHtml(today)}`
+    ? `Thư được gửi tới <strong style="color:#FCEB92;font-weight:700;">${escapeHtml(ctx.email)}</strong> &middot; Ngày ${escapeHtml(today)}`
     : `Phát hành ngày ${escapeHtml(today)}`;
 
   const html = renderEmailShellHtml({
@@ -690,10 +690,10 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
   const safeUrl = sanitizeHttpUrl(input.actionUrl);
 
   const codeBlockHtml = input.code
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background-color:#F3F8FF;border:2.5px solid #041E42;border-radius:18px;box-shadow:4px 4px 0 #28A0FA;">
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background-color:#F3F8FF;border:2.5px solid #041E42;border-radius:18px;box-shadow:4px 4px 0 #6AB7EC;">
          <tr>
            <td align="center" style="padding:20px 22px;">
-             <span style="display:inline-block;padding:3px 12px;border-radius:999px;background-color:#FFF000;border:1.5px solid #041E42;font-family:${DISPLAY_FONT_STACK};font-size:11.5px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:#041E42;">
+             <span style="display:inline-block;padding:3px 12px;border-radius:999px;background-color:#FCEB92;border:1.5px solid #041E42;font-family:${DISPLAY_FONT_STACK};font-size:11.5px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:#041E42;">
                &#9733; Mã xác minh của bạn &#9733;
              </span>
              <div style="margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;line-height:1.25;font-weight:900;letter-spacing:0.28em;color:#041E42;">
@@ -711,7 +711,7 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
     ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:20px 0;">
          <tr>
            <td align="left">
-             <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:12px 24px;border-radius:12px;background-color:#FFF000;border:2px solid #041E42;box-shadow:3px 3px 0 #041E42;color:#041E42;text-decoration:none;font-family:${DISPLAY_FONT_STACK};font-size:15px;font-weight:900;letter-spacing:0.05em;text-transform:uppercase;">
+             <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:12px 24px;border-radius:12px;background-color:#FCEB92;border:2px solid #041E42;box-shadow:3px 3px 0 #041E42;color:#041E42;text-decoration:none;font-family:${DISPLAY_FONT_STACK};font-size:15px;font-weight:900;letter-spacing:0.05em;text-transform:uppercase;">
                ${escapeHtml(input.actionLabel || "Tiếp tục xác nhận")} &nbsp;&rarr;
              </a>
            </td>
@@ -738,7 +738,7 @@ export function buildSecurityEmail(input: SecurityEmailInput): {
     </div>`;
 
   const footerMetaText = input.recipientEmail
-    ? `Thư bảo mật gửi tới <strong style="color:#FFF000;font-weight:700;">${escapeHtml(input.recipientEmail)}</strong> &middot; Ngày ${escapeHtml(today)}`
+    ? `Thư bảo mật gửi tới <strong style="color:#FCEB92;font-weight:700;">${escapeHtml(input.recipientEmail)}</strong> &middot; Ngày ${escapeHtml(today)}`
     : `Phát hành ngày ${escapeHtml(today)}`;
 
   return {

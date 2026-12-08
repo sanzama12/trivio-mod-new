@@ -76,7 +76,7 @@ export function EnterpriseContactForm() {
         <h3 className="mt-3 font-display text-2xl font-black text-[#041E42] uppercase sm:text-3xl">Gửi thư để hoàn tất</h3>
         <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#354B6B]">
           Kiểm tra nội dung trong ứng dụng email và bấm Gửi. Nếu ứng dụng không mở, hãy viết tới{" "}
-          <a className="font-bold text-[#1582E6] underline" href={`mailto:${siteContact.email}`}>
+          <a className="font-bold text-[#4898D6] underline" href={`mailto:${siteContact.email}`}>
             {siteContact.email}
           </a>
           .
@@ -88,7 +88,7 @@ export function EnterpriseContactForm() {
               setSubmitted(false);
               setFormData(EMPTY);
             }}
-            className="cursor-pointer font-display text-sm font-black tracking-wider text-[#041E42] uppercase hover:text-[#1582E6] hover:underline"
+            className="cursor-pointer font-display text-sm font-black tracking-wider text-[#041E42] uppercase hover:text-[#4898D6] hover:underline"
           >
             ← Gửi phiếu yêu cầu khác
           </button>
@@ -109,15 +109,15 @@ export function EnterpriseContactForm() {
           isEnterprise
             ? "bg-[#041E42] text-white"
             : isDonationTopic
-              ? "bg-[#FFF000] text-[#041E42]"
-              : "bg-[#28A0FA] text-white",
+              ? "bg-[#FCEB92] text-[#041E42]"
+              : "bg-[#6AB7EC] text-white",
         )}
       >
         <div
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-y-0 right-0 -z-10 w-28 [clip-path:polygon(38%_0,100%_0,100%_100%,0%_100%)]",
-            isEnterprise ? "bg-[#28A0FA]" : "bg-white",
+            isEnterprise ? "bg-[#6AB7EC]" : "bg-white",
           )}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -125,8 +125,8 @@ export function EnterpriseContactForm() {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase",
               isDonationTopic
-                ? "bg-[#041E42] text-[#FFF000]"
-                : "bg-[#FFF000] text-[#041E42]",
+                ? "bg-[#041E42] text-[#FCEB92]"
+                : "bg-[#FCEB92] text-[#041E42]",
             )}
           >
             {isEnterprise
@@ -168,7 +168,7 @@ export function EnterpriseContactForm() {
             className={cn(
               "min-h-[40px] cursor-pointer rounded-lg px-4 py-2 font-display text-sm font-black tracking-wider uppercase transition-all duration-200",
               role === r.value
-                ? "bg-[#041E42] text-[#FFF000]"
+                ? "bg-[#041E42] text-[#FCEB92]"
                 : "text-[#041E42] hover:bg-white",
             )}
           >
@@ -213,7 +213,7 @@ export function EnterpriseContactForm() {
           <label htmlFor="requestType" className="block font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
             {isEnterprise ? "Lĩnh vực hợp tác" : "Nội dung cần hỗ trợ"} <span className="text-danger-600">*</span>
           </label>
-          <select id="requestType" value={formData.requestType} onChange={(e) => setFormData({ ...formData, requestType: e.target.value })} className="mt-2 w-full rounded-xl border-2 border-[#041E42] bg-white px-4 py-3 text-sm font-semibold text-[#041E42] focus:border-[#28A0FA] focus:shadow-[3px_3px_0_#041E42] focus:outline-none">
+          <select id="requestType" value={formData.requestType} onChange={(e) => setFormData({ ...formData, requestType: e.target.value })} className="mt-2 w-full rounded-xl border-2 border-[#041E42] bg-white px-4 py-3 text-sm font-semibold text-[#041E42] focus:border-[#6AB7EC] focus:shadow-[3px_3px_0_#041E42] focus:outline-none">
             {types.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
             ))}
@@ -234,7 +234,7 @@ export function EnterpriseContactForm() {
           <p className="text-xs font-medium text-[#354B6B]">Nội dung sẽ được mở trong ứng dụng email của bạn.</p>
           <button
             type="submit"
-            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-7 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000] active:translate-y-0 disabled:opacity-60"
+            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-7 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FCEB92] active:translate-y-0 disabled:opacity-60"
           >
             <LuSend className="size-4" aria-hidden />
             {isEnterprise ? "Soạn email hợp tác" : "Soạn email hỗ trợ"}

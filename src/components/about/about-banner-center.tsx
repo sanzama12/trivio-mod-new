@@ -219,14 +219,14 @@ export function AboutTimelineNav({
               className={cn(
                 "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-black tracking-wider whitespace-nowrap uppercase transition-all sm:px-5",
                 isCurrent
-                  ? "bg-[#041E42] text-[#FFF000]"
+                  ? "bg-[#041E42] text-[#FCEB92]"
                   : "text-[#041E42] hover:bg-[#E8F4FF]",
               )}
             >
               <span
                 className={cn(
                   "size-2 rounded-full transition-colors",
-                  isCurrent ? "bg-[#FFF000]" : "bg-[#28A0FA]",
+                  isCurrent ? "bg-[#FCEB92]" : "bg-[#6AB7EC]",
                 )}
                 aria-hidden
               />

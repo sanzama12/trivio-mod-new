@@ -30,7 +30,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
           <SchoolLogo school={school} size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-2">
-              <h3 className="text-lg font-extrabold tracking-tight text-[#041E42] transition-colors group-hover:text-[#1582E6] md:text-xl">
+              <h3 className="text-lg font-extrabold tracking-tight text-[#041E42] transition-colors group-hover:text-[#4898D6] md:text-xl">
                 <Link href={`/chuong-trinh/${program.slug}`} className="hover:underline">
                   {school.name}
                 </Link>
@@ -38,7 +38,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
             </div>
 
             <p className="mt-1 text-sm font-bold text-[#041E42]">
-              <Link href={`/chuong-trinh/${program.slug}`} className="hover:text-[#1582E6] hover:underline">
+              <Link href={`/chuong-trinh/${program.slug}`} className="hover:text-[#4898D6] hover:underline">
                 {program.name}
               </Link>
               {program.trainingType && program.trainingType !== "Chính quy" && (
@@ -123,7 +123,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
               <p className="text-xs font-medium text-slate-500">Điểm 2026 THPT</p>
               <p className="text-sm font-bold text-slate-900 truncate">
                 {latestCutoff != null ? (
-                  <span className="rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display font-black text-[#041E42]">{formatMethodScore(latestCutoff, cutoffMethod)} điểm{methodTag}</span>
+                  <span className="rounded-md border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display font-black text-[#041E42]">{formatMethodScore(latestCutoff, cutoffMethod)} điểm{methodTag}</span>
                 ) : (
                   <span className="text-slate-400 font-normal">Chưa có</span>
                 )}
@@ -187,7 +187,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
         </div>
         <Link
           href={`/chuong-trinh/${program.slug}`}
-          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white sm:text-sm"
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#6AB7EC] hover:text-white sm:text-sm"
         >
           <span>Xem chi tiết</span>
           <LuArrowUpRight className="size-3.5" aria-hidden />

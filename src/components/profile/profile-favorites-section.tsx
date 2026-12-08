@@ -110,7 +110,7 @@ export function ProfileFavoritesSection({
             aria-label="Sắp xếp theo thời gian lưu"
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value === "oldest" ? "oldest" : "newest")}
-            className="h-9 rounded-xl border border-[#CFE0F5] bg-[#F7FBFB] px-3 text-xs font-bold text-[#061B42] focus:border-[#1280DC] focus:outline-none"
+            className="h-9 rounded-xl border border-[#CFE0F5] bg-[#F7FBFB] px-3 text-xs font-bold text-[#061B42] focus:border-[#3E8DCA] focus:outline-none"
           >
             <option value="newest">Mới lưu gần đây</option>
             <option value="oldest">Lưu cũ nhất trước</option>
@@ -161,7 +161,7 @@ export function ProfileFavoritesSection({
                         {s.available && s.slug ? (
                           <Link
                             href={`/truong/${s.slug}`}
-                            className="text-sm font-extrabold text-[#061B42] hover:text-[#0B5ED7] hover:underline"
+                            className="text-sm font-extrabold text-[#061B42] hover:text-[#3576BC] hover:underline"
                           >
                             {s.name}
                           </Link>
@@ -191,8 +191,8 @@ export function ProfileFavoritesSection({
                           className={cn(
                             "inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors",
                             comparing
-                              ? "border-[#1D9BF0] bg-[#E6F2FF] text-[#0A4FA8]"
-                              : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F3FCF2]",
+                              ? "border-[#58AAE4] bg-[#E6F2FF] text-[#0A4FA8]"
+                              : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#58AAE4] hover:bg-[#F3FCF2]",
                           )}
                         >
                           <LuScale className="size-3.5" aria-hidden />
@@ -201,7 +201,7 @@ export function ProfileFavoritesSection({
                         {s.slug && (
                           <Link
                             href={`/truong/${s.slug}`}
-                            className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 text-xs font-bold text-[#061B42] hover:border-[#1D9BF0]"
+                            className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 text-xs font-bold text-[#061B42] hover:border-[#58AAE4]"
                           >
                             <span>Chi tiết</span>
                             <LuExternalLink className="size-3 text-[#0A3D82]" aria-hidden />
@@ -255,7 +255,7 @@ export function ProfileFavoritesSection({
                       {m.available && m.slug ? (
                         <Link
                           href={`/nganh/${m.slug}`}
-                          className="text-sm font-extrabold text-[#061B42] hover:text-[#0B5ED7] hover:underline"
+                          className="text-sm font-extrabold text-[#061B42] hover:text-[#3576BC] hover:underline"
                         >
                           {m.name}
                         </Link>
@@ -287,8 +287,8 @@ export function ProfileFavoritesSection({
                         className={cn(
                           "inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors",
                           comparing
-                            ? "border-[#1D9BF0] bg-[#E6F2FF] text-[#0A4FA8]"
-                            : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F3FCF2]",
+                            ? "border-[#58AAE4] bg-[#E6F2FF] text-[#0A4FA8]"
+                            : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#58AAE4] hover:bg-[#F3FCF2]",
                         )}
                       >
                         <LuScale className="size-3.5" aria-hidden />
@@ -297,7 +297,7 @@ export function ProfileFavoritesSection({
                       {m.slug && (
                         <Link
                           href={`/nganh/${m.slug}`}
-                          className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 text-xs font-bold text-[#061B42] hover:border-[#1D9BF0]"
+                          className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#CFE0F5] bg-white px-3 text-xs font-bold text-[#061B42] hover:border-[#58AAE4]"
                         >
                           <span>Chi tiết</span>
                           <LuExternalLink className="size-3 text-[#0A3D82]" aria-hidden />

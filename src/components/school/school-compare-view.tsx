@@ -238,7 +238,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
             <button
               type="button"
               onClick={openAddPicker}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#FFE600] px-5 py-2.5 text-sm font-extrabold text-[#061B42] shadow-[0_2px_0_rgba(6, 27, 66,0.14)] hover:bg-[#FFED3D]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#F9E382] px-5 py-2.5 text-sm font-extrabold text-[#061B42] shadow-[0_2px_0_rgba(6, 27, 66,0.14)] hover:bg-[#FDF0A2]"
             >
               <LuPlus className="size-4" aria-hidden />
               <span>Chọn trường ngay</span>
@@ -302,11 +302,11 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors",
                     diffOnly
-                      ? "border-[#1280DC] bg-[#E6F2FF] text-[#061B42]"
+                      ? "border-[#3E8DCA] bg-[#E6F2FF] text-[#061B42]"
                       : "border-[#CFE0F5] bg-white text-slate-700 hover:bg-[#F3F8FF]",
                   )}
                 >
-                  <LuEye className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                  <LuEye className="size-3.5 text-[#3576BC]" aria-hidden />
                   <span>{diffOnly ? "Đang lọc: Chỉ khác biệt" : "Chỉ hiện điểm khác biệt"}</span>
                 </button>
               ) : null}
@@ -315,7 +315,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                 <button
                   type="button"
                   onClick={openAddPicker}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFE600] px-3.5 py-2 text-xs font-extrabold text-[#061B42] shadow-[0_2px_0_rgba(6, 27, 66,0.14)] transition-colors hover:bg-[#FFED3D]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#F9E382] px-3.5 py-2 text-xs font-extrabold text-[#061B42] shadow-[0_2px_0_rgba(6, 27, 66,0.14)] transition-colors hover:bg-[#FDF0A2]"
                 >
                   <LuPlus className="size-3.5" aria-hidden />
                   <span>Thêm trường ({selectedIds.length}/{MAX_SCHOOL_COMPARE})</span>
@@ -410,7 +410,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                               <div className="min-w-0">
                                 <Link
                                   href={`/truong/${s.slug}`}
-                                  className="block text-base leading-snug font-extrabold text-[#061B42] hover:text-[#0B5ED7] hover:underline"
+                                  className="block text-base leading-snug font-extrabold text-[#061B42] hover:text-[#3576BC] hover:underline"
                                 >
                                   {s.name}
                                 </Link>
@@ -650,7 +650,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                                           "block font-bold leading-snug hover:underline",
                                           assignment?.kind === "diff"
                                             ? assignment.tone.diffText
-                                            : "text-[#061B42] hover:text-[#0B5ED7]",
+                                            : "text-[#061B42] hover:text-[#3576BC]",
                                         )}
                                       >
                                         {p.name}
@@ -675,7 +675,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                                     href={`/truong/${s.slug}`}
                                     className={cn(
                                       "inline-flex items-center gap-1 pt-1 text-xs font-bold hover:underline",
-                                      assignment?.kind === "diff" ? assignment.tone.diffText : "text-[#0B5ED7]",
+                                      assignment?.kind === "diff" ? assignment.tone.diffText : "text-[#3576BC]",
                                     )}
                                   >
                                     <span>Xem tất cả {totalCount} ngành</span>
@@ -904,7 +904,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                           <div className="min-w-0">
                             <p className="truncate text-sm font-bold text-[#061B42]">{school.name}</p>
                             <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                              <span className="rounded bg-[#E6F2FF] px-1.5 py-0.5 font-mono font-bold text-[#0B5ED7]">
+                              <span className="rounded bg-[#E6F2FF] px-1.5 py-0.5 font-mono font-bold text-[#3576BC]">
                                 {school.code}
                               </span>
                               {inst.kind !== "truong-dai-hoc" ? (
@@ -927,7 +927,7 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
                             "shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors",
                             already
                               ? "cursor-not-allowed border border-[#CFE0F5] bg-slate-100 text-slate-400"
-                              : "cursor-pointer bg-[#FFE600] text-[#061B42] hover:bg-[#FFED3D]",
+                              : "cursor-pointer bg-[#F9E382] text-[#061B42] hover:bg-[#FDF0A2]",
                           )}
                         >
                           {already ? "Đã chọn" : "Chọn"}

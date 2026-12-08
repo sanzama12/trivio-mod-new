@@ -6,7 +6,7 @@ import type { PremiumIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 export const profileInputCls =
-  "mt-2 h-11 w-full rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-sm font-medium text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#1280DC] focus:outline-none focus:ring-4 focus:ring-[#1D9BF0]/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
+  "mt-2 h-11 w-full rounded-xl border border-[#CFE0F5] bg-white px-3.5 text-sm font-medium text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition-all focus:border-[#3E8DCA] focus:outline-none focus:ring-4 focus:ring-[#58AAE4]/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
 
 export function ProfileCard({
   children,
@@ -106,8 +106,8 @@ export function ProfileToggleSwitch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#1D9BF0] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-          checked ? "bg-[#0B5ED7]" : "bg-slate-200",
+          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#58AAE4] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          checked ? "bg-[#3576BC]" : "bg-slate-200",
         )}
       >
         <span
@@ -158,13 +158,13 @@ export function ProfileSegmentedTabs<T extends string>({
                 : "text-[#355658] hover:bg-white/70 hover:text-[#061B42]",
             )}
           >
-            {Icon && <Icon className={cn("size-4", active ? "text-[#FFE600]" : "text-[#0A3D82]")} aria-hidden />}
+            {Icon && <Icon className={cn("size-4", active ? "text-[#F9E382]" : "text-[#0A3D82]")} aria-hidden />}
             <span>{item.label}</span>
             {typeof item.count === "number" && (
               <span
                 className={cn(
                   "rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums",
-                  active ? "bg-[#FFE600] text-[#061B42]" : "bg-white text-[#0A3D82] ring-1 ring-[#CFE0F5]",
+                  active ? "bg-[#F9E382] text-[#061B42]" : "bg-white text-[#0A3D82] ring-1 ring-[#CFE0F5]",
                 )}
               >
                 {item.count}

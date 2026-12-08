@@ -110,7 +110,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
               className={cn(
                 "inline-flex min-h-7.5 cursor-pointer items-center gap-1.5 rounded-full px-3 py-0.5 text-[11.5px] font-black tracking-wide uppercase transition-all sm:text-xs",
                 scope === key
-                  ? "bg-[#041E42] text-[#FFF000]"
+                  ? "bg-[#041E42] text-[#FCEB92]"
                   : "text-[#041E42] hover:bg-[#EBF5FF]",
               )}
             >
@@ -134,7 +134,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
         }}
         className={cn(
           "flex items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white p-1 shadow-[0_5px_0_rgba(4,30,66,0.12)] transition-all",
-          isOpen && "ring-4 ring-[#28A0FA]/35",
+          isOpen && "ring-4 ring-[#6AB7EC]/35",
         )}
       >
         <LuSearch className="ml-2 size-4.5 shrink-0 text-[#041E42]" aria-hidden />
@@ -176,7 +176,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
         )}
         <button
           type="submit"
-          className="inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-[#041E42] bg-[#28A0FA] px-4 font-display text-[15px] font-black tracking-wider text-white uppercase transition-colors hover:bg-[#041E42] hover:text-[#FFF000] sm:px-5"
+          className="inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-[#041E42] bg-[#6AB7EC] px-4 font-display text-[15px] font-black tracking-wider text-white uppercase transition-colors hover:bg-[#041E42] hover:text-[#FCEB92] sm:px-5"
         >
           Tìm ngay
         </button>

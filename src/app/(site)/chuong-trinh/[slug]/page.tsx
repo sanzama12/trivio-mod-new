@@ -62,7 +62,7 @@ export default async function ProgramDetailPage(props: Props) {
       <UsageBeacon kind="major_view" id={major.id} personalize={false} />
 
       {/* ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO */}
-      <section className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] pt-16 text-white md:-mt-20 md:pt-20">
+      <section className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#6AB7EC] pt-16 text-white md:-mt-20 md:pt-20">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
           <svg
             viewBox="0 0 1440 440"
@@ -77,14 +77,14 @@ export default async function ProgramDetailPage(props: Props) {
             <g transform="translate(1215, 208)">
               <rect x="-10" y="-4" width="20" height="7" rx="2.5" fill="#041E42" />
               <line x1="0" y1="3" x2="0" y2="24" stroke="#041E42" strokeWidth="3" />
-              <rect x="-24" y="24" width="48" height="32" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-              <rect x="-17" y="29.5" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+              <rect x="-24" y="24" width="48" height="32" rx="9" fill="#FCEB92" stroke="#041E42" strokeWidth="2.5" />
+              <rect x="-17" y="29.5" width="34" height="14" rx="4" fill="#6AB7EC" stroke="#041E42" strokeWidth="1.5" />
             </g>
           </svg>
         </div>
 
         <div className="container-page relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-12">
-          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FFF000] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FFF000] [&_svg]:text-white/70">
+          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FCEB92] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FCEB92] [&_svg]:text-white/70">
             <Breadcrumb
               inverse
               items={[
@@ -107,7 +107,7 @@ export default async function ProgramDetailPage(props: Props) {
             <div className="min-w-0 max-w-3xl flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 {program.admissionCode ? (
-                  <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-mono text-xs font-black tracking-wide text-[#041E42] shadow-[2px_2px_0_#041E42]">
+                  <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-0.5 font-mono text-xs font-black tracking-wide text-[#041E42] shadow-[2px_2px_0_#041E42]">
                     Mã xét tuyển: {program.admissionCode}
                   </span>
                 ) : null}
@@ -128,11 +128,11 @@ export default async function ProgramDetailPage(props: Props) {
               </div>
 
               <h1 className="mt-3 font-display text-3xl leading-[1.12] font-black tracking-[-0.02em] text-white uppercase [text-shadow:2.5px_2.5px_0_#041E42] sm:text-4xl lg:text-[46px]">
-                {program.name} <span className="text-[#FFF000]">— {school.shortName}</span>
+                {program.name} <span className="text-[#FCEB92]">— {school.shortName}</span>
               </h1>
 
               <p className="mt-1.5 text-sm font-bold text-white/95">
-                <Link href={`/truong/${school.slug}`} className="underline decoration-[#FFF000] decoration-2 underline-offset-4 hover:text-[#FFF000]">
+                <Link href={`/truong/${school.slug}`} className="underline decoration-[#FCEB92] decoration-2 underline-offset-4 hover:text-[#FCEB92]">
                   {school.name}
                 </Link>
                 {program.campus ? ` · ${program.campus}` : ""}
@@ -142,7 +142,7 @@ export default async function ProgramDetailPage(props: Props) {
 
           {/* 4 Ô THÔNG SỐ POSTER NỔI TRONG HERO */}
           <div className="mt-7 grid grid-cols-2 gap-3 lg:max-w-4xl lg:grid-cols-4">
-            <div className="rounded-2xl border-2 border-[#041E42] bg-[#FFF000] p-4 text-[#041E42] shadow-[4px_4px_0_#041E42]">
+            <div className="rounded-2xl border-2 border-[#041E42] bg-[#FCEB92] p-4 text-[#041E42] shadow-[4px_4px_0_#041E42]">
               <span className="block font-display text-xs font-black tracking-wider text-[#041E42]/80 uppercase">
                 {latest ? `Điểm chuẩn ${latest.year}` : "Điểm chuẩn"}
               </span>
@@ -194,7 +194,7 @@ export default async function ProgramDetailPage(props: Props) {
                   <li key={s.id}>
                     <a
                       href={`#${s.id}`}
-                      className="block rounded-full px-4 py-2 font-display text-sm font-black tracking-wider whitespace-nowrap text-[#041E42] uppercase transition-colors hover:bg-[#FFF000]"
+                      className="block rounded-full px-4 py-2 font-display text-sm font-black tracking-wider whitespace-nowrap text-[#041E42] uppercase transition-colors hover:bg-[#FCEB92]"
                     >
                       {s.label}
                     </a>
@@ -219,7 +219,7 @@ export default async function ProgramDetailPage(props: Props) {
                 </div>
 
                 <dl className="h-fit rounded-2xl border-2 border-[#041E42] bg-[#F3F8FF] p-4 text-sm shadow-[3px_3px_0_#041E42]">
-                  <p className="mb-3 inline-flex rounded-full border border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                  <p className="mb-3 inline-flex rounded-full border border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                     Thông tin nhanh
                   </p>
                   {[
@@ -265,7 +265,7 @@ export default async function ProgramDetailPage(props: Props) {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-extrabold text-[#041E42]">{m.name}</h3>
-                      <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                      <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                         {m.tag}
                       </span>
                     </div>
@@ -344,7 +344,7 @@ export default async function ProgramDetailPage(props: Props) {
 
             <div className="order-3 rounded-[24px] border-2 border-[#041E42] bg-white p-5 shadow-[5px_5px_0_#041E42]">
               <p className="flex items-center gap-2 font-display text-lg font-black text-[#041E42] uppercase">
-                <LuFileText className="size-4.5 text-[#28A0FA]" aria-hidden /> Nguồn dữ liệu &amp; minh bạch
+                <LuFileText className="size-4.5 text-[#6AB7EC]" aria-hidden /> Nguồn dữ liệu &amp; minh bạch
               </p>
               <p className="mt-1 text-xs font-semibold text-[#354B6B]">
                 Kiểm tra lần cuối: {formatMonthVi(program.updatedAt)}
@@ -375,12 +375,12 @@ export default async function ProgramDetailPage(props: Props) {
 
               <div className="mt-4 flex flex-col gap-2 border-t border-[#041E42]/12 pt-3 text-xs font-extrabold">
                 {sourceUrl ? (
-                  <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#1582E6] hover:underline">
+                  <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#4898D6] hover:underline">
                     Mở nguồn dữ liệu ({new URL(sourceUrl).hostname}) <LuArrowUpRight className="size-3.5" />
                   </a>
                 ) : null}
                 {school.website ? (
-                  <a href={school.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#1582E6] hover:underline">
+                  <a href={school.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#4898D6] hover:underline">
                     Website của trường <LuArrowUpRight className="size-3.5" />
                   </a>
                 ) : null}
@@ -410,14 +410,14 @@ export default async function ProgramDetailPage(props: Props) {
                       <SchoolLogo school={v.school} size="md" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-extrabold text-[#041E42] group-hover:text-[#1582E6]">{v.program.name}</p>
+                      <p className="font-extrabold text-[#041E42] group-hover:text-[#4898D6]">{v.program.name}</p>
                       <p className="mt-0.5 truncate text-xs font-bold text-[#354B6B]">{v.school.name}</p>
                     </div>
                   </div>
                   <div className="mt-4 flex items-end justify-between border-t border-[#041E42]/12 pt-3 text-xs">
                     <span>
                       <span className="block font-semibold text-[#354B6B]">Điểm chuẩn {v.program.cutoffs[0]?.year ?? ""}</span>
-                      <strong className="mt-0.5 inline-block rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-sm font-black text-[#041E42]">
+                      <strong className="mt-0.5 inline-block rounded-md border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-sm font-black text-[#041E42]">
                         {v.latestCutoff != null ? formatScore(v.latestCutoff) : "Chưa công bố"}
                       </strong>
                     </span>
@@ -443,7 +443,7 @@ function MethodRequirement({ program, methodKey }: { program: Pick<Program, "cut
   return (
     <>
       Điểm chuẩn {cut.year}:{" "}
-      <strong className="rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-sm font-black text-[#041E42]">
+      <strong className="rounded-md border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-sm font-black text-[#041E42]">
         {formatMethodScore(cut.score, methodKey)} điểm
       </strong>
     </>

@@ -2,7 +2,7 @@ import { ADMISSION_STATUS_LABELS, type AdmissionStatus, type ProgramYearData } f
 import { cn } from "@/lib/cn";
 
 const STATUS_STYLE: Record<AdmissionStatus, string> = {
-  "dang-tuyen": "bg-[#FFF000] text-[#041E42]",
+  "dang-tuyen": "bg-[#FCEB92] text-[#041E42]",
   "tam-dung": "bg-amber-100 text-amber-900",
   "ngung-tuyen": "bg-rose-100 text-rose-800",
   "chua-cong-bo": "bg-[#E8F4FF] text-[#041E42]",

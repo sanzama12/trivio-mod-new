@@ -59,17 +59,17 @@ export function ChatWidget() {
           aria-expanded={false}
           aria-controls={panelId}
           className={cn(
-            "group fixed right-4 z-30 inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#041E42] bg-[#041E42] pr-4.5 pl-1.5 font-display text-sm font-black tracking-wider text-white uppercase shadow-[4px_4px_0_#28A0FA] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:shadow-[4px_4px_0_#041E42] md:right-6",
+            "group fixed right-4 z-30 inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#041E42] bg-[#041E42] pr-4.5 pl-1.5 font-display text-sm font-black tracking-wider text-white uppercase shadow-[4px_4px_0_#6AB7EC] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6AB7EC] hover:shadow-[4px_4px_0_#041E42] md:right-6",
             compareVisible ? "bottom-24" : "bottom-4 md:bottom-6",
           )}
           title="Mở trợ lý AI"
         >
           <span
             aria-hidden="true"
-            className="relative flex size-8.5 items-center justify-center rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42] transition-transform duration-200 group-hover:scale-105"
+            className="relative flex size-8.5 items-center justify-center rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] text-[#041E42] transition-transform duration-200 group-hover:scale-105"
           >
             <LuBot className="size-4.5" aria-hidden />
-            <PhSparkleFill className="absolute -top-0.5 -right-0.5 size-3 text-[#28A0FA]" aria-hidden />
+            <PhSparkleFill className="absolute -top-0.5 -right-0.5 size-3 text-[#6AB7EC]" aria-hidden />
           </span>
           <span>Hỏi trợ lý AI</span>
         </button>

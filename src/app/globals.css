@@ -26,10 +26,10 @@
   --color-primary-50: #eff7ff;
   --color-primary-100: #dbeafe;
   --color-primary-200: #bae0fd;
-  --color-primary-300: #63b8ff;
-  --color-primary-400: #1e96fc;
-  --color-primary-500: #1582e6;
-  --color-primary-600: #0c68c8;
+  --color-primary-300: #91cbf2;
+  --color-primary-400: #6ab7ec;
+  --color-primary-500: #4898d6;
+  --color-primary-600: #357bb8;
   --color-primary-700: #084794;
   --color-primary-800: #041e42;
   --color-primary-900: #02122b;
@@ -37,14 +37,14 @@
   --color-accent-50: #fefce8;
   --color-accent-100: #fef9c3;
   --color-accent-200: #fef08a;
-  --color-accent-400: #fff000;
-  --color-accent-500: #ffe600;
+  --color-accent-400: #fceb92;
+  --color-accent-500: #f9e382;
   --color-accent-700: #b47800;
-  --color-accent-800: #0c68c8;
+  --color-accent-800: #357bb8;
 
   /* RIASEC */
   --color-riasec-r: #0a4694;
-  --color-riasec-i: #1d9bf0;
+  --color-riasec-i: #58aae4;
   --color-riasec-a: #e11d48;
   --color-riasec-s: #0284c7;
   --color-riasec-e: #eab308;
@@ -390,8 +390,8 @@ html[data-ui="classic"] {
   background: linear-gradient(
     90deg,
     #041e42 0%,
-    #28a0fa 45%,
-    #1582e6 55%,
+    #6ab7ec 45%,
+    #4898d6 55%,
     #041e42 100%
   );
   background-size: 200% auto;
@@ -426,7 +426,7 @@ html[data-ui="classic"] {
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #28a0fa #e6f2ff;
+  scrollbar-color: #6ab7ec #e6f2ff;
 }
 
 .chat-scrollbar::-webkit-scrollbar {
@@ -441,7 +441,7 @@ html[data-ui="classic"] {
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb {
-  background: #28a0fa;
+  background: #6ab7ec;
   border-radius: 9999px;
   border: 2px solid #e6f2ff;
 }

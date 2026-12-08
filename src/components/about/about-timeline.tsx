@@ -61,7 +61,7 @@ export function AboutTimeline() {
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <header className="mx-auto max-w-2xl text-center">
-        <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+        <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
           Cột mốc hình thành
         </span>
         <h2 className="mt-3 font-display text-3xl leading-[0.98] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-4xl lg:text-[44px]">
@@ -92,7 +92,7 @@ export function AboutTimeline() {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+              <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                 <Icon className="size-3.5 text-[#041E42]" aria-hidden />
                 <span>{item.year}</span>
               </span>

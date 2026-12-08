@@ -38,7 +38,7 @@ export default async function DonationResultPage(props: { searchParams: Promise<
             </div>
             <div>
               <dt className="text-xs font-bold text-[#354B6B] uppercase">Số tiền</dt>
-              <dd className="mt-1 font-display text-xl font-black text-[#1582E6]">{donation.amount.toLocaleString("vi-VN")} ₫</dd>
+              <dd className="mt-1 font-display text-xl font-black text-[#4898D6]">{donation.amount.toLocaleString("vi-VN")} ₫</dd>
             </div>
           </dl>
         )}
@@ -58,12 +58,12 @@ export default async function DonationResultPage(props: { searchParams: Promise<
         )}
         <Link
           href="/ung-ho"
-          className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
+          className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FCEB92]"
         >
           Về trang Ủng hộ
           <LuArrowRight className="size-4" aria-hidden />
         </Link>
-        <Link href="/lien-he" className="mt-4 block font-display text-sm font-black tracking-wider text-[#1582E6] uppercase underline underline-offset-4 hover:text-[#041E42]">
+        <Link href="/lien-he" className="mt-4 block font-display text-sm font-black tracking-wider text-[#4898D6] uppercase underline underline-offset-4 hover:text-[#041E42]">
           Liên hệ hỗ trợ
         </Link>
       </div>

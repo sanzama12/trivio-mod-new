@@ -12,7 +12,7 @@ export function FinanceBlock({ school }: { school: Pick<School, "scholarships"> 
         <h3 id="tai-chinh" className="flex items-center gap-2 font-display text-lg font-black text-[#041E42] uppercase">
           <LuAward className="size-5 text-[#041E42]" aria-hidden /> Học bổng của trường
         </h3>
-        <span className="rounded-full border border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+        <span className="rounded-full border border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
           Dữ liệu theo trường
         </span>
       </div>

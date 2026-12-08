@@ -166,7 +166,7 @@ export function ProfileDonationsSection({
               href="/ung-ho"
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
             >
-              <LuHandHeart className="size-4 text-[#FFE600]" aria-hidden />
+              <LuHandHeart className="size-4 text-[#F9E382]" aria-hidden />
               <span>Ủng hộ Trovio</span>
               <LuArrowRight className="size-3.5" aria-hidden />
             </Link>
@@ -222,7 +222,7 @@ export function ProfileDonationsSection({
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0A3D82]"
               >
                 <span>Đến trang ủng hộ</span>
-                <LuArrowRight className="size-3.5 text-[#FFE600]" aria-hidden />
+                <LuArrowRight className="size-3.5 text-[#F9E382]" aria-hidden />
               </Link>
             }
           />

@@ -37,7 +37,7 @@ export function SchoolSeoArticle({
     >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <div>
-          <span className="text-[11px] font-extrabold tracking-[0.14em] text-[#0B5ED7] uppercase">
+          <span className="text-[11px] font-extrabold tracking-[0.14em] text-[#3576BC] uppercase">
             Giải đáp nhanh
           </span>
           <h2
@@ -57,24 +57,24 @@ export function SchoolSeoArticle({
             >
               <Link
                 href="/nganh"
-                className="inline-flex items-center justify-between rounded-xl border border-[#D3E3F7] bg-[#F8FBFF] px-3.5 py-2.5 text-xs font-bold text-[#061B42] transition hover:border-[#52AEFF] hover:bg-[#F2F8FF]"
+                className="inline-flex items-center justify-between rounded-xl border border-[#D3E3F7] bg-[#F8FBFF] px-3.5 py-2.5 text-xs font-bold text-[#061B42] transition hover:border-[#7CC0EE] hover:bg-[#F2F8FF]"
               >
                 <span>Tra cứu theo ngành học</span>
-                <span aria-hidden className="text-[#0B5ED7]">→</span>
+                <span aria-hidden className="text-[#3576BC]">→</span>
               </Link>
               <Link
                 href="/trac-nghiem"
-                className="inline-flex items-center justify-between rounded-xl border border-[#D3E3F7] bg-[#F8FBFF] px-3.5 py-2.5 text-xs font-bold text-[#061B42] transition hover:border-[#52AEFF] hover:bg-[#F2F8FF]"
+                className="inline-flex items-center justify-between rounded-xl border border-[#D3E3F7] bg-[#F8FBFF] px-3.5 py-2.5 text-xs font-bold text-[#061B42] transition hover:border-[#7CC0EE] hover:bg-[#F2F8FF]"
               >
                 <span>Trắc nghiệm hướng nghiệp RIASEC</span>
-                <span aria-hidden className="text-[#0B5ED7]">→</span>
+                <span aria-hidden className="text-[#3576BC]">→</span>
               </Link>
               <Link
                 href="/so-sanh?tab=truong"
-                className="inline-flex items-center justify-between rounded-xl border border-[#D3E3F7] bg-[#F8FBFF] px-3.5 py-2.5 text-xs font-bold text-[#061B42] transition hover:border-[#52AEFF] hover:bg-[#F2F8FF]"
+                className="inline-flex items-center justify-between rounded-xl border border-[#D3E3F7] bg-[#F8FBFF] px-3.5 py-2.5 text-xs font-bold text-[#061B42] transition hover:border-[#7CC0EE] hover:bg-[#F2F8FF]"
               >
                 <span>So sánh trường đại học</span>
-                <span aria-hidden className="text-[#0B5ED7]">→</span>
+                <span aria-hidden className="text-[#3576BC]">→</span>
               </Link>
             </nav>
           ) : null}
@@ -84,7 +84,7 @@ export function SchoolSeoArticle({
           {faqItems.map((faq) => (
             <details
               key={faq.question}
-              className="group rounded-2xl border border-[#D3E3F7] bg-[#F8FBFF] px-5 py-4 transition-colors open:border-[#52AEFF] open:bg-[#F2F8FF] sm:px-6"
+              className="group rounded-2xl border border-[#D3E3F7] bg-[#F8FBFF] px-5 py-4 transition-colors open:border-[#7CC0EE] open:bg-[#F2F8FF] sm:px-6"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#061B42] sm:text-[15px]">
                 <h3>{faq.question}</h3>

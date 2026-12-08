@@ -190,7 +190,7 @@ export function ProfilePersonalSection({
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#061B42] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0A3D82] disabled:opacity-50 sm:text-sm"
               >
-                <LuCamera className="size-4 text-[#FFE600]" aria-hidden />
+                <LuCamera className="size-4 text-[#F9E382]" aria-hidden />
                 <span>{avatarBusy ? "Đang xử lý…" : "Tải ảnh mới lên"}</span>
               </button>
               {user.avatarUrl && (
@@ -226,7 +226,7 @@ export function ProfilePersonalSection({
                   setEmailOpen(true);
                   setEmailError(null);
                 }}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3.5 text-xs font-bold text-[#061B42] transition-colors hover:border-[#1D9BF0] hover:bg-[#EEF9EE]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3.5 text-xs font-bold text-[#061B42] transition-colors hover:border-[#58AAE4] hover:bg-[#EEF9EE]"
               >
                 <LuMail className="size-3.5 text-[#0A3D82]" aria-hidden />
                 <span>Đổi địa chỉ email</span>

@@ -1,9 +1,9 @@
 .page {
-  --auth-primary: #28A0FA;
-  --auth-primary-bright: #28A0FA;
+  --auth-primary: #6AB7EC;
+  --auth-primary-bright: #6AB7EC;
   --auth-primary-dark: #041E42;
   --auth-primary-deep: #041E42;
-  --auth-solar: #FFF000;
+  --auth-solar: #FCEB92;
   --auth-tint: #E8F4FF;
   --auth-field: #F8FBFF;
   --auth-ink: #041E42;
@@ -100,7 +100,7 @@
 }
 
 .back:hover {
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 #041E42;
@@ -137,7 +137,7 @@
   border-radius: 148px;
   background:
     linear-gradient(162deg, transparent 0%, transparent 74%, #041E42 74.2%, #041E42 100%),
-    #28A0FA;
+    #6AB7EC;
   box-shadow:
     6px 0 0 #041E42,
     -6px 0 0 #041E42;
@@ -207,7 +207,7 @@
   padding: 6px 14px;
   border: 2px solid #041E42;
   border-radius: 9999px;
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   font-family: var(--font-display), sans-serif;
   font-size: 12.5px;
@@ -230,7 +230,7 @@
 }
 
 .togglePanel h2 em {
-  color: #FFF000;
+  color: #FCEB92;
   font-style: normal;
 }
 
@@ -258,7 +258,7 @@
   padding: 0 28px;
   border: 2px solid #041E42;
   border-radius: 9999px;
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   font-family: var(--font-display), sans-serif;
   font-size: 16px;
@@ -402,7 +402,7 @@
   outline: none;
   border-color: #041E42;
   background: #FFFFFF;
-  box-shadow: 3px 3px 0 #28A0FA;
+  box-shadow: 3px 3px 0 #6AB7EC;
 }
 
 .pillInput[aria-invalid="true"] {
@@ -441,7 +441,7 @@
 
 .inputIconBtn:hover {
   background: #E8F4FF;
-  color: #28A0FA;
+  color: #6AB7EC;
 }
 
 .forgotRow {
@@ -459,7 +459,7 @@
 }
 
 .forgotRow a:hover {
-  color: #1582E6;
+  color: #4898D6;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -474,7 +474,7 @@
   gap: 8px;
   border: 2px solid #041E42;
   border-radius: 9999px;
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   font-family: var(--font-display), sans-serif;
   font-size: 16.5px;
@@ -491,7 +491,7 @@
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #28A0FA;
+  background: #6AB7EC;
   color: #FFFFFF;
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 #041E42;
@@ -503,7 +503,7 @@
 }
 
 .textButton {
-  color: #1582E6;
+  color: #4898D6;
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -511,7 +511,7 @@
 }
 
 .fields a {
-  color: #1582E6;
+  color: #4898D6;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -554,7 +554,7 @@
 
 .social a:hover,
 .social button:hover {
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 #041E42;
@@ -570,7 +570,7 @@
 }
 
 .mobileSwitchHint button {
-  color: #1582E6;
+  color: #4898D6;
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -621,7 +621,7 @@
 
 .page button:focus-visible,
 .page a:focus-visible {
-  outline: 2.5px solid #28A0FA;
+  outline: 2.5px solid #6AB7EC;
   outline-offset: 2px;
 }
 
@@ -644,7 +644,7 @@
 }
 
 .footer a:hover {
-  color: #1582E6;
+  color: #4898D6;
   text-decoration: underline;
 }
 
@@ -673,7 +673,7 @@
   overflow: hidden;
   padding: 36px 38px 28px;
   border-right: 2.5px solid #041E42;
-  background: #28A0FA;
+  background: #6AB7EC;
   color: #FFFFFF;
 }
 
@@ -698,7 +698,7 @@
   padding: 5px 13px;
   border: 2px solid #041E42;
   border-radius: 9999px;
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   font-family: var(--font-display), sans-serif;
   font-size: 12px;
@@ -728,7 +728,7 @@
 }
 
 .story h2 em {
-  color: #FFF000;
+  color: #FCEB92;
   font-style: normal;
 }
 
@@ -771,7 +771,7 @@
   padding: 6px 13px;
   border: 2px solid #041E42;
   border-radius: 9999px;
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   font-family: var(--font-display), sans-serif;
   font-size: 12px;
@@ -826,7 +826,7 @@
   padding: 2px 9px;
   border: 1.5px solid #041E42;
   border-radius: 9999px;
-  background: #FFF000;
+  background: #FCEB92;
   color: #041E42;
   font-family: var(--font-display), sans-serif;
   font-size: 10.5px;

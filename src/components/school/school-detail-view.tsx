@@ -278,7 +278,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
       {/* ======================================================== */}
       {/* 1. ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO */}
       {/* ======================================================== */}
-      <section className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] pt-16 text-white md:-mt-20 md:pt-20">
+      <section className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#6AB7EC] pt-16 text-white md:-mt-20 md:pt-20">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
           <svg
             viewBox="0 0 1440 420"
@@ -293,14 +293,14 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             <g transform="translate(1070, 147)">
               <rect x="-10" y="-4" width="20" height="7" rx="2.5" fill="#041E42" />
               <line x1="0" y1="3" x2="0" y2="22" stroke="#041E42" strokeWidth="3" />
-              <rect x="-22" y="22" width="44" height="29" rx="8.5" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-              <rect x="-15.5" y="27" width="31" height="13" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+              <rect x="-22" y="22" width="44" height="29" rx="8.5" fill="#FCEB92" stroke="#041E42" strokeWidth="2.5" />
+              <rect x="-15.5" y="27" width="31" height="13" rx="4" fill="#6AB7EC" stroke="#041E42" strokeWidth="1.5" />
             </g>
           </svg>
         </div>
 
         <div className="container-page relative z-10 pt-4 pb-8 sm:pt-6 sm:pb-10">
-          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FFF000] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FFF000] [&_svg]:text-white/70">
+          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FCEB92] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FCEB92] [&_svg]:text-white/70">
             <Breadcrumb
               inverse
               items={[
@@ -319,14 +319,14 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
               <div className="min-w-0 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                  <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
                     Mã trường: {school.code}
                   </span>
                   <span className="rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
                     {schoolType}
                   </span>
                   {institution.kind !== "truong-dai-hoc" && (
-                    <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#041E42] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#FFF000] uppercase">
+                    <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#041E42] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#FCEB92] uppercase">
                       {institution.label}
                     </span>
                   )}
@@ -341,7 +341,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 {school.shortName && school.shortName.trim().toLowerCase() !== school.name.trim().toLowerCase() ? (
                   <p className="mt-1.5 text-sm font-bold text-white/95">
                     Tên viết tắt:{" "}
-                    <span className="rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                    <span className="rounded-md border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                       {school.shortName}
                     </span>
                   </p>
@@ -355,7 +355,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   href={school.website}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className={cn(actionBtnBase, "bg-white text-[#041E42] hover:bg-[#FFF000]")}
+                  className={cn(actionBtnBase, "bg-white text-[#041E42] hover:bg-[#FCEB92]")}
                 >
                   <LuExternalLink className="size-4" />
                   <span>Cổng tuyển sinh</span>
@@ -369,8 +369,8 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 className={cn(
                   actionBtnBase,
                   schoolComparing
-                    ? "bg-[#041E42] text-[#FFF000]"
-                    : "bg-[#FFF000] text-[#041E42] hover:bg-white",
+                    ? "bg-[#041E42] text-[#FCEB92]"
+                    : "bg-[#FCEB92] text-[#041E42] hover:bg-white",
                 )}
               >
                 <LuScale className="size-4" />
@@ -383,8 +383,8 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 className={cn(
                   actionBtnBase,
                   schoolSaved
-                    ? "bg-[#FFF000] text-[#041E42]"
-                    : "bg-white text-[#041E42] hover:bg-[#FFF000]",
+                    ? "bg-[#FCEB92] text-[#041E42]"
+                    : "bg-white text-[#041E42] hover:bg-[#FCEB92]",
                 )}
               >
                 <LuHeart className={cn("size-4", schoolSaved && "fill-current text-rose-600")} />
@@ -396,7 +396,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 type="button"
                 onClick={handleShare}
                 title="Sao chép liên kết"
-                className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#041E42] bg-white text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#FFF000] hover:shadow-[4px_4px_0_#041E42]"
+                className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#041E42] bg-white text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#FCEB92] hover:shadow-[4px_4px_0_#041E42]"
               >
                 {copied ? <LuCheck className="size-4.5 text-emerald-700" /> : <LuShare2 className="size-4" />}
               </button>
@@ -428,9 +428,9 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   id={`school-tab-${tab.key}`}
                   onClick={() => setActiveTab(tab.key)}
                   className={cn(
-                    "inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 font-display text-sm font-black tracking-wider whitespace-nowrap uppercase transition-all focus-visible:outline-2 focus-visible:outline-[#28A0FA]",
+                    "inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 font-display text-sm font-black tracking-wider whitespace-nowrap uppercase transition-all focus-visible:outline-2 focus-visible:outline-[#6AB7EC]",
                     isActive
-                      ? "border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2.5px_2.5px_0_#041E42]"
+                      ? "border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2.5px_2.5px_0_#041E42]"
                       : "border-transparent bg-transparent text-[#354B6B] hover:border-[#041E42] hover:bg-[#F3F8FF] hover:text-[#041E42]",
                   )}
                 >
@@ -439,7 +439,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     <span
                       className={cn(
                         "rounded-full border border-[#041E42] px-2 py-0.5 text-[11px] font-black tabular-nums",
-                        isActive ? "bg-[#041E42] text-[#FFF000]" : "bg-[#E8F4FF] text-[#041E42]",
+                        isActive ? "bg-[#041E42] text-[#FCEB92]" : "bg-[#E8F4FF] text-[#041E42]",
                       )}
                     >
                       {tab.count}
@@ -480,7 +480,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
               {school.highlight?.trim() ? (
                 <div className="mt-6 rounded-2xl border-2 border-[#041E42] bg-[#FFFCE0] p-4 shadow-[3px_3px_0_#041E42] sm:p-5">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                     <LuSparkles className="size-3.5 text-[#041E42]" aria-hidden />
                     <span>Điểm nổi bật &amp; Thế mạnh đào tạo</span>
                   </div>
@@ -499,7 +499,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     <button
                       type="button"
                       onClick={() => switchTab("programs")}
-                      className="inline-flex cursor-pointer items-center gap-1 font-display text-xs font-black tracking-wider text-[#1582E6] uppercase hover:text-[#041E42] hover:underline"
+                      className="inline-flex cursor-pointer items-center gap-1 font-display text-xs font-black tracking-wider text-[#4898D6] uppercase hover:text-[#041E42] hover:underline"
                     >
                       <span>Xem toàn bộ {programs.length} chương trình</span>
                       <LuArrowRight className="size-3.5" aria-hidden />
@@ -514,7 +514,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                           setPendingGroupFilter(g.id);
                           switchTab("programs");
                         }}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#F3F8FF] px-3.5 py-1.5 text-xs font-bold text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000]"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#F3F8FF] px-3.5 py-1.5 text-xs font-bold text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FCEB92]"
                       >
                         <span>{g.name}</span>
                         <span className="rounded-full border border-[#041E42] bg-white px-1.5 py-0.2 text-[11px] font-black text-[#041E42] tabular-nums">
@@ -529,7 +529,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
             {/* Tóm tắt nhanh các mục chi tiết kèm liên kết chuyển tab */}
             <aside className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-7">
-              <span className="inline-flex rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              <span className="inline-flex rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
                 Số liệu trọng tâm
               </span>
               <h2 className="mt-2.5 font-display text-2xl font-black tracking-tight text-[#041E42] uppercase">
@@ -556,7 +556,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   <button
                     type="button"
                     onClick={() => switchTab("cutoffs")}
-                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FFF000]"
+                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FCEB92]"
                   >
                     Xem bảng →
                   </button>
@@ -572,7 +572,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   <button
                     type="button"
                     onClick={() => switchTab("programs")}
-                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FFF000]"
+                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FCEB92]"
                   >
                     Danh sách →
                   </button>
@@ -588,7 +588,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   <button
                     type="button"
                     onClick={() => switchTab("admission")}
-                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FFF000]"
+                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FCEB92]"
                   >
                     Đề án →
                   </button>
@@ -604,7 +604,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   <button
                     type="button"
                     onClick={() => switchTab("tuition")}
-                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FFF000]"
+                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FCEB92]"
                   >
                     Chi tiết →
                   </button>
@@ -622,7 +622,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   <button
                     type="button"
                     onClick={() => switchTab("info")}
-                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FFF000]"
+                    className="mt-1 shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase transition hover:bg-[#FCEB92]"
                   >
                     Thông tin →
                   </button>
@@ -677,7 +677,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FFF000] font-display text-sm font-black text-[#041E42]">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FCEB92] font-display text-sm font-black text-[#041E42]">
                             {index + 1}
                           </span>
                           <h3 className="text-base font-extrabold leading-snug text-[#041E42]">
@@ -707,7 +707,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
               <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-7">
                 <h3 className="flex items-center gap-2.5 font-display text-xl font-black text-[#041E42] uppercase">
-                  <LuBookOpen className="size-5 text-[#28A0FA]" aria-hidden />
+                  <LuBookOpen className="size-5 text-[#6AB7EC]" aria-hidden />
                   <span>Tổ hợp môn xét tuyển ({comboStats.length})</span>
                 </h3>
                 {comboStats.length > 0 ? (
@@ -736,7 +736,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                     {trainingTypeStats.map((t) => (
                       <li key={t.label} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                         <span className="font-bold text-[#041E42]">{t.label}</span>
-                        <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-xs font-black text-[#041E42] tabular-nums">
+                        <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-xs font-black text-[#041E42] tabular-nums">
                           {t.count} CT
                         </span>
                       </li>
@@ -770,7 +770,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                   value={cutoffSearch}
                   onChange={(e) => setCutoffSearch(e.target.value)}
                   placeholder="Lọc nhanh tên ngành, mã xét tuyển hoặc tổ hợp..."
-                  className="w-full rounded-xl border-2 border-[#041E42] bg-[#F8FBFF] py-2.5 pr-10 pl-10 text-sm font-semibold text-[#041E42] placeholder:font-medium placeholder:text-[#6B82A3] focus:bg-white focus:shadow-[3px_3px_0_#28A0FA] focus:outline-none"
+                  className="w-full rounded-xl border-2 border-[#041E42] bg-[#F8FBFF] py-2.5 pr-10 pl-10 text-sm font-semibold text-[#041E42] placeholder:font-medium placeholder:text-[#6B82A3] focus:bg-white focus:shadow-[3px_3px_0_#6AB7EC] focus:outline-none"
                 />
                 {cutoffSearch ? (
                   <button
@@ -792,7 +792,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                       onClick={() => setCutoffMethod("thpt")}
                       className={cn(
                         "cursor-pointer rounded-full px-3.5 py-1 font-display text-xs font-black tracking-wider uppercase transition-colors",
-                        cutoffMethod === "thpt" ? "bg-[#041E42] text-[#FFF000]" : "text-[#041E42] hover:bg-white",
+                        cutoffMethod === "thpt" ? "bg-[#041E42] text-[#FCEB92]" : "text-[#041E42] hover:bg-white",
                       )}
                     >
                       Điểm thi THPT
@@ -802,7 +802,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                       onClick={() => setCutoffMethod("hocba")}
                       className={cn(
                         "cursor-pointer rounded-full px-3.5 py-1 font-display text-xs font-black tracking-wider uppercase transition-colors",
-                        cutoffMethod === "hocba" ? "bg-[#041E42] text-[#FFF000]" : "text-[#041E42] hover:bg-white",
+                        cutoffMethod === "hocba" ? "bg-[#041E42] text-[#FCEB92]" : "text-[#041E42] hover:bg-white",
                       )}
                     >
                       Xét học bạ
@@ -811,7 +811,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 ) : null}
 
                 {cutoffMethod === "thpt" && latestThptRange && latestThptYear ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-3.5 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase tabular-nums shadow-[2px_2px_0_#041E42]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-3.5 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase tabular-nums shadow-[2px_2px_0_#041E42]">
                     <LuTrendingUp className="size-3.5" aria-hidden />
                     <span>
                       {latestThptYear}: {formatScore(latestThptRange.min)} – {formatScore(latestThptRange.max)} điểm
@@ -823,7 +823,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
             {activeCutoffYears.length === 0 ? (
               <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-10 text-center shadow-[4px_4px_0_#041E42]">
-                <LuTrendingUp className="mx-auto size-10 text-[#28A0FA]" />
+                <LuTrendingUp className="mx-auto size-10 text-[#6AB7EC]" />
                 <h2 className="mt-3 font-display text-xl font-black text-[#041E42] uppercase">
                   Chưa có dữ liệu điểm chuẩn công bố
                 </h2>
@@ -869,7 +869,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                             <td className="px-4 py-3.5">
                               <Link
                                 href={`/chuong-trinh/${program.slug}`}
-                                className="text-[15px] font-extrabold text-[#041E42] hover:text-[#1582E6] hover:underline"
+                                className="text-[15px] font-extrabold text-[#041E42] hover:text-[#4898D6] hover:underline"
                               >
                                 {program.name}
                               </Link>
@@ -895,7 +895,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                                 >
                                   {val !== undefined ? (
                                     idx === 0 ? (
-                                      <span className="inline-block rounded-lg border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-sm font-black text-[#041E42]">
+                                      <span className="inline-block rounded-lg border-[1.5px] border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-sm font-black text-[#041E42]">
                                         {formatScore(val)}
                                       </span>
                                     ) : (
@@ -916,7 +916,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                                     +{formatScore(delta)}
                                   </span>
                                 ) : delta < 0 ? (
-                                  <span className="rounded-full border border-[#041E42]/30 bg-[#E8F4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#1582E6]">
+                                  <span className="rounded-full border border-[#041E42]/30 bg-[#E8F4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#4898D6]">
                                     {formatScore(delta)}
                                   </span>
                                 ) : (
@@ -1010,7 +1010,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                           <td className="px-5 py-3">
                             <Link
                               href={`/chuong-trinh/${program.slug}`}
-                              className="font-extrabold text-[#041E42] hover:text-[#1582E6] hover:underline"
+                              className="font-extrabold text-[#041E42] hover:text-[#4898D6] hover:underline"
                             >
                               {program.name}
                             </Link>
@@ -1057,7 +1057,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <dt className="font-semibold text-[#354B6B]">Mã trường quy ước</dt>
-                  <dd className="rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-mono font-black text-[#041E42]">{school.code}</dd>
+                  <dd className="rounded-md border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-mono font-black text-[#041E42]">{school.code}</dd>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <dt className="font-semibold text-[#354B6B]">Loại hình đào tạo</dt>
@@ -1081,7 +1081,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                         href={school.website}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1 font-extrabold text-[#1582E6] hover:underline"
+                        className="inline-flex items-center gap-1 font-extrabold text-[#4898D6] hover:underline"
                       >
                         <span className="break-all">{school.website.replace(/^https?:\/\//, "")}</span>
                         <LuArrowUpRight className="size-4 shrink-0" />
@@ -1108,7 +1108,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                       key={campus}
                       className="rounded-2xl border-2 border-[#041E42] bg-[#F8FBFF] p-4 shadow-[3px_3px_0_#041E42]"
                     >
-                      <span className="inline-flex rounded-full border border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
+                      <span className="inline-flex rounded-full border border-[#041E42] bg-[#FCEB92] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                         {idx === 0 ? "Trụ sở chính" : `Cơ sở đào tạo ${idx + 1}`}
                       </span>
                       <p className="mt-2 text-sm font-bold leading-snug text-[#041E42]">{campus}</p>
@@ -1116,7 +1116,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${school.name} ${campus}`)}`}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="mt-2.5 inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#1582E6] uppercase hover:underline"
+                        className="mt-2.5 inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#4898D6] uppercase hover:underline"
                       >
                         <LuMapPin className="size-3.5" aria-hidden />
                         <span>Xem bản đồ đường đi</span>
@@ -1135,7 +1135,7 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
         {/* Chú thích tính chính xác của dữ liệu */}
         <div className="mt-8 flex items-start gap-3 rounded-2xl border-2 border-[#041E42] bg-white p-4 text-xs font-semibold text-[#354B6B] shadow-[3px_3px_0_#041E42]">
-          <LuInfo className="mt-0.5 size-4 shrink-0 text-[#28A0FA]" aria-hidden />
+          <LuInfo className="mt-0.5 size-4 shrink-0 text-[#6AB7EC]" aria-hidden />
           <p>
             Dữ liệu tuyển sinh, điểm chuẩn và học phí được Trovio tổng hợp từ thông tin công bố của <strong className="text-[#041E42]">{school.name}</strong>. Thí sinh nên đối chiếu lại tại cổng tuyển sinh chính thức của trường trước khi đăng ký nguyện vọng.
           </p>

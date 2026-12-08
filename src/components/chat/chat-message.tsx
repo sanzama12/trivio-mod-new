@@ -47,7 +47,7 @@ function renderFormattedLine(line: string) {
             href={href}
             target={isExt ? "_blank" : undefined}
             rel={isExt ? "noopener noreferrer" : undefined}
-            className="inline-flex items-center gap-0.5 font-bold text-[#1582E6] underline decoration-[#28A0FA] underline-offset-2 hover:text-[#041E42]"
+            className="inline-flex items-center gap-0.5 font-bold text-[#4898D6] underline decoration-[#6AB7EC] underline-offset-2 hover:text-[#041E42]"
           >
             {label}
             {isExt && <LuExternalLink className="inline size-3" aria-hidden />}
@@ -129,7 +129,7 @@ function FormattedChatText({ text }: { text: string }) {
           className="my-2 overflow-hidden rounded-xl border-2 border-[#041E42] bg-[#041E42] text-[12.5px]"
         >
           {lang && (
-            <div className="border-b border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] font-bold tracking-wide text-[#FFF000] uppercase">
+            <div className="border-b border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] font-bold tracking-wide text-[#FCEB92] uppercase">
               {lang}
             </div>
           )}
@@ -190,7 +190,7 @@ function FormattedChatText({ text }: { text: string }) {
       blocks.push(
         <h4
           key={`hd-${keySeq++}`}
-          className="pt-1.5 font-display text-base font-black tracking-wide text-[#1582E6] uppercase"
+          className="pt-1.5 font-display text-base font-black tracking-wide text-[#4898D6] uppercase"
         >
           {renderFormattedLine(headingMatch[2])}
         </h4>,
@@ -210,7 +210,7 @@ function FormattedChatText({ text }: { text: string }) {
         <ul key={`ul-${keySeq++}`} className="space-y-1 pl-0.5">
           {items.map((it, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="mt-2 size-2 shrink-0 rounded-full border border-[#041E42] bg-[#FFF000]" aria-hidden />
+              <span className="mt-2 size-2 shrink-0 rounded-full border border-[#041E42] bg-[#FCEB92]" aria-hidden />
               <span className="min-w-0 flex-1">{renderFormattedLine(it)}</span>
             </li>
           ))}
@@ -231,7 +231,7 @@ function FormattedChatText({ text }: { text: string }) {
         <ol key={`ol-${keySeq++}`} className="space-y-1.5 pl-0.5">
           {items.map((it, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="min-w-[1.25rem] shrink-0 font-extrabold text-[#1582E6]">{it.num}</span>
+              <span className="min-w-[1.25rem] shrink-0 font-extrabold text-[#4898D6]">{it.num}</span>
               <span className="min-w-0 flex-1">{renderFormattedLine(it.content)}</span>
             </li>
           ))}
@@ -270,7 +270,7 @@ export function ChatThinkingIndicator() {
           </span>
           <span className="inline-flex items-center gap-1" aria-hidden="true">
             <span className="chat-dot-1 size-1.5 rounded-full bg-[#041E42]" />
-            <span className="chat-dot-2 size-1.5 rounded-full bg-[#28A0FA]" />
+            <span className="chat-dot-2 size-1.5 rounded-full bg-[#6AB7EC]" />
             <span className="chat-dot-3 size-1.5 rounded-full bg-[#041E42]" />
           </span>
         </div>
@@ -299,7 +299,7 @@ export function ChatMessageItem({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[82%] break-words rounded-2xl rounded-br-sm border-2 border-[#041E42] bg-[#28A0FA] px-3.5 py-2.5 text-[14px] font-semibold leading-relaxed whitespace-pre-wrap text-white shadow-[3px_3px_0_#041E42]">
+        <div className="max-w-[82%] break-words rounded-2xl rounded-br-sm border-2 border-[#041E42] bg-[#6AB7EC] px-3.5 py-2.5 text-[14px] font-semibold leading-relaxed whitespace-pre-wrap text-white shadow-[3px_3px_0_#041E42]">
           {message.imagePreview && (
             <img
               src={message.imagePreview}
@@ -372,7 +372,7 @@ function BotMessage({
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl rounded-tl-sm border-2 border-[#041E42] bg-white px-4 py-3 shadow-[3px_3px_0_#041E42]">
           <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold">
-            <span className="rounded-full border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
+            <span className="rounded-full border border-[#041E42] bg-[#FCEB92] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
               {sourceBadge}
             </span>
             {answer.kind === "refusal" && (
@@ -395,14 +395,14 @@ function BotMessage({
                       <span className="block text-[13px] font-extrabold text-[#041E42]">{it.title}</span>
                       {it.meta && <span className="mt-0.5 block text-[12px] leading-4 text-[#354B6B]">{it.meta}</span>}
                     </span>
-                    {href && <LuChevronRight className="size-3.5 shrink-0 text-[#1582E6]" aria-hidden />}
+                    {href && <LuChevronRight className="size-3.5 shrink-0 text-[#4898D6]" aria-hidden />}
                   </>
                 );
 
                 return (
                   <li key={i} className="flex items-center gap-1 px-3 py-2 transition-colors hover:bg-[#E8F4FF]">
                     {href ? (
-                      <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 hover:text-[#1582E6]">
+                      <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 hover:text-[#4898D6]">
                         {inner}
                       </Link>
                     ) : (
@@ -421,7 +421,7 @@ function BotMessage({
 
           {answer.note && (
             <p className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-[#041E42]/15 bg-[#F3F8FF] px-2.5 py-1.5 text-[12px] font-medium leading-4.5 text-[#354B6B]">
-              <LuInfo className="mt-0.5 size-3.5 shrink-0 text-[#1582E6]" aria-hidden />
+              <LuInfo className="mt-0.5 size-3.5 shrink-0 text-[#4898D6]" aria-hidden />
               <span>{answer.note}</span>
             </p>
           )}
@@ -435,7 +435,7 @@ function BotMessage({
                     href={s.href!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:bg-[#FFF000]"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:bg-[#FCEB92]"
                   >
                     <span className="truncate">{s.label}</span>
                     <LuExternalLink className="size-3 shrink-0" aria-hidden />
@@ -444,7 +444,7 @@ function BotMessage({
                   <Link
                     key={i}
                     href={s.href!}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:bg-[#FFF000]"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:bg-[#FCEB92]"
                   >
                     <span className="truncate">{s.label}</span>
                   </Link>
@@ -463,7 +463,7 @@ function BotMessage({
             aria-label="Sao chép câu trả lời"
             title="Sao chép"
           >
-            {copied ? <LuCheck className="size-3.5 text-[#1582E6]" /> : <LuCopy className="size-3.5" />}
+            {copied ? <LuCheck className="size-3.5 text-[#4898D6]" /> : <LuCopy className="size-3.5" />}
           </button>
           {feedback === undefined ? (
             <>
@@ -501,7 +501,7 @@ function BotMessage({
                 type="button"
                 disabled={busy}
                 onClick={() => onPick(s)}
-                className="cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 text-[11.5px] font-bold text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] disabled:opacity-50"
+                className="cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 text-[11.5px] font-bold text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FCEB92] disabled:opacity-50"
               >
                 {s}
               </button>
@@ -532,7 +532,7 @@ function ChatCompareButton({ id, name }: { id: string; name: string }) {
       className={cn(
         "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] transition-colors",
         active
-          ? "bg-[#FFF000] text-[#041E42]"
+          ? "bg-[#FCEB92] text-[#041E42]"
           : "bg-white text-[#041E42] hover:bg-[#E8F4FF]",
       )}
     >

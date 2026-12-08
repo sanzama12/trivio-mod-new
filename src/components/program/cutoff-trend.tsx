@@ -43,10 +43,10 @@ export function CutoffTrend({ cutoffs }: { cutoffs: CutoffScore[] }) {
             role="img"
             aria-label={`Biến động điểm chuẩn qua các năm: ${points.map((p) => `${p.year} ${fmt(p.score)}`).join(", ")}`}
           >
-            <path d={path} fill="none" stroke="#28A0FA" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />
+            <path d={path} fill="none" stroke="#6AB7EC" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />
             {points.map((p, i) => (
               <g key={p.year}>
-                <circle cx={x(i)} cy={y(p.score)} r={5.5} fill="#FFF000" stroke="#041E42" strokeWidth={2.2} />
+                <circle cx={x(i)} cy={y(p.score)} r={5.5} fill="#FCEB92" stroke="#041E42" strokeWidth={2.2} />
                 <text x={x(i)} y={y(p.score) - 10} textAnchor="middle" className="fill-[#041E42] text-xs font-black">
                   {fmt(p.score)}
                 </text>
@@ -81,7 +81,7 @@ export function CutoffTrend({ cutoffs }: { cutoffs: CutoffScore[] }) {
                         : p.delta > 0
                           ? "text-rose-700"
                           : p.delta < 0
-                            ? "text-[#1582E6]"
+                            ? "text-[#4898D6]"
                             : "text-[#354B6B]",
                     )}
                   >

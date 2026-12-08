@@ -257,14 +257,14 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
     Boolean(filters.tuition);
 
   return (
-    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] text-white shadow-[6px_6px_0_#041E42]">
+    <section className="relative isolate z-10 mt-2 overflow-visible rounded-[26px] border-[2.5px] border-[#041E42] bg-[#6AB7EC] text-white shadow-[6px_6px_0_#041E42]">
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
         <svg viewBox="0 0 1440 280" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path d="M 1040 0 L 1440 0 L 1440 165 C 1290 165 1175 215 1045 280 L 735 280 Z" fill="#FFFFFF" />
           <line x1="680" y1="0" x2="1440" y2="215" stroke="#041E42" strokeWidth="3.5" />
           <line x1="1175" y1="140" x2="1175" y2="162" stroke="#041E42" strokeWidth="3" />
-          <rect x="1152" y="162" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-          <rect x="1158" y="167" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+          <rect x="1152" y="162" width="46" height="30" rx="9" fill="#FCEB92" stroke="#041E42" strokeWidth="2.5" />
+          <rect x="1158" y="167" width="34" height="14" rx="4" fill="#6AB7EC" stroke="#041E42" strokeWidth="1.5" />
         </svg>
       </div>
 
@@ -272,10 +272,10 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
         <div className="flex flex-col justify-center lg:col-span-9">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-3xl font-black leading-[0.96] tracking-[-0.02em] text-white uppercase sm:text-5xl">
-              <span className="text-[#FFF000]">Tìm ngành</span> đào tạo đại học
+              <span className="text-[#FCEB92]">Tìm ngành</span> đào tạo đại học
             </h1>
             {typeof totalMajors === "number" && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-sm font-black tracking-wide text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-3 py-1 font-display text-sm font-black tracking-wide text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
                 <LuBookOpen className="size-3.5 text-[#041E42]" aria-hidden />
                 {totalMajors} ngành
               </span>
@@ -290,7 +290,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   handleSearchSubmit(e);
                 }}
                 role="search"
-                className="relative flex items-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 pl-3.5 shadow-[4px_4px_0_#041E42] transition-all focus-within:ring-4 focus-within:ring-[#FFF000]/55 sm:pl-4"
+                className="relative flex items-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 pl-3.5 shadow-[4px_4px_0_#041E42] transition-all focus-within:ring-4 focus-within:ring-[#FCEB92]/55 sm:pl-4"
               >
                 <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
                 <input
@@ -324,7 +324,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 <button
                   type="submit"
                   disabled={pending}
-                  className="shrink-0 cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-4 py-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-all hover:bg-[#041E42] hover:text-[#FFF000] sm:px-5 sm:text-base"
+                  className="shrink-0 cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FCEB92] px-4 py-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-all hover:bg-[#041E42] hover:text-[#FCEB92] sm:px-5 sm:text-base"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <LuSearch className="size-3.5" aria-hidden />
@@ -341,7 +341,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 bg-[#F6FAFF] px-4 py-2 text-[11px] font-bold text-slate-500">
                     <span>Gợi ý ngành khớp tên Việt / Anh / mã 7 chữ số</span>
-                    <span className="inline-flex items-center gap-1 text-[#0B5ED7]">
+                    <span className="inline-flex items-center gap-1 text-[#3576BC]">
                       <LuScale className="size-3" aria-hidden /> Chọn nhanh để so sánh
                     </span>
                   </div>
@@ -383,8 +383,8 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             className={cn(
                               "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors",
                               selected
-                                ? "border-[#1280DC] bg-[#E6F2FF] text-[#0A4FA8]"
-                                : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F2F8FF]",
+                                ? "border-[#3E8DCA] bg-[#E6F2FF] text-[#0A4FA8]"
+                                : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#58AAE4] hover:bg-[#F2F8FF]",
                             )}
                           >
                             {selected ? (
@@ -415,7 +415,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.groups?.length
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
@@ -464,7 +464,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             )}
                           >
                             <span>{g.name}</span>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#3576BC]" />}
                           </button>
                         );
                       })}
@@ -481,7 +481,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.combos?.length
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
@@ -535,7 +535,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                                 className={cn(
                                   "inline-flex min-w-[46px] shrink-0 items-center justify-center rounded-lg border px-2 py-0.5 font-mono text-xs font-extrabold",
                                   isSelected
-                                    ? "border-[#1280DC] bg-[#FFE600] text-[#061B42]"
+                                    ? "border-[#3E8DCA] bg-[#F9E382] text-[#061B42]"
                                     : "border-[#CFE0F5] bg-[#F3F8FF] text-[#061B42]",
                                 )}
                               >
@@ -545,7 +545,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                                 {subjectsText}
                               </span>
                             </div>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#3576BC]" />}
                           </button>
                         );
                       })}
@@ -562,7 +562,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.regions?.length
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
@@ -605,7 +605,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                               </span>
                               <span className="block text-[11px] text-slate-500">{REGION_DESCRIPTIONS[reg]}</span>
                             </div>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#3576BC]" />}
                           </button>
                         );
                       })}
@@ -622,7 +622,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.types?.length
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
@@ -666,7 +666,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                               </span>
                               <span className="block text-[11px] text-slate-500">{info.desc}</span>
                             </div>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#3576BC]" />}
                           </button>
                         );
                       })}
@@ -683,7 +683,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-all sm:text-sm",
                     filters.tuition
-                      ? "bg-[#FFE600] text-[#061B42] border-[#FFE600]"
+                      ? "bg-[#F9E382] text-[#061B42] border-[#F9E382]"
                       : "bg-white/95 text-[#061B42] hover:bg-white",
                   )}
                 >
@@ -717,7 +717,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                         )}
                       >
                         <span>Tất cả mức học phí</span>
-                        {!filters.tuition && <LuCheck className="size-4 text-[#0B5ED7]" />}
+                        {!filters.tuition && <LuCheck className="size-4 text-[#3576BC]" />}
                       </button>
                       {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((r) => {
                         const isSelected = filters.tuition === r;
@@ -734,7 +734,7 @@ export function MajorHeroBanner({ filters, groups, combos, subjects, majors = []
                             )}
                           >
                             <span>{TUITION_DISPLAY[r]}</span>
-                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#0B5ED7]" />}
+                            {isSelected && <LuCheck className="size-4 shrink-0 text-[#3576BC]" />}
                           </button>
                         );
                       })}

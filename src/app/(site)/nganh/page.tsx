@@ -180,7 +180,7 @@ export default async function MajorsPage(props: Props) {
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#B6D8FE] bg-[#E6F2FF] px-3 py-1 text-xs font-bold text-[#061B42] transition-colors hover:bg-[#D4E8FF]"
                 >
                   <span>{chip.label}</span>
-                  <LuX className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                  <LuX className="size-3.5 text-[#3576BC]" aria-hidden />
                 </Link>
               ))}
             </div>
