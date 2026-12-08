@@ -69,9 +69,6 @@ export default async function HomePage() {
               fill="#FFFFFF"
             />
             {/* Crisp alpine snow particles */}
-            <circle cx="160" cy="515" r="3" fill="#FFFFFF" fillOpacity="0.85" />
-            <circle cx="295" cy="465" r="2.2" fill="#FFFFFF" fillOpacity="0.7" />
-            <circle cx="380" cy="545" r="3.5" fill="#FFFFFF" fillOpacity="0.9" />
             <circle cx="960" cy="525" r="3" fill="#FFFFFF" fillOpacity="0.85" />
             <circle cx="1065" cy="480" r="2.2" fill="#FFFFFF" fillOpacity="0.75" />
             <circle cx="1130" cy="552" r="2.6" fill="#FFFFFF" fillOpacity="0.8" />
@@ -135,25 +132,9 @@ export default async function HomePage() {
             </g>
           </svg>
 
-          {/* FOREGROUND POSTER GRID: Left Telemetry | Center Yellow Gondola Search Pod | Right Telemetry & Circular Stamp */}
-          <div className="relative z-20 mt-3 grid grid-cols-1 items-end gap-5 lg:-mt-3 lg:grid-cols-[195px_minmax(0,1fr)_205px] lg:gap-5">
-            {/* Left Poster Telemetry (White Condensed Uppercase on Sky Blue) */}
-            <div className="hidden flex-col gap-4 pb-2 text-white lg:flex">
-              <div>
-                <p className="font-display text-[15.5px] leading-[1.18] font-extrabold tracking-wide uppercase">
-                  Dữ liệu tuyển sinh
-                  <br />
-                  toàn quốc 2026
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-[15.5px] leading-[1.18] font-extrabold tracking-wide uppercase">
-                  Đối chiếu điểm chuẩn
-                  <br />
-                  &amp; học phí trung bình
-                </p>
-              </div>
-            </div>
+          {/* FOREGROUND POSTER GRID: Symmetric Spacer | Center Yellow Gondola Search Pod | Right Telemetry & Circular Stamp */}
+          <div className="relative z-20 mt-3 grid grid-cols-1 items-end gap-5 lg:-mt-3 lg:grid-cols-[205px_minmax(0,1fr)_205px] lg:gap-5">
+            <div aria-hidden="true" className="hidden lg:block" />
 
             {/* Centerpiece: Yellow Gondola-Framed Panoramic Search Console */}
             <div className="relative mx-auto w-full max-w-[590px] rounded-[26px] border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 shadow-[0_20px_42px_rgba(4,30,66,0.26)] sm:p-2.5">
