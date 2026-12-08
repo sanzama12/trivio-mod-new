@@ -42,15 +42,15 @@ export function MajorCard({ item }: { item: MajorListItem }) {
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border-[1.5px] bg-white p-4 transition-all duration-150 sm:p-5",
+        "group flex h-full flex-col overflow-hidden rounded-[22px] border-2 border-[#041E42] bg-white p-4 transition-all duration-150 sm:p-5",
         comparing
-          ? "border-[#041E42] ring-2 ring-[#FFF000] shadow-[4px_4px_0_#041E42]"
-          : "border-[#041E42]/18 shadow-[0_4px_0_rgba(4,30,66,0.05)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#041E42] hover:shadow-[4px_4px_0_#041E42]",
+          ? "ring-2 ring-[#FFF000] shadow-[5px_5px_0_#041E42]"
+          : "shadow-[4px_4px_0_#041E42] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#041E42]",
       )}
     >
       {/* Hàng trên: Badge nhóm ngành + Nút lưu */}
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate rounded-md bg-primary-50 px-2 py-1 text-[10.5px] font-extrabold tracking-wider text-primary-700 uppercase">
+        <span className="truncate rounded-full border border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
           {group.name}
         </span>
 
@@ -72,12 +72,12 @@ export function MajorCard({ item }: { item: MajorListItem }) {
 
       {/* Tên ngành + Mã ngành + Mô tả */}
       <div className="mt-3 flex flex-col items-start">
-        <h2 className="min-h-[2.75rem] text-base font-bold leading-snug text-slate-900">
-          <Link href={`/nganh/${major.slug}`} className="hover:text-primary-700 hover:underline">
+        <h2 className="min-h-[2.75rem] text-base font-extrabold leading-snug text-[#041E42]">
+          <Link href={`/nganh/${major.slug}`} className="hover:text-[#1582E6] hover:underline">
             {major.name}
           </Link>{" "}
           {major.code ? (
-            <span className="inline-block rounded-md border border-[#CFE0F5] bg-[#F3F8FF] px-2 py-0.5 align-baseline font-mono text-xs font-extrabold tracking-wide text-[#0A3D82] tabular-nums">
+            <span className="inline-block rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 align-baseline font-mono text-xs font-black tracking-wide text-[#041E42] tabular-nums">
               Mã {major.code}
             </span>
           ) : null}
@@ -89,16 +89,16 @@ export function MajorCard({ item }: { item: MajorListItem }) {
       </div>
 
       {/* Khối thông số dọc gọn trong thẻ — đồng bộ SchoolCard */}
-      <dl className="mt-4 space-y-2 rounded-xl border border-slate-200/75 bg-paper-50/90 p-3 text-xs">
+      <dl className="mt-4 space-y-2 rounded-xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <dt className="shrink-0 text-slate-500">Trường đào tạo</dt>
-          <dd className="font-extrabold tabular-nums text-slate-900">
+          <dt className="shrink-0 font-semibold text-[#354B6B]">Trường đào tạo</dt>
+          <dd className="font-extrabold tabular-nums text-[#041E42]">
             {schoolCount > 0 ? `${schoolCount} trường` : "Chưa cập nhật"}
           </dd>
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
-          <dt className="shrink-0 text-slate-500">Chương trình</dt>
-          <dd className="font-bold tabular-nums text-primary-700">
+        <div className="flex items-center justify-between gap-2 border-t border-[#041E42]/12 pt-2">
+          <dt className="shrink-0 font-semibold text-[#354B6B]">Chương trình</dt>
+          <dd className="font-extrabold tabular-nums text-[#1582E6]">
             {programCount > 0 ? `${programCount} chương trình` : "Đang cập nhật"}
           </dd>
         </div>
@@ -110,10 +110,10 @@ export function MajorCard({ item }: { item: MajorListItem }) {
           type="button"
           onClick={handleCompare}
           className={cn(
-            "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors",
+            "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#041E42] px-3 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-colors",
             comparing
-              ? "border-primary-600 bg-primary-50 text-primary-700"
-              : "border-slate-200 text-slate-600 hover:bg-slate-50",
+              ? "bg-[#041E42] text-[#FFF000]"
+              : "bg-white text-[#041E42] hover:bg-[#F3F8FF]",
           )}
         >
           <LuScale className="size-4" aria-hidden />

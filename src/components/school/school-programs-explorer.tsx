@@ -29,7 +29,6 @@ import {
 } from "@/services/program.filters";
 import { formatScore, formatTuition, hasTuitionData } from "@/lib/format";
 import { GroupGlyph } from "@/components/ui/group-icon";
-import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
 type DropdownKey = "group" | "method" | "combo" | "score" | "tuition" | "training" | "sort";
@@ -311,18 +310,18 @@ export function SchoolProgramsExplorer({
 
   const pillCls = (active: boolean) =>
     cn(
-      "inline-flex max-w-[220px] cursor-pointer items-center gap-1.5 rounded-xl border-2 border-slate-300 px-3.5 py-2 text-xs font-bold shadow-[3px_3px_0px_#94a3b8] transition-all active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:text-sm",
-      active ? "bg-amber-100 text-slate-900" : "bg-white/95 text-slate-700 hover:bg-slate-100",
+      "inline-flex max-w-[220px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] px-3.5 py-2 text-xs font-extrabold shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:text-sm",
+      active ? "bg-[#FFF000] text-[#041E42]" : "bg-white text-[#041E42] hover:bg-[#FFF000]",
     );
 
   return (
     <div className="space-y-4">
       {/* ======================================================== */}
-      {/* THANH TÌM KIẾM & BỘ LỌC GỌN ĐỒNG BỘ PHẦN TÌM TRƯỜNG */}
+      {/* THANH TÌM KIẾM & BỘ LỌC CHUẨN POSTER ALTAVAL */}
       {/* ======================================================== */}
       <div
         ref={dropdownRef}
-        className="relative z-20 rounded-[22px] border-2 border-[#CFE0F5] bg-gradient-to-r from-[#061B42] to-[#0A3D82] p-4 text-white shadow-[0_5px_0_#CFE0F5] sm:p-5"
+        className="relative z-20 rounded-[24px] border-[2.5px] border-[#041E42] bg-[#28A0FA] p-4 text-white shadow-[5px_5px_0_#041E42] sm:p-5"
       >
         <form
           onSubmit={(e) => {
@@ -330,9 +329,9 @@ export function SchoolProgramsExplorer({
             setActiveDropdown(null);
           }}
           role="search"
-          className="relative flex items-center rounded-2xl border-2 border-slate-300 bg-white p-1.5 pl-3.5 shadow-[4px_4px_0px_#94a3b8] transition-all focus-within:ring-4 focus-within:ring-primary-200/60 sm:pl-4"
+          className="relative flex items-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 pl-3.5 shadow-[4px_4px_0_#041E42] transition-all focus-within:ring-4 focus-within:ring-[#FFF000]/60 sm:pl-4"
         >
-          <LuSearch className="size-4.5 shrink-0 text-slate-600" aria-hidden />
+          <LuSearch className="size-4.5 shrink-0 text-[#041E42]" aria-hidden />
           <label htmlFor={searchInputId} className="sr-only">
             Tìm kiếm ngành đào tạo, mã xét tuyển hoặc tổ hợp môn
           </label>
@@ -342,22 +341,22 @@ export function SchoolProgramsExplorer({
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tên ngành, mã xét tuyển hoặc tổ hợp môn (VD: Quản lý bay, 7480201, A00)…"
-            className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm font-bold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:outline-none sm:text-base"
+            placeholder="Tên ngành, mã xét tuyển hoặc tổ hợp môn (VD: Khoa học máy tính, 7480201, A00)…"
+            className="min-w-0 flex-1 bg-transparent px-3 py-1 text-sm font-bold text-[#041E42] placeholder:font-medium placeholder:text-slate-400 focus:outline-none sm:text-base"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Xoá từ khoá"
-              className="mr-1.5 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-800"
+              className="mr-1.5 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-[#E8F4FF] hover:text-[#041E42]"
             >
               <LuX className="size-4" />
             </button>
           ) : null}
           <button
             type="submit"
-            className="shrink-0 cursor-pointer rounded-xl border-2 border-amber-300 bg-amber-200 px-4 py-2 text-xs font-black tracking-wide text-slate-950 shadow-[2px_2px_0px_#d4a94e] transition-all hover:bg-amber-300 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:px-5 sm:text-sm"
+            className="shrink-0 cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:bg-[#041E42] hover:text-[#FFF000] sm:px-5 sm:text-sm"
           >
             Tìm ngành
           </button>
@@ -381,8 +380,8 @@ export function SchoolProgramsExplorer({
               </button>
 
               {activeDropdown === "group" ? (
-                <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1]">
-                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+                <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#041E42] bg-white p-2 text-[#041E42] shadow-[5px_5px_0_#041E42]">
+                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                     ✦ Nhóm ngành đào tạo
                   </p>
                   <div className="max-h-72 space-y-1 overflow-y-auto">
@@ -397,8 +396,8 @@ export function SchoolProgramsExplorer({
                           className={cn(
                             "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm",
                             active
-                              ? "bg-amber-100 font-black text-slate-900"
-                              : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                              ? "bg-[#FFF000] font-black text-[#041E42]"
+                              : "text-[#041E42] hover:bg-[#E8F4FF] hover:text-[#041E42]",
                           )}
                         >
                           <span className="flex min-w-0 items-center gap-2">
@@ -435,8 +434,8 @@ export function SchoolProgramsExplorer({
               </button>
 
               {activeDropdown === "method" ? (
-                <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1]">
-                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+                <div className="absolute top-full left-0 z-50 mt-2.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#041E42] bg-white p-2 text-[#041E42] shadow-[5px_5px_0_#041E42]">
+                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                     ✦ Phương thức xét tuyển
                   </p>
                   <div className="max-h-64 space-y-1 overflow-y-auto">
@@ -450,8 +449,8 @@ export function SchoolProgramsExplorer({
                           className={cn(
                             "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm",
                             active
-                              ? "bg-amber-100 font-black text-slate-900"
-                              : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                              ? "bg-[#FFF000] font-black text-[#041E42]"
+                              : "text-[#041E42] hover:bg-[#E8F4FF] hover:text-[#041E42]",
                           )}
                         >
                           <span className="leading-snug">{method.name}</span>
@@ -484,7 +483,7 @@ export function SchoolProgramsExplorer({
               </button>
 
               {activeDropdown === "combo" ? (
-                <div className="absolute top-full left-0 z-50 mt-2.5 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-slate-300 bg-paper-50 p-3.5 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] sm:w-[340px]">
+                <div className="absolute top-full left-0 z-50 mt-2.5 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#041E42] bg-white p-3.5 text-[#041E42] shadow-[5px_5px_0_#041E42] sm:w-[340px]">
                   <p className="px-1.5 pb-2 text-xs font-black tracking-wider text-primary-700 uppercase">
                     ✦ Tổ hợp môn xét tuyển
                   </p>
@@ -499,8 +498,8 @@ export function SchoolProgramsExplorer({
                           className={cn(
                             "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold transition-colors",
                             active
-                              ? "border-slate-900 bg-amber-100 text-slate-950"
-                              : "border-[#CFE0F5] bg-white text-[#061B42] hover:border-[#1D9BF0] hover:bg-[#F3F8FF]",
+                              ? "border-[#041E42] bg-[#FFF000] text-[#041E42]"
+                              : "border-[#041E42]/30 bg-white text-[#041E42] hover:border-[#041E42] hover:bg-[#E8F4FF]",
                           )}
                         >
                           <span className="font-mono">{cb.code}</span>
@@ -530,8 +529,8 @@ export function SchoolProgramsExplorer({
               </button>
 
               {activeDropdown === "score" ? (
-                <div className="absolute top-full left-0 z-50 mt-2.5 w-56 rounded-2xl border-2 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1]">
-                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+                <div className="absolute top-full left-0 z-50 mt-2.5 w-56 rounded-2xl border-2 border-[#041E42] bg-white p-2 text-[#041E42] shadow-[5px_5px_0_#041E42]">
+                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                     ✦ Điểm chuẩn THPT
                   </p>
                   {SCORE_BRACKETS.map((b) => {
@@ -547,8 +546,8 @@ export function SchoolProgramsExplorer({
                         className={cn(
                           "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm",
                           active
-                            ? "bg-amber-100 font-black text-slate-900"
-                            : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                            ? "bg-[#FFF000] font-black text-[#041E42]"
+                            : "text-[#041E42] hover:bg-[#E8F4FF] hover:text-[#041E42]",
                         )}
                       >
                         <span>{b.label}</span>
@@ -579,8 +578,8 @@ export function SchoolProgramsExplorer({
               </button>
 
               {activeDropdown === "tuition" ? (
-                <div className="absolute top-full left-0 z-50 mt-2.5 w-56 rounded-2xl border-2 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1]">
-                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+                <div className="absolute top-full left-0 z-50 mt-2.5 w-56 rounded-2xl border-2 border-[#041E42] bg-white p-2 text-[#041E42] shadow-[5px_5px_0_#041E42]">
+                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                     ✦ Mức học phí / năm
                   </p>
                   {(Object.keys(TUITION_RANGES) as TuitionRange[]).map((range) => {
@@ -596,8 +595,8 @@ export function SchoolProgramsExplorer({
                         className={cn(
                           "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm",
                           active
-                            ? "bg-amber-100 font-black text-slate-900"
-                            : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                            ? "bg-[#FFF000] font-black text-[#041E42]"
+                            : "text-[#041E42] hover:bg-[#E8F4FF] hover:text-[#041E42]",
                         )}
                       >
                         <span>{TUITION_RANGES[range].label}</span>
@@ -626,8 +625,8 @@ export function SchoolProgramsExplorer({
               </button>
 
               {activeDropdown === "training" ? (
-                <div className="absolute top-full left-0 z-50 mt-2.5 w-60 rounded-2xl border-2 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1]">
-                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+                <div className="absolute top-full left-0 z-50 mt-2.5 w-60 rounded-2xl border-2 border-[#041E42] bg-white p-2 text-[#041E42] shadow-[5px_5px_0_#041E42]">
+                  <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                     ✦ Hệ đào tạo
                   </p>
                   {trainingFacets.map((item) => {
@@ -643,8 +642,8 @@ export function SchoolProgramsExplorer({
                         className={cn(
                           "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm",
                           active
-                            ? "bg-amber-100 font-black text-slate-900"
-                            : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                            ? "bg-[#FFF000] font-black text-[#041E42]"
+                            : "text-[#041E42] hover:bg-[#E8F4FF] hover:text-[#041E42]",
                         )}
                       >
                         <span className="truncate">{item.label}</span>
@@ -672,8 +671,8 @@ export function SchoolProgramsExplorer({
             </button>
 
             {activeDropdown === "sort" ? (
-              <div className="absolute top-full left-0 z-50 mt-2.5 w-56 rounded-2xl border-2 border-slate-300 bg-paper-50 p-2 text-slate-800 shadow-[6px_6px_0px_#cbd5e1] md:right-0 md:left-auto">
-                <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-primary-700 uppercase">
+              <div className="absolute top-full left-0 z-50 mt-2.5 w-56 rounded-2xl border-2 border-[#041E42] bg-white p-2 text-[#041E42] shadow-[5px_5px_0_#041E42] md:right-0 md:left-auto">
+                <p className="px-3 py-1.5 text-[11px] font-black tracking-wider text-[#041E42] uppercase">
                   ✦ Sắp xếp kết quả
                 </p>
                 {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => {
@@ -689,8 +688,8 @@ export function SchoolProgramsExplorer({
                       className={cn(
                         "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm",
                         active
-                          ? "bg-amber-100 font-black text-slate-900"
-                          : "text-slate-700 hover:bg-primary-50 hover:text-primary-800",
+                          ? "bg-[#FFF000] font-black text-[#041E42]"
+                          : "text-[#041E42] hover:bg-[#E8F4FF] hover:text-[#041E42]",
                       )}
                     >
                       <span>{SORT_LABELS[key]}</span>
@@ -706,7 +705,7 @@ export function SchoolProgramsExplorer({
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-white/30 bg-white/10 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20 sm:text-sm"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#041E42] px-3.5 py-2 text-xs font-extrabold text-[#FFF000] shadow-[2px_2px_0_#FFFFFF] transition-colors hover:bg-white hover:text-[#041E42] sm:text-sm"
             >
               <LuRotateCcw className="size-3.5" aria-hidden />
               <span>Xoá lọc</span>
@@ -743,16 +742,18 @@ export function SchoolProgramsExplorer({
       {/* LƯỚI THẺ CHƯƠNG TRÌNH ĐÀO TẠO TOÀN CHIỀU RỘNG */}
       {/* ======================================================== */}
       {filteredPrograms.length === 0 ? (
-        <div className="rounded-2xl border border-[#CFE0F5] bg-white p-12 text-center shadow-xs">
-          <LuGraduationCap className="mx-auto size-12 text-slate-400" />
-          <h3 className="mt-3 text-base font-bold text-[#061B42]">Không tìm thấy ngành đào tạo phù hợp</h3>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-12 text-center shadow-[4px_4px_0_#041E42]">
+          <LuGraduationCap className="mx-auto size-12 text-[#28A0FA]" />
+          <h3 className="mt-3 font-display text-xl font-black text-[#041E42] uppercase">
+            Không tìm thấy ngành đào tạo phù hợp
+          </h3>
+          <p className="mt-1 text-sm font-medium text-[#354B6B]">
             Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm để xem thêm chương trình của trường.
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className={buttonClass({ className: "mt-4" })}
+            className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-full border-2 border-[#041E42] bg-[#FFF000] px-5 py-2.5 font-display text-sm font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition hover:bg-[#28A0FA] hover:text-white"
           >
             Đặt lại bộ lọc
           </button>
@@ -769,30 +770,30 @@ export function SchoolProgramsExplorer({
             return (
               <article
                 key={program.id}
-                className="group flex h-full flex-col rounded-[20px] border border-[#CFE0F5] bg-white p-5 shadow-xs transition-all hover:border-[#1D9BF0] hover:shadow-md"
+                className="group flex h-full flex-col rounded-[22px] border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] transition-all hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#041E42]"
               >
                 {/* 1. Đầu thẻ cố định 2 cột: Trái (Mã, Hệ, Tên, Ngành) | Phải (Khung Điểm chuẩn) */}
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-[#CFE0F5] bg-[#F3F8FF] px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-[#061B42] tabular-nums">
+                      <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-mono text-xs font-black tracking-wide text-[#041E42] tabular-nums">
                         {program.admissionCode ? `Mã ${program.admissionCode}` : "Mã đang cập nhật"}
                       </span>
-                      <span className="rounded-md bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-bold text-[#0B5ED7]">
+                      <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#041E42]">
                         {program.trainingType || "Chương trình chuẩn"}
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-lg leading-snug font-extrabold tracking-tight text-[#061B42] transition-colors group-hover:text-[#0B5ED7]">
+                    <h3 className="mt-2.5 text-lg leading-snug font-extrabold tracking-tight text-[#041E42] transition-colors group-hover:text-[#1582E6]">
                       <Link href={`/chuong-trinh/${program.slug}`}>{program.name}</Link>
                     </h3>
 
                     {major.name ? (
-                      <p className="mt-1 truncate text-xs font-medium text-slate-500">
+                      <p className="mt-1 truncate text-xs font-semibold text-[#354B6B]">
                         Ngành:{" "}
                         <Link
                           href={`/nganh/${major.slug}`}
-                          className="font-semibold text-slate-600 hover:text-[#0B5ED7] hover:underline"
+                          className="font-bold text-[#041E42] hover:text-[#1582E6] hover:underline"
                         >
                           {major.name}
                         </Link>
@@ -800,16 +801,16 @@ export function SchoolProgramsExplorer({
                     ) : null}
                   </div>
 
-                  <div className="shrink-0 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] px-3 py-2 text-right">
-                    <span className="block text-[10.5px] font-bold tracking-wide whitespace-nowrap text-slate-500 uppercase">
+                  <div className="shrink-0 rounded-2xl border-2 border-[#041E42] bg-[#F3F8FF] px-3 py-2 text-right shadow-[2px_2px_0_#041E42]">
+                    <span className="block font-display text-[10.5px] font-black tracking-wider whitespace-nowrap text-[#354B6B] uppercase">
                       Điểm chuẩn {latest?.year ?? ""}
                     </span>
-                    <p className="mt-0.5 text-2xl leading-none font-extrabold text-[#0B5ED7] tabular-nums">
+                    <p className="mt-0.5 font-display text-2xl leading-none font-black text-[#041E42] tabular-nums">
                       {latest ? formatScore(latest.score) : "Chưa có"}
                     </p>
                     {previous ? (
-                      <p className="mt-1 text-[11px] whitespace-nowrap text-slate-500 tabular-nums">
-                        {previous.year}: <span className="font-bold text-[#061B42]">{formatScore(previous.score)}</span>
+                      <p className="mt-1 text-[11px] whitespace-nowrap font-semibold text-[#354B6B] tabular-nums">
+                        {previous.year}: <span className="font-extrabold text-[#041E42]">{formatScore(previous.score)}</span>
                       </p>
                     ) : null}
                   </div>
@@ -817,36 +818,39 @@ export function SchoolProgramsExplorer({
 
                 {/* 2. Khối thông số & chân thẻ căn thẳng đáy */}
                 <div className="mt-auto pt-4">
-                  <div className="grid gap-2.5 rounded-xl border border-[#CFE0F5]/80 bg-[#F3F8FF]/75 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <div className="grid gap-2.5 rounded-xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span className="font-bold text-[#061B42]">Tổ hợp môn:</span>
+                      <span className="font-extrabold text-[#041E42]">Tổ hợp môn:</span>
                       {program.combos && program.combos.length > 0 ? (
                         program.combos.map((cb) => (
                           <span
                             key={cb}
-                            className="rounded-md border border-[#CFE0F5] bg-white px-2 py-0.5 font-mono font-bold text-[#061B42]"
+                            className="rounded-md border-[1.5px] border-[#041E42] bg-white px-2 py-0.5 font-mono font-extrabold text-[#041E42]"
                           >
                             {cb}
                           </span>
                         ))
                       ) : (
-                        <span className="text-slate-600">Xét học bạ / theo đề án</span>
+                        <span className="font-semibold text-[#354B6B]">Xét học bạ / theo đề án</span>
                       )}
                     </div>
 
-                    <div className="text-xs sm:border-l sm:border-[#CFE0F5] sm:pl-3">
-                      <span className="text-slate-500">Học phí TB: </span>
-                      <span className="font-bold text-[#061B42] tabular-nums">
+                    <div className="text-xs sm:border-l sm:border-[#041E42]/15 sm:pl-3">
+                      <span className="font-semibold text-[#354B6B]">Học phí TB: </span>
+                      <span className="font-extrabold text-[#041E42] tabular-nums">
                         {formatTuition(program.tuitionAvg)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E5EFFC] pt-3">
-                    <div className="text-xs font-medium text-slate-600">
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-[#041E42]/10 pt-3">
+                    <div className="text-xs font-bold text-[#354B6B]">
                       {program.durationYears ? `Thời gian đào tạo: ${program.durationYears} năm` : "Bằng cử nhân / kỹ sư"}
                     </div>
-                    <Link href={`/chuong-trinh/${program.slug}`} className={buttonClass({ size: "sm" })}>
+                    <Link
+                      href={`/chuong-trinh/${program.slug}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#28A0FA] hover:text-white hover:shadow-[3.5px_3.5px_0_#041E42]"
+                    >
                       <span>Xem chi tiết</span>
                       <LuArrowRight className="size-3.5" />
                     </Link>

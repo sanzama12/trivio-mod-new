@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LuCoins, LuLayers, LuTrendingUp } from "@/components/ui/icons";
+import {
+  LuArrowRight,
+  LuBookOpen,
+  LuBriefcase,
+  LuCoins,
+  LuGraduationCap,
+  LuLayers,
+  LuSparkles,
+  LuTrendingUp,
+} from "@/components/ui/icons";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, interestService, programService } from "@/services";
 import { computeAverageTuition, formatScore, formatTuition } from "@/lib/format";
-import { buttonClass } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
 import { MajorCompareBar, MajorCompareDetailButton } from "@/components/catalog/major-compare-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
-
-const groupImages: Record<string, string> = {
-  "cntt": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=70",
-  "kinh-te": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2000&q=70",
-  "y-duoc": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=2000&q=70",
-  "ky-thuat": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=2000&q=70",
-  "xa-hoi": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=2000&q=70",
-  "nghe-thuat": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=70",
-  "giao-duc": "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=70",
-  "nong-lam": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=70",
-};
-const fallbackImg = "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2000&q=70";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,129 +36,154 @@ export default async function MajorPage({ params }: Props) {
   ]);
   const { career, interests } = extra;
   const combos = [...new Set(programs.flatMap(({ program }) => program.combos))].sort();
-  const scores = programs.flatMap(({ program }) => program.cutoffs.map((cutoff) => cutoff.score)).filter(Number.isFinite);
+  const scores = programs
+    .flatMap(({ program }) => program.cutoffs.filter((c) => !c.estimated && c.score > 0).map((cutoff) => cutoff.score))
+    .filter(Number.isFinite);
   const methods = [...new Set(programs.flatMap(({ program }) => (program.methods ?? []).map((m) => m.name)))];
   const avgTuition = computeAverageTuition(programs.map(({ program }) => program));
 
   return (
-    <>
+    <div className="min-h-screen bg-[#F3F8FF] pb-20 text-[#041E42]">
       <UsageBeacon kind="major_view" id={major.id} />
-      {/* Banner tràn màn hình */}
-      <section className="relative isolate overflow-hidden bg-primary-900">
-        <Image
-          src={groupImages[major.groupId] ?? fallbackImg}
-          alt=""
-          fill
-          priority
-          className="object-cover opacity-70"
-        />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-primary-900/85 via-primary-900/40 to-transparent" />
-        <div className="container-page relative py-14 sm:py-20">
-          <div className="max-w-2xl">
-            <Breadcrumb inverse items={[{ label: "Trang chủ", href: "/" }, { label: "Khám phá ngành", href: "/nganh" }, { label: group.name, href: `/nganh?group=${group.id}` }, { label: major.name }]} />
-            <div className="mt-6">
-              <p className="inline-flex bg-accent-500 px-3 py-1 text-sm font-semibold text-slate-900">
-                {group.name}{major.code ? ` · Mã ngành ${major.code}` : ""}
-              </p>
+
+      {/* ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO */}
+      <section className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] pt-16 text-white md:-mt-20 md:pt-20">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
+          <svg
+            viewBox="0 0 1440 420"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
+          >
+            <path
+              d="M 1265 0 L 1440 0 L 1440 250 C 1310 244 1185 305 1035 420 L 895 420 Z"
+              fill="#FFFFFF"
+            />
+            <line x1="910" y1="84" x2="1440" y2="292" stroke="#041E42" strokeWidth="3.5" />
+            <g transform="translate(1215, 203)">
+              <rect x="-10" y="-4" width="20" height="7" rx="2.5" fill="#041E42" />
+              <line x1="0" y1="3" x2="0" y2="24" stroke="#041E42" strokeWidth="3" />
+              <rect x="-24" y="24" width="48" height="32" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
+              <rect x="-17" y="29.5" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+            </g>
+          </svg>
+        </div>
+
+        <div className="container-page relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-13">
+          <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FFF000] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FFF000] [&_svg]:text-white/70">
+            <Breadcrumb
+              inverse
+              items={[
+                { label: "Trang chủ", href: "/" },
+                { label: "Khám phá ngành", href: "/nganh" },
+                { label: group.name, href: `/nganh?group=${group.id}` },
+                { label: major.name },
+              ]}
+            />
+          </div>
+
+          <div className="mt-4 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                <LuBookOpen className="size-3.5" aria-hidden />
+                {group.name}
+              </span>
+              {major.code ? (
+                <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-mono text-xs font-black tracking-wide text-[#041E42] shadow-[2px_2px_0_#041E42]">
+                  Mã ngành: {major.code}
+                </span>
+              ) : null}
             </div>
-            <h1 className="mt-5 leading-[1.02] text-white text-3xl md:text-4xl font-bold tracking-tight">
-              Ngành {major.name}
+
+            <h1 className="mt-3.5 font-display text-4xl leading-[1.14] font-black tracking-[-0.02em] text-white uppercase [text-shadow:2.5px_2.5px_0_#041E42] sm:text-5xl lg:text-[54px]">
+              <span className="text-[#FFF000]">Ngành</span> {major.name}
             </h1>
-            <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-200">
-              {major.description || "Mô tả ngành đang được biên soạn"}
+
+            <p className="mt-3.5 max-w-2xl text-sm font-medium leading-relaxed text-white/95 sm:text-base">
+              {major.description || "Tổng hợp điểm chuẩn, học phí trung bình, tổ hợp môn xét tuyển và các trường đại học đào tạo ngành này trên toàn quốc."}
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <p className="inline-flex rounded-xl bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-900">
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] sm:text-sm">
+                <LuGraduationCap className="size-4 text-[#28A0FA]" aria-hidden />
                 {programs.length} chương trình đào tạo
-              </p>
+              </span>
               <MajorCompareDetailButton majorId={major.id} majorName={major.name} />
             </div>
           </div>
         </div>
       </section>
 
-
-      <section className="container-page py-8">
-        {(career && (career.knowledge || career.careerOrientation || career.careers.length > 0)) || interests.length > 0 ? (
-          <div className="mb-8 grid gap-4 md:grid-cols-2" aria-label="Thông tin đào tạo và nghề nghiệp">
-            {career?.knowledge ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h2 className="font-bold">Kiến thức đào tạo</h2>
-                <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-slate-700">{career.knowledge}</p>
-              </div>
-            ) : null}
-            {career && (career.careerOrientation || career.careers.length > 0) ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h2 className="font-bold">Định hướng nghề nghiệp</h2>
-                {career.careerOrientation ? <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-slate-700">{career.careerOrientation}</p> : null}
-                {career.careers.length > 0 ? (
-                  <ul className="mt-3 flex flex-wrap gap-2" aria-label="Vị trí nghề nghiệp tiêu biểu">
-                    {career.careers.map((c) => <li key={c} className="rounded-full bg-primary-50 px-3 py-1 text-sm font-semibold text-primary-700">{c}</li>)}
-                  </ul>
-                ) : null}
-              </div>
-            ) : null}
-            {interests.length > 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 md:col-span-2">
-                <h2 className="font-bold">Phù hợp với bạn nếu thích</h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {interests.map((i) => <li key={i.id} className="rounded-full bg-accent-50 px-3 py-1 text-sm font-semibold text-accent-800">{i.name}</li>)}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+      <section className="container-page pt-8 sm:pt-10">
+        {/* 3 THẺ THỐNG KÊ TRỌNG TÂM CHUẨN POSTER ALTAVAL */}
         {(combos.length > 0 || scores.length > 0 || methods.length > 0 || avgTuition != null) && (
           <section
             aria-label="Thông tin xét tuyển trọng tâm"
-            className="mb-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+            className="mb-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
           >
-            {/* Khối 1: Khoảng điểm chuẩn THPT lớn rõ ràng */}
-            <div className="rounded-2xl border-[1.5px] border-[#93CEFF] bg-[#F2F8FF] p-5">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0B5ED7] uppercase">
-                <LuTrendingUp className="size-4" aria-hidden /> Khoảng điểm chuẩn THPT
+            {/* Khối 1: Khoảng điểm chuẩn THPT */}
+            <div className="relative overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 bg-[#28A0FA]" />
+              <div className="flex items-center gap-2.5 pt-1">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
+                  <LuTrendingUp className="size-4.5" aria-hidden />
+                </span>
+                <span className="font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                  Khoảng điểm chuẩn THPT
+                </span>
               </div>
               {scores.length > 0 ? (
-                <p className="mt-2.5 text-3xl font-black tracking-tight text-[#061B42] tabular-nums sm:text-4xl">
+                <p className="mt-3.5 font-display text-4xl font-black tracking-tight text-[#041E42] tabular-nums sm:text-[42px]">
                   {Math.min(...scores) === Math.max(...scores)
                     ? formatScore(Math.min(...scores))
                     : `${formatScore(Math.min(...scores))} – ${formatScore(Math.max(...scores))}`}
                 </p>
               ) : (
-                <p className="mt-2.5 text-lg font-bold text-[#475B78]">Đang cập nhật</p>
+                <p className="mt-3.5 font-display text-2xl font-black text-[#354B6B] uppercase">Đang cập nhật</p>
               )}
-              <p className="mt-2 text-sm leading-relaxed text-[#475B78]">
-                Khoảng điểm chuẩn các trường đang xét tuyển ngành này (thang 30).
+              <p className="mt-2 text-xs font-semibold leading-relaxed text-[#354B6B]">
+                Khoảng điểm chuẩn chính thức các trường đang xét tuyển ngành này (thang 30).
               </p>
             </div>
 
-            {/* Khối 2: Tổ hợp xét tuyển badge lớn dễ nhìn */}
-            <div className="rounded-2xl border-[1.5px] border-[#CFE0F5] bg-[#F3F8FF] p-5">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0A3D82] uppercase">
-                <LuLayers className="size-4 text-[#1280DC]" aria-hidden /> Tổ hợp xét tuyển ({combos.length})
+            {/* Khối 2: Tổ hợp xét tuyển */}
+            <div className="relative overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 bg-[#FFF000]" />
+              <div className="flex items-center gap-2.5 pt-1">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
+                  <LuLayers className="size-4.5" aria-hidden />
+                </span>
+                <span className="font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                  Tổ hợp xét tuyển ({combos.length})
+                </span>
               </div>
               {combos.length > 0 ? (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3.5 flex flex-wrap gap-2">
                   {combos.map((c) => (
                     <span
                       key={c}
-                      className="inline-flex items-center rounded-xl border-2 border-[#0A3D82]/20 bg-white px-3.5 py-1.5 text-base font-black text-[#061B42] shadow-2xs"
+                      className="inline-flex items-center rounded-xl border-2 border-[#041E42] bg-[#F3F8FF] px-3 py-1 font-mono text-sm font-black text-[#041E42] shadow-[2px_2px_0_#041E42]"
                     >
                       {c}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 text-base font-bold text-[#475B78]">Theo phương thức riêng của trường</p>
+                <p className="mt-3.5 text-sm font-bold text-[#354B6B]">Theo phương thức riêng của trường</p>
               )}
             </div>
 
-            {/* Khối 3: Học phí tham khảo & Phương thức */}
-            <div className="rounded-2xl border-[1.5px] border-[#CFE0F5] bg-[#F3F8FF] p-5 md:col-span-2 lg:col-span-1">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#0A3D82] uppercase">
-                <LuCoins className="size-4 text-[#FF6531]" aria-hidden /> Học phí trung bình &amp; Phương thức
+            {/* Khối 3: Học phí trung bình & Phương thức */}
+            <div className="relative overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] md:col-span-2 lg:col-span-1">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 bg-[#041E42]" />
+              <div className="flex items-center gap-2.5 pt-1">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#041E42] text-[#FFF000] shadow-[2px_2px_0_#041E42]">
+                  <LuCoins className="size-4.5" aria-hidden />
+                </span>
+                <span className="font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                  Học phí TB &amp; Phương thức
+                </span>
               </div>
-              <p className="mt-2.5 text-xl font-black text-[#061B42] sm:text-2xl">
+              <p className="mt-3.5 font-display text-3xl font-black text-[#041E42] sm:text-4xl">
                 {avgTuition != null ? formatTuition(avgTuition) : "Chưa công bố chung"}
               </p>
               {methods.length > 0 && (
@@ -171,13 +191,13 @@ export default async function MajorPage({ params }: Props) {
                   {methods.slice(0, 4).map((m) => (
                     <span
                       key={m}
-                      className="inline-flex items-center rounded-lg border border-[#CFE0F5] bg-white px-2.5 py-1 text-xs font-bold text-[#0A3D82]"
+                      className="inline-flex items-center rounded-lg border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#041E42]"
                     >
                       {m}
                     </span>
                   ))}
                   {methods.length > 4 && (
-                    <span className="inline-flex items-center rounded-lg bg-[#E6F2FF] px-2.5 py-1 text-xs font-bold text-[#0B5ED7]">
+                    <span className="inline-flex items-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 text-xs font-black text-[#041E42]">
                       +{methods.length - 4} phương thức
                     </span>
                   )}
@@ -186,49 +206,158 @@ export default async function MajorPage({ params }: Props) {
             </div>
           </section>
         )}
-        <p className="text-xs font-bold tracking-wider text-[#0B5ED7] uppercase">Danh sách đào tạo</p>
-        <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="max-w-xl text-2xl font-extrabold tracking-tight text-[#061B42]">Các trường đào tạo ngành {major.name}</h2>
-          <span className="text-sm text-slate-600 break-words">
-            Tìm thấy <strong className="text-slate-900">{programs.length}</strong> chương trình
-          </span>
-        </div>
-        <div className="mt-6 space-y-3">
-          {programs.map(({ program, school }) => (
-            <article key={program.id} className="flex flex-col gap-4 rounded-2xl border-[1.5px] border-[#CFE0F5] bg-white p-4 shadow-xs transition hover:border-[#1D9BF0] md:flex-row md:items-center">
-              <SchoolLogo school={school} size="md" />
-              <div className="min-w-0 flex-1">
-                <Link href={`/truong/${school.slug}`} className="text-base font-extrabold break-words text-[#061B42] hover:text-[#0B5ED7] hover:underline">
-                  {school.name}
-                </Link>
-                <p className="text-sm text-[#475B78] break-words">
-                  <Link href={`/chuong-trinh/${program.slug}`} className="hover:underline">
-                    {program.name}
-                  </Link> · {school.city}
+
+        {/* KIẾN THỨC ĐÀO TẠO · ĐỊNH HƯỚNG NGHỀ NGHIỆP · SỞ THÍCH PHÙ HỢP */}
+        {(career && (career.knowledge || career.careerOrientation || career.careers.length > 0)) || interests.length > 0 ? (
+          <div className="mb-10 grid gap-5 md:grid-cols-2" aria-label="Thông tin đào tạo và nghề nghiệp">
+            {career?.knowledge ? (
+              <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
+                    <LuBookOpen className="size-4.5" aria-hidden />
+                  </span>
+                  <h2 className="font-display text-xl font-black text-[#041E42] uppercase">Kiến thức đào tạo</h2>
+                </div>
+                <p className="mt-3.5 text-sm font-medium leading-relaxed whitespace-pre-line text-[#354B6B]">
+                  {career.knowledge}
                 </p>
               </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-                <span className="break-words">
-                  Điểm chuẩn {program.cutoffs[0]?.year ? `${program.cutoffs[0].year}: ` : ""}{" "}
-                  <strong className="rounded-lg bg-[#061B42] px-2.5 py-1 font-extrabold text-[#FFE600]">{program.cutoffs.length ? formatScore(program.cutoffs[0].score) : "Chưa có dữ liệu chính thức"}</strong>
-                </span>
-                <span className="break-words">
-                  Học phí TB: <strong className="text-[#061B42]">{formatTuition(program.tuitionAvg)}</strong>
-                </span>
+            ) : null}
+
+            {career && (career.careerOrientation || career.careers.length > 0) ? (
+              <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
+                    <LuBriefcase className="size-4.5" aria-hidden />
+                  </span>
+                  <h2 className="font-display text-xl font-black text-[#041E42] uppercase">Định hướng nghề nghiệp</h2>
+                </div>
+                {career.careerOrientation ? (
+                  <p className="mt-3.5 text-sm font-medium leading-relaxed whitespace-pre-line text-[#354B6B]">
+                    {career.careerOrientation}
+                  </p>
+                ) : null}
+                {career.careers.length > 0 ? (
+                  <ul className="mt-4 flex flex-wrap gap-2" aria-label="Vị trí nghề nghiệp tiêu biểu">
+                    {career.careers.map((c) => (
+                      <li
+                        key={c}
+                        className="rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 text-xs font-extrabold text-[#041E42] shadow-[2px_2px_0_#041E42]"
+                      >
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
-              <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
-                <Link href={`/truong/${school.slug}`} className={buttonClass({ variant: "outline", size: "sm" })}>
-                  Xem chi tiết trường
-                </Link>
-                <Link href={`/chuong-trinh/${program.slug}`} className={buttonClass({ size: "sm" })}>
-                  Xem chương trình
-                </Link>
+            ) : null}
+
+            {interests.length > 0 ? (
+              <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] md:col-span-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
+                    <LuSparkles className="size-4.5" aria-hidden />
+                  </span>
+                  <h2 className="font-display text-xl font-black text-[#041E42] uppercase">Phù hợp với bạn nếu thích</h2>
+                </div>
+                <ul className="mt-3.5 flex flex-wrap gap-2">
+                  {interests.map((i) => (
+                    <li
+                      key={i.id}
+                      className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 text-xs font-black text-[#041E42] shadow-[2px_2px_0_#041E42]"
+                    >
+                      {i.name}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </article>
-          ))}
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* DANH SÁCH CÁC TRƯỜNG ĐÀO TẠO NGÀNH NÀY */}
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[#041E42]/15 pb-4">
+          <div>
+            <span className="inline-flex rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              Danh sách đào tạo
+            </span>
+            <h2 className="mt-2.5 font-display text-3xl leading-[1.1] font-black tracking-tight text-[#041E42] uppercase sm:text-4xl">
+              Các trường đào tạo ngành {major.name}
+            </h2>
+          </div>
+          <span className="rounded-full border-2 border-[#041E42] bg-white px-4 py-1.5 text-xs font-extrabold text-[#041E42] shadow-[2px_2px_0_#041E42] sm:text-sm">
+            Tìm thấy <strong className="font-black text-[#1582E6]">{programs.length}</strong> chương trình
+          </span>
+        </div>
+
+        <div className="mt-6 space-y-3.5">
+          {programs.map(({ program, school }) => {
+            const latestOfficial = [...(program.cutoffs || [])]
+              .filter((c) => !c.estimated && c.score > 0)
+              .sort((a, b) => b.year - a.year)[0];
+
+            return (
+              <article
+                key={program.id}
+                className="flex flex-col gap-4 rounded-[22px] border-2 border-[#041E42] bg-white p-4 shadow-[4px_4px_0_#041E42] transition-all hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#041E42] sm:p-5 md:flex-row md:items-center"
+              >
+                <div className="flex items-center gap-3.5 md:min-w-0 md:flex-1">
+                  <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-white p-1 shadow-[2px_2px_0_#041E42]">
+                    <SchoolLogo school={school} size="md" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/truong/${school.slug}`}
+                      className="text-base font-extrabold break-words text-[#041E42] hover:text-[#1582E6] hover:underline"
+                    >
+                      {school.name}
+                    </Link>
+                    <p className="mt-0.5 text-sm font-semibold break-words text-[#354B6B]">
+                      <Link href={`/chuong-trinh/${program.slug}`} className="font-bold text-[#041E42] hover:text-[#1582E6] hover:underline">
+                        {program.name}
+                      </Link>
+                      {school.city ? ` · ${school.city}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex min-w-0 flex-wrap items-center gap-3 text-xs sm:text-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#041E42] bg-[#F3F8FF] px-3 py-1.5 font-bold text-[#041E42]">
+                    <span>Điểm chuẩn {latestOfficial?.year ? `${latestOfficial.year}:` : ":"}</span>
+                    <strong className="rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-sm font-black text-[#041E42] tabular-nums">
+                      {latestOfficial ? formatScore(latestOfficial.score) : "Chưa công bố"}
+                    </strong>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#041E42] bg-white px-3 py-1.5 font-semibold text-[#354B6B]">
+                    <span>Học phí TB:</span>
+                    <strong className="font-extrabold text-[#041E42] tabular-nums">
+                      {formatTuition(program.tuitionAvg)}
+                    </strong>
+                  </span>
+                </div>
+
+                <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
+                  <Link
+                    href={`/truong/${school.slug}`}
+                    className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider whitespace-nowrap text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#E8F4FF]"
+                  >
+                    Chi tiết trường
+                  </Link>
+                  <Link
+                    href={`/chuong-trinh/${program.slug}`}
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 py-2 font-display text-xs font-black tracking-wider whitespace-nowrap text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
+                  >
+                    <span>Xem chương trình</span>
+                    <LuArrowRight className="size-3.5" aria-hidden />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
+
       <MajorCompareBar majors={allMajors} />
-    </>
+    </div>
   );
 }

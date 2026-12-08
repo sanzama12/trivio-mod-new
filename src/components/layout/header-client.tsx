@@ -100,7 +100,10 @@ export function HeaderClient({ user }: { user: HeaderUser }) {
     (pathname === "/" ||
       pathname === "/gioi-thieu" ||
       pathname === "/lien-he" ||
-      pathname === "/ung-ho") &&
+      pathname === "/ung-ho" ||
+      pathname.startsWith("/truong/") ||
+      pathname.startsWith("/nganh/") ||
+      pathname.startsWith("/chuong-trinh/")) &&
     !scrolled &&
     !open;
   const [mobileQuizOpen, setMobileQuizOpen] = useState(false);

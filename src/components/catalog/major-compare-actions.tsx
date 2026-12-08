@@ -22,15 +22,15 @@ export function OpenMajorCompareButton({ className }: { className?: string }) {
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-xl border border-[#CFE0F5] bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-[#061B42] shadow-xs transition-colors hover:bg-[#F3F8FF]",
-        count > 0 && "border-[#1D9BF0] bg-[#E6F2FF] text-[#061B42]",
+        "inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] sm:text-sm",
+        count > 0 && "bg-[#FFF000] text-[#041E42]",
         className,
       )}
     >
-      <LuScale className="size-4 text-[#0B5ED7]" aria-hidden />
+      <LuScale className="size-4 text-[#041E42]" aria-hidden />
       <span>Bảng so sánh ngành</span>
       {count > 0 ? (
-        <span className="inline-flex items-center justify-center rounded-full bg-[#061B42] px-2 py-0.5 text-[10px] font-black text-[#FFE600] tabular-nums">
+        <span className="inline-flex items-center justify-center rounded-full border border-[#041E42] bg-[#041E42] px-2 py-0.5 text-[10px] font-black text-[#FFF000] tabular-nums">
           {count}/{MAX_MAJOR_COMPARE}
         </span>
       ) : null}
@@ -63,14 +63,14 @@ export function MajorCompareDetailButton({
       type="button"
       onClick={handleClick}
       className={cn(
-        "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold transition-colors",
+        "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 border-[#041E42] px-4 py-2 font-display text-xs font-black tracking-wider uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#041E42] sm:text-sm",
         selected
-          ? "border-[#1D9BF0] bg-[#E6F2FF] text-[#061B42]"
-          : "border-white/30 bg-white/15 text-white backdrop-blur-xs hover:bg-white/25",
+          ? "bg-[#041E42] text-[#FFF000]"
+          : "bg-[#FFF000] text-[#041E42] hover:bg-white",
         className,
       )}
     >
-      {selected ? <LuCheck className="size-4 text-[#0B5ED7]" aria-hidden /> : <LuPlus className="size-4" aria-hidden />}
+      {selected ? <LuCheck className="size-4" aria-hidden /> : <LuPlus className="size-4" aria-hidden />}
       <span>{selected ? "Đang trong bàn cân so sánh" : "Thêm vào so sánh ngành"}</span>
     </button>
   );
@@ -90,19 +90,19 @@ export function MajorCompareBar({ majors = [] }: { majors?: Major[] }) {
       data-print-hide
       className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:px-4 animate-in fade-in slide-in-from-bottom-2 duration-200"
     >
-      <div className="flex w-full max-w-5xl flex-col gap-3 rounded-2xl border-2 border-[#B7D4D8] bg-white px-5 py-3.5 shadow-[0_18px_44px_rgba(6, 27, 66,0.22)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex w-full max-w-5xl flex-col gap-3 rounded-[24px] border-[2.5px] border-[#041E42] bg-white px-5 py-3.5 shadow-[6px_6px_0_#041E42] sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex size-2.5 shrink-0 rounded-full bg-[#1D9BF0] animate-pulse" />
-            <span className="text-sm font-extrabold text-[#061B42]">
-              Đang chọn <span className="text-[#0B5ED7]">{count}/{MAX_MAJOR_COMPARE}</span> ngành học
+            <span className="flex size-2.5 shrink-0 rounded-full border border-[#041E42] bg-[#FFF000]" />
+            <span className="font-display text-sm font-black tracking-wide text-[#041E42] uppercase">
+              Đang chọn <span className="text-[#1582E6]">{count}/{MAX_MAJOR_COMPARE}</span> ngành học
             </span>
             {count === 1 ? (
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+              <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFFCE0] px-2.5 py-0.5 text-xs font-bold text-[#041E42]">
                 Chọn thêm ít nhất 1 ngành nữa để so sánh
               </span>
             ) : count >= MAX_MAJOR_COMPARE ? (
-              <span className="rounded-full border border-[#BBE5C3] bg-[#E6F2FF] px-2.5 py-0.5 text-xs font-bold text-[#0A4FA8]">
+              <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-xs font-bold text-[#041E42]">
                 Đã đủ tối đa {MAX_MAJOR_COMPARE} ngành
               </span>
             ) : null}
@@ -116,15 +116,15 @@ export function MajorCompareBar({ majors = [] }: { majors?: Major[] }) {
                 return (
                   <span
                     key={id}
-                    className="inline-flex max-w-[260px] items-center gap-1.5 rounded-full border border-[#CFE0F5] bg-[#F3F8FF] py-1 pr-1.5 pl-3 text-xs font-bold text-[#061B42] sm:text-[13px]"
+                    className="inline-flex max-w-[260px] items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#F3F8FF] py-1 pr-1.5 pl-3 text-xs font-bold text-[#041E42] sm:text-[13px]"
                   >
-                    {m?.code ? <span className="font-mono text-[11px] text-[#0A3D82]">{m.code}</span> : null}
+                    {m?.code ? <span className="font-mono text-[11px] font-black text-[#1582E6]">{m.code}</span> : null}
                     <span className="truncate">{label}</span>
                     <button
                       type="button"
                       onClick={() => toggleMajorCompare(id)}
                       aria-label={`Bỏ ${label} khỏi so sánh`}
-                      className="cursor-pointer rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-rose-600"
+                      className="cursor-pointer rounded-full p-1 text-[#041E42] transition-colors hover:bg-white hover:text-rose-600"
                     >
                       <LuX className="size-3.5" aria-hidden />
                     </button>
@@ -139,7 +139,7 @@ export function MajorCompareBar({ majors = [] }: { majors?: Major[] }) {
           <button
             type="button"
             onClick={clearMajorCompare}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 sm:text-sm"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-700 shadow-[2px_2px_0_#041E42] transition-colors hover:bg-rose-100 sm:text-sm"
             aria-label="Xoá danh sách so sánh ngành"
           >
             <LuTrash2 className="size-4" aria-hidden />
@@ -149,13 +149,13 @@ export function MajorCompareBar({ majors = [] }: { majors?: Major[] }) {
           <Link
             href={compareHref}
             className={cn(
-              "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-xs transition-colors",
+              "inline-flex items-center gap-2 rounded-full border-2 border-[#041E42] px-5 py-2 font-display text-xs font-black tracking-wider uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 sm:text-sm",
               count >= 2
-                ? "bg-[#061B42] text-white hover:bg-[#0A3D82]"
-                : "border border-[#CFE0F5] bg-[#F3F8FF] text-[#061B42] hover:bg-[#E6F2FF]",
+                ? "bg-[#FFF000] text-[#041E42] hover:bg-[#28A0FA] hover:text-white"
+                : "bg-[#E8F4FF] text-[#041E42] hover:bg-[#FFF000]",
             )}
           >
-            <LuScale className="size-4 text-[#1D9BF0]" aria-hidden />
+            <LuScale className="size-4" aria-hidden />
             <span>{count >= 2 ? `So sánh ${count} ngành` : "Mở bàn cân ngành"}</span>
           </Link>
         </div>

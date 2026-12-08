@@ -23,22 +23,22 @@ export function ProgramCard({ view }: { view: ProgramView }) {
   const schoolType = school.type === "cong-lap" ? "Trường công lập" : (SCHOOL_TYPE_LABELS[school.type] || "Trường công lập");
 
   return (
-    <div className="group relative w-full overflow-hidden rounded-[20px] border border-[#CFE0F5] bg-white p-5 shadow-xs transition-all hover:border-[#1D9BF0] hover:shadow-md sm:p-6">
+    <div className="group relative w-full overflow-hidden rounded-[22px] border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] transition-all hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#041E42] sm:p-6">
       {/* 1. Hàng tiêu đề trên cùng (Logo, Tên trường & Ngành, Mũi tên ↗) */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
           <SchoolLogo school={school} size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-2">
-              <h3 className="text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-primary-800 md:text-xl">
+              <h3 className="text-lg font-extrabold tracking-tight text-[#041E42] transition-colors group-hover:text-[#1582E6] md:text-xl">
                 <Link href={`/chuong-trinh/${program.slug}`} className="hover:underline">
                   {school.name}
                 </Link>
               </h3>
             </div>
 
-            <p className="mt-1 text-sm font-semibold text-slate-800">
-              <Link href={`/chuong-trinh/${program.slug}`} className="hover:text-primary-700 hover:underline">
+            <p className="mt-1 text-sm font-bold text-[#041E42]">
+              <Link href={`/chuong-trinh/${program.slug}`} className="hover:text-[#1582E6] hover:underline">
                 {program.name}
               </Link>
               {program.trainingType && program.trainingType !== "Chính quy" && (
@@ -72,7 +72,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
       </div>
 
       {/* 2. Khối thông số ở giữa: thiết kế rộng chia cột có vạch ngăn cách */}
-      <div className="mt-5 grid grid-cols-1 gap-4 rounded-xl bg-paper-50 p-4 sm:grid-cols-2 md:grid-cols-[130px_1px_1fr_1fr] md:items-center md:gap-5">
+      <div className="mt-5 grid grid-cols-1 gap-4 rounded-2xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] p-4 sm:grid-cols-2 md:grid-cols-[130px_1px_1fr_1fr] md:items-center md:gap-5">
         {/* Cột 1: Khu vực & Loại hình */}
         <div className="space-y-2">
           <div>
@@ -123,7 +123,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
               <p className="text-xs font-medium text-slate-500">Điểm 2026 THPT</p>
               <p className="text-sm font-bold text-slate-900 truncate">
                 {latestCutoff != null ? (
-                  <span className="text-primary-700 font-extrabold">{formatMethodScore(latestCutoff, cutoffMethod)} điểm{methodTag}</span>
+                  <span className="rounded-md border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display font-black text-[#041E42]">{formatMethodScore(latestCutoff, cutoffMethod)} điểm{methodTag}</span>
                 ) : (
                   <span className="text-slate-400 font-normal">Chưa có</span>
                 )}
@@ -187,7 +187,7 @@ export function ProgramCard({ view }: { view: ProgramView }) {
         </div>
         <Link
           href={`/chuong-trinh/${program.slug}`}
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#0A3D82] transition-colors hover:text-[#0B5ED7] sm:text-sm"
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2.5px_2.5px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white sm:text-sm"
         >
           <span>Xem chi tiết</span>
           <LuArrowUpRight className="size-3.5" aria-hidden />

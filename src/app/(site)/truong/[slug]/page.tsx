@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, programService } from "@/services";
-import { Breadcrumb } from "@/components/ui/misc";
 import { SchoolDetailView } from "@/components/school/school-detail-view";
 import { buildSchoolProfileSeo } from "@/lib/school-seo";
 
@@ -39,24 +38,13 @@ export default async function SchoolPage({ params }: Props) {
   const seo = buildSchoolProfileSeo(school, programs);
 
   return (
-    <div className="min-h-screen bg-paper-50 pb-20">
+    <div className="min-h-screen bg-[#F3F8FF] pb-20 text-[#041E42]">
       <UsageBeacon kind="school_view" id={school.id} />
-      <div className="container-page py-6">
-        <Breadcrumb
-          items={[
-            { label: "Trang chủ", href: "/" },
-            { label: "Danh mục trường", href: "/truong" },
-            { label: school.shortName || school.name },
-          ]}
-        />
-        <div className="mt-4">
-          <SchoolDetailView
-            school={school}
-            programs={programs}
-            majorGroupsCatalog={groups}
-          />
-        </div>
-      </div>
+      <SchoolDetailView
+        school={school}
+        programs={programs}
+        majorGroupsCatalog={groups}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c") }}

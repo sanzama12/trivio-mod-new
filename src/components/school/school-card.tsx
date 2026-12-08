@@ -57,20 +57,20 @@ export function SchoolCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border-[1.5px] bg-white p-4 transition-all duration-150 sm:p-5",
+        "group flex h-full flex-col overflow-hidden rounded-[22px] border-2 border-[#041E42] bg-white p-4 transition-all duration-150 sm:p-5",
         comparing
-          ? "border-[#041E42] ring-2 ring-[#FFF000] shadow-[4px_4px_0_#041E42]"
-          : "border-[#041E42]/18 shadow-[0_4px_0_rgba(4,30,66,0.05)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#041E42] hover:shadow-[4px_4px_0_#041E42]",
+          ? "ring-2 ring-[#FFF000] shadow-[5px_5px_0_#041E42]"
+          : "shadow-[4px_4px_0_#041E42] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#041E42]",
       )}
     >
       {/* Hàng trên: Badge loại hình + phân loại cơ sở/phân hiệu + nút lưu */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="shrink-0 rounded-md bg-primary-50 px-2 py-1 text-[10.5px] font-extrabold tracking-wider text-primary-700 uppercase">
+          <span className="shrink-0 rounded-full border border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
             {schoolType}
           </span>
           {institution.kind !== "truong-dai-hoc" && (
-            <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+            <span className="shrink-0 rounded-full border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
               {institution.label}
             </span>
           )}
@@ -108,16 +108,16 @@ export function SchoolCard({
         <Link
           href={`/truong/${school.slug}`}
           aria-label={`Xem trường ${school.name}`}
-          className="flex size-16 items-center justify-center rounded-2xl border border-slate-100 bg-paper-50 p-1.5 focus-visible:outline-2 focus-visible:outline-primary-600"
+          className="flex size-16 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-white p-1.5 shadow-[2px_2px_0_#041E42] focus-visible:outline-2 focus-visible:outline-[#28A0FA]"
         >
           <SchoolLogo school={school} size="md" className="size-13" />
         </Link>
 
-        <h2 className="mt-3 min-h-[2.75rem] text-base font-bold leading-snug text-slate-900">
-          <Link href={`/truong/${school.slug}`} className="hover:text-primary-700 hover:underline">
+        <h2 className="mt-3 min-h-[2.75rem] text-base font-extrabold leading-snug text-[#041E42]">
+          <Link href={`/truong/${school.slug}`} className="hover:text-[#1582E6] hover:underline">
             {school.name}
           </Link>{" "}
-          <span className="inline-block rounded-md border border-[#CFE0F5] bg-[#F3F8FF] px-1.5 py-0.5 align-baseline text-xs font-extrabold text-[#0A3D82]">
+          <span className="inline-block rounded-md border border-[#041E42] bg-[#FFF000] px-1.5 py-0.5 align-baseline font-mono text-xs font-black text-[#041E42]">
             {school.code}
           </span>
         </h2>
@@ -130,22 +130,22 @@ export function SchoolCard({
 
       {/* Khối thông số dọc gọn trong thẻ */}
       {summary && (
-        <dl className="mt-4 space-y-2 rounded-xl border border-slate-200/75 bg-paper-50/90 p-3 text-xs">
+        <dl className="mt-4 space-y-2 rounded-xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <dt className="shrink-0 text-slate-500">Chương trình đào tạo</dt>
-            <dd className="truncate text-right font-extrabold tabular-nums text-slate-900">
+            <dt className="shrink-0 font-semibold text-[#354B6B]">Chương trình đào tạo</dt>
+            <dd className="truncate text-right font-extrabold tabular-nums text-[#041E42]">
               {summary.programCount > 0 ? `${summary.programCount} chương trình` : "Đang cập nhật"}
             </dd>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
-            <dt className="shrink-0 text-slate-500">Học phí TB / năm</dt>
-            <dd className="truncate text-right font-bold tabular-nums text-slate-800" title={tuitionLabel ?? undefined}>
+          <div className="flex items-center justify-between gap-2 border-t border-[#041E42]/12 pt-2">
+            <dt className="shrink-0 font-semibold text-[#354B6B]">Học phí TB / năm</dt>
+            <dd className="truncate text-right font-bold tabular-nums text-[#041E42]" title={tuitionLabel ?? undefined}>
               {tuitionLabel}
             </dd>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
-            <dt className="shrink-0 text-slate-500">Điểm ({ADMISSION_METHODS[summary.method].short})</dt>
-            <dd className="truncate text-right font-extrabold tabular-nums text-primary-700" title={cutoffLabel ?? undefined}>
+          <div className="flex items-center justify-between gap-2 border-t border-[#041E42]/12 pt-2">
+            <dt className="shrink-0 font-semibold text-[#354B6B]">Điểm ({ADMISSION_METHODS[summary.method].short})</dt>
+            <dd className="truncate text-right font-extrabold tabular-nums text-[#1582E6]" title={cutoffLabel ?? undefined}>
               {cutoffLabel}
             </dd>
           </div>
@@ -158,10 +158,10 @@ export function SchoolCard({
           type="button"
           onClick={handleCompare}
           className={cn(
-            "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors",
+            "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#041E42] px-3 text-xs font-extrabold shadow-[2px_2px_0_#041E42] transition-colors",
             comparing
-              ? "border-primary-600 bg-primary-50 text-primary-700"
-              : "border-slate-200 text-slate-600 hover:bg-slate-50",
+              ? "bg-[#041E42] text-[#FFF000]"
+              : "bg-white text-[#041E42] hover:bg-[#F3F8FF]",
           )}
         >
           <LuScale className="size-4" aria-hidden />
