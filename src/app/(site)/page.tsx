@@ -97,9 +97,9 @@ export default async function HomePage() {
           {/* DIAGONAL ARCHITECTURAL CABLE PASSING ACROSS THE POSTER */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1280 345"
+            viewBox="0 0 1280 390"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 top-0 z-15 hidden h-[355px] w-full lg:block"
+            className="pointer-events-none absolute inset-x-0 top-0 z-15 hidden h-[400px] w-full lg:block"
           >
             {/* Steel diagonal cable passing from upper-left to lower-right */}
             <line x1="210" y1="0" x2="1280" y2="296" stroke="#041E42" strokeWidth="4" />
@@ -110,15 +110,15 @@ export default async function HomePage() {
               <circle cx="-12" cy="-3" r="3.5" fill="#FFF000" />
               <circle cx="12" cy="-3" r="3.5" fill="#FFF000" />
             </g>
-            {/* Steel suspension arm descending from the pulley straight into the top clamp of the Yellow Search Cabin */}
+            {/* Steel suspension arm descending from the pulley straight into the top clamp of the Yellow Search Box */}
             <path
-              d="M 640 122 L 640 340"
+              d="M 640 122 L 640 385"
               stroke="#041E42"
               strokeWidth="6"
               strokeLinecap="round"
             />
             <path
-              d="M 638.7 124 L 638.7 338"
+              d="M 638.7 124 L 638.7 383"
               stroke="#FFFFFF"
               strokeOpacity="0.35"
               strokeWidth="1.3"
@@ -144,9 +144,8 @@ export default async function HomePage() {
                 className="pointer-events-none absolute -top-3 left-1/2 hidden h-3 w-12 -translate-x-1/2 rounded-t-lg border-x-2 border-t-2 border-[#041E42] bg-[#041E42] lg:block"
               />
               <div className="mb-1.5 flex items-center justify-between px-2">
-                <span className="inline-flex items-center gap-1.5 font-display text-[11px] font-black tracking-[0.12em] text-[#041E42] uppercase">
-                  <span className="size-1.5 rounded-full bg-[#041E42]" aria-hidden="true" />
-                  Cabin tra cứu trường &amp; ngành
+                <span className="inline-flex items-center font-display text-[11px] font-black tracking-[0.12em] text-[#041E42] uppercase">
+                  Tra cứu trường &amp; ngành
                 </span>
                 <span className="flex items-center gap-1" aria-hidden="true">
                   <span className="h-1.5 w-4 rounded-full bg-[#041E42]/80" />
