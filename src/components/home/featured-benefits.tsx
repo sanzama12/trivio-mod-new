@@ -159,21 +159,16 @@ export function FeaturedBenefits() {
             </h2>
           </div>
 
-          <div className="flex flex-col items-start gap-2 lg:items-end">
-            <p className="max-w-md text-sm font-semibold leading-relaxed text-[#354B6B] lg:text-right">
-              Chạm vào từng cuốn sách để lật mở bìa 3D và khám phá bộ công cụ tra cứu, so sánh và định hướng ngành học bên trong.
-            </p>
-            {openIndex !== null && (
-              <button
-                type="button"
-                onClick={() => setOpenIndex(null)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
-              >
-                <LuX className="size-3.5" aria-hidden />
-                Gập tất cả sách lại
-              </button>
-            )}
-          </div>
+          {openIndex !== null && (
+            <button
+              type="button"
+              onClick={() => setOpenIndex(null)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
+            >
+              <LuX className="size-3.5" aria-hidden />
+              Gập tất cả sách lại
+            </button>
+          )}
         </header>
 
         {/* 4 INTERACTIVE 3D FLIP-OPEN HARDCOVER BOOKS */}
