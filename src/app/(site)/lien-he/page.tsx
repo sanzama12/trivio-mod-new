@@ -14,9 +14,7 @@ import {
   LuSparkles,
   PhHeadset,
 } from "@/components/ui/icons";
-import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { Breadcrumb } from "@/components/ui/misc";
-import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { EnterpriseContactForm } from "@/components/contact/contact-form";
 import { DonateLoadingBar } from "@/components/donate/donate-loading-bar";
 import { siteContact } from "@/lib/site-contact";
@@ -119,21 +117,21 @@ export default function ContactPage() {
       line1: "TP. Hồ Chí Minh, Việt Nam",
       line2: "Hỗ trợ tra cứu trực tuyến toàn quốc",
       icon: LuMapPin,
-      tone: "emerald" as MedallionTone,
+      badgeClass: "bg-[#28A0FA] text-white",
     },
     {
       title: "Thời gian làm việc",
       line1: "Thứ 2 – Thứ 7: 08:00 – 21:00",
       line2: "Phản hồi email trong 24 giờ làm việc",
       icon: LuClock3,
-      tone: "amber" as MedallionTone,
+      badgeClass: "bg-[#FFF000] text-[#041E42]",
     },
     {
       title: "Hỗ trợ trực tuyến",
       line1: "Trung tâm trợ giúp & Trợ lý AI",
       line2: "Giải đáp thắc mắc 24/7 trên nền tảng",
       icon: PhHeadset,
-      tone: "forest" as MedallionTone,
+      badgeClass: "bg-[#041E42] text-[#FFF000]",
     },
     {
       title: "Email",
@@ -141,72 +139,88 @@ export default function ContactPage() {
       line2: siteContact.demo ? "Kênh tiếp nhận góp ý & hợp tác" : "Kênh phản hồi chính thức",
       href: `mailto:${siteContact.email}`,
       icon: LuMail,
-      tone: "teal" as MedallionTone,
+      badgeClass: "bg-[#FFF000] text-[#041E42]",
     },
   ];
 
   return (
-    <div className="relative min-h-screen text-slate-900">
-      <EtherealBackdrop />
-
+    <div className="relative min-h-screen bg-[#F3F8FF] text-[#041E42]">
       <DonateLoadingBar />
-      <div className="h-1.5 bg-gradient-to-r from-[#1D9BF0] via-[#FFE600] to-[#FF6531]" aria-hidden />
 
-      {/* Breadcrumb */}
-      <div className="container-page pt-6">
+      {/* Breadcrumb + ALTAVAL Swiss-Alpine Poster Hero */}
+      <div className="container-page pt-5 sm:pt-7">
         <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Liên hệ" }]} />
-      </div>
 
-      {/* Hero Section — compact, centered */}
-      <section aria-labelledby="contact-h1" className="container-page pt-10 pb-2 sm:pt-14">
-        <header className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B6D8FE] bg-[#E6F2FF]/90 px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#0B5ED7] uppercase backdrop-blur-xs">
-            <LuSparkles className="size-3.5" aria-hidden /> Kết nối với Trovio
-          </span>
-          <h1
-            id="contact-h1"
-            className="mt-4 text-3xl leading-[1.2] font-extrabold tracking-tight text-[#061B42] sm:text-4xl lg:text-[42px]"
+        <section
+          aria-labelledby="contact-h1"
+          className="relative isolate mt-3 overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-8 text-white shadow-[6px_6px_0_#041E42] sm:px-9 sm:py-10"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 300"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
           >
-            Liên hệ — Gửi câu hỏi, góp ý & hợp tác tuyển sinh
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-slate-600 sm:text-base">
-            Có thắc mắc về điểm chuẩn, chọn ngành, tài khoản hay muốn đề xuất hợp tác dữ liệu?
-            Điền form hoặc gửi email trực tiếp — Trovio phản hồi trong 24 giờ làm việc.
-          </p>
-        </header>
-      </section>
+            <path d="M 1085 0 L 1440 0 L 1440 180 C 1315 175 1210 225 1095 300 L 955 300 Z" fill="#FFFFFF" />
+            <line x1="740" y1="0" x2="1440" y2="218" stroke="#041E42" strokeWidth="3.5" />
+            <line x1="1205" y1="145" x2="1205" y2="168" stroke="#041E42" strokeWidth="3" />
+            <rect x="1182" y="168" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
+            <rect x="1188" y="173" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+          </svg>
+
+          <header className="max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+              <LuSparkles className="size-3.5" aria-hidden /> Kết nối với Trovio
+            </span>
+            <h1
+              id="contact-h1"
+              className="mt-3.5 font-display text-4xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-[54px]"
+            >
+              <span className="text-[#FFF000]">Liên hệ</span> — Gửi câu hỏi, góp ý &amp; hợp tác tuyển sinh
+            </h1>
+            <p className="mt-3.5 max-w-2xl text-sm font-medium leading-relaxed text-white/95 sm:text-base">
+              Có thắc mắc về điểm chuẩn, chọn ngành, tài khoản hay muốn đề xuất hợp tác dữ liệu?
+              Điền form hoặc gửi email trực tiếp — Trovio phản hồi trong 24 giờ làm việc.
+            </p>
+          </header>
+        </section>
+      </div>
 
       {/* Main Content */}
       <main className="container-page pb-20">
         {/* Thông tin liên hệ — 4 cards */}
         <section className="pt-10 sm:pt-12" aria-labelledby="contact-info-title">
           <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#1D9BF0] ring-4 ring-[#E6F2FF]" aria-hidden="true" />
-            <h2 id="contact-info-title" className="text-xs font-extrabold tracking-wider text-[#0B5ED7] uppercase">
+            <span className="size-2.5 rounded-full border border-[#041E42] bg-[#FFF000]" aria-hidden="true" />
+            <h2 id="contact-info-title" className="font-display text-sm font-black tracking-[0.12em] text-[#041E42] uppercase">
               Kết nối trực tiếp
             </h2>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {contactCards.map(({ title, line1, line2, href, icon, tone }) => (
+            {contactCards.map(({ title, line1, line2, href, icon: Icon, badgeClass }) => (
               <div
                 key={title}
-                className="group rounded-[20px] border border-white/85 bg-white/88 p-5 shadow-xs ring-1 ring-[#CFE0F5]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1D9BF0] hover:bg-white hover:shadow-md"
+                className="group rounded-[22px] border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
               >
-                <IconMedallion icon={icon} tone={tone} size="md" className="mb-3.5" />
+                <span
+                  className={`mb-3.5 inline-flex size-10 items-center justify-center rounded-xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42] ${badgeClass}`}
+                >
+                  <Icon className="size-5" aria-hidden />
+                </span>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-extrabold text-[#061B42]">{title}</h3>
+                  <h3 className="font-display text-base font-black tracking-wide text-[#041E42] uppercase">{title}</h3>
                   {href ? (
                     <a
                       href={href}
-                      className="mt-1 block text-sm font-bold break-all text-[#0B5ED7] transition-colors hover:text-[#061B42] hover:underline"
+                      className="mt-1 block text-sm font-bold break-all text-[#1582E6] transition-colors hover:text-[#041E42] hover:underline"
                     >
                       {line1}
                     </a>
                   ) : (
-                    <p className="mt-1 text-sm font-medium text-slate-700">{line1}</p>
+                    <p className="mt-1 text-sm font-bold text-[#041E42]">{line1}</p>
                   )}
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{line2}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#354B6B]">{line2}</p>
                 </div>
               </div>
             ))}
@@ -220,12 +234,12 @@ export default function ContactPage() {
             <div className="grid min-w-0 gap-10">
               <div
                 id="gui-thac-mac"
-                className="rounded-[24px] border border-white/80 bg-white/85 p-6 shadow-[0_14px_38px_rgba(6, 27, 66,0.06)] ring-1 ring-[#CFE0F5]/80 backdrop-blur-md sm:p-8"
+                className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-8"
               >
-                <h2 className="text-xl font-extrabold tracking-tight text-[#061B42] sm:text-2xl">
+                <h2 className="font-display text-2xl font-black tracking-tight text-[#041E42] uppercase sm:text-3xl">
                   Gửi thắc mắc cho chúng tôi
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-[#354B6B]">
                   Nếu bạn có thắc mắc về ngành học, điểm chuẩn, tài khoản hoặc cần đối chiếu khoản ủng hộ, hãy gửi lời
                   nhắn cho Trovio nhé!
                 </p>
@@ -238,7 +252,7 @@ export default function ContactPage() {
             {/* Right: Map + Help panel */}
             <div className="grid min-w-0 gap-6 lg:sticky lg:top-24">
               {/* Map */}
-              <div className="relative overflow-hidden rounded-[24px] border border-white/80 bg-white/60 shadow-[0_20px_50px_rgba(6, 27, 66,0.1)] ring-1 ring-[#CFE0F5]/80 backdrop-blur-md">
+              <div className="relative overflow-hidden rounded-[26px] border-2 border-[#041E42] bg-white shadow-[5px_5px_0_#041E42]">
                 <div className="relative h-[360px] w-full sm:h-[440px]">
                   <iframe
                     title="Bản đồ khu vực hỗ trợ Trovio tại TP. Hồ Chí Minh"
@@ -250,21 +264,21 @@ export default function ContactPage() {
                 </div>
 
                 {/* Floating Address Overlay */}
-                <div className="top-4 left-4 z-10 m-3 rounded-xl border border-[#CFE0F5] bg-white/95 p-4 shadow-lg backdrop-blur-md sm:absolute sm:m-0 sm:max-w-[300px]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F2FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0B5ED7]">
-                    <LuMapPin className="h-3 w-3 text-[#0B5ED7]" aria-hidden /> Văn phòng điều phối
+                <div className="top-4 left-4 z-10 m-3 rounded-2xl border-2 border-[#041E42] bg-white p-4 shadow-[4px_4px_0_#041E42] sm:absolute sm:m-0 sm:max-w-[300px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase">
+                    <LuMapPin className="h-3 w-3 text-[#041E42]" aria-hidden /> Văn phòng điều phối
                   </span>
-                  <strong className="mt-2 block text-sm font-extrabold text-[#061B42]">
+                  <strong className="mt-2 block text-sm font-extrabold text-[#041E42]">
                     Nền tảng Hướng nghiệp Trovio
                   </strong>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    TP. Hồ Chí Minh · Kết nối thông tin tuyển sinh đại học & cao đẳng trên toàn quốc.
+                  <p className="mt-1 text-xs leading-relaxed text-[#354B6B]">
+                    TP. Hồ Chí Minh · Kết nối thông tin tuyển sinh đại học &amp; cao đẳng trên toàn quốc.
                   </p>
                   <a
                     href={MAP_QUERY_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#061B42]/10 bg-[#FFE600] px-3.5 text-xs font-extrabold text-[#061B42] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFED3D]"
+                    className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border-2 border-[#041E42] bg-[#FFF000] px-3.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
                   >
                     <LuNavigation className="h-3.5 w-3.5" aria-hidden />
                     <span>Xem bản đồ lớn</span>
@@ -272,31 +286,35 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              {/* Help Panel */}
+              {/* Help Panel — ALTAVAL Midnight Navy + Sky Blue Diagonal Cutout */}
               <aside
                 aria-labelledby="help-panel-title"
-                className="relative overflow-hidden rounded-[24px] border border-[#0A3D82] bg-gradient-to-br from-[#061B42] via-[#0A3D82] to-[#0A3132] p-6 text-white shadow-[0_18px_42px_rgba(6, 27, 66,0.2)] sm:p-7"
+                className="relative isolate overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-[#041E42] p-6 text-white shadow-[5px_5px_0_#28A0FA] sm:p-7"
               >
-                <div
+                <svg
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#1D9BF0]/20 blur-2xl"
-                />
+                  viewBox="0 0 600 200"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+                >
+                  <path d="M 465 0 L 600 0 L 600 200 L 395 200 Z" fill="#28A0FA" fillOpacity="0.32" />
+                </svg>
                 <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-md">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1D9BF0]/40 bg-[#1D9BF0]/15 px-3 py-1 text-[11px] font-bold text-[#FFE600]">
-                      <LuCircleHelp className="h-3.5 w-3.5 text-[#FFE600]" aria-hidden /> Trung tâm hỗ trợ
+                    <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                      <LuCircleHelp className="h-3.5 w-3.5 text-[#041E42]" aria-hidden /> Trung tâm hỗ trợ
                     </span>
-                    <h3 id="help-panel-title" className="mt-2.5 text-lg font-extrabold text-white sm:text-xl">
+                    <h3 id="help-panel-title" className="mt-2.5 font-display text-xl font-black tracking-tight text-white uppercase sm:text-2xl">
                       Tìm lời giải nhanh trước khi gửi.
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#DCEEFF]/90 sm:text-sm">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#D8EAFF] sm:text-sm">
                       Các câu hỏi thường gặp về tra cứu điểm chuẩn, chọn tổ hợp và kiểm tra giao dịch đã được tổng hợp sẵn.
                     </p>
                   </div>
 
                   <Link
                     href="/tro-giup"
-                    className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-5 text-sm font-extrabold text-[#061B42] shadow-[0_8px_22px_rgba(29, 155, 240,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFED3D]"
+                    className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-5 font-display text-sm font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#28A0FA] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white"
                   >
                     <span>Xem trợ giúp</span>
                     <LuArrowRight className="h-4 w-4" aria-hidden />
@@ -309,19 +327,17 @@ export default function ContactPage() {
 
         {/* FAQ chuẩn SEO */}
         <section className="pt-16 sm:pt-20" aria-labelledby="contact-faq-title">
-          <header className="mx-auto flex max-w-2xl flex-col items-center">
-            <div className="rounded-t-xl border border-b-0 border-[#1D9BF0] bg-[#E6F2FF] px-4 py-1 text-xs font-extrabold tracking-wider text-[#0B5ED7] uppercase">
+          <header className="mx-auto flex max-w-2xl flex-col items-center text-center">
+            <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
               Giải đáp nhanh
-            </div>
-            <div className="flex w-full items-center gap-4 border-t-2 border-[#061B42] pt-4">
-              <h2
-                id="contact-faq-title"
-                className="mx-auto text-center text-2xl font-extrabold tracking-[-.02em] text-[#061B42] uppercase sm:text-4xl"
-              >
-                Câu hỏi thường gặp
-              </h2>
-            </div>
-            <p className="mx-auto mt-3 max-w-3xl text-center text-sm leading-7 text-slate-600 sm:text-base">
+            </span>
+            <h2
+              id="contact-faq-title"
+              className="mt-3 font-display text-3xl font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-4xl lg:text-[44px]"
+            >
+              Câu hỏi thường gặp
+            </h2>
+            <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#354B6B] sm:text-base">
               Tổng hợp những thắc mắc phổ biến về cách liên hệ, thời gian phản hồi và hợp tác với Trovio.
             </p>
           </header>
@@ -330,16 +346,16 @@ export default function ContactPage() {
             {contactFaqs.map((faq) => (
               <details
                 key={faq.question}
-                className="group rounded-2xl border border-white/85 bg-white/88 px-5 py-4 shadow-xs ring-1 ring-[#CFE0F5]/80 backdrop-blur-md transition-colors open:border-[#1D9BF0] open:bg-[#F2F8FF]/95"
+                className="group rounded-2xl border-2 border-[#041E42] bg-white px-5 py-4 shadow-[3px_3px_0_#041E42] transition-colors open:bg-[#F8FBFF]"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-[#061B42] sm:text-base">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-[#041E42] sm:text-base">
                   <h3>{faq.question}</h3>
                   <LuChevronDown
-                    className="size-4 shrink-0 text-[#0A3D82] transition-transform duration-200 group-open:rotate-180"
+                    className="size-4 shrink-0 text-[#041E42] transition-transform duration-200 group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>
-                <p className="mt-3 border-t border-[#E5EFFC] pt-3 text-sm leading-7 text-slate-700">
+                <p className="mt-3 border-t border-[#041E42]/12 pt-3 text-sm leading-7 text-[#354B6B]">
                   {faq.answer}
                 </p>
               </details>
@@ -347,15 +363,15 @@ export default function ContactPage() {
           </div>
         </section>
 
-        {/* Lưu ý quan trọng */}
+        {/* Lưu ý quan trọng — Đồng bộ Vàng ALTAVAL (#FFF000) & Xanh Đêm (#041E42) */}
         <section className="pt-12 sm:pt-14">
-          <div className="grid gap-4 rounded-2xl border border-[#FCD9C4] bg-[#FFF8F4]/90 p-5 shadow-xs backdrop-blur-sm sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
-            <div className="flex size-12 items-center justify-center rounded-xl bg-[#FF6531] text-white">
+          <div className="grid gap-4 rounded-2xl border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
+            <div className="flex size-12 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
               <LuCircleAlert className="size-6" aria-hidden />
             </div>
             <div>
-              <h3 className="font-black text-[#061B42]">Lưu ý khi liên hệ</h3>
-              <p className="mt-1 text-sm leading-6 text-slate-700">
+              <h3 className="font-display text-lg font-black tracking-wide text-[#041E42] uppercase">Lưu ý khi liên hệ</h3>
+              <p className="mt-1 text-sm leading-6 text-[#354B6B]">
                 Trovio không phải cổng đăng ký xét tuyển chính thức. Các thông tin điểm chuẩn, học phí và chỉ tiêu có
                 thể thay đổi sau thời điểm cập nhật. Vui lòng đối chiếu với nguồn công bố của trường trước khi ra quyết
                 định.
@@ -368,16 +384,16 @@ export default function ContactPage() {
         <section aria-labelledby="channels-title" className="pt-16 sm:pt-20">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-extrabold tracking-wider text-[#0B5ED7] uppercase">
+              <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3 py-0.5 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase">
                 Các kênh tra cứu nhanh
               </span>
-              <h2 id="channels-title" className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#061B42]">
+              <h2 id="channels-title" className="mt-2 font-display text-3xl font-black tracking-tight text-[#041E42] uppercase">
                 Đến đúng nơi bạn cần
               </h2>
             </div>
             <Link
               href="/nganh"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B5ED7] transition-colors hover:text-[#061B42] hover:underline"
+              className="inline-flex items-center gap-1.5 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-colors hover:text-[#1582E6] hover:underline"
             >
               Khám phá ngành học <LuArrowRight className="h-4 w-4" aria-hidden />
             </Link>
@@ -386,71 +402,75 @@ export default function ContactPage() {
           <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
             <Link
               href="/tro-giup"
-              className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFE0F5]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#1D9BF0] hover:bg-white hover:shadow-lg"
+              className="group rounded-[22px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
             >
-              <strong className="block text-base font-extrabold text-[#061B42]">Trung tâm trợ giúp</strong>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Hướng dẫn tra cứu trường ngành, trắc nghiệm RIASEC & Big Five và giải đáp tài khoản.
+              <strong className="block font-display text-xl font-black tracking-tight text-[#041E42] uppercase">Trung tâm trợ giúp</strong>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#354B6B]">
+                Hướng dẫn tra cứu trường ngành, trắc nghiệm RIASEC &amp; Big Five và giải đáp tài khoản.
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0B5ED7] group-hover:text-[#061B42]">
+              <span className="mt-4 inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#1582E6] uppercase group-hover:text-[#041E42]">
                 Xem hướng dẫn <LuArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </span>
             </Link>
 
             <Link
               href="/ung-ho/lich-su"
-              className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFE0F5]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#1D9BF0] hover:bg-white hover:shadow-lg"
+              className="group rounded-[22px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
             >
-              <strong className="block text-base font-extrabold text-[#061B42]">Lịch sử ủng hộ</strong>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+              <strong className="block font-display text-xl font-black tracking-tight text-[#041E42] uppercase">Lịch sử ủng hộ</strong>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#354B6B]">
                 Kiểm tra trạng thái giao dịch và lấy mã tham chiếu khi cần hỗ trợ.
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0B5ED7] group-hover:text-[#061B42]">
+              <span className="mt-4 inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#1582E6] uppercase group-hover:text-[#041E42]">
                 Xem giao dịch <LuArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </span>
             </Link>
 
             <Link
               href="/chuong-trinh"
-              className="group rounded-[20px] border border-white/85 bg-white/88 p-6 shadow-xs ring-1 ring-[#CFE0F5]/80 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#1D9BF0] hover:bg-white hover:shadow-lg"
+              className="group rounded-[22px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
             >
-              <strong className="block text-base font-extrabold text-[#061B42]">Thông tin tuyển sinh</strong>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+              <strong className="block font-display text-xl font-black tracking-tight text-[#041E42] uppercase">Thông tin tuyển sinh</strong>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#354B6B]">
                 Đối chiếu ngành, trường, điểm chuẩn và học phí trước khi đặt câu hỏi.
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0B5ED7] group-hover:text-[#061B42]">
+              <span className="mt-4 inline-flex items-center gap-1 font-display text-xs font-black tracking-wider text-[#1582E6] uppercase group-hover:text-[#041E42]">
                 Tra cứu chương trình <LuArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </span>
             </Link>
           </div>
         </section>
 
-        {/* Final CTA Banner */}
+        {/* Final CTA Banner — ALTAVAL Swiss-Alpine Poster */}
         <section className="pt-16 sm:pt-20">
-          <div className="relative overflow-hidden rounded-[2rem] border border-[#0A3D82] bg-gradient-to-br from-[#061B42] via-[#0A3D82] to-[#0A3132] px-6 py-10 text-white shadow-[0_24px_60px_rgba(6, 27, 66,0.25)] sm:px-10 sm:py-12">
-            <div
+          <div className="relative isolate overflow-hidden rounded-[28px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-9 text-white shadow-[6px_6px_0_#041E42] sm:px-10 sm:py-11">
+            <svg
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#1D9BF0]/25 blur-3xl"
-            />
+              viewBox="0 0 1200 260"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+            >
+              <path d="M 1020 0 L 1200 0 L 1200 260 L 885 260 Z" fill="#FFFFFF" />
+            </svg>
             <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#1D9BF0]/40 bg-[#1D9BF0]/15 px-3.5 py-1 text-xs font-bold text-[#FFE600]">
-                  <LuBadgeCheck className="size-4 text-[#FFE600]" aria-hidden /> Miễn phí — không cần đăng ký
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                  <LuBadgeCheck className="size-4 text-[#041E42]" aria-hidden /> Miễn phí — không cần đăng ký
                 </div>
-                <h2 className="mt-3.5 max-w-3xl text-2xl font-black tracking-tight sm:text-3xl">
-                  Khám phá ngay trước khi hỏi — điểm chuẩn, chọn ngành & trắc nghiệm RIASEC đều sẵn sàng.
+                <h2 className="mt-3.5 font-display text-3xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-4xl">
+                  Khám phá ngay trước khi hỏi — điểm chuẩn, chọn ngành &amp; <span className="text-[#FFF000]">RIASEC</span> đều sẵn sàng.
                 </h2>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/chuong-trinh"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-6 text-sm font-extrabold text-[#061B42] shadow-[0_10px_28px_rgba(29, 155, 240,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFED3D]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
                 >
                   Tìm chương trình <LuArrowRight className="size-4" aria-hidden />
                 </Link>
                 <Link
                   href="/gioi-thieu"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-all duration-200 hover:border-white/50 hover:bg-white/20"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white px-5 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFF000]"
                 >
                   Về Trovio
                 </Link>

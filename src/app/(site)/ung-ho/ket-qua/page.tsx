@@ -18,18 +18,53 @@ export default async function DonationResultPage({ searchParams }: { searchParam
   }
   const success = donation?.status === "success";
   return (
-    <section className="flex min-h-[65vh] items-center justify-center bg-paper-50 px-5 py-16">
-      <div className="w-full max-w-lg rounded-3xl border border-[#CFE0F5] bg-white p-8 text-center shadow-sm sm:p-12">
-        {success ? <LuCircleCheck className="mx-auto size-14 text-[#0B5ED7]" aria-hidden /> : <LuCircleHelp className="mx-auto size-14 text-[#FF6531]" aria-hidden />}
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#061B42]">{success ? "Cảm ơn bạn đã đồng hành!" : "Giao dịch chưa hoàn tất"}</h1>
-        <p className="mt-4 text-sm leading-7 text-slate-600">{success ? "Khoản đóng góp của bạn đã được xác nhận trên hệ thống Trovio." : "Bạn có thể kiểm tra trạng thái tại ngân hàng hoặc liên hệ đội ngũ Trovio để được hỗ trợ."}</p>
-        {donation && <dl className="mt-6 space-y-3 rounded-xl border border-[#CFE0F5] bg-[#F3F8FF] p-4 text-left text-sm"><div><dt className="text-slate-500">Mã tham chiếu</dt><dd className="mt-1 break-all font-mono text-xs text-[#061B42]">{donation.vnpTxnRef}</dd></div><div><dt className="text-slate-500">Số tiền</dt><dd className="mt-1 font-bold text-[#0B5ED7]">{donation.amount.toLocaleString("vi-VN")} ₫</dd></div></dl>}
-        {success && donation && <DonationResultCelebration
-          payment={{ txnRef: donation.vnpTxnRef, amount: donation.amount, method: donation.vnpTxnRef.startsWith("TROVIO_") ? "vnpay" : donation.vnpTxnRef.startsWith("TS") || donation.vnpTxnRef.startsWith("TROVIOSEPAY") ? "sepay" : "qr" }}
-          confirmedAt={donation.paidAt ?? donation.updatedAt}
-        />}
-        <Link href="/ung-ho" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#061B42]/10 bg-[#FFE600] px-6 text-sm font-extrabold text-[#061B42] transition hover:bg-[#FFED3D]">Về trang Ủng hộ<LuArrowRight className="size-4" aria-hidden /></Link>
-        <Link href="/lien-he" className="mt-4 block text-sm font-semibold text-[#0B5ED7] underline underline-offset-4">Liên hệ hỗ trợ</Link>
+    <section className="flex min-h-[65vh] items-center justify-center bg-[#F3F8FF] px-5 py-16">
+      <div className="w-full max-w-lg rounded-[26px] border-2 border-[#041E42] bg-white p-8 text-center shadow-[6px_6px_0_#041E42] sm:p-12">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[3px_3px_0_#041E42]">
+          {success ? <LuCircleCheck className="size-8" aria-hidden /> : <LuCircleHelp className="size-8" aria-hidden />}
+        </div>
+        <h1 className="mt-6 font-display text-3xl font-black tracking-tight text-[#041E42] uppercase sm:text-4xl">
+          {success ? "Cảm ơn bạn đã đồng hành!" : "Giao dịch chưa hoàn tất"}
+        </h1>
+        <p className="mt-3 text-sm leading-7 text-[#354B6B]">
+          {success ? "Khoản đóng góp của bạn đã được xác nhận trên hệ thống Trovio." : "Bạn có thể kiểm tra trạng thái tại ngân hàng hoặc liên hệ đội ngũ Trovio để được hỗ trợ."}
+        </p>
+        {donation && (
+          <dl className="mt-6 space-y-3 rounded-xl border-2 border-[#041E42]/20 bg-[#F3F8FF] p-4 text-left text-sm">
+            <div>
+              <dt className="text-xs font-bold text-[#354B6B] uppercase">Mã tham chiếu</dt>
+              <dd className="mt-1 break-all font-mono text-xs font-bold text-[#041E42]">{donation.vnpTxnRef}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold text-[#354B6B] uppercase">Số tiền</dt>
+              <dd className="mt-1 font-display text-xl font-black text-[#1582E6]">{donation.amount.toLocaleString("vi-VN")} ₫</dd>
+            </div>
+          </dl>
+        )}
+        {success && donation && (
+          <DonationResultCelebration
+            payment={{
+              txnRef: donation.vnpTxnRef,
+              amount: donation.amount,
+              method: donation.vnpTxnRef.startsWith("TROVIO_")
+                ? "vnpay"
+                : donation.vnpTxnRef.startsWith("TS") || donation.vnpTxnRef.startsWith("TROVIOSEPAY")
+                  ? "sepay"
+                  : "qr",
+            }}
+            confirmedAt={donation.paidAt ?? donation.updatedAt}
+          />
+        )}
+        <Link
+          href="/ung-ho"
+          className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
+        >
+          Về trang Ủng hộ
+          <LuArrowRight className="size-4" aria-hidden />
+        </Link>
+        <Link href="/lien-he" className="mt-4 block font-display text-sm font-black tracking-wider text-[#1582E6] uppercase underline underline-offset-4 hover:text-[#041E42]">
+          Liên hệ hỗ trợ
+        </Link>
       </div>
     </section>
   );

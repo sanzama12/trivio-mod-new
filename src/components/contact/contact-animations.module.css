@@ -16,7 +16,7 @@
   left: 0.85rem;
   bottom: 0.7rem;
   font-size: 0.95rem;
-  color: #94a3b8;
+  color: #64748b;
   pointer-events: none;
   transform-origin: left bottom;
   transition: transform 0.3s ease, color 0.3s ease;
@@ -27,11 +27,12 @@
   width: 100%;
   padding: 1.6rem 0.85rem 0.65rem;
   background: #fff;
-  border: 1.5px solid #CFE0F5;
-  border-radius: 10px;
-  color: #061B42;
+  border: 2px solid #041e42;
+  border-radius: 12px;
+  color: #041e42;
   font-size: 0.95rem;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .fieldInput::placeholder {
@@ -40,8 +41,8 @@
 
 .fieldInput:focus {
   outline: none;
-  border-color: #1D9BF0;
-  box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.2);
+  border-color: #28a0fa;
+  box-shadow: 3px 3px 0 #041e42;
 }
 
 .fieldTextarea {
@@ -58,8 +59,8 @@
 .fieldTextarea:focus + .fieldLabel,
 .fieldTextarea:not(:placeholder-shown) + .fieldLabel {
   transform: translateY(-1.35rem) scale(0.78);
-  color: #0B5ED7;
-  font-weight: 700;
+  color: #1582e6;
+  font-weight: 800;
 }
 
 .fieldTextarea:focus + .fieldLabel,

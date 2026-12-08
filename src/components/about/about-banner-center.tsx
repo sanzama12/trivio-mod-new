@@ -200,7 +200,7 @@ export function AboutTimelineNav({
       <div
         ref={stripRef}
         className={cn(
-          "inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#D3E3F7] bg-[#EBF4F4]/90 p-1.5",
+          "inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border-2 border-[#041E42] bg-white p-1.5 shadow-[3px_3px_0_#041E42]",
           styles.navStrip,
         )}
         role="tablist"
@@ -217,16 +217,16 @@ export function AboutTimelineNav({
               aria-selected={isCurrent}
               onClick={() => onSelect(index)}
               className={cn(
-                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap transition-all sm:px-5",
+                "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-black tracking-wider whitespace-nowrap uppercase transition-all sm:px-5",
                 isCurrent
-                  ? "bg-[#061B42] text-white shadow-xs"
-                  : "text-[#475B78] hover:bg-white/80 hover:text-[#061B42]",
+                  ? "bg-[#041E42] text-[#FFF000]"
+                  : "text-[#041E42] hover:bg-[#E8F4FF]",
               )}
             >
               <span
                 className={cn(
                   "size-2 rounded-full transition-colors",
-                  isCurrent ? "bg-[#FFE600]" : "bg-[#B5CEF0]",
+                  isCurrent ? "bg-[#FFF000]" : "bg-[#28A0FA]",
                 )}
                 aria-hidden
               />

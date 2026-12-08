@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/icons";
 import { AboutBannerCenter, Reveal } from "@/components/about/about-banner-center";
 import { AboutTimeline } from "@/components/about/about-timeline";
-import { IconMedallion, type MedallionTone } from "@/components/ui/icon-medallion";
 import { Breadcrumb } from "@/components/ui/misc";
 import { getSiteUrl, serializeJsonLd } from "@/lib/site-seo";
 
@@ -50,48 +49,48 @@ type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
 const foundations: Array<{
   accentBar: string;
+  badgeClass: string;
   icon: PremiumIcon;
-  tone: MedallionTone;
   title: string;
   description: ReactNode;
 }> = [
   {
-    accentBar: "bg-[#0A3D82]",
+    accentBar: "bg-[#28A0FA]",
+    badgeClass: "bg-[#28A0FA] text-white",
     icon: PhCompassRose,
-    tone: "forest",
     title: "Tầm nhìn",
     description:
       "Mọi học sinh Việt Nam — dù ở thành phố hay vùng xa — đều có quyền tiếp cận dữ liệu tuyển sinh rõ nguồn, dễ đối chiếu và không bị dẫn dắt bởi tin đồn.",
   },
   {
-    accentBar: "bg-[#0B5ED7]",
+    accentBar: "bg-[#FFF000]",
+    badgeClass: "bg-[#FFF000] text-[#041E42]",
     icon: LuRocket,
-    tone: "emerald",
     title: "Sứ mệnh",
     description:
       "Tổ chức lại thông tin trường, ngành, tổ hợp, học phí và quy chế xét tuyển thành một hành trình liền mạch giúp sĩ tử tự tin quyết định tương lai.",
   },
   {
-    accentBar: "bg-[#0E56B5]",
+    accentBar: "bg-[#041E42]",
+    badgeClass: "bg-[#041E42] text-[#FFF000]",
     icon: LuShieldCheck,
-    tone: "teal",
     title: "Giá trị cốt lõi",
     description: (
       <ul className="space-y-2 text-left">
         <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#0B5ED7]" aria-hidden />
+          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
           <span>Minh bạch nguồn gốc và công thức gợi ý</span>
         </li>
         <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#0B5ED7]" aria-hidden />
+          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
           <span>Tôn trọng tối đa quyền riêng tư cá nhân</span>
         </li>
         <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#0B5ED7]" aria-hidden />
+          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
           <span>Trao quyền quyết định cuối cho người học</span>
         </li>
         <li className="flex items-start gap-2.5">
-          <LuCheck className="mt-1 size-4 shrink-0 text-[#0B5ED7]" aria-hidden />
+          <LuCheck className="mt-1 size-4 shrink-0 text-[#1582E6]" aria-hidden />
           <span>Luôn đối chiếu với công bố mới nhất</span>
         </li>
       </ul>
@@ -138,8 +137,8 @@ const psychologyInsights: Array<{
 const products: Array<{
   tag: string;
   tagClass: string;
+  badgeClass: string;
   icon: PremiumIcon;
-  tone: MedallionTone;
   title: string;
   description: string;
   href: string;
@@ -147,9 +146,9 @@ const products: Array<{
 }> = [
   {
     tag: "Dữ liệu thực",
-    tagClass: "bg-[#EAF5F4] text-[#0A3D82]",
+    tagClass: "border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42]",
+    badgeClass: "bg-[#28A0FA] text-white",
     icon: LuScale,
-    tone: "forest",
     title: "Tra cứu và so sánh trường · ngành",
     description:
       "Lọc nhanh trường, ngành, chương trình theo khu vực, học phí trung bình, tổ hợp và phương thức xét tuyển; đặt song song nhiều trường hoặc ngành để đối chiếu điểm chuẩn nhiều năm.",
@@ -158,9 +157,9 @@ const products: Array<{
   },
   {
     tag: "Dữ liệu nhiều năm",
-    tagClass: "bg-[#E8F3FF] text-[#0A4FA8]",
+    tagClass: "border-[1.5px] border-[#041E42] bg-[#E8F4FF] text-[#041E42]",
+    badgeClass: "bg-[#FFF000] text-[#041E42]",
     icon: LuChartSpline,
-    tone: "emerald",
     title: "Xu hướng điểm chuẩn nhiều năm",
     description:
       "Theo dõi biến động điểm chuẩn theo từng trường, ngành và phương thức xét tuyển (Điểm thi THPT, Xét học bạ) qua nhiều mùa tuyển sinh với nguồn công bố rõ ràng.",
@@ -169,9 +168,9 @@ const products: Array<{
   },
   {
     tag: "Đa chiều",
-    tagClass: "bg-[#EBF6F2] text-[#16594B]",
+    tagClass: "border-[1.5px] border-[#041E42] bg-[#28A0FA] text-white",
+    badgeClass: "bg-[#041E42] text-[#FFF000]",
     icon: PhCompassRose,
-    tone: "teal",
     title: "Trắc nghiệm sở thích & chọn trường",
     description:
       "Sử dụng bộ trắc nghiệm Holland RIASEC (O*NET 60 câu) đối chiếu Pearson với dữ liệu O*NET 31.0 và các ngành đào tạo đại học tại Việt Nam.",
@@ -180,9 +179,9 @@ const products: Array<{
   },
   {
     tag: "Trợ lý AI",
-    tagClass: "bg-[#FDF6EA] text-[#8F5314]",
+    tagClass: "border-[1.5px] border-[#041E42] bg-[#041E42] text-[#FFF000]",
+    badgeClass: "bg-[#FFF000] text-[#041E42]",
     icon: LuListChecks,
-    tone: "amber",
     title: "Tư vấn tuyển sinh & đối chiếu thông minh",
     description:
       "Hỏi đáp trực tiếp quy chế Bộ GD&ĐT, gợi ý ngành học phù hợp, lưu trường & ngành yêu thích và quản lý các bộ so sánh chuyên sâu theo tài khoản.",
@@ -314,17 +313,17 @@ function SectionHeader({
 }) {
   return (
     <header className="mx-auto max-w-2xl text-center">
-      <span className="text-[11px] font-extrabold tracking-[0.17em] text-[#0B5ED7] uppercase">
+      <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
         {kicker}
       </span>
       <HeadingTag
         id={headingId}
-        className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#061B42] sm:text-3xl lg:text-[36px]"
+        className="mt-3 font-display text-3xl leading-[1.06] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-4xl lg:text-[44px]"
       >
         {title}
       </HeadingTag>
       {description && (
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#475B78] sm:text-base">
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#354B6B] sm:text-base">
           {description}
         </p>
       )}
@@ -334,72 +333,102 @@ function SectionHeader({
 
 export default function AboutPage() {
   return (
-    <div className="bg-[#F3F8FF] text-[#061B42]">
-      {/* DẢI ẢNH HOẠT ĐỘNG + TẦM NHÌN, SỨ MỆNH, GIÁ TRỊ CỐT LÕI TRÊN NỀN SỨ SÁNG (#F3F8FF) */}
-      <div className="pt-6 pb-16 sm:pt-8 sm:pb-20">
+    <div className="bg-[#F3F8FF] text-[#041E42]">
+      {/* ALTAVAL SWISS-ALPINE HERO + BENTO PHOTO MARQUEE + TẦM NHÌN, SỨ MỆNH, GIÁ TRỊ CỐT LÕI */}
+      <div className="pt-5 pb-16 sm:pt-7 sm:pb-20">
         <div className="container-page pb-4">
           <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu" }]} />
+
+          {/* ALTAVAL POSTER HERO BANNER */}
+          <section
+            aria-labelledby="about-h1-title"
+            className="relative isolate mt-3 overflow-hidden rounded-[26px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-8 text-white shadow-[6px_6px_0_#041E42] sm:px-9 sm:py-10"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 320"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+            >
+              <path d="M 1085 0 L 1440 0 L 1440 190 C 1315 185 1210 238 1095 320 L 955 320 Z" fill="#FFFFFF" />
+              <line x1="740" y1="0" x2="1440" y2="232" stroke="#041E42" strokeWidth="3.5" />
+              <line x1="1205" y1="154" x2="1205" y2="178" stroke="#041E42" strokeWidth="3" />
+              <rect x="1182" y="178" width="46" height="30" rx="9" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
+              <rect x="1188" y="183" width="34" height="14" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+            </svg>
+
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                Về nền tảng Trovio
+              </span>
+              <h1
+                id="about-h1-title"
+                className="mt-3.5 font-display text-4xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-[54px]"
+              >
+                <span className="text-[#FFF000]">Giới thiệu Trovio</span> — Cổng tra cứu điểm chuẩn, học phí &amp; hướng nghiệp
+              </h1>
+              <p className="mt-3.5 max-w-2xl text-sm font-medium leading-relaxed text-white/95 sm:text-base">
+                Trovio chuẩn hoá dữ liệu điểm chuẩn THPT, học bạ, mã ngành, học phí trung bình và bộ trắc nghiệm hướng nghiệp Holland RIASEC trên cùng một hệ thống rõ nguồn gốc — giúp học sinh THPT và phụ huynh tự tin chọn đúng ngành, đúng trường.
+              </p>
+
+              <nav
+                aria-label="Lối tắt các công cụ tuyển sinh cốt lõi"
+                className="mt-5 flex flex-wrap items-center gap-2.5"
+              >
+                <Link
+                  href="/truong"
+                  className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-white"
+                >
+                  Tra cứu trường đại học
+                </Link>
+                <Link
+                  href="/nganh"
+                  className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
+                >
+                  Danh mục mã ngành
+                </Link>
+                <Link
+                  href="/trac-nghiem"
+                  className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
+                >
+                  Trắc nghiệm RIASEC
+                </Link>
+                <Link
+                  href="/so-sanh?tab=truong"
+                  className="rounded-full border-[1.5px] border-[#041E42] bg-white px-4 py-1.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FFF000]"
+                >
+                  So sánh trường &amp; ngành
+                </Link>
+              </nav>
+            </div>
+          </section>
         </div>
 
         <AboutBannerCenter />
 
         <Reveal className="container-page pt-14 sm:pt-18">
-          <SectionHeader
-            as="h1"
-            headingId="about-h1-title"
-            kicker="Về nền tảng Trovio"
-            title="Giới thiệu Trovio — Cổng tra cứu điểm chuẩn, học phí & hướng nghiệp đại học"
-            description="Trovio chuẩn hoá dữ liệu điểm chuẩn THPT, học bạ, mã ngành, học phí và bộ trắc nghiệm hướng nghiệp Holland RIASEC trên cùng một hệ thống rõ nguồn gốc — giúp học sinh THPT và phụ huynh tự tin chọn đúng ngành, đúng trường."
-          />
-
-          <nav
-            aria-label="Lối tắt các công cụ tuyển sinh cốt lõi"
-            className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2 text-xs font-bold"
-          >
-            <Link
-              href="/truong"
-              className="rounded-full border border-[#C8DDF5] bg-white px-3.5 py-1.5 text-[#0A3D82] transition hover:border-[#52AEFF] hover:bg-[#E8F3FF]"
-            >
-              Tra cứu trường đại học
-            </Link>
-            <Link
-              href="/nganh"
-              className="rounded-full border border-[#C8DDF5] bg-white px-3.5 py-1.5 text-[#0A3D82] transition hover:border-[#52AEFF] hover:bg-[#E8F3FF]"
-            >
-              Danh mục mã ngành học
-            </Link>
-            <Link
-              href="/trac-nghiem"
-              className="rounded-full border border-[#C8DDF5] bg-white px-3.5 py-1.5 text-[#0A3D82] transition hover:border-[#52AEFF] hover:bg-[#E8F3FF]"
-            >
-              Trắc nghiệm Holland RIASEC
-            </Link>
-            <Link
-              href="/so-sanh?tab=truong"
-              className="rounded-full border border-[#C8DDF5] bg-white px-3.5 py-1.5 text-[#0A3D82] transition hover:border-[#52AEFF] hover:bg-[#E8F3FF]"
-            >
-              So sánh trường &amp; ngành
-            </Link>
-          </nav>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {foundations.map(({ accentBar, icon, tone, title, description }) => (
+          <div className="grid gap-6 md:grid-cols-3">
+            {foundations.map(({ accentBar, badgeClass, icon: Icon, title, description }) => (
               <article
                 key={title}
-                className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#D3E3F7] bg-white p-7 shadow-[0_10px_28px_-16px_rgba(6, 27, 66,0.1)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7CC2FF] hover:shadow-[0_18px_36px_-16px_rgba(6, 27, 66,0.14)]"
+                className="group relative flex flex-col overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-7 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
               >
-                <span aria-hidden className={`absolute inset-x-7 top-0 h-1 rounded-b-full ${accentBar}`} />
-                <IconMedallion icon={icon} tone={tone} size="lg" className="mb-4" />
-                <h3 className="text-xl font-extrabold tracking-[-0.015em] text-[#061B42]">{title}</h3>
-                <div className="mt-3 text-sm leading-7 text-[#475B78]">{description}</div>
+                <span aria-hidden className={`absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 ${accentBar}`} />
+                <span
+                  className={`mb-4 inline-flex size-12 items-center justify-center rounded-2xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42] ${badgeClass}`}
+                >
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <h2 className="font-display text-2xl font-black tracking-[-0.015em] text-[#041E42] uppercase">{title}</h2>
+                <div className="mt-3 text-sm leading-7 text-[#354B6B]">{description}</div>
               </article>
             ))}
           </div>
         </Reveal>
       </div>
 
-      {/* BAND 3: TÂM LÝ SĨ TỬ — NỀN NGỌC BÍCH NHẠT DỊU MẮT (#E9F2FE) TẠO NHỊP NGHỈ THỊ GIÁC */}
-      <section className="border-y border-[#D3E3F7] bg-[radial-gradient(ellipse_at_88%_0%,rgba(29, 155, 240,0.14),transparent_55%),#E9F2FE] py-16 sm:py-20">
+      {/* BAND 3: TÂM LÝ SĨ TỬ — NỀN BĂNG TUYẾT ALPINE (#E8F3FF) */}
+      <section className="border-y-2 border-[#041E42] bg-[#E8F3FF] py-16 sm:py-20">
         <Reveal className="container-page">
           <SectionHeader
             kicker="Thấu hiểu người học"
@@ -411,25 +440,29 @@ export default function AboutPage() {
             {psychologyInsights.map(({ step, title, pain, solution }) => (
               <article
                 key={title}
-                className="flex flex-col justify-between rounded-[24px] border border-[#D3E3F7] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(6, 27, 66,0.1)] transition-all duration-300 hover:border-[#7CC2FF] sm:p-7"
+                className="flex flex-col justify-between rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] sm:p-7"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
-                    <h3 className="text-lg leading-snug font-extrabold text-[#061B42]">{title}</h3>
-                    <span className="shrink-0 text-xs font-extrabold tracking-wider text-[#7B999B] tabular-nums">{step}</span>
+                    <h3 className="text-lg leading-snug font-extrabold text-[#041E42]">{title}</h3>
+                    <span className="shrink-0 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] tabular-nums">
+                      {step}
+                    </span>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-[#537173]">
-                    <strong className="font-semibold text-[#0A3D82]">Thực tế thường gặp: </strong>
+                  <p className="mt-4 text-sm leading-relaxed text-[#354B6B]">
+                    <strong className="font-bold text-[#041E42]">Thực tế thường gặp: </strong>
                     {pain}
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-[#E5EFFC] pt-4">
-                  <p className="flex items-start gap-2.5 text-sm leading-relaxed text-[#365355]">
-                    <LuCheck className="mt-1 size-4 shrink-0 text-[#0B5ED7]" aria-hidden />
+                <div className="mt-4 rounded-xl border border-[#041E42]/15 bg-[#F3F8FF] p-3.5">
+                  <p className="flex items-start gap-2.5 text-sm leading-relaxed text-[#041E42]">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-[#041E42] bg-[#FFF000] text-[#041E42]">
+                      <LuCheck className="size-3" aria-hidden />
+                    </span>
                     <span>
-                      <strong className="font-bold text-[#0A4FA8]">Giải pháp trên Trovio: </strong>
+                      <strong className="font-extrabold text-[#1582E6]">Giải pháp trên Trovio: </strong>
                       {solution}
                     </span>
                   </p>
@@ -440,17 +473,8 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      {/* BAND 4: HỆ SINH THÁI CÔNG CỤ + DÒNG THỜI GIAN + CÁCH TRÌNH BÀY DỮ LIỆU (#F4F8FF) */}
-      <div className="relative isolate overflow-hidden bg-[#F4F8FF] py-16 sm:py-22">
-        <Image
-          src="/images/home/method-ethereal-bg.jpg"
-          alt=""
-          fill
-          sizes="100vw"
-          className="-z-10 object-cover object-top opacity-45"
-          aria-hidden="true"
-        />
-
+      {/* BAND 4: HỆ SINH THÁI CÔNG CỤ + DÒNG THỜI GIAN + CÁCH TRÌNH BÀY DỮ LIỆU (#F3F8FF) */}
+      <div className="relative isolate overflow-hidden bg-[#F3F8FF] py-16 sm:py-22">
         <div className="container-page space-y-20 sm:space-y-24">
           {/* Hệ sinh thái công cụ */}
           <Reveal>
@@ -461,27 +485,31 @@ export default function AboutPage() {
             />
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">
-              {products.map(({ tag, tagClass, icon, tone, title, description, href, label }) => (
+              {products.map(({ tag, tagClass, badgeClass, icon: Icon, title, description, href, label }) => (
                 <article
                   key={title}
-                  className="group flex flex-col justify-between rounded-[24px] border border-[#D3E3F7] bg-white p-6 shadow-[0_10px_28px_-16px_rgba(6, 27, 66,0.09)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7CC2FF] hover:shadow-[0_18px_36px_-16px_rgba(6, 27, 66,0.14)] sm:p-7"
+                  className="group flex flex-col justify-between rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1 sm:p-7"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <IconMedallion icon={icon} tone={tone} size="md" />
-                      <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${tagClass}`}>
+                      <span
+                        className={`inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42] ${badgeClass}`}
+                      >
+                        <Icon className="size-5" aria-hidden />
+                      </span>
+                      <span className={`inline-flex rounded-full px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase ${tagClass}`}>
                         {tag}
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-xl font-extrabold tracking-[-0.015em] text-[#061B42]">{title}</h3>
-                    <p className="mt-2.5 text-sm leading-7 text-[#475B78]">{description}</p>
+                    <h3 className="mt-4 text-xl font-extrabold tracking-[-0.015em] text-[#041E42]">{title}</h3>
+                    <p className="mt-2.5 text-sm leading-7 text-[#354B6B]">{description}</p>
                   </div>
 
-                  <div className="mt-6 border-t border-[#EBF3FC] pt-4">
+                  <div className="mt-6 border-t border-[#041E42]/12 pt-4">
                     <Link
                       href={href}
-                      className="inline-flex items-center gap-2 text-sm font-extrabold text-[#0A3D82] transition-colors group-hover:text-[#0B5ED7]"
+                      className="inline-flex items-center gap-2 font-display text-sm font-black tracking-wider text-[#041E42] uppercase transition-colors group-hover:text-[#1582E6]"
                     >
                       <span>{label}</span>
                       <LuArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -509,8 +537,8 @@ export default function AboutPage() {
               {commitments.map(({ eyebrow, image, alt, icon: Icon, title, description, bullets }, index) => (
                 <article key={title} className="grid items-center gap-7 lg:grid-cols-2 lg:gap-14">
                   <div className={index % 2 ? "lg:order-2" : undefined}>
-                    <div className="rounded-[26px] border border-[#D3E3F7] bg-white p-3 shadow-[0_18px_42px_-24px_rgba(6, 27, 66,0.18)]">
-                      <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-[#EAF3F4]">
+                    <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-3 shadow-[5px_5px_0_#041E42]">
+                      <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] border border-[#041E42]/15 bg-[#E8F4FF]">
                         <Image
                           src={image}
                           alt={alt}
@@ -523,18 +551,18 @@ export default function AboutPage() {
                   </div>
 
                   <div className={index % 2 ? "lg:order-1" : undefined}>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#C8DDF5] bg-[#EAF5F4] px-3.5 py-1 text-xs font-bold text-[#0A3D82]">
-                      <Icon className="size-3.5 text-[#0B5ED7]" aria-hidden />
+                    <div className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                      <Icon className="size-3.5 text-[#041E42]" aria-hidden />
                       <span>{eyebrow}</span>
                     </div>
-                    <h3 className="mt-4 text-2xl leading-snug font-extrabold tracking-[-0.02em] text-[#061B42] sm:text-[28px]">
+                    <h3 className="mt-4 text-2xl leading-snug font-extrabold tracking-[-0.02em] text-[#041E42] sm:text-[28px]">
                       {title}
                     </h3>
-                    <p className="mt-3.5 text-sm leading-7 text-[#475B78] sm:text-base">{description}</p>
+                    <p className="mt-3.5 text-sm leading-7 text-[#354B6B] sm:text-base">{description}</p>
                     <ul className="mt-5 space-y-2.5">
                       {bullets.map((bullet) => (
-                        <li key={bullet} className="flex items-start gap-2.5 text-sm font-medium text-[#2E4B4D]">
-                          <span className="mt-1 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#E6F6E7] text-[#0B5ED7]">
+                        <li key={bullet} className="flex items-start gap-2.5 text-sm font-semibold text-[#041E42]">
+                          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-[#041E42] bg-[#FFF000] text-[#041E42]">
                             <LuCheck className="size-3" aria-hidden />
                           </span>
                           <span>{bullet}</span>
@@ -549,8 +577,8 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* CÂU HỎI THƯỜNG GẶP & LỜI MỜI BẮT ĐẦU SÁNG DỊU — TÁCH LỚP HÀI HOÀ TRƯỚC FOOTER #061B42 */}
-      <div className="border-t border-[#D3E3F7] bg-[#F3F8FF] py-16 sm:py-20">
+      {/* CÂU HỎI THƯỜNG GẶP & POSTER CTA ALTAVAL */}
+      <div className="border-t-2 border-[#041E42] bg-[#E8F3FF] py-16 sm:py-20">
         <div className="container-page space-y-16 sm:space-y-20">
           <Reveal>
             <section aria-labelledby="about-faq-title">
@@ -565,16 +593,16 @@ export default function AboutPage() {
                 {aboutFaqs.map((faq) => (
                   <details
                     key={faq.question}
-                    className="group rounded-2xl border border-[#D3E3F7] bg-white px-5 py-4 shadow-[0_6px_18px_-12px_rgba(6, 27, 66,0.08)] transition-colors open:border-[#52AEFF] open:bg-[#F5F9FF] sm:px-6"
+                    className="group rounded-2xl border-2 border-[#041E42] bg-white px-5 py-4 shadow-[3px_3px_0_#041E42] transition-colors open:bg-[#F8FBFF] sm:px-6"
                   >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#061B42] sm:text-base">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-[#041E42] sm:text-base">
                       <h3>{faq.question}</h3>
                       <LuChevronDown
-                        className="size-4 shrink-0 text-[#0A3D82] transition-transform duration-200 group-open:rotate-180"
+                        className="size-4 shrink-0 text-[#041E42] transition-transform duration-200 group-open:rotate-180"
                         aria-hidden
                       />
                     </summary>
-                    <p className="mt-3 border-t border-[#E5EFFC] pt-3 text-sm leading-7 text-[#475B78]">
+                    <p className="mt-3 border-t border-[#041E42]/12 pt-3 text-sm leading-7 text-[#354B6B]">
                       {faq.answer}
                     </p>
                   </details>
@@ -583,37 +611,42 @@ export default function AboutPage() {
             </section>
           </Reveal>
 
-          {/* Khối CTA tông Ngọc Bích Sáng (#E6F4F0 -> #EEF8EC) — Tách biệt thanh thoát với Footer #061B42 ngay bên dưới */}
+          {/* Khối CTA chuẩn ALTAVAL Swiss-Alpine Poster (#28A0FA + #FFFFFF cắt chéo + #FFF000) */}
           <section>
-            <div className="relative overflow-hidden rounded-[28px] border border-[#BFE0D6] bg-gradient-to-br from-[#E5F4F0] via-[#ECF7EE] to-[#E3F2EC] px-6 py-10 shadow-[0_18px_44px_-24px_rgba(6, 27, 66,0.16)] sm:px-10 sm:py-12">
-              <div
+            <div className="relative isolate overflow-hidden rounded-[28px] border-[2.5px] border-[#041E42] bg-[#28A0FA] px-6 py-9 text-white shadow-[6px_6px_0_#041E42] sm:px-10 sm:py-11">
+              <svg
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[#FFE600]/20 blur-3xl"
-              />
+                viewBox="0 0 1200 260"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+              >
+                <path d="M 1020 0 L 1200 0 L 1200 260 L 885 260 Z" fill="#FFFFFF" />
+              </svg>
+
               <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#B3DEC2] bg-white/80 px-3.5 py-1 text-xs font-bold text-[#0A4FA8]">
-                    <LuBadgeCheck className="size-4 text-[#0B5ED7]" aria-hidden />
+                <div className="max-w-2xl">
+                  <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                    <LuBadgeCheck className="size-4 text-[#041E42]" aria-hidden />
                     Bắt đầu miễn phí không cần tài khoản
                   </span>
-                  <h2 className="mt-3.5 max-w-2xl text-2xl leading-snug font-extrabold tracking-[-0.02em] text-[#061B42] sm:text-3xl">
-                    Tìm chương trình, khám phá sở thích nghề nghiệp và đối chiếu điểm trước khi chọn.
+                  <h2 className="mt-3.5 font-display text-3xl leading-[1.06] font-black tracking-[-0.02em] text-white uppercase sm:text-4xl">
+                    Tìm chương trình, khám phá <span className="text-[#FFF000]">RIASEC</span> &amp; đối chiếu điểm trước khi chọn.
                   </h2>
                 </div>
 
                 <div className="flex flex-wrap gap-3">
                   <Link
                     href="/chuong-trinh"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#061B42] px-6 py-3 text-sm font-extrabold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-[#0A3D82]"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-6 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#041E42] hover:text-[#FFF000]"
                   >
                     <span>Tìm chương trình</span>
-                    <LuArrowRight className="size-4 text-[#FFE600]" aria-hidden />
+                    <LuArrowRight className="size-4" aria-hidden />
                   </Link>
                   <Link
                     href="/ung-ho"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#B8DBD1] bg-white px-5 py-3 text-sm font-bold text-[#061B42] transition-colors hover:border-[#52AEFF] hover:bg-[#F2F8FF]"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white px-5 py-3 font-display text-base font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000]"
                   >
-                    <LuHeartHandshake className="size-4 text-[#0B5ED7]" aria-hidden />
+                    <LuHeartHandshake className="size-4 text-[#1582E6]" aria-hidden />
                     <span>Ủng hộ Trovio</span>
                   </Link>
                 </div>

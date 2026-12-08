@@ -61,13 +61,13 @@ export function AboutTimeline() {
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <header className="mx-auto max-w-2xl text-center">
-        <span className="text-[11px] font-extrabold tracking-[0.17em] text-[#0B5ED7] uppercase">
+        <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
           Cột mốc hình thành
         </span>
-        <h2 className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#061B42] sm:text-3xl lg:text-[36px]">
+        <h2 className="mt-3 font-display text-3xl leading-[0.98] font-black tracking-[-0.02em] text-[#041E42] uppercase sm:text-4xl lg:text-[44px]">
           Hành trình xây dựng cổng dữ liệu mở
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#475B78] sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-[#354B6B] sm:text-base">
           Từng bước hoàn thiện để dữ liệu tuyển sinh ngày càng rõ nguồn gốc, dễ hiểu và đáng tin cậy hơn.
         </p>
       </header>
@@ -77,9 +77,9 @@ export function AboutTimeline() {
       </div>
 
       <div key={active} className={styles.timelinePane}>
-        <div className="mt-7 flex flex-col items-center gap-7 rounded-[24px] border border-[#D3E3F7] bg-white p-6 shadow-[0_16px_40px_-20px_rgba(6, 27, 66,0.12)] sm:p-9 lg:flex-row lg:gap-11">
+        <div className="mt-7 flex flex-col items-center gap-7 rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-9 lg:flex-row lg:gap-11">
           <div className="w-full max-w-sm shrink-0">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#DCE9EA] bg-[#EAF3F4]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-[#041E42] bg-[#E8F4FF]">
               <Image
                 src={item.image}
                 alt={item.alt}
@@ -92,19 +92,19 @@ export function AboutTimeline() {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#C8DDF5] bg-[#EAF5F4] px-3.5 py-1 text-xs font-bold text-[#0A3D82]">
-                <Icon className="size-3.5 text-[#0B5ED7]" aria-hidden />
+              <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+                <Icon className="size-3.5 text-[#041E42]" aria-hidden />
                 <span>{item.year}</span>
               </span>
-              <span className="font-mono text-xs font-bold text-[#6A888A] tabular-nums">
+              <span className="rounded-md border border-[#041E42]/20 bg-[#F3F8FF] px-2.5 py-0.5 font-mono text-xs font-bold text-[#041E42] tabular-nums">
                 Mốc 0{active + 1} / 0{milestones.length}
               </span>
             </div>
 
-            <h3 className="mt-4 text-xl leading-snug font-extrabold tracking-[-0.015em] text-[#061B42] sm:text-2xl">
+            <h3 className="mt-4 text-xl leading-snug font-extrabold tracking-[-0.015em] text-[#041E42] sm:text-2xl">
               {item.title}
             </h3>
-            <p className="mt-3 max-w-[68ch] text-sm leading-7 text-[#475B78] sm:text-[15.5px]">
+            <p className="mt-3 max-w-[68ch] text-sm leading-7 text-[#354B6B] sm:text-[15.5px]">
               {item.description}
             </p>
           </div>

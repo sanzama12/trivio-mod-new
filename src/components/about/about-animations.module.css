@@ -52,9 +52,9 @@
   position: relative;
   overflow: hidden;
   border-radius: 18px;
-  background: #e6f1f2;
-  border: 1px solid rgba(207, 223, 226, 0.9);
-  box-shadow: 0 12px 28px -14px rgba(6, 27, 66, 0.18);
+  background: #e8f4ff;
+  border: 2px solid #041e42;
+  box-shadow: 4px 4px 0 #041e42;
   min-height: 0;
   height: 100%;
 }
@@ -64,7 +64,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(6, 27, 66, 0.04) 0%, transparent 45%, rgba(6, 27, 66, 0.18) 100%);
+  background: linear-gradient(180deg, rgba(4, 30, 66, 0.03) 0%, transparent 50%, rgba(4, 30, 66, 0.16) 100%);
 }
 
 .collagePhoto {
@@ -85,23 +85,25 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 36px;
   border-radius: 9999px;
-  border: 1px solid rgba(29, 155, 240, 0.38);
-  background: rgba(6, 27, 66, 0.84);
+  border: 2px solid #041e42;
+  background: #fff000;
   padding: 6px 14px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #f2fbf6;
-  box-shadow: 0 8px 20px rgba(6, 27, 66, 0.24);
-  backdrop-filter: blur(10px);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #041e42;
+  box-shadow: 3px 3px 0 #041e42;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .collageToggle:hover {
-  background: #061B42;
-  border-color: #FFE600;
+  background: #041e42;
+  color: #fff000;
   transform: translateY(-1px);
 }
 
