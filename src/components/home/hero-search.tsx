@@ -92,7 +92,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
 
   return (
     <div ref={containerRef} className={cn("relative mx-auto w-full text-left", className)}>
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div role="group" aria-label="Chọn loại tìm kiếm" className="inline-flex rounded-full border-2 border-[#041E42] bg-white p-0.5">
           {([
             { key: "schools", label: "Tìm trường", icon: LuBuilding2 },
@@ -108,7 +108,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
                 inputRef.current?.focus();
               }}
               className={cn(
-                "inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black tracking-wide uppercase transition-all sm:text-[13px]",
+                "inline-flex min-h-7.5 cursor-pointer items-center gap-1.5 rounded-full px-3 py-0.5 text-[11.5px] font-black tracking-wide uppercase transition-all sm:text-xs",
                 scope === key
                   ? "bg-[#041E42] text-[#FFF000]"
                   : "text-[#041E42] hover:bg-[#EBF5FF]",
@@ -119,7 +119,7 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
             </button>
           ))}
         </div>
-        <span className="hidden font-display text-xs font-extrabold tracking-wider text-[#041E42] uppercase sm:inline">
+        <span className="hidden font-display text-[11.5px] font-extrabold tracking-wider text-[#041E42] uppercase sm:inline">
           {schools.length} trường · {majors.length} ngành
         </span>
       </div>
@@ -133,11 +133,11 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
           router.push(resultsHref);
         }}
         className={cn(
-          "flex items-center gap-2 rounded-2xl border-2 border-[#041E42] bg-white p-1.5 shadow-[0_6px_0_rgba(4,30,66,0.12)] transition-all",
+          "flex items-center gap-2 rounded-xl border-2 border-[#041E42] bg-white p-1 shadow-[0_5px_0_rgba(4,30,66,0.12)] transition-all",
           isOpen && "ring-4 ring-[#28A0FA]/35",
         )}
       >
-        <LuSearch className="ml-2.5 size-5 shrink-0 text-[#041E42]" aria-hidden />
+        <LuSearch className="ml-2 size-4.5 shrink-0 text-[#041E42]" aria-hidden />
         <label htmlFor={inputId} className="sr-only">
           {schoolsMode ? "Tên trường hoặc mã trường" : "Tên ngành hoặc mã ngành"}
         </label>
@@ -155,11 +155,11 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
           aria-controls={isOpen ? resultsId : undefined}
           placeholder={
             schoolsMode
-              ? "Nhập tên trường, viết tắt hoặc mã trường (VD: Bách khoa, BKA, QSB)…"
-              : "Nhập tên ngành hoặc mã ngành 7 số (VD: Công nghệ thông tin, 7480201)…"
+              ? "Nhập tên hoặc mã trường (VD: Bách khoa, BKA)…"
+              : "Nhập tên hoặc mã ngành 7 số (VD: CNTT, 7480201)…"
           }
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 bg-transparent text-sm font-bold text-[#041E42] placeholder:font-medium placeholder:text-slate-400 focus:outline-none sm:text-[15px]"
+          className="h-9.5 min-w-0 flex-1 bg-transparent text-[13.5px] font-bold text-[#041E42] placeholder:font-medium placeholder:text-slate-400 focus:outline-none sm:text-sm"
         />
         {query && (
           <button
@@ -169,14 +169,14 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
               setQuery("");
               inputRef.current?.focus();
             }}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
           >
-            <LuX className="size-4" />
+            <LuX className="size-3.5" />
           </button>
         )}
         <button
           type="submit"
-          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] px-5 font-display text-base font-black tracking-wider text-white uppercase transition-colors hover:bg-[#041E42] hover:text-[#FFF000] sm:px-6"
+          className="inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-[#041E42] bg-[#28A0FA] px-4 font-display text-[15px] font-black tracking-wider text-white uppercase transition-colors hover:bg-[#041E42] hover:text-[#FFF000] sm:px-5"
         >
           Tìm ngay
         </button>

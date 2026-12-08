@@ -60,27 +60,27 @@ export default async function HomePage() {
         {/* LAYER 1 (z-0): 100% Solid Pure Snow-White Diagonal Mountain Slope & Blue Ridge Cutout */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <svg
-            viewBox="0 0 1440 660"
+            viewBox="0 0 1440 600"
             preserveAspectRatio="none"
             className="absolute inset-0 h-full w-full"
           >
             {/* Massive 100% Opaque White Diagonal Alpine Wedge (top-right down-left to center) */}
             <path
-              d="M 1275 0 L 1440 0 L 1440 315 C 1275 305 1125 365 955 468 L 535 520 L 925 225 Z"
+              d="M 1275 0 L 1440 0 L 1440 258 C 1290 252 1145 308 965 418 L 540 475 L 925 205 Z"
               fill="#FFFFFF"
             />
             {/* Crisp alpine snow particles */}
-            <circle cx="160" cy="575" r="3.5" fill="#FFFFFF" fillOpacity="0.85" />
-            <circle cx="295" cy="520" r="2.5" fill="#FFFFFF" fillOpacity="0.7" />
-            <circle cx="380" cy="605" r="4" fill="#FFFFFF" fillOpacity="0.9" />
-            <circle cx="960" cy="585" r="3.5" fill="#FFFFFF" fillOpacity="0.85" />
-            <circle cx="1065" cy="535" r="2.5" fill="#FFFFFF" fillOpacity="0.75" />
-            <circle cx="1130" cy="615" r="3" fill="#FFFFFF" fillOpacity="0.8" />
+            <circle cx="160" cy="515" r="3" fill="#FFFFFF" fillOpacity="0.85" />
+            <circle cx="295" cy="465" r="2.2" fill="#FFFFFF" fillOpacity="0.7" />
+            <circle cx="380" cy="545" r="3.5" fill="#FFFFFF" fillOpacity="0.9" />
+            <circle cx="960" cy="525" r="3" fill="#FFFFFF" fillOpacity="0.85" />
+            <circle cx="1065" cy="480" r="2.2" fill="#FFFFFF" fillOpacity="0.75" />
+            <circle cx="1130" cy="552" r="2.6" fill="#FFFFFF" fillOpacity="0.8" />
           </svg>
         </div>
 
         {/* LAYER 2 (z-10) & LAYER 3 (z-20): Monumental Split Poster Type + Foreground Gondola Search Pod */}
-        <div className="container-page relative z-10 flex min-h-[500px] flex-col justify-between pt-3 pb-10 sm:min-h-[560px] sm:pt-5 sm:pb-12 lg:min-h-[610px]">
+        <div className="container-page relative z-10 flex min-h-[420px] flex-col justify-between pt-2 pb-7 sm:min-h-[465px] sm:pt-3 sm:pb-8 lg:min-h-[505px]">
           <h1 id="landing-title" className="sr-only">
             Trovio — Định hướng ngành học, tra cứu điểm chuẩn và trường đại học toàn quốc
           </h1>
@@ -88,12 +88,12 @@ export default async function HomePage() {
           {/* MONUMENTAL WALL-TO-WALL POSTER DISPLAY HEADLINE (Yellow on Blue | Deep Navy on White) */}
           <div
             aria-hidden="true"
-            className="relative z-10 grid grid-cols-2 items-baseline select-none pt-1 sm:pt-2"
+            className="relative z-10 grid grid-cols-2 items-baseline select-none pt-1"
           >
-            <span className="font-display text-[clamp(4.4rem,14.2vw,12.4rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#FFF000] uppercase">
+            <span className="font-display text-[clamp(3.6rem,11.2vw,9.6rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#FFF000] uppercase">
               ĐỊNH
             </span>
-            <span className="text-right font-display text-[clamp(4.4rem,14.2vw,12.4rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#041E42] uppercase">
+            <span className="text-right font-display text-[clamp(3.6rem,11.2vw,9.6rem)] leading-[0.84] font-black tracking-[-0.03em] text-[#041E42] uppercase">
               HƯỚNG
             </span>
           </div>
@@ -101,54 +101,54 @@ export default async function HomePage() {
           {/* DIAGONAL ARCHITECTURAL CABLE PASSING ACROSS THE POSTER */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1280 340"
+            viewBox="0 0 1280 345"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 top-0 z-15 hidden h-[400px] w-full lg:block"
+            className="pointer-events-none absolute inset-x-0 top-0 z-15 hidden h-[355px] w-full lg:block"
           >
             {/* Steel diagonal cable passing from upper-left to lower-right */}
-            <line x1="205" y1="0" x2="1280" y2="322" stroke="#041E42" strokeWidth="4.5" />
-            <line x1="205" y1="2" x2="1280" y2="324" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1.5" />
-            {/* Center gondola pulley carriage riding directly on the cable at x=640, y=130 */}
-            <g transform="translate(640, 130) rotate(16.7)">
-              <rect x="-26" y="-11" width="52" height="16" rx="5" fill="#041E42" />
-              <circle cx="-14" cy="-3" r="4" fill="#FFF000" />
-              <circle cx="14" cy="-3" r="4" fill="#FFF000" />
+            <line x1="210" y1="0" x2="1280" y2="296" stroke="#041E42" strokeWidth="4" />
+            <line x1="210" y1="2" x2="1280" y2="298" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1.3" />
+            {/* Center gondola pulley carriage riding directly on the cable at x=640, y=119 */}
+            <g transform="translate(640, 119) rotate(15.5)">
+              <rect x="-23" y="-10" width="46" height="14" rx="4.5" fill="#041E42" />
+              <circle cx="-12" cy="-3" r="3.5" fill="#FFF000" />
+              <circle cx="12" cy="-3" r="3.5" fill="#FFF000" />
             </g>
-            {/* Steel suspension arm descending from the pulley straight down to the top of the Yellow Search Cabin */}
+            {/* Steel suspension arm descending from the pulley straight into the top clamp of the Yellow Search Cabin */}
             <path
-              d="M 640 134 L 640 288"
+              d="M 640 122 L 640 340"
               stroke="#041E42"
-              strokeWidth="7"
+              strokeWidth="6"
               strokeLinecap="round"
             />
             <path
-              d="M 638.5 136 L 638.5 286"
+              d="M 638.7 124 L 638.7 338"
               stroke="#FFFFFF"
               strokeOpacity="0.35"
-              strokeWidth="1.5"
+              strokeWidth="1.3"
             />
-            {/* Distant secondary mini gondola pod hanging cleanly below right cable at x=1025, y=246 */}
-            <g transform="translate(1025, 246)">
-              <rect x="-10" y="-5" width="20" height="8" rx="3" fill="#041E42" />
-              <line x1="0" y1="3" x2="0" y2="24" stroke="#041E42" strokeWidth="3" />
-              <rect x="-22" y="24" width="44" height="30" rx="10" fill="#FFF000" stroke="#041E42" strokeWidth="2.5" />
-              <rect x="-16" y="29" width="32" height="14" rx="4.5" fill="#28A0FA" stroke="#041E42" strokeWidth="1.5" />
+            {/* Distant secondary mini gondola pod hanging cleanly below right cable at x=1015, y=223 */}
+            <g transform="translate(1015, 223)">
+              <rect x="-9" y="-4.5" width="18" height="7" rx="2.5" fill="#041E42" />
+              <line x1="0" y1="2.5" x2="0" y2="20" stroke="#041E42" strokeWidth="2.6" />
+              <rect x="-19" y="20" width="38" height="26" rx="8.5" fill="#FFF000" stroke="#041E42" strokeWidth="2.3" />
+              <rect x="-13.5" y="24.5" width="27" height="12" rx="4" fill="#28A0FA" stroke="#041E42" strokeWidth="1.4" />
             </g>
           </svg>
 
           {/* FOREGROUND POSTER GRID: Left Telemetry | Center Yellow Gondola Search Pod | Right Telemetry & Circular Stamp */}
-          <div className="relative z-20 mt-4 grid grid-cols-1 items-end gap-6 lg:-mt-4 lg:grid-cols-[210px_minmax(0,1fr)_220px] lg:gap-6">
+          <div className="relative z-20 mt-3 grid grid-cols-1 items-end gap-5 lg:-mt-3 lg:grid-cols-[195px_minmax(0,1fr)_205px] lg:gap-5">
             {/* Left Poster Telemetry (White Condensed Uppercase on Sky Blue) */}
-            <div className="hidden flex-col gap-6 pb-3 text-white lg:flex">
+            <div className="hidden flex-col gap-4 pb-2 text-white lg:flex">
               <div>
-                <p className="font-display text-lg leading-[1.15] font-extrabold tracking-wide uppercase">
+                <p className="font-display text-[15.5px] leading-[1.18] font-extrabold tracking-wide uppercase">
                   Dữ liệu tuyển sinh
                   <br />
                   toàn quốc 2026
                 </p>
               </div>
               <div>
-                <p className="font-display text-lg leading-[1.15] font-extrabold tracking-wide uppercase">
+                <p className="font-display text-[15.5px] leading-[1.18] font-extrabold tracking-wide uppercase">
                   Đối chiếu điểm chuẩn
                   <br />
                   &amp; học phí trung bình
@@ -157,23 +157,23 @@ export default async function HomePage() {
             </div>
 
             {/* Centerpiece: Yellow Gondola-Framed Panoramic Search Console */}
-            <div className="relative mx-auto w-full max-w-2xl rounded-[30px] border-[3px] border-[#041E42] bg-[#FFF000] p-2.5 shadow-[0_24px_50px_rgba(4,30,66,0.28)] sm:p-3.5">
+            <div className="relative mx-auto w-full max-w-[590px] rounded-[26px] border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 shadow-[0_20px_42px_rgba(4,30,66,0.26)] sm:p-2.5">
               {/* Top Gondola Roof Clamp Bracket (Desktop) */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-3.5 left-1/2 hidden h-3.5 w-14 -translate-x-1/2 rounded-t-lg border-x-2 border-t-2 border-[#041E42] bg-[#041E42] lg:block"
+                className="pointer-events-none absolute -top-3 left-1/2 hidden h-3 w-12 -translate-x-1/2 rounded-t-lg border-x-2 border-t-2 border-[#041E42] bg-[#041E42] lg:block"
               />
-              <div className="mb-2 flex items-center justify-between px-2">
-                <span className="inline-flex items-center gap-1.5 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase">
-                  <span className="size-2 rounded-full bg-[#041E42]" aria-hidden="true" />
+              <div className="mb-1.5 flex items-center justify-between px-2">
+                <span className="inline-flex items-center gap-1.5 font-display text-[11px] font-black tracking-[0.12em] text-[#041E42] uppercase">
+                  <span className="size-1.5 rounded-full bg-[#041E42]" aria-hidden="true" />
                   Cabin tra cứu trường &amp; ngành
                 </span>
                 <span className="flex items-center gap-1" aria-hidden="true">
-                  <span className="h-1.5 w-5 rounded-full bg-[#041E42]/80" />
-                  <span className="h-1.5 w-2 rounded-full bg-[#041E42]/40" />
+                  <span className="h-1.5 w-4 rounded-full bg-[#041E42]/80" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#041E42]/40" />
                 </span>
               </div>
-              <div className="rounded-[22px] border-2 border-[#041E42] bg-white p-3 sm:p-4">
+              <div className="rounded-[18px] border-2 border-[#041E42] bg-white p-2.5 sm:p-3">
                 <HeroSearch
                   groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))}
                   schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({
@@ -201,8 +201,8 @@ export default async function HomePage() {
             </div>
 
             {/* Right Ridge Telemetry + Iconic Solid Circular #FFF000 Stamp CTA */}
-            <div className="flex flex-row items-center justify-between gap-4 lg:flex-col lg:items-end lg:justify-end">
-              <p className="font-display text-base leading-[1.15] font-extrabold tracking-wide text-white uppercase lg:text-right lg:text-lg">
+            <div className="flex flex-row items-center justify-between gap-3.5 lg:flex-col lg:items-end lg:justify-end">
+              <p className="font-display text-[15px] leading-[1.18] font-extrabold tracking-wide text-white uppercase lg:text-right lg:text-[15.5px]">
                 {schools.length} trường đại học
                 <br />
                 {majors.length} ngành đào tạo
@@ -210,7 +210,7 @@ export default async function HomePage() {
 
               <Link
                 href="/trac-nghiem"
-                className="group flex size-28 shrink-0 flex-col items-center justify-center rounded-full border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 text-center font-display text-lg leading-[0.98] font-black tracking-tight text-[#041E42] uppercase shadow-[0_14px_30px_rgba(4,30,66,0.25)] transition-transform duration-200 hover:scale-105 hover:-rotate-3 sm:size-34 sm:text-[21px]"
+                className="group flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 text-center font-display text-[15px] leading-[0.98] font-black tracking-tight text-[#041E42] uppercase shadow-[0_12px_26px_rgba(4,30,66,0.24)] transition-transform duration-200 hover:scale-105 hover:-rotate-3 sm:size-28 sm:text-[17.5px]"
               >
                 <span>Trắc nghiệm</span>
                 <span>RIASEC</span>
