@@ -180,14 +180,8 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Ridge Telemetry + Iconic Solid Circular #FFF000 Stamp CTA */}
-            <div className="flex flex-row items-center justify-between gap-3.5 lg:flex-col lg:items-end lg:justify-end">
-              <p className="font-display text-[15px] leading-[1.18] font-extrabold tracking-wide text-white uppercase lg:text-right lg:text-[15.5px]">
-                {schools.length} trường đại học
-                <br />
-                {majors.length} ngành đào tạo
-              </p>
-
+            {/* Iconic Solid Circular #FFF000 Stamp CTA */}
+            <div className="flex items-center justify-center lg:flex-col lg:items-end lg:justify-end">
               <Link
                 href="/trac-nghiem"
                 className="group flex size-24 shrink-0 flex-col items-center justify-center rounded-full border-[2.5px] border-[#041E42] bg-[#FFF000] p-2 text-center font-display text-[15px] leading-[0.98] font-black tracking-tight text-[#041E42] uppercase shadow-[0_12px_26px_rgba(4,30,66,0.24)] transition-transform duration-200 hover:scale-105 hover:-rotate-3 sm:size-28 sm:text-[17.5px]"
