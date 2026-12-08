@@ -101,3 +101,31 @@ test("[Enterprise 3-File DB] File 1 consolidates exact 35 lean tables, 3 views, 
     assert.equal(schemaSql.includes(idxName), true, `Missing enterprise index '${idxName}'`);
   }
 });
+
+test("[Enterprise 3-File DB] repository contains zero raw input spreadsheets/CSV or raw JSON data files; 100% data lives in PostgreSQL", () => {
+  const rootDir = process.cwd();
+  const skipDirs = new Set(["node_modules", ".next", ".git", ".vercel", "scratch"]);
+  const allowedJson = new Set(["package.json", "package-lock.json", "tsconfig.json", "database/tsconfig.json"]);
+  const forbiddenRawFiles: string[] = [];
+
+  function walk(dir: string) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (skipDirs.has(ent.name)) continue;
+      const full = path.join(dir, ent.name);
+      const rel = path.relative(rootDir, full).replace(/\\/g, "/");
+      if (ent.isDirectory()) {
+        walk(full);
+      } else {
+        const ext = path.extname(ent.name).toLowerCase();
+        if ([".xlsx", ".xls", ".csv", ".tsv"].includes(ext)) {
+          forbiddenRawFiles.push(rel);
+        } else if (ext === ".json" && !allowedJson.has(rel)) {
+          forbiddenRawFiles.push(rel);
+        }
+      }
+    }
+  }
+
+  walk(rootDir);
+  assert.deepEqual(forbiddenRawFiles, [], `Raw input/JSON data files must not exist in repository: ${forbiddenRawFiles.join(", ")}`);
+});

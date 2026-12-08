@@ -1,7 +1,6 @@
 import { config } from "dotenv";
 import { Client } from "pg";
 import { databaseConnection } from "../tls";
-import { saveStagingEntry, closeStaging } from "../staging";
 
 config({ path: ".env.local", quiet: true });
 const client = new Client({ ...(process.env.DATABASE_URL ? databaseConnection(process.env.DATABASE_URL) : {}), connectionTimeoutMillis: 15000 });
@@ -29,7 +28,6 @@ async function main() {
     };
     const report: Record<string, unknown> = { checkedAt: new Date().toISOString() };
     for (const [name, sql] of Object.entries(checks)) report[name] = (await client.query(sql)).rows;
-    await saveStagingEntry("database-audits", String(report.checkedAt), report);
     const summary = {
       checkedAt: report.checkedAt,
       counts: report.catalogCounts,
@@ -42,10 +40,9 @@ async function main() {
       invalidIndexes: (report.invalidIndexes as unknown[]).length,
       orphanProgramYearActors: Number((report.orphanProgramYearActors as { count: string }[])[0]?.count ?? 0),
       orphanAiSourceActors: Number((report.orphanAiSourceActors as { count: string }[])[0]?.count ?? 0),
-      reportId: String(report.checkedAt),
     };
     console.log(JSON.stringify(summary, null, 2));
-    if (Object.entries(summary).some(([key, value]) => !["checkedAt", "counts", "reportId"].includes(key) && Number(value) > 0)) {
+    if (Object.entries(summary).some(([key, value]) => !["checkedAt", "counts"].includes(key) && Number(value) > 0)) {
       throw new Error("Database integrity audit failed; review the non-zero checks above.");
     }
   } finally {
@@ -53,4 +50,4 @@ async function main() {
     await client.end();
   }
 }
-main().catch((error) => { console.error(error.message); process.exitCode = 1; }).finally(closeStaging);
+main().catch((error) => { console.error(error.message); process.exitCode = 1; });

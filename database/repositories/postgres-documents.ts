@@ -181,7 +181,7 @@ export function purgeRetiredWishlistDataOnce(): Promise<void> {
       try {
         await query(
           `DELETE FROM trovio.tai_lieu_ung_dung
-           WHERE bo_suu_tap IN ('share', 'share-comment', 'qa-question')
+           WHERE bo_suu_tap IN ('share', 'share-comment', 'qa-question', 'etl-staging')
               OR (bo_suu_tap = 'notification' AND noi_dung->>'kind' = 'qa-answer')`,
         );
         await query(

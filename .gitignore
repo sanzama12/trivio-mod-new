@@ -15,8 +15,14 @@ dev.log
 scratch
 .claude
 
-# Local database data and generated audit output
+# Local database data, raw input spreadsheets, and generated audit output
 database/local/
 database/backups/
 database/dump*.sql
 database/audit-report.json
+data/
+raw/
+*.xlsx
+*.xls
+*.csv
+*.tsv

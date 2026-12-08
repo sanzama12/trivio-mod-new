@@ -13,9 +13,6 @@
     "typecheck": "tsc --noEmit",
     "verify:donation-success": "node scripts/verify-donation-success.mjs",
     "secrets:check": "node scripts/check-secrets.mjs",
-    "school-logos:collect": "node --import tsx database/scripts/collect-school-logos.mjs",
-    "school-logos:check": "node --conditions=react-server --import tsx database/scripts/publish-school-logos.ts --check",
-    "school-logos:publish": "node --conditions=react-server --import tsx database/scripts/publish-school-logos.ts",
     "db:audit": "tsx database/scripts/audit.ts",
     "db:test": "node --conditions=react-server --import tsx --test database/tests/*.test.ts",
     "db:check": "tsx database/scripts/check-pg.ts",
@@ -32,9 +29,7 @@
     "check": "npm run typecheck && npm run db:typecheck && npm test && npm run secrets:check",
     "verify:runtime": "node scripts/verify-runtime.mjs",
     "verify:hardening": "node --conditions=react-server --import tsx scripts/verify-hardening.ts",
-    "verify:account-flows": "node --conditions=react-server --import tsx scripts/verify-account-flows.ts",
-    "school-logos:quality": "node --import tsx database/scripts/check-school-logo-quality.mjs",
-    "verify:db-storage": "node --import tsx scripts/verify-db-storage.ts"
+    "verify:account-flows": "node --conditions=react-server --import tsx scripts/verify-account-flows.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
