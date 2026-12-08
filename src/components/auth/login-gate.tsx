@@ -97,9 +97,6 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
           >
             <div className="relative flex items-center justify-between border-b-2 border-[#041E42] bg-[#28A0FA] px-5 py-3.5 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-9 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  <LuLock className="size-4.5" aria-hidden />
-                </span>
                 <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2.5 py-0.5 font-display text-[11px] font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
                   TÀI KHOẢN TROVIO
                 </span>
@@ -124,10 +121,8 @@ export function LoginGateProvider({ children }: { children: ReactNode }) {
               <p className="mt-1.5 text-sm font-medium text-[#354B6B]">{open.reason}</p>
               <ul className="mt-4 space-y-2 rounded-2xl border-2 border-[#041E42] bg-[#F3F8FF] p-3.5 shadow-[2px_2px_0_#041E42]">
                 {BENEFITS.map((b) => (
-                  <li key={b.text} className="flex items-center gap-2.5 text-xs font-bold text-[#041E42]">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42]">
-                      <b.icon className="size-3.5" aria-hidden />
-                    </span>
+                  <li key={b.text} className="flex items-center gap-2 text-xs font-bold text-[#041E42]">
+                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#041E42]" />
                     {b.text}
                   </li>
                 ))}

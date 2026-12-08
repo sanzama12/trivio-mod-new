@@ -167,8 +167,8 @@
   opacity: 0.22;
   transform: scale(1.08) rotate(-5deg);
 }
-.groupTop { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
-.groupTop > span:nth-child(2) { margin-left: auto; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; color: #586E8C; }
+.groupTop { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.groupTop > span:first-child { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; color: #586E8C; }
 .groupTop > svg { width: 16px; color: #0B5ED7; transition: transform 0.2s ease; }
 .groupCard:hover .groupTop > svg { transform: translate(2px, -2px); color: #061B42; }
 .groupCard h3 { position: relative; z-index: 1; font-size: 16.5px; font-weight: 800; line-height: 1.4; letter-spacing: -0.02em; margin: 22px 0 12px; color: #061B42; }

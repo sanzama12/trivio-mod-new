@@ -263,9 +263,6 @@ export function ChatThinkingIndicator() {
 
   return (
     <div role="status" aria-live="polite" className="flex items-start gap-2.5 py-1">
-      <span className="chat-thinking-orb mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-        <LuSparkles className="size-4" aria-hidden />
-      </span>
       <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border-2 border-[#041E42] bg-white px-3.5 py-2.5 shadow-[3px_3px_0_#041E42]">
         <div className="flex items-center gap-2">
           <span className="chat-shimmer-text text-[13.5px] font-extrabold tracking-tight">
@@ -372,13 +369,6 @@ function BotMessage({
 
   return (
     <div className="group/msg flex items-start gap-2.5">
-      <span
-        className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]"
-        aria-hidden="true"
-      >
-        <LuSparkles className="size-4" />
-      </span>
-
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl rounded-tl-sm border-2 border-[#041E42] bg-white px-4 py-3 shadow-[3px_3px_0_#041E42]">
           <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold">

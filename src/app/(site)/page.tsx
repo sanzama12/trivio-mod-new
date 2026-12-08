@@ -5,7 +5,6 @@ import { catalogService } from "@/services";
 import { buildHomeSeo, serializeJsonLd } from "@/lib/site-seo";
 import { HeroSearch } from "@/components/home/hero-search";
 import { JourneySteps } from "@/components/home/journey-steps";
-import { GroupIcon } from "@/components/ui/group-icon";
 import { SchoolMarquee } from "@/components/home/school-marquee";
 import { FeaturedBenefits } from "@/components/home/featured-benefits";
 import { MajorGroupMotif } from "@/components/home/major-group-motif";
@@ -200,7 +199,7 @@ export default async function HomePage() {
 
       <section className={styles.catalog} aria-labelledby="nhom-nganh"><div className={`container-page ${styles.section}`}>
         <div className={styles.sectionHead}><div><span className={styles.kicker}>KHÁM PHÁ NGÀNH HỌC</span><h2 id="nhom-nganh">Bắt đầu từ nhóm ngành<br /><span>bạn quan tâm.</span></h2></div><Link href="/nganh" className={styles.textLink}>Tất cả ngành học <LuArrowUpRight aria-hidden /></Link></div>
-        <div className={styles.groupGrid}>{groups.filter(({ group }) => group.featured !== false).map(({ group, majorCount, programCount }, index) => <Link href={`/nganh?group=${encodeURIComponent(group.id)}#danh-sach`} key={group.id} data-motif={group.icon} style={{ "--spin-delay": `${-index * 0.9}s` } as React.CSSProperties} className={styles.groupCard}><MajorGroupMotif icon={group.icon} className={styles.groupMotif} /><div className={styles.groupTop}><GroupIcon group={group} className={styles.groupBadge} /><span>/{String(index + 1).padStart(2, "0")}</span><LuArrowUpRight aria-hidden /></div><h3>{group.name}</h3><p>{majorCount.toLocaleString("vi-VN")} ngành học <span>·</span> {programCount.toLocaleString("vi-VN")} chương trình</p></Link>)}</div>
+        <div className={styles.groupGrid}>{groups.filter(({ group }) => group.featured !== false).map(({ group, majorCount, programCount }, index) => <Link href={`/nganh?group=${encodeURIComponent(group.id)}#danh-sach`} key={group.id} data-motif={group.icon} style={{ "--spin-delay": `${-index * 0.9}s` } as React.CSSProperties} className={styles.groupCard}><MajorGroupMotif icon={group.icon} className={styles.groupMotif} /><div className={styles.groupTop}><span>/{String(index + 1).padStart(2, "0")}</span><LuArrowUpRight aria-hidden /></div><h3>{group.name}</h3><p>{majorCount.toLocaleString("vi-VN")} ngành học <span>·</span> {programCount.toLocaleString("vi-VN")} chương trình</p></Link>)}</div>
       </div></section>
 
       <CommunityTestimonials />

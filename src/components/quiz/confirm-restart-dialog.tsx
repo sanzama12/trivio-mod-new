@@ -42,10 +42,7 @@ export function ConfirmRestartDialog({
         aria-describedby={descId}
         className="w-full max-w-[520px] rounded-3xl border border-[#CFE0F5] bg-white p-6 shadow-[0_24px_64px_rgba(6, 27, 66,0.24)] sm:p-7"
       >
-        <div className="flex items-start justify-between gap-3">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700">
-            <LuRotateCcw className="size-6" aria-hidden />
-          </span>
+        <div className="flex items-start justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
@@ -56,7 +53,7 @@ export function ConfirmRestartDialog({
           </button>
         </div>
 
-        <h3 id={titleId} className="mt-4 text-xl font-extrabold tracking-tight text-[#061B42]">
+        <h3 id={titleId} className="mt-1 text-xl font-extrabold tracking-tight text-[#061B42]">
           {title}
         </h3>
         <p id={descId} className="mt-2 text-[15px] leading-relaxed text-slate-600">

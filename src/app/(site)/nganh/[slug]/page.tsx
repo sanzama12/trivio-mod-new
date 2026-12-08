@@ -124,9 +124,6 @@ export default async function MajorPage({ params }: Props) {
             <div className="relative overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 bg-[#28A0FA]" />
               <div className="flex items-center gap-2.5 pt-1">
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                  <LuTrendingUp className="size-4.5" aria-hidden />
-                </span>
                 <span className="font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                   Khoảng điểm chuẩn THPT
                 </span>
@@ -149,9 +146,6 @@ export default async function MajorPage({ params }: Props) {
             <div className="relative overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 bg-[#FFF000]" />
               <div className="flex items-center gap-2.5 pt-1">
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  <LuLayers className="size-4.5" aria-hidden />
-                </span>
                 <span className="font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                   Tổ hợp xét tuyển ({combos.length})
                 </span>
@@ -176,9 +170,6 @@ export default async function MajorPage({ params }: Props) {
             <div className="relative overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] md:col-span-2 lg:col-span-1">
               <span aria-hidden className="absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 bg-[#041E42]" />
               <div className="flex items-center gap-2.5 pt-1">
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#041E42] text-[#FFF000] shadow-[2px_2px_0_#041E42]">
-                  <LuCoins className="size-4.5" aria-hidden />
-                </span>
                 <span className="font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
                   Học phí TB &amp; Phương thức
                 </span>
@@ -213,9 +204,6 @@ export default async function MajorPage({ params }: Props) {
             {career?.knowledge ? (
               <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                    <LuBookOpen className="size-4.5" aria-hidden />
-                  </span>
                   <h2 className="font-display text-xl font-black text-[#041E42] uppercase">Kiến thức đào tạo</h2>
                 </div>
                 <p className="mt-3.5 text-sm font-medium leading-relaxed whitespace-pre-line text-[#354B6B]">
@@ -227,9 +215,6 @@ export default async function MajorPage({ params }: Props) {
             {career && (career.careerOrientation || career.careers.length > 0) ? (
               <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42]">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                    <LuBriefcase className="size-4.5" aria-hidden />
-                  </span>
                   <h2 className="font-display text-xl font-black text-[#041E42] uppercase">Định hướng nghề nghiệp</h2>
                 </div>
                 {career.careerOrientation ? (
@@ -255,9 +240,6 @@ export default async function MajorPage({ params }: Props) {
             {interests.length > 0 ? (
               <div className="rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] md:col-span-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                    <LuSparkles className="size-4.5" aria-hidden />
-                  </span>
                   <h2 className="font-display text-xl font-black text-[#041E42] uppercase">Phù hợp với bạn nếu thích</h2>
                 </div>
                 <ul className="mt-3.5 flex flex-wrap gap-2">

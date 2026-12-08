@@ -20,10 +20,7 @@ export default async function DonationResultPage({ searchParams }: { searchParam
   return (
     <section className="flex min-h-[65vh] items-center justify-center bg-[#F3F8FF] px-5 py-16">
       <div className="w-full max-w-lg rounded-[26px] border-2 border-[#041E42] bg-white p-8 text-center shadow-[6px_6px_0_#041E42] sm:p-12">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[3px_3px_0_#041E42]">
-          {success ? <LuCircleCheck className="size-8" aria-hidden /> : <LuCircleHelp className="size-8" aria-hidden />}
-        </div>
-        <h1 className="mt-6 font-display text-3xl font-black tracking-tight text-[#041E42] uppercase sm:text-4xl">
+        <h1 className="font-display text-3xl font-black tracking-tight text-[#041E42] uppercase sm:text-4xl">
           {success ? "Cảm ơn bạn đã đồng hành!" : "Giao dịch chưa hoàn tất"}
         </h1>
         <p className="mt-3 text-sm leading-7 text-[#354B6B]">

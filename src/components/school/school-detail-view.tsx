@@ -467,9 +467,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             {/* Giới thiệu & Thế mạnh đào tạo */}
             <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                  <LuBuilding2 className="size-5" aria-hidden />
-                </span>
                 <h2 className="font-display text-2xl font-black tracking-tight text-[#041E42] uppercase">
                   Giới thiệu tổng quan
                 </h2>
@@ -661,9 +658,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           >
             <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  <LuCalendarCheck className="size-5" aria-hidden />
-                </span>
                 <div>
                   <h2 className="font-display text-2xl font-black tracking-tight text-[#041E42] uppercase">
                     Phương thức xét tuyển áp dụng
@@ -954,9 +948,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-8">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                    <LuCoins className="size-5" aria-hidden />
-                  </span>
                   <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">
                     Học phí trung bình tham khảo
                   </h2>
@@ -980,9 +971,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
               <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-8">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                    <LuSparkles className="size-5" aria-hidden />
-                  </span>
                   <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">
                     Chính sách học bổng &amp; Hỗ trợ
                   </h2>
@@ -1053,9 +1041,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
           >
             <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                  <LuCompass className="size-5" aria-hidden />
-                </span>
                 <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">
                   Hồ sơ &amp; kênh thông tin chính thức
                 </h2>
@@ -1111,9 +1096,6 @@ export function SchoolDetailView({ school, programs, majorGroupsCatalog = [] }: 
 
             <div className="rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-7">
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  <LuMapPin className="size-5" aria-hidden />
-                </span>
                 <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">
                   Hệ thống cơ sở đào tạo
                 </h2>

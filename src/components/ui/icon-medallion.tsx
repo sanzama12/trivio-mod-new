@@ -57,41 +57,9 @@ export interface IconMedallionProps {
   iconClassName?: string;
 }
 
-export function IconMedallion({
-  icon: Icon,
-  children,
-  tone = "forest",
-  size = "md",
-  interactive = true,
-  className,
-  iconClassName,
-}: IconMedallionProps) {
-  const sz = SIZE_CLASSES[size];
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden border select-none",
-        TONE_CLASSES[tone],
-        sz.box,
-        interactive && "transition-transform duration-200 group-hover:scale-[1.05]",
-        className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/45 to-transparent"
-      />
-      {Icon ? (
-        <Icon
-          aria-hidden
-          className={cn("relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.06)]", sz.glyph, iconClassName)}
-        />
-      ) : (
-        <span className={cn("relative z-10 flex items-center justify-center [&>svg]:drop-shadow-[0_1px_1px_rgba(0,0,0,0.06)]", iconClassName)}>
-          {children}
-        </span>
-      )}
-    </span>
-  );
+export function IconMedallion(_props: IconMedallionProps) {
+  void TONE_CLASSES;
+  void SIZE_CLASSES;
+  void cn;
+  return null;
 }

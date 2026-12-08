@@ -64,10 +64,7 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
   if (done) {
     return (
       <div className="text-center text-[#041E42]">
-        <span className="mx-auto flex size-15 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[4px_4px_0_#041E42]">
-          <LuCircleCheck className="size-8" aria-hidden />
-        </span>
-        <span className="mt-4 inline-flex rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+        <span className="inline-flex rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-0.5 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
           KÍCH HOẠT THÀNH CÔNG
         </span>
         <h1 className="mt-3 font-display text-4xl leading-[1.05] font-black tracking-[-0.02em] text-[#041E42] uppercase">
@@ -89,9 +86,6 @@ export function VerifyEmail({ email, next = "/" }: { email: string; next?: strin
   return (
     <div className="text-[#041E42]">
       <div className="flex items-center gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[3px_3px_0_#041E42]">
-          <LuMailCheck className="size-6" aria-hidden />
-        </span>
         <span className="inline-flex rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
           MÃ OTP 6 CHỮ SỐ
         </span>

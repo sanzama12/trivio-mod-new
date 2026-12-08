@@ -261,9 +261,6 @@ export function ChatWorkspace({
                 <LuPanelLeftOpen className="size-4" />
               </button>
             )}
-            <span className="flex size-8.5 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-              <LuSparkles className="size-4" aria-hidden />
-            </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <h2
@@ -443,10 +440,7 @@ export function ChatWorkspace({
               <>
                 {session.messages.length === 0 ? (
                   <div className="my-auto flex flex-col items-center justify-center py-4 text-center">
-                    <div className="relative flex size-13 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[4px_4px_0_#041E42]">
-                      <LuSparkles className="size-6" aria-hidden />
-                    </div>
-                    <span className="mt-3 inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-[11px] font-black tracking-[0.12em] text-[#1582E6] uppercase">
+                    <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-[11px] font-black tracking-[0.12em] text-[#1582E6] uppercase">
                       Cố vấn tuyển sinh AI 24/7
                     </span>
                     <h3

@@ -419,18 +419,13 @@ export default function AboutPage() {
 
         <Reveal className="container-page pt-14 sm:pt-18">
           <div className="grid gap-6 md:grid-cols-3">
-            {foundations.map(({ accentBar, badgeClass, icon: Icon, title, description }) => (
+            {foundations.map(({ accentBar, title, description }) => (
               <article
                 key={title}
                 className="group relative flex flex-col overflow-hidden rounded-[24px] border-2 border-[#041E42] bg-white p-7 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
               >
                 <span aria-hidden className={`absolute inset-x-0 top-0 h-2 border-b border-[#041E42]/20 ${accentBar}`} />
-                <span
-                  className={`mb-4 inline-flex size-12 items-center justify-center rounded-2xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42] ${badgeClass}`}
-                >
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <h2 className="font-display text-2xl font-black tracking-[-0.015em] text-[#041E42] uppercase">{title}</h2>
+                <h2 className="pt-1 font-display text-2xl font-black tracking-[-0.015em] text-[#041E42] uppercase">{title}</h2>
                 <div className="mt-3 text-sm leading-7 text-[#354B6B]">{description}</div>
               </article>
             ))}
@@ -496,24 +491,19 @@ export default function AboutPage() {
             />
 
             <div className="mt-10 grid gap-5 lg:grid-cols-2">
-              {products.map(({ tag, tagClass, badgeClass, icon: Icon, title, description, href, label }) => (
+              {products.map(({ tag, tagClass, title, description, href, label }) => (
                 <article
                   key={title}
                   className="group flex flex-col justify-between rounded-[24px] border-2 border-[#041E42] bg-white p-6 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1 sm:p-7"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={`inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42] ${badgeClass}`}
-                      >
-                        <Icon className="size-5" aria-hidden />
-                      </span>
                       <span className={`inline-flex rounded-full px-3 py-0.5 font-display text-xs font-black tracking-wider uppercase ${tagClass}`}>
                         {tag}
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-xl font-extrabold tracking-[-0.015em] text-[#041E42]">{title}</h3>
+                    <h3 className="mt-3.5 text-xl font-extrabold tracking-[-0.015em] text-[#041E42]">{title}</h3>
                     <p className="mt-2.5 text-sm leading-7 text-[#354B6B]">{description}</p>
                   </div>
 

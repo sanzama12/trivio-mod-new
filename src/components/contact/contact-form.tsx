@@ -70,10 +70,7 @@ export function EnterpriseContactForm() {
   if (submitted) {
     return (
       <div className="rounded-2xl border-2 border-[#041E42] bg-[#F3F8FF] p-8 text-center shadow-[4px_4px_0_#041E42] sm:p-10">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[3px_3px_0_#041E42]">
-          <LuCheck className="size-7" aria-hidden />
-        </div>
-        <span className="mt-4 inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
+        <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase">
           Kiểm tra ứng dụng email
         </span>
         <h3 className="mt-3 font-display text-2xl font-black text-[#041E42] uppercase sm:text-3xl">Gửi thư để hoàn tất</h3>

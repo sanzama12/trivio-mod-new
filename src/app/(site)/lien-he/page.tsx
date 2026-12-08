@@ -209,16 +209,11 @@ export default function ContactPage() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {contactCards.map(({ title, line1, line2, href, icon: Icon, badgeClass }) => (
+            {contactCards.map(({ title, line1, line2, href }) => (
               <div
                 key={title}
                 className="group rounded-[22px] border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] transition-transform duration-200 hover:-translate-y-1"
               >
-                <span
-                  className={`mb-3.5 inline-flex size-10 items-center justify-center rounded-xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42] ${badgeClass}`}
-                >
-                  <Icon className="size-5" aria-hidden />
-                </span>
                 <div className="min-w-0">
                   <h3 className="font-display text-base font-black tracking-wide text-[#041E42] uppercase">{title}</h3>
                   {href ? (
@@ -376,10 +371,7 @@ export default function ContactPage() {
 
         {/* Lưu ý quan trọng — Đồng bộ Vàng ALTAVAL (#FFF000) & Xanh Đêm (#041E42) */}
         <section className="pt-12 sm:pt-14">
-          <div className="grid gap-4 rounded-2xl border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
-            <div className="flex size-12 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-              <LuCircleAlert className="size-6" aria-hidden />
-            </div>
+          <div className="rounded-2xl border-2 border-[#041E42] bg-white p-5 shadow-[4px_4px_0_#041E42] sm:p-6">
             <div>
               <h3 className="font-display text-lg font-black tracking-wide text-[#041E42] uppercase">Lưu ý khi liên hệ</h3>
               <p className="mt-1 text-sm leading-6 text-[#354B6B]">

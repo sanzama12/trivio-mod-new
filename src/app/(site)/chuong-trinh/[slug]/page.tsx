@@ -205,9 +205,6 @@ export default async function ProgramDetailPage({ params }: Props) {
               className="scroll-mt-36 rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-7"
             >
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#28A0FA] text-white shadow-[2px_2px_0_#041E42]">
-                  <LuBookOpen className="size-5" aria-hidden />
-                </span>
                 <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">Tổng quan chương trình</h2>
               </div>
 
@@ -249,9 +246,6 @@ export default async function ProgramDetailPage({ params }: Props) {
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                    <LuCalendarCheck className="size-5" aria-hidden />
-                  </span>
                   <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">Phương thức tuyển sinh</h2>
                 </div>
                 <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-3 py-1 font-display text-xs font-black text-[#041E42] uppercase">
@@ -292,9 +286,6 @@ export default async function ProgramDetailPage({ params }: Props) {
               className="scroll-mt-36 rounded-[26px] border-2 border-[#041E42] bg-white p-6 shadow-[5px_5px_0_#041E42] sm:p-7"
             >
               <div className="flex items-center gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  <LuCoins className="size-5" aria-hidden />
-                </span>
                 <h2 className="font-display text-2xl font-black text-[#041E42] uppercase">Học phí tham khảo</h2>
               </div>
 
@@ -398,9 +389,6 @@ export default async function ProgramDetailPage({ params }: Props) {
         {similar.length > 0 && (
           <section className="mt-14">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                <LuTrendingUp className="size-4.5" aria-hidden />
-              </span>
               <h2 className="font-display text-3xl font-black text-[#041E42] uppercase">
                 Chương trình tương tự tại các trường khác
               </h2>

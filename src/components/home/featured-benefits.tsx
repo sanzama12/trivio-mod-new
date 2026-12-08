@@ -212,7 +212,7 @@ export function FeaturedBenefits() {
                         {/* ALTAVAL Swiss-Alpine Diagonal Slope & Cable Motif on every Book Cover */}
                         <CoverPosterArtwork theme={book.theme} />
 
-                        {/* Top Row: Volume Edition Pill + Spine Icon */}
+                        {/* Top Row: Volume Edition Pill */}
                         <div className="relative z-10 flex w-full items-center justify-between gap-2">
                           <span
                             className={cn(
@@ -224,19 +224,6 @@ export function FeaturedBenefits() {
                             )}
                           >
                             {book.editionTag}
-                          </span>
-                          <span
-                            className={cn(
-                              styles.coverIconBadge,
-                              "flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#041E42] shadow-[2px_2px_0_#041E42]",
-                              book.theme === "navy"
-                                ? "bg-[#28A0FA] text-white"
-                                : book.theme === "yellow"
-                                  ? "bg-white text-[#041E42]"
-                                  : "bg-[#FFF000] text-[#041E42]",
-                            )}
-                          >
-                            <Icon className="size-4.5" aria-hidden />
                           </span>
                         </div>
 
@@ -355,12 +342,9 @@ export function FeaturedBenefits() {
                         </div>
 
                         <div className="relative z-10 my-auto py-3">
-                          <div className="inline-flex size-11 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-white text-[#041E42] shadow-[3px_3px_0_#041E42]">
-                            <Icon className="size-5.5" aria-hidden />
-                          </div>
                           <p
                             className={cn(
-                              "mt-3 font-display text-4xl leading-[0.88] font-black tracking-[-0.03em] uppercase sm:text-[2.65rem]",
+                              "font-display text-4xl leading-[0.88] font-black tracking-[-0.03em] uppercase sm:text-[2.65rem]",
                               book.theme === "yellow" ? "text-[#041E42]" : "text-[#FFF000]",
                             )}
                           >

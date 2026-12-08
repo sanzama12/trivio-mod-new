@@ -427,20 +427,6 @@ export function NotificationManager({
         />
         <div className="flex flex-col gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span
-              className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] shadow-[2px_2px_0_#041E42]",
-                mailerStatus.configured
-                  ? "bg-[#28A0FA] text-white"
-                  : "bg-[#FFF000] text-[#041E42]",
-              )}
-            >
-              {mailerStatus.configured ? (
-                <LuMailCheck className="size-4.5" aria-hidden />
-              ) : (
-                <LuInfo className="size-4.5" aria-hidden />
-              )}
-            </span>
             <div>
               <p className="text-sm font-extrabold text-[#041E42]">
                 {mailerStatus.provider === "nodemailer"
@@ -514,9 +500,6 @@ export function NotificationManager({
           <Panel className="overflow-hidden border-2 border-[#041E42] p-5 shadow-[5px_5px_0_#041E42] sm:p-6 lg:self-start">
             <div className="flex items-start justify-between gap-3 border-b-2 border-[#041E42]/12 pb-4">
               <div className="flex items-start gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  <LuMail className="size-5" aria-hidden />
-                </span>
                 <div>
                   <h2 className="font-display text-xl font-black tracking-tight text-[#041E42] uppercase sm:text-2xl">
                     Soạn &amp; Gửi Email Khách Hàng
@@ -580,22 +563,14 @@ export function NotificationManager({
                         )}
                       >
                         <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1.5", accentBarCls)} />
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span
-                            className={cn(
-                              "flex size-7 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] text-xs",
-                              iconBadgeCls,
-                            )}
-                          >
-                            <Icon className="size-3.5" aria-hidden />
-                          </span>
-                          {active && (
+                        {active && (
+                          <div className="mb-1.5 flex items-center justify-end">
                             <span className="inline-flex items-center gap-0.5 rounded-full border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
                               Đang chọn
                             </span>
-                          )}
-                        </div>
-                        <span className="mt-2 text-xs font-extrabold text-[#041E42]">{tpl.name}</span>
+                          </div>
+                        )}
+                        <span className="text-xs font-extrabold text-[#041E42]">{tpl.name}</span>
                         <span className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#354B6B]">
                           {tpl.shortDesc}
                         </span>
