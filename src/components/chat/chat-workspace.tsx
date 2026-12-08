@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import {
   LuArrowDown,
+  LuArrowRight,
   LuArrowUp,
   LuHistory,
   LuImagePlus,
@@ -132,7 +133,8 @@ export function ChatWorkspace({
     el.style.height = `${Math.min(el.scrollHeight, isPage ? 144 : 112)}px`;
   };
 
-  const isLimitReached = session.quota?.[session.pendingImage ? "image" : "text"].remaining === 0;
+  const activeQuotaBucket = session.quota?.[session.pendingImage ? "image" : "text"];
+  const isLimitReached = activeQuotaBucket?.remaining === 0;
   const canSend =
     !session.busy &&
     !session.preparingImage &&
@@ -142,39 +144,39 @@ export function ChatWorkspace({
   return (
     <div
       className={cn(
-        "relative flex min-h-0 overflow-hidden overscroll-contain bg-slate-950 text-slate-100",
-        isPage ? "h-[calc(100dvh-4.25rem)] min-h-[540px] w-full" : "h-full flex-1 w-full flex-col",
+        "relative flex min-h-0 overflow-hidden overscroll-contain bg-[#F3F8FF] text-[#041E42]",
+        isPage ? "h-[calc(100dvh-4.25rem)] min-h-[540px] w-full" : "h-full w-full flex-1 flex-col",
       )}
     >
-      {/* Crisp pixel-art night campus background */}
-      <div
+      {/* Subtle ALTAVAL Swiss-Alpine Snow Wedge & Cable-Car Motif on Canvas */}
+      <svg
         aria-hidden="true"
-        className="pixel-art-bg pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/images/chat/pixel-chat-bg.webp')" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/60 to-slate-950/85"
-      />
+        viewBox="0 0 600 720"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      >
+        <path d="M 430 0 L 600 0 L 600 220 Z" fill="#FFFFFF" />
+        <path d="M 380 720 C 455 660 520 635 600 622 L 600 720 Z" fill="#E2EFFD" />
+      </svg>
 
-      {/* Full-page ChatGPT left history sidebar */}
+      {/* Full-page left history sidebar — ALTAVAL Crisp White & Navy */}
       {isPage && sidebarOpen && (
-        <aside className="relative z-20 hidden w-64 shrink-0 flex-col border-r border-white/10 bg-slate-950/85 backdrop-blur-xl md:flex">
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-3">
+        <aside className="relative z-20 hidden w-68 shrink-0 flex-col border-r-2 border-[#041E42] bg-white md:flex">
+          <div className="flex items-center justify-between gap-2 border-b-2 border-[#041E42]/12 px-3 py-3">
             <button
               type="button"
               onClick={() => {
                 session.reset();
               }}
-              className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+              className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-3 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#28A0FA] hover:text-white"
             >
-              <LuSquarePen className="size-3.5 text-[#1D9BF0]" aria-hidden />
+              <LuSquarePen className="size-3.5" aria-hidden />
               Cuộc trò chuyện mới
             </button>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+              className="inline-flex size-8.5 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42]/25 bg-[#F3F8FF] text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FFF000]"
               aria-label="Thu gọn thanh lịch sử"
               title="Thu gọn"
             >
@@ -182,93 +184,117 @@ export function ChatWorkspace({
             </button>
           </div>
 
-          <div className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-2 py-3">
-            <p className="px-2 pb-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+          <div className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-2.5 py-3">
+            <p className="px-2 pb-2 font-display text-xs font-black tracking-wider text-[#354B6B] uppercase">
               Lịch sử gần đây
             </p>
             {session.historyLoading ? (
               <div className="space-y-2 px-2">
-                <div className="h-8 animate-pulse rounded-lg bg-white/5" />
-                <div className="h-8 animate-pulse rounded-lg bg-white/5" />
+                <div className="h-8 animate-pulse rounded-lg bg-[#E8F4FF]" />
+                <div className="h-8 animate-pulse rounded-lg bg-[#E8F4FF]" />
               </div>
             ) : session.history.length > 0 ? (
-              <ul className="space-y-1">
-                {session.history.map((conv) => (
-                  <li key={conv.id} className="group flex items-center gap-1 rounded-lg hover:bg-white/[0.08]">
-                    <button
-                      type="button"
-                      onClick={() => session.selectHistory(conv)}
+              <ul className="space-y-1.5">
+                {session.history.map((conv) => {
+                  const isCurrent = session.conversationId === conv.id;
+                  return (
+                    <li
+                      key={conv.id}
                       className={cn(
-                        "flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left text-xs transition-colors",
-                        session.conversationId === conv.id ? "font-semibold text-[#FFE600]" : "text-slate-300",
+                        "group flex items-center gap-1 rounded-xl border transition-colors",
+                        isCurrent
+                          ? "border-[#041E42] bg-[#E8F4FF] shadow-[2px_2px_0_#041E42]"
+                          : "border-transparent hover:border-[#B8D4F5] hover:bg-[#F3F8FF]",
                       )}
                     >
-                      <LuMessageSquare className="size-3.5 shrink-0 text-slate-500" aria-hidden />
-                      <span className="truncate">{conv.title}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void session.deleteHistory(conv.id)}
-                      className="mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-500 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-300"
-                      aria-label={`Xóa hội thoại ${conv.title}`}
-                    >
-                      <LuTrash2 className="size-3.5" />
-                    </button>
-                  </li>
-                ))}
+                      <button
+                        type="button"
+                        onClick={() => session.selectHistory(conv)}
+                        className={cn(
+                          "flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 py-2 text-left text-xs transition-colors",
+                          isCurrent ? "font-extrabold text-[#041E42]" : "font-medium text-[#354B6B]",
+                        )}
+                      >
+                        <LuMessageSquare
+                          className={cn("size-3.5 shrink-0", isCurrent ? "text-[#1582E6]" : "text-slate-400")}
+                          aria-hidden
+                        />
+                        <span className="truncate">{conv.title}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void session.deleteHistory(conv.id)}
+                        className="mr-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 opacity-0 transition-all group-hover:opacity-100 hover:bg-rose-50 hover:text-rose-600"
+                        aria-label={`Xóa hội thoại ${conv.title}`}
+                      >
+                        <LuTrash2 className="size-3.5" />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
-              <p className="px-2 text-xs text-slate-500">Chưa có cuộc trò chuyện nào.</p>
+              <p className="px-2 text-xs font-medium text-[#354B6B]">Chưa có cuộc trò chuyện nào.</p>
             )}
           </div>
         </aside>
       )}
 
-      {/* Main ChatGPT workspace — min-h-0 bắt buộc để flex-col kích hoạt vùng cuộn nội bộ thay vì tràn khung */}
+      {/* Main Chat workspace */}
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top sleek ChatGPT bar */}
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-slate-950/60 px-3.5 py-2.5 backdrop-blur-md">
-          <div className="flex min-w-0 items-center gap-2">
+        {/* ALTAVAL Swiss-Alpine Poster Header Bar (#28A0FA Sky Blue + Diagonal #FFFFFF Snow Cutout) */}
+        <header className="relative isolate flex shrink-0 items-center justify-between gap-2 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#28A0FA] px-3.5 py-2.5 text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-36 bg-white [clip-path:polygon(34%_0,100%_0,100%_100%,0%_100%)]"
+          />
+
+          <div className="flex min-w-0 items-center gap-2.5">
             {isPage && !sidebarOpen && (
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="hidden size-8 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 md:inline-flex"
+                className="hidden size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000] md:inline-flex"
                 aria-label="Mở thanh lịch sử"
                 title="Mở lịch sử"
               >
                 <LuPanelLeftOpen className="size-4" />
               </button>
             )}
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#1D9BF0]/45 bg-[#1D9BF0]/15 text-[#FFE600]">
-              <LuSparkles className="size-3.5" aria-hidden />
+            <span className="flex size-8.5 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
+              <LuSparkles className="size-4" aria-hidden />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 id={titleId} className="truncate text-sm font-bold text-white">
+                <h2
+                  id={titleId}
+                  className="truncate font-display text-lg leading-none font-black tracking-wide text-white uppercase"
+                >
                   TriOVO GPT
                 </h2>
-                <span className="rounded-full border border-white/15 bg-white/[0.08] px-2 py-0.5 font-mono text-[10px] font-medium text-[#FFE600]">
-                  AI
+                <span className="rounded-full border-[1.5px] border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] leading-none font-black tracking-wider text-[#041E42] uppercase">
+                  AI 24/7
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={toggleHistory}
               aria-pressed={showHistoryPanel}
               className={cn(
-                "inline-flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white",
+                "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors",
                 isPage && "md:hidden",
-                showHistoryPanel && "bg-white/15 text-[#FFE600]",
+                showHistoryPanel
+                  ? "bg-[#041E42] text-[#FFF000]"
+                  : "bg-white text-[#041E42] hover:bg-[#FFF000]",
               )}
               aria-label="Lịch sử trò chuyện"
               title="Lịch sử"
             >
-              <LuHistory className="size-4" />
+              <LuHistory className="size-3.5" />
             </button>
 
             <button
@@ -277,22 +303,22 @@ export function ChatWorkspace({
                 session.reset();
                 if (!isPage) setDrawerOpen(false);
               }}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
               aria-label="Cuộc trò chuyện mới"
               title="Chat mới"
             >
-              <LuSquarePen className="size-4" />
+              <LuSquarePen className="size-3.5" />
             </button>
 
             {!isPage && (
               <Link
                 href="/tro-ly"
                 onClick={onClose}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex size-8 items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-white text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#FFF000]"
                 aria-label="Mở trang chat toàn màn hình"
                 title="Mở toàn màn hình"
               >
-                <LuMaximize2 className="size-4" />
+                <LuMaximize2 className="size-3.5" />
               </Link>
             )}
 
@@ -300,7 +326,7 @@ export function ChatWorkspace({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42] transition-colors hover:bg-[#041E42] hover:text-[#FFF000]"
                 aria-label="Đóng trợ lý"
                 title="Đóng"
               >
@@ -327,8 +353,10 @@ export function ChatWorkspace({
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-white">Lịch sử trò chuyện</h3>
-                    <p className="text-[11px] text-slate-400">
+                    <h3 className="font-display text-lg font-black tracking-wide text-[#041E42] uppercase">
+                      Lịch sử trò chuyện
+                    </h3>
+                    <p className="text-[11.5px] font-medium text-[#354B6B]">
                       {session.user ? "Đồng bộ theo tài khoản" : "Lưu trên trình duyệt này"}
                     </p>
                   </div>
@@ -338,19 +366,19 @@ export function ChatWorkspace({
                       session.reset();
                       setDrawerOpen(false);
                     }}
-                    className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                    className="cursor-pointer rounded-xl border-2 border-[#041E42] bg-[#FFF000] px-3 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] hover:bg-[#28A0FA] hover:text-white"
                   >
                     + Chat mới
                   </button>
                 </div>
                 {session.historyLoading ? (
-                  <p className="py-8 text-center text-xs text-slate-400">Đang tải lịch sử…</p>
+                  <p className="py-8 text-center text-xs font-semibold text-[#354B6B]">Đang tải lịch sử…</p>
                 ) : session.history.length ? (
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {session.history.map((conversation) => (
                       <li
                         key={conversation.id}
-                        className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/75 p-1.5 backdrop-blur-md"
+                        className="flex items-center gap-1.5 rounded-xl border-2 border-[#041E42] bg-white p-1.5 shadow-[3px_3px_0_#041E42]"
                       >
                         <button
                           type="button"
@@ -358,19 +386,19 @@ export function ChatWorkspace({
                             session.selectHistory(conversation);
                             setDrawerOpen(false);
                           }}
-                          className="min-w-0 flex-1 rounded-lg px-2 py-1 text-left hover:bg-white/10"
+                          className="min-w-0 flex-1 cursor-pointer rounded-lg px-2 py-1 text-left hover:bg-[#F3F8FF]"
                         >
-                          <span className="block truncate text-xs font-semibold text-slate-100">
+                          <span className="block truncate text-xs font-extrabold text-[#041E42]">
                             {conversation.title}
                           </span>
-                          <span className="text-[10.5px] text-slate-400">
+                          <span className="text-[10.5px] font-medium text-[#354B6B]">
                             {new Date(conversation.updatedAt).toLocaleString("vi-VN")} · {Math.ceil(conversation.messages.length / 2)} lượt
                           </span>
                         </button>
                         <button
                           type="button"
                           onClick={() => void session.deleteHistory(conversation.id)}
-                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-rose-300 hover:bg-rose-500/20"
+                          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50"
                           aria-label={`Xóa hội thoại ${conversation.title}`}
                         >
                           <LuTrash2 className="size-3.5" />
@@ -379,20 +407,20 @@ export function ChatWorkspace({
                     ))}
                   </ul>
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-white/15 bg-slate-900/40 p-6 text-center">
-                    <LuHistory className="mx-auto size-6 text-slate-400" />
-                    <p className="mt-2 text-xs font-medium text-slate-300">Chưa có lịch sử trò chuyện</p>
+                  <div className="rounded-2xl border-2 border-dashed border-[#041E42]/30 bg-white p-6 text-center">
+                    <LuHistory className="mx-auto size-6 text-[#1582E6]" />
+                    <p className="mt-2 text-xs font-bold text-[#041E42]">Chưa có lịch sử trò chuyện</p>
                   </div>
                 )}
               </div>
             ) : isPage && drawerOpen ? (
               <div className="space-y-2 md:hidden">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-200">Lịch sử</span>
+                  <span className="font-display text-sm font-black text-[#041E42] uppercase">Lịch sử</span>
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
-                    className="text-xs text-[#FFE600]"
+                    className="font-display text-xs font-black text-[#1582E6] uppercase underline"
                   >
                     Đóng
                   </button>
@@ -405,7 +433,7 @@ export function ChatWorkspace({
                       session.selectHistory(conv);
                       setDrawerOpen(false);
                     }}
-                    className="block w-full truncate rounded-lg border border-white/10 bg-slate-900/75 px-3 py-2 text-left text-xs text-slate-200"
+                    className="block w-full truncate rounded-xl border-2 border-[#041E42] bg-white px-3 py-2 text-left text-xs font-bold text-[#041E42] shadow-[2px_2px_0_#041E42]"
                   >
                     {conv.title}
                   </button>
@@ -414,26 +442,35 @@ export function ChatWorkspace({
             ) : (
               <>
                 {session.messages.length === 0 ? (
-                  <div className="my-auto flex flex-col items-center justify-center py-6 text-center">
-                    <span className="flex size-11 items-center justify-center rounded-2xl border border-[#1D9BF0]/45 bg-[#061B42]/85 text-[#FFE600] shadow-lg backdrop-blur-md">
-                      <LuSparkles className="size-5" aria-hidden />
+                  <div className="my-auto flex flex-col items-center justify-center py-4 text-center">
+                    <div className="relative flex size-13 items-center justify-center rounded-2xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[4px_4px_0_#041E42]">
+                      <LuSparkles className="size-6" aria-hidden />
+                    </div>
+                    <span className="mt-3 inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-0.5 font-display text-[11px] font-black tracking-[0.12em] text-[#1582E6] uppercase">
+                      Cố vấn tuyển sinh AI 24/7
                     </span>
-                    <h3 className={cn("mt-3.5 font-bold tracking-tight text-white", isPage ? "text-2xl" : "text-lg")}>
+                    <h3
+                      className={cn(
+                        "mt-2 font-display leading-[1.04] font-black tracking-[-0.02em] text-[#041E42] uppercase",
+                        isPage ? "text-3xl sm:text-4xl" : "text-2xl",
+                      )}
+                    >
                       Tôi có thể giúp gì cho bạn?
                     </h3>
-                    <p className="mt-1 max-w-md text-xs text-slate-300">
-                      Hỏi nhanh dữ liệu ngành, trường, điểm chuẩn TriOVO hoặc mọi kiến thức rộng bên ngoài.
+                    <p className="mt-1.5 max-w-md text-xs font-medium leading-relaxed text-[#354B6B] sm:text-[13px]">
+                      Hỏi nhanh dữ liệu ngành, trường, điểm chuẩn, học phí trung bình Trovio hoặc mọi kiến thức rộng bên ngoài.
                     </p>
-                    <div className={cn("mt-4 grid w-full gap-2", isPage ? "max-w-xl sm:grid-cols-2" : "grid-cols-1")}>
+                    <div className={cn("mt-4 grid w-full gap-2.5", isPage ? "max-w-xl sm:grid-cols-2" : "grid-cols-1")}>
                       {CHAT_STARTERS.map((starter) => (
                         <button
                           key={starter}
                           type="button"
                           disabled={session.busy || session.quota?.text.remaining === 0}
                           onClick={() => void session.send(starter)}
-                          className="rounded-xl border border-white/12 bg-slate-900/65 px-3.5 py-2.5 text-left text-xs font-medium text-slate-200 backdrop-blur-md transition-all hover:border-[#1D9BF0]/60 hover:bg-[#061B42]/80 hover:text-white disabled:opacity-50"
+                          className="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#041E42] bg-white px-3.5 py-2.5 text-left text-xs font-bold text-[#041E42] shadow-[3px_3px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] disabled:opacity-50"
                         >
-                          {starter}
+                          <span>{starter}</span>
+                          <LuArrowRight className="size-3.5 shrink-0 text-[#1582E6] transition-transform group-hover:translate-x-0.5 group-hover:text-[#041E42]" aria-hidden />
                         </button>
                       ))}
                     </div>
@@ -464,7 +501,7 @@ export function ChatWorkspace({
             <button
               type="button"
               onClick={scrollToBottom}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#1D9BF0]/50 bg-slate-900/95 px-3 py-1 text-xs font-semibold text-[#FFE600] shadow-lg backdrop-blur-md transition-all hover:border-[#FFE600] hover:bg-[#061B42]"
+              className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FFF000] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition-all hover:bg-[#28A0FA] hover:text-white"
               aria-label="Cuộn xuống tin nhắn mới nhất"
             >
               <LuArrowDown className="size-3.5" aria-hidden />
@@ -473,27 +510,27 @@ export function ChatWorkspace({
           </div>
         )}
 
-        {/* ChatGPT-style floating rounded composer */}
+        {/* ALTAVAL Gondola-Framed Rounded Composer */}
         {!drawerOpen && (
           <form
             onSubmit={handleSubmit}
-            className="shrink-0 px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
+            className="shrink-0 border-t-2 border-[#041E42]/12 bg-white/85 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:px-5"
           >
             <div className={cn("mx-auto", isPage ? "max-w-3xl" : "max-w-full")}>
               {session.pendingImage && (
-                <div className="mb-2 flex items-center gap-2 rounded-xl border border-white/15 bg-slate-900/85 px-2.5 py-1.5 backdrop-blur-md">
+                <div className="mb-2 flex items-center gap-2 rounded-xl border-2 border-[#041E42] bg-[#F3F8FF] px-2.5 py-1.5 shadow-[2px_2px_0_#041E42]">
                   <img
                     src={session.pendingImage.preview}
                     alt="Ảnh chuẩn bị gửi"
-                    className="size-10 rounded-lg border border-white/15 object-cover"
+                    className="size-10 rounded-lg border border-[#041E42]/30 object-cover"
                   />
-                  <span className="min-w-0 flex-1 truncate text-xs text-slate-200">
+                  <span className="min-w-0 flex-1 truncate text-xs font-bold text-[#041E42]">
                     Ảnh đính kèm sẵn sàng gửi
                   </span>
                   <button
                     type="button"
                     onClick={() => session.setPendingImage(null)}
-                    className="flex size-7 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-[#041E42]/20 bg-white text-[#041E42] hover:bg-[#FFF000]"
                     aria-label="Bỏ ảnh"
                   >
                     <LuX className="size-3.5" />
@@ -502,7 +539,7 @@ export function ChatWorkspace({
               )}
 
               {session.uploadError && (
-                <p role="alert" className="mb-1.5 text-xs text-rose-300">
+                <p role="alert" className="mb-1.5 text-xs font-bold text-rose-600">
                   {session.uploadError}
                 </p>
               )}
@@ -519,12 +556,12 @@ export function ChatWorkspace({
                 Câu hỏi của bạn
               </label>
 
-              <div className="flex items-end gap-2 rounded-[22px] border border-white/15 bg-slate-900/85 px-2.5 py-2 shadow-[0_12px_36px_rgba(2,6,23,0.65)] backdrop-blur-xl focus-within:border-[#1D9BF0]/65">
+              <div className="flex items-end gap-2 rounded-[20px] border-2 border-[#041E42] bg-white px-2.5 py-2 shadow-[4px_4px_0_#041E42] transition-all focus-within:border-[#28A0FA]">
                 <button
                   type="button"
                   onClick={() => session.fileInputRef.current?.click()}
                   disabled={session.busy || session.preparingImage || session.quota?.image.remaining === 0}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+                  className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#041E42]/20 bg-[#F3F8FF] text-[#041E42] transition-colors hover:border-[#041E42] hover:bg-[#FFF000] disabled:opacity-40"
                   aria-label="Đính kèm ảnh"
                   title="Đính kèm ảnh"
                 >
@@ -540,33 +577,33 @@ export function ChatWorkspace({
                   onChange={(e) => handleTextareaChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={session.pendingImage ? "Hỏi về ảnh…" : "Nhắn tin cho TriOVO GPT…"}
-                  className="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm leading-6 text-white outline-none placeholder:text-slate-400"
+                  className="max-h-32 min-h-[26px] flex-1 resize-none bg-transparent py-1 text-sm font-semibold leading-6 text-[#041E42] outline-none placeholder:font-medium placeholder:text-slate-400"
                 />
 
                 <button
                   type="submit"
                   disabled={!canSend}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#FFE600] text-[#061B42] transition-all hover:bg-[#FFED3D] disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-slate-400"
+                  className="inline-flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:bg-[#28A0FA] hover:text-white disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
                   aria-label="Gửi câu hỏi"
                   title="Gửi"
                 >
-                  <LuArrowUp className="size-4" strokeWidth={2.5} />
+                  <LuArrowUp className="size-4" strokeWidth={2.6} />
                 </button>
               </div>
 
-              <div className="mt-1.5 flex items-center justify-between px-2 text-[10.5px] text-slate-400" aria-live="polite">
+              <div className="mt-1.5 flex items-center justify-between px-1.5 text-[10.5px] font-semibold text-[#354B6B]" aria-live="polite">
                 <span className="truncate">
                   {session.quotaLoading
                     ? "Đang đồng bộ lượt hỏi…"
                     : isLimitReached
                       ? "Đã hết lượt hỏi hôm nay (cấp lại lúc 00:00)"
-                      : session.quota
+                      : session.quota?.text && session.quota?.image
                         ? session.quota.text.limit >= 999
                           ? "Chế độ Quản trị · Không giới hạn lượt hỏi"
                           : `Còn ${session.quota.text.remaining}/${session.quota.text.limit} câu hôm nay · ${session.quota.image.remaining}/${session.quota.image.limit} ảnh`
                         : "Trợ lý AI thông minh TriOVO"}
                 </span>
-                <span className="font-mono">
+                <span className="font-mono text-[#041E42]/70">
                   {session.preparingImage
                     ? "Đang nén ảnh…"
                     : session.input.length > 0

@@ -346,10 +346,10 @@
 .chat-shimmer-text {
   background: linear-gradient(
     90deg,
-    rgb(148 163 184 / 0.85) 0%,
-    rgb(248 250 252) 45%,
-    rgb(125 211 252) 55%,
-    rgb(148 163 184 / 0.85) 100%
+    #041e42 0%,
+    #28a0fa 45%,
+    #1582e6 55%,
+    #041e42 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -377,13 +377,13 @@
   image-rendering: crisp-edges;
 }
 
-/* Thanh cuộn rõ nét cho khung chat & lịch sử hội thoại, chặn cuộn tràn ra trang web nền */
+/* Thanh cuộn rõ nét cho khung chat & lịch sử hội thoại phong cách ALTAVAL sáng */
 .chat-scrollbar {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgb(29 155 240 / 0.65) rgb(15 23 42 / 0.6);
+  scrollbar-color: #28a0fa #e6f2ff;
 }
 
 .chat-scrollbar::-webkit-scrollbar {
@@ -392,17 +392,17 @@
 }
 
 .chat-scrollbar::-webkit-scrollbar-track {
-  background: rgb(15 23 42 / 0.65);
+  background: #e6f2ff;
   border-radius: 9999px;
   margin-block: 6px;
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb {
-  background: rgb(29 155 240 / 0.65);
+  background: #28a0fa;
   border-radius: 9999px;
-  border: 2px solid rgb(15 23 42 / 0.65);
+  border: 2px solid #e6f2ff;
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 230 0 / 0.9);
+  background: #041e42;
 }

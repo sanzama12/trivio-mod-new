@@ -47,7 +47,7 @@ function renderFormattedLine(line: string) {
             href={href}
             target={isExt ? "_blank" : undefined}
             rel={isExt ? "noopener noreferrer" : undefined}
-            className="inline-flex items-center gap-0.5 font-semibold text-[#FFE600] underline decoration-[#1D9BF0]/60 underline-offset-2 hover:text-[#B6D8FE]"
+            className="inline-flex items-center gap-0.5 font-bold text-[#1582E6] underline decoration-[#28A0FA] underline-offset-2 hover:text-[#041E42]"
           >
             {label}
             {isExt && <LuExternalLink className="inline size-3" aria-hidden />}
@@ -58,13 +58,13 @@ function renderFormattedLine(line: string) {
       }
     } else if (match[4]) {
       parts.push(
-        <strong key={match.index} className="font-semibold text-white">
+        <strong key={match.index} className="font-extrabold text-[#041E42]">
           {match[4]}
         </strong>,
       );
     } else if (match[5]) {
       parts.push(
-        <code key={match.index} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[12px] text-[#B6D8FE]">
+        <code key={match.index} className="rounded border border-[#041E42]/20 bg-[#F3F8FF] px-1.5 py-0.5 font-mono text-[12px] font-bold text-[#041E42]">
           {match[5]}
         </code>,
       );
@@ -126,14 +126,14 @@ function FormattedChatText({ text }: { text: string }) {
       blocks.push(
         <div
           key={`code-${keySeq++}`}
-          className="my-2 overflow-hidden rounded-xl border border-white/15 bg-slate-950/90 text-[12.5px]"
+          className="my-2 overflow-hidden rounded-xl border-2 border-[#041E42] bg-[#041E42] text-[12.5px]"
         >
           {lang && (
-            <div className="border-b border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] tracking-wide text-[#FFE600] uppercase">
+            <div className="border-b border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] font-bold tracking-wide text-[#FFF000] uppercase">
               {lang}
             </div>
           )}
-          <pre className="overflow-x-auto p-3 font-mono leading-relaxed text-slate-100">
+          <pre className="overflow-x-auto p-3 font-mono leading-relaxed text-white">
             <code>{codeLines.join("\n")}</code>
           </pre>
         </div>,
@@ -155,21 +155,21 @@ function FormattedChatText({ text }: { text: string }) {
       blocks.push(
         <div
           key={`tbl-${keySeq++}`}
-          className="my-2 overflow-x-auto rounded-xl border border-white/12 bg-slate-950/70"
+          className="my-2 overflow-x-auto rounded-xl border-2 border-[#041E42] bg-white"
         >
           <table className="w-full min-w-[260px] border-collapse text-left text-[12.5px]">
             <thead>
-              <tr className="border-b border-white/12 bg-white/[0.06] text-white">
+              <tr className="border-b-2 border-[#041E42] bg-[#E8F4FF] text-[#041E42]">
                 {headers.map((h, hIdx) => (
-                  <th key={hIdx} className="px-2.5 py-2 font-semibold">
+                  <th key={hIdx} className="px-2.5 py-2 font-extrabold">
                     {renderFormattedLine(h)}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-slate-200">
+            <tbody className="divide-y divide-[#041E42]/12 text-[#1E3557]">
               {rows.map((r, rIdx) => (
-                <tr key={rIdx} className="hover:bg-white/[0.03]">
+                <tr key={rIdx} className="hover:bg-[#F3F8FF]">
                   {headers.map((_, cIdx) => (
                     <td key={cIdx} className="px-2.5 py-1.5 align-top leading-snug">
                       {renderFormattedLine(r[cIdx] ?? "")}
@@ -190,7 +190,7 @@ function FormattedChatText({ text }: { text: string }) {
       blocks.push(
         <h4
           key={`hd-${keySeq++}`}
-          className="pt-1.5 text-[14px] font-bold tracking-tight text-[#B6D8FE]"
+          className="pt-1.5 font-display text-base font-black tracking-wide text-[#1582E6] uppercase"
         >
           {renderFormattedLine(headingMatch[2])}
         </h4>,
@@ -207,10 +207,10 @@ function FormattedChatText({ text }: { text: string }) {
         i++;
       }
       blocks.push(
-        <ul key={`ul-${keySeq++}`} className="space-y-1 pl-1">
+        <ul key={`ul-${keySeq++}`} className="space-y-1 pl-0.5">
           {items.map((it, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#FFE600]" aria-hidden />
+              <span className="mt-2 size-2 shrink-0 rounded-full border border-[#041E42] bg-[#FFF000]" aria-hidden />
               <span className="min-w-0 flex-1">{renderFormattedLine(it)}</span>
             </li>
           ))}
@@ -231,7 +231,7 @@ function FormattedChatText({ text }: { text: string }) {
         <ol key={`ol-${keySeq++}`} className="space-y-1.5 pl-0.5">
           {items.map((it, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="min-w-[1.25rem] shrink-0 font-semibold text-[#FFE600]">{it.num}</span>
+              <span className="min-w-[1.25rem] shrink-0 font-extrabold text-[#1582E6]">{it.num}</span>
               <span className="min-w-0 flex-1">{renderFormattedLine(it.content)}</span>
             </li>
           ))}
@@ -245,7 +245,7 @@ function FormattedChatText({ text }: { text: string }) {
   }
 
   return (
-    <div className="space-y-1.5 text-[14px] leading-relaxed break-words text-slate-100">
+    <div className="space-y-1.5 text-[14px] leading-relaxed break-words text-[#1E3557]">
       {blocks}
     </div>
   );
@@ -262,24 +262,24 @@ export function ChatThinkingIndicator() {
   }, []);
 
   return (
-    <div role="status" aria-live="polite" className="flex items-start gap-3 py-1">
-      <span className="chat-thinking-orb mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-[#1D9BF0]/50 bg-[#061B42]/90 text-[#FFE600]">
-        <LuSparkles className="size-3.5" aria-hidden />
+    <div role="status" aria-live="polite" className="flex items-start gap-2.5 py-1">
+      <span className="chat-thinking-orb mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]">
+        <LuSparkles className="size-4" aria-hidden />
       </span>
-      <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border-2 border-[#041E42] bg-white px-3.5 py-2.5 shadow-[3px_3px_0_#041E42]">
         <div className="flex items-center gap-2">
-          <span className="chat-shimmer-text text-[13.5px] font-semibold tracking-tight">
+          <span className="chat-shimmer-text text-[13.5px] font-extrabold tracking-tight">
             {THINKING_PHRASES[step]}
           </span>
-          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-            <span className="chat-dot-1 size-1 rounded-full bg-[#FFE600]" />
-            <span className="chat-dot-2 size-1 rounded-full bg-[#1D9BF0]" />
-            <span className="chat-dot-3 size-1 rounded-full bg-[#FFE600]" />
+          <span className="inline-flex items-center gap-1" aria-hidden="true">
+            <span className="chat-dot-1 size-1.5 rounded-full bg-[#041E42]" />
+            <span className="chat-dot-2 size-1.5 rounded-full bg-[#28A0FA]" />
+            <span className="chat-dot-3 size-1.5 rounded-full bg-[#041E42]" />
           </span>
         </div>
-        <div className="space-y-1.5 pr-6" aria-hidden="true">
-          <div className="h-2 w-3/4 animate-pulse rounded-full bg-white/10" />
-          <div className="h-2 w-1/2 animate-pulse rounded-full bg-white/[0.07]" />
+        <div className="mt-2 space-y-1.5 pr-6" aria-hidden="true">
+          <div className="h-2 w-3/4 animate-pulse rounded-full bg-[#E8F4FF]" />
+          <div className="h-2 w-1/2 animate-pulse rounded-full bg-[#F3F8FF]" />
         </div>
       </div>
     </div>
@@ -302,12 +302,12 @@ export function ChatMessageItem({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[82%] break-words rounded-2xl rounded-br-sm border border-[#FFE600]/35 bg-[#1D9BF0]/20 px-3.5 py-2 text-[14px] leading-relaxed whitespace-pre-wrap text-white shadow-sm backdrop-blur-md">
+        <div className="max-w-[82%] break-words rounded-2xl rounded-br-sm border-2 border-[#041E42] bg-[#28A0FA] px-3.5 py-2.5 text-[14px] font-semibold leading-relaxed whitespace-pre-wrap text-white shadow-[3px_3px_0_#041E42]">
           {message.imagePreview && (
             <img
               src={message.imagePreview}
               alt="Ảnh đã gửi"
-              className="mb-2 max-h-40 max-w-full rounded-lg border border-white/15 object-contain"
+              className="mb-2 max-h-40 max-w-full rounded-lg border-2 border-[#041E42] bg-white object-contain"
             />
           )}
           <p>{message.text}</p>
@@ -320,9 +320,9 @@ export function ChatMessageItem({
     return (
       <p
         role="alert"
-        className="flex gap-2 rounded-xl border border-rose-400/30 bg-rose-950/65 px-3 py-2 text-[13.5px] leading-5 text-rose-100 backdrop-blur-md"
+        className="flex gap-2 rounded-xl border-2 border-rose-700 bg-rose-50 px-3.5 py-2.5 text-[13.5px] font-semibold leading-5 text-rose-900 shadow-[3px_3px_0_#be123c]"
       >
-        <LuTriangleAlert className="mt-0.5 size-4 shrink-0 text-rose-300" aria-hidden />
+        <LuTriangleAlert className="mt-0.5 size-4 shrink-0 text-rose-600" aria-hidden />
         {message.text}
       </p>
     );
@@ -373,110 +373,114 @@ function BotMessage({
   return (
     <div className="group/msg flex items-start gap-2.5">
       <span
-        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-[#1D9BF0]/35 bg-[#061B42]/90 text-[#FFE600] shadow-sm"
+        className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#041E42] bg-[#FFF000] text-[#041E42] shadow-[2px_2px_0_#041E42]"
         aria-hidden="true"
       >
-        <LuSparkles className="size-3.5" />
+        <LuSparkles className="size-4" />
       </span>
 
       <div className="min-w-0 flex-1">
-        <div className="mb-1 flex items-center gap-2 text-[11px] font-medium text-slate-400">
-          <span className="font-semibold text-slate-200">{sourceBadge}</span>
-          {answer.kind === "refusal" && (
-            <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-              Ngoài phạm vi hỗ trợ
+        <div className="rounded-2xl rounded-tl-sm border-2 border-[#041E42] bg-white px-4 py-3 shadow-[3px_3px_0_#041E42]">
+          <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold">
+            <span className="rounded-full border border-[#041E42] bg-[#FFF000] px-2 py-0.5 font-display text-[10.5px] font-black tracking-wider text-[#041E42] uppercase">
+              {sourceBadge}
             </span>
+            {answer.kind === "refusal" && (
+              <span className="rounded-full border border-amber-500 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                Ngoài phạm vi hỗ trợ
+              </span>
+            )}
+          </div>
+
+          <FormattedChatText text={answer.text} />
+
+          {answer.items.length > 0 && (
+            <ul className="mt-3 divide-y divide-[#041E42]/12 overflow-hidden rounded-xl border-2 border-[#041E42] bg-[#F8FBFF]">
+              {answer.items.map((it, i) => {
+                const href = safeChatHref(it.href);
+                const pid = typeof it.programId === "string" && /^[a-z0-9-]{1,100}$/.test(it.programId) ? it.programId : null;
+                const inner = (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-extrabold text-[#041E42]">{it.title}</span>
+                      {it.meta && <span className="mt-0.5 block text-[12px] leading-4 text-[#354B6B]">{it.meta}</span>}
+                    </span>
+                    {href && <LuChevronRight className="size-3.5 shrink-0 text-[#1582E6]" aria-hidden />}
+                  </>
+                );
+
+                return (
+                  <li key={i} className="flex items-center gap-1 px-3 py-2 transition-colors hover:bg-[#E8F4FF]">
+                    {href ? (
+                      <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 hover:text-[#1582E6]">
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className="flex min-w-0 flex-1 items-center gap-2">{inner}</div>
+                    )}
+                    {pid && (
+                      <span className="flex shrink-0 items-center gap-1" aria-label={`Thao tác với ${it.title}`} role="group">
+                        <ChatCompareButton id={pid} name={it.title} />
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {answer.note && (
+            <p className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-[#041E42]/15 bg-[#F3F8FF] px-2.5 py-1.5 text-[12px] font-medium leading-4.5 text-[#354B6B]">
+              <LuInfo className="mt-0.5 size-3.5 shrink-0 text-[#1582E6]" aria-hidden />
+              <span>{answer.note}</span>
+            </p>
+          )}
+
+          {sources.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {sources.map((s, i) =>
+                s.external ? (
+                  <a
+                    key={i}
+                    href={s.href!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:bg-[#FFF000]"
+                  >
+                    <span className="truncate">{s.label}</span>
+                    <LuExternalLink className="size-3 shrink-0" aria-hidden />
+                  </a>
+                ) : (
+                  <Link
+                    key={i}
+                    href={s.href!}
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-[#041E42] bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#041E42] transition-colors hover:bg-[#FFF000]"
+                  >
+                    <span className="truncate">{s.label}</span>
+                  </Link>
+                ),
+              )}
+            </div>
           )}
         </div>
 
-        <FormattedChatText text={answer.text} />
-
-        {answer.items.length > 0 && (
-          <ul className="mt-2.5 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-md">
-            {answer.items.map((it, i) => {
-              const href = safeChatHref(it.href);
-              const pid = typeof it.programId === "string" && /^[a-z0-9-]{1,100}$/.test(it.programId) ? it.programId : null;
-              const inner = (
-                <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-semibold text-slate-100">{it.title}</span>
-                    {it.meta && <span className="mt-0.5 block text-[12px] leading-4 text-slate-400">{it.meta}</span>}
-                  </span>
-                  {href && <LuChevronRight className="size-3.5 shrink-0 text-slate-400" aria-hidden />}
-                </>
-              );
-
-              return (
-                <li key={i} className="flex items-center gap-1 px-3 py-2 transition-colors hover:bg-white/[0.04]">
-                  {href ? (
-                    <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 hover:text-[#FFE600]">
-                      {inner}
-                    </Link>
-                  ) : (
-                    <div className="flex min-w-0 flex-1 items-center gap-2">{inner}</div>
-                  )}
-                  {pid && (
-                    <span className="flex shrink-0 items-center gap-1" aria-label={`Thao tác với ${it.title}`} role="group">
-                      <ChatCompareButton id={pid} name={it.title} />
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {answer.note && (
-          <p className="mt-2 flex items-start gap-1.5 border-l-2 border-[#1D9BF0]/60 pl-2.5 text-[12px] leading-4.5 text-slate-300">
-            <LuInfo className="mt-0.5 size-3 shrink-0 text-[#FFE600]" aria-hidden />
-            <span>{answer.note}</span>
-          </p>
-        )}
-
-        {sources.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {sources.map((s, i) =>
-              s.external ? (
-                <a
-                  key={i}
-                  href={s.href!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[#B6D8FE] transition-colors hover:bg-white/15"
-                >
-                  <span className="truncate">{s.label}</span>
-                  <LuExternalLink className="size-3 shrink-0" aria-hidden />
-                </a>
-              ) : (
-                <Link
-                  key={i}
-                  href={s.href!}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[#B6D8FE] transition-colors hover:bg-white/15"
-                >
-                  <span className="truncate">{s.label}</span>
-                </Link>
-              ),
-            )}
-          </div>
-        )}
-
-        {/* ChatGPT-style compact message action bar */}
-        <div className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
+        {/* Message action bar */}
+        <div className="mt-1 flex items-center gap-1 pl-1 text-[11px] text-[#354B6B]">
           <button
             type="button"
             onClick={copyText}
-            className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-100"
+            className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-[#354B6B] transition-colors hover:bg-white hover:text-[#041E42]"
             aria-label="Sao chép câu trả lời"
             title="Sao chép"
           >
-            {copied ? <LuCheck className="size-3.5 text-emerald-400" /> : <LuCopy className="size-3.5" />}
+            {copied ? <LuCheck className="size-3.5 text-[#1582E6]" /> : <LuCopy className="size-3.5" />}
           </button>
           {feedback === undefined ? (
             <>
               <button
                 type="button"
                 onClick={() => onFeedback(true)}
-                className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-100"
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-[#354B6B] transition-colors hover:bg-white hover:text-[#041E42]"
                 aria-label="Có ích"
                 title="Hữu ích"
               >
@@ -485,7 +489,7 @@ function BotMessage({
               <button
                 type="button"
                 onClick={() => onFeedback(false)}
-                className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-100"
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-[#354B6B] transition-colors hover:bg-white hover:text-[#041E42]"
                 aria-label="Chưa đúng hoặc chưa có ích"
                 title="Chưa đúng"
               >
@@ -493,7 +497,7 @@ function BotMessage({
               </button>
             </>
           ) : (
-            <span role="status" className="px-1.5 text-[11px] text-slate-300">
+            <span role="status" className="px-1.5 text-[11px] font-bold text-[#041E42]">
               {feedback ? "Đã ghi nhận hữu ích" : "Đã ghi nhận góp ý"}
             </span>
           )}
@@ -507,7 +511,7 @@ function BotMessage({
                 type="button"
                 disabled={busy}
                 onClick={() => onPick(s)}
-                className="rounded-full border border-white/15 bg-slate-900/75 px-3 py-1 text-[11.5px] font-medium text-slate-200 transition-colors hover:border-[#1D9BF0]/60 hover:bg-[#061B42]/80 disabled:opacity-50"
+                className="cursor-pointer rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 text-[11.5px] font-bold text-[#041E42] shadow-[2px_2px_0_#041E42] transition-all hover:-translate-y-0.5 hover:bg-[#FFF000] disabled:opacity-50"
               >
                 {s}
               </button>
@@ -536,10 +540,10 @@ function ChatCompareButton({ id, name }: { id: string; name: string }) {
         else toast(result === "added" ? "Đã thêm vào so sánh" : "Đã bỏ khỏi so sánh", "info");
       }}
       className={cn(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-lg border transition-colors",
+        "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[#041E42] transition-colors",
         active
-          ? "border-[#1D9BF0]/60 bg-[#1D9BF0]/20 text-[#FFE600]"
-          : "border-white/15 bg-white/5 text-slate-300 hover:border-[#1D9BF0]/50 hover:text-white",
+          ? "bg-[#FFF000] text-[#041E42]"
+          : "bg-white text-[#041E42] hover:bg-[#E8F4FF]",
       )}
     >
       {active ? <LuCheck className="size-3.5" aria-hidden /> : <LuArrowLeftRight className="size-3.5" aria-hidden />}

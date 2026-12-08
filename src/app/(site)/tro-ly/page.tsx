@@ -3,7 +3,7 @@ import { ChatWorkspace } from "@/components/chat/chat-workspace";
 
 export const metadata: Metadata = {
   title: "Trợ lý TriOVO GPT",
-  description: "Hỏi đáp ngành học, điểm chuẩn tuyển sinh TriOVO và tri thức mở rộng với giao diện ChatGPT nền pixel.",
+  description: "Hỏi đáp ngành học, điểm chuẩn tuyển sinh TriOVO và tri thức mở rộng trực tuyến 24/7.",
 };
 
 type Props = { searchParams: Promise<{ c?: string }> };
@@ -11,7 +11,7 @@ type Props = { searchParams: Promise<{ c?: string }> };
 export default async function ChatbotPage({ searchParams }: Props) {
   const { c } = await searchParams;
   return (
-    <main className="w-full bg-slate-950">
+    <main className="w-full border-t-2 border-[#041E42] bg-[#F3F8FF]">
       <ChatWorkspace variant="page" active initialConversationId={typeof c === "string" ? c : undefined} />
     </main>
   );
