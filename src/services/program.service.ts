@@ -104,7 +104,26 @@ function applyFilters(views: ProgramView[], f: ProgramFilters): ProgramView[] {
     if (f.tuition && !matchesTuitionRange(program.tuitionAvg, f.tuition)) return false;
     if (!matchesSchoolAttributes(school, { regions: f.regions, types: f.types, level: f.level })) return false;
     if (f.groups?.length && !f.groups.includes(major.groupId)) return false;
-    if (f.majors?.length && !f.majors.includes(major.id)) return false;
+    if (f.majors?.length) {
+      const mLower = f.majors.map((x) => x.toLowerCase());
+      if (
+        !mLower.includes(major.id.toLowerCase()) &&
+        !mLower.includes(major.slug.toLowerCase()) &&
+        !mLower.includes(major.code.toLowerCase())
+      ) {
+        return false;
+      }
+    }
+    if (f.schools?.length) {
+      const sLower = f.schools.map((x) => x.toLowerCase());
+      if (
+        !sLower.includes(school.id.toLowerCase()) &&
+        !sLower.includes(school.slug.toLowerCase()) &&
+        !sLower.includes(school.code.toLowerCase())
+      ) {
+        return false;
+      }
+    }
     return true;
   });
 }
@@ -282,10 +301,29 @@ export const programService = {
   },
 
   async search(filters: ProgramFilters): Promise<ProgramSearchResult> {
-    let list = await repositories.programs.findAll();
-    if (filters.majors?.length) {
-      const set = new Set(filters.majors);
-      list = list.filter((p) => set.has(p.majorId));
+    let list: Program[];
+    if (filters.schools?.length === 1 && !filters.majors?.length) {
+      const token = filters.schools[0].toLowerCase();
+      const schools = await repositories.schools.findAll();
+      const matched = schools.find(
+        (s) =>
+          s.id.toLowerCase() === token ||
+          s.slug.toLowerCase() === token ||
+          s.code.toLowerCase() === token,
+      );
+      list = matched ? await repositories.programs.findBySchool(matched.id) : [];
+    } else if (filters.majors?.length === 1 && !filters.schools?.length) {
+      const token = filters.majors[0].toLowerCase();
+      const majors = await repositories.majors.findAll();
+      const matched = majors.find(
+        (m) =>
+          m.id.toLowerCase() === token ||
+          m.slug.toLowerCase() === token ||
+          m.code.toLowerCase() === token,
+      );
+      list = matched ? await repositories.programs.findByMajor(matched.id) : [];
+    } else {
+      list = await repositories.programs.findAll();
     }
     const all = await buildViews(list, filters.score, filters.method);
     const filtered = sortViews(applyFilters(all, filters), filters.sort ?? "phu-hop", filters.score);

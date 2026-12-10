@@ -317,6 +317,14 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
                       <LuRefreshCw className="size-3" aria-hidden />
                       <span>Đổi</span>
                     </button>
+                    <Link
+                      href={`/so-sanh?tab=chuong-trinh&major=${encodeURIComponent(id)}`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-black/10 bg-white/90 px-2 py-1 text-[11px] font-bold text-[#073A3B] transition-colors hover:bg-white"
+                      title={`So sánh ngành ${name} giữa các trường đào tạo khác nhau`}
+                    >
+                      <LuBuilding2 className="size-3" aria-hidden />
+                      <span>Giữa các trường</span>
+                    </Link>
                   </div>
 
                   <div className="flex items-center gap-0.5">

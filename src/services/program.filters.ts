@@ -26,6 +26,7 @@ export interface ProgramFilters {
   level?: EducationLevel;
   groups?: string[];
   majors?: string[];
+  schools?: string[];
   sort?: ProgramSort;
   page?: number;
   pageSize?: number;
@@ -217,9 +218,10 @@ export function parseProgramFilters(params: RawFilterParams): ProgramFilters {
     level: level && level in EDUCATION_LEVEL_LABELS ? level : undefined,
     groups: list(params.groups),
     majors: list(params.majors),
+    schools: list(params.schools ?? params.school),
     sort: sort && sort in SORT_LABELS ? sort : undefined,
     page: Number.isInteger(pageRaw) && pageRaw > 1 ? pageRaw : undefined,
-    pageSize: Number.isInteger(pageSizeRaw) && pageSizeRaw > 0 ? Math.min(pageSizeRaw, 100) : undefined,
+    pageSize: Number.isInteger(pageSizeRaw) && pageSizeRaw > 0 ? Math.min(pageSizeRaw, 300) : undefined,
   };
 }
 
@@ -259,6 +261,7 @@ export function serializeProgramFilters(f: ProgramFilters): string {
   if (f.level) sp.set("level", f.level);
   if (f.groups?.length) sp.set("groups", f.groups.join(","));
   if (f.majors?.length) sp.set("majors", f.majors.join(","));
+  if (f.schools?.length) sp.set("schools", f.schools.join(","));
   if (f.sort && f.sort !== "phu-hop") sp.set("sort", f.sort);
   if (f.page && f.page > 1) sp.set("page", String(f.page));
   if (f.pageSize && f.pageSize !== 6) sp.set("pageSize", String(f.pageSize));
@@ -277,6 +280,7 @@ export function hasActiveFilters(f: ProgramFilters): boolean {
       f.types?.length ||
       f.level ||
       f.groups?.length ||
-      f.majors?.length,
+      f.majors?.length ||
+      f.schools?.length,
   );
 }

@@ -98,6 +98,9 @@ interface Store extends Omit<State, "owner"> {
   sync: SyncStatus;
   inCompare: (id: string) => boolean;
   toggleCompare: (id: string) => "added" | "removed" | "full";
+  replaceCompare: (oldId: string, newId: string) => "replaced" | "duplicate" | "not_found";
+  reorderCompare: (fromIndex: number, toIndex: number) => void;
+  setCompare: (ids: string[]) => void;
   clearCompare: () => void;
   inSchoolCompare: (id: string) => boolean;
   toggleSchoolCompare: (id: string) => "added" | "removed" | "full";
@@ -421,6 +424,36 @@ export function TrovioStoreProvider({ children, user }: { children: ReactNode; u
         if (state.compare.length >= MAX_COMPARE) return "full";
         update((s) => ({ ...s, compare: [...s.compare, id] }));
         return "added";
+      },
+      replaceCompare: (oldId, newId) => {
+        if (!state.compare.includes(oldId)) return "not_found";
+        if (oldId !== newId && state.compare.includes(newId)) return "duplicate";
+        update((s) => ({
+          ...s,
+          compare: s.compare.map((id) => (id === oldId ? newId : id)),
+        }));
+        return "replaced";
+      },
+      reorderCompare: (fromIndex, toIndex) => {
+        update((s) => {
+          if (
+            fromIndex < 0 ||
+            toIndex < 0 ||
+            fromIndex >= s.compare.length ||
+            toIndex >= s.compare.length ||
+            fromIndex === toIndex
+          ) {
+            return s;
+          }
+          const next = [...s.compare];
+          const [moved] = next.splice(fromIndex, 1);
+          next.splice(toIndex, 0, moved);
+          return { ...s, compare: next };
+        });
+      },
+      setCompare: (ids) => {
+        const clean = [...new Set(ids.map((s) => s.trim()).filter(Boolean))].slice(0, MAX_COMPARE);
+        update((s) => ({ ...s, compare: clean }));
       },
       clearCompare: () => update((s) => ({ ...s, compare: [] })),
       inSchoolCompare: (id) => state.schoolCompare.includes(id),

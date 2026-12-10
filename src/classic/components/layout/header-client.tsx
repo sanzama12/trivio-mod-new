@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  LuArrowLeftRight,
   LuBrain,
   LuBuilding2,
   LuChevronDown,
@@ -51,6 +52,13 @@ const QUIZ_ITEMS = [
 
 const COMPARE_ITEMS = [
   {
+    href: "/so-sanh?tab=chuong-trinh",
+    label: "Ngành giữa các trường",
+    desc: "So sánh ngành của trường này với ngành đó ở trường khác",
+    icon: LuArrowLeftRight,
+    tone: "emerald" as MedallionTone,
+  },
+  {
     href: "/so-sanh?tab=truong",
     label: "So sánh trường",
     desc: "Đối chiếu thông tin tổng quan & đào tạo",
@@ -60,7 +68,7 @@ const COMPARE_ITEMS = [
   {
     href: "/so-sanh?tab=nganh",
     label: "So sánh ngành",
-    desc: "So sánh điểm chuẩn, học phí & tổ hợp",
+    desc: "So sánh mặt bằng chung các ngành nghề",
     icon: LuGraduationCap,
     tone: "amber" as MedallionTone,
   },

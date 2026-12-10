@@ -114,3 +114,33 @@ test("school comparison loads programs concurrently and preserves selected order
   assert.equal(maxActive, 2);
   assert.deepEqual(result.map((item) => item.school.id), ["b", "a"]);
 });
+
+test("program search filters same major across different schools by id, code, or slug for cross-school major comparison", async (t) => {
+  const mkt: Major = { id: "mkt", slug: "marketing", code: "7340115", name: "Marketing", groupId: "kinh-te", riasec: [], summary: "", description: "" };
+  const sA = { ...school("bka"), code: "BKA", slug: "bach-khoa-hn" };
+  const sB = { ...school("qsb", "nam"), code: "QSB", slug: "bach-khoa-hcm" };
+  const sC = { ...school("ueh", "nam"), code: "KSA", slug: "kinh-te-hcm" };
+  const allProgs = [
+    program("p-bka-it", "bka", { cutoffs: [{ year: 2026, score: 28.5 }] }),
+    program("p-qsb-it", "qsb", { cutoffs: [{ year: 2026, score: 27.2 }] }),
+    program("p-ueh-mkt", "ueh", { majorId: "mkt", name: "Marketing", cutoffs: [{ year: 2026, score: 26.4 }] }),
+  ];
+  t.mock.method(repositories.schools, "findAll", async () => [sA, sB, sC]);
+  t.mock.method(repositories.majors, "findAll", async () => [major, mkt]);
+  t.mock.method(repositories.programs, "findAll", async () => allProgs);
+  t.mock.method(repositories.programs, "findByMajor", async (mId: string) => allProgs.filter((p) => p.majorId === mId));
+  t.mock.method(repositories.programs, "findBySchool", async (sId: string) => allProgs.filter((p) => p.schoolId === sId));
+
+  // 1. All schools offering IT major (by major code 7480201)
+  const byMajor = await programService.search({ majors: ["7480201"], pageSize: 200 });
+  assert.deepEqual(byMajor.items.map((x) => x.program.id), ["p-bka-it", "p-qsb-it"]);
+
+  // 2. All majors offered by a specific school (by school code KSA)
+  const bySchool = await programService.search({ schools: ["KSA"], pageSize: 200 });
+  assert.deepEqual(bySchool.items.map((x) => x.program.id), ["p-ueh-mkt"]);
+
+  // 3. URL round-trip preserves schools & majors filter
+  const parsed = parseProgramFilters({ schools: "bka,qsb", majors: "it", pageSize: "250" });
+  const roundTrip = parseProgramFilters(Object.fromEntries(new URLSearchParams(serializeProgramFilters(parsed))));
+  assert.deepEqual(roundTrip, parsed);
+});

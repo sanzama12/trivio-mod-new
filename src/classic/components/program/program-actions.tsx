@@ -52,7 +52,7 @@ export function CompareButton({ id, full = false, variant = "default" }: { id: s
 }
 
 /** Thanh nổi cuối trang khi đang chọn chương trình để so sánh. */
-const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai"];
+const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai", "/so-sanh"];
 
 /** Thanh so sánh có đang hiển thị không (để các nút nổi khác tránh che nhau). */
 export function useCompareBarVisible(): boolean {

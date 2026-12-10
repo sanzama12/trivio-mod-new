@@ -112,6 +112,15 @@ export default async function MajorPage(props: Props) {
                 {programs.length} chương trình đào tạo
               </span>
               <MajorCompareDetailButton majorId={major.id} majorName={major.name} />
+              {programs.length >= 2 && (
+                <Link
+                  href={`/so-sanh?tab=chuong-trinh&major=${encodeURIComponent(major.slug)}`}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FEF3AD] sm:text-sm"
+                >
+                  <span>So sánh ngành này giữa các trường</span>
+                  <LuArrowRight className="size-4" aria-hidden />
+                </Link>
+              )}
             </div>
           </div>
         </div>

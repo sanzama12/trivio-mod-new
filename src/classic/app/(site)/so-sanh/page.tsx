@@ -32,14 +32,14 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 const BREADCRUMB_LABELS: Record<CompareTab, string> = {
   truong: "So sánh trường đại học",
   nganh: "So sánh ngành đào tạo",
-  "chuong-trinh": "So sánh chương trình",
+  "chuong-trinh": "So sánh ngành giữa các trường",
 };
 
 export default async function ComparePage({ searchParams }: Props) {
   const sp = await searchParams;
   const rawTab = typeof sp.tab === "string" ? sp.tab : "";
   const tab: CompareTab =
-    rawTab === "truong" ? "truong" : rawTab === "chuong-trinh" ? "chuong-trinh" : "nganh";
+    rawTab === "truong" ? "truong" : rawTab === "nganh" ? "nganh" : "chuong-trinh";
 
   const [schools, majors, groups] = await Promise.all([
     catalogService.listSchools(),

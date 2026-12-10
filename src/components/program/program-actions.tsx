@@ -68,7 +68,7 @@ export function CompareButton({
 }
 
 /** Thanh nổi cuối trang khi đang chọn chương trình để so sánh. */
-const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai"];
+const COMPARE_BAR_HIDDEN_ON = ["/trac-nghiem/lam-bai", "/so-sanh"];
 
 export function useCompareBarVisible(): boolean {
   const { compare, hydrated } = useTrovio();
