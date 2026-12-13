@@ -6,22 +6,11 @@ import { LuCoins, LuLayers, LuTrendingUp } from "@/components/ui/icons";
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, interestService, programService } from "@/services";
 import { computeAverageTuition, formatScore, formatTuition } from "@/lib/format";
+import { resolveMajorCoverImage } from "@/lib/major-cover-images";
 import { buttonClass } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
 import { MajorCompareBar, MajorCompareDetailButton } from "@/classic/components/catalog/major-compare-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
-
-const groupImages: Record<string, string> = {
-  "cntt": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=70",
-  "kinh-te": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2000&q=70",
-  "y-duoc": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=2000&q=70",
-  "ky-thuat": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=2000&q=70",
-  "xa-hoi": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=2000&q=70",
-  "nghe-thuat": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=70",
-  "giao-duc": "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=70",
-  "nong-lam": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=70",
-};
-const fallbackImg = "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2000&q=70";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,54 +33,82 @@ export default async function MajorPage({ params }: Props) {
   const scores = programs.flatMap(({ program }) => program.cutoffs.map((cutoff) => cutoff.score)).filter(Number.isFinite);
   const methods = [...new Set(programs.flatMap(({ program }) => (program.methods ?? []).map((m) => m.name)))];
   const avgTuition = computeAverageTuition(programs.map(({ program }) => program));
+  const cover = resolveMajorCoverImage({ name: major.name, code: major.code, groupId: major.groupId });
 
   return (
     <>
       <UsageBeacon kind="major_view" id={major.id} />
-      {/* Banner tràn màn hình */}
-      <section className="relative isolate overflow-hidden bg-primary-900">
+      {/* Banner thu gọn 2 cột + ảnh nghề nghiệp chuẩn */}
+      <section className="relative isolate overflow-hidden border-b border-[#0F4F50] bg-[#073A3B]">
         <Image
-          src={groupImages[major.groupId] ?? fallbackImg}
+          src={cover.url}
           alt=""
           fill
           priority
-          className="object-cover opacity-70"
+          sizes="100vw"
+          className="object-cover opacity-15 blur-[2px]"
         />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-primary-900/85 via-primary-900/40 to-transparent" />
-        <div className="container-page relative py-14 sm:py-20">
-          <div className="max-w-2xl">
-            <Breadcrumb inverse items={[{ label: "Trang chủ", href: "/" }, { label: "Khám phá ngành", href: "/nganh" }, { label: group.name, href: `/nganh?group=${group.id}` }, { label: major.name }]} />
-            <div className="mt-6">
-              <p className="inline-flex bg-accent-500 px-3 py-1 text-sm font-semibold text-slate-900">
-                {group.name}{major.code ? ` · Mã ngành ${major.code}` : ""}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#073A3B]/95 via-[#073A3B]/88 to-[#0F4F50]/80" />
+        <div className="container-page relative py-5 sm:py-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <Breadcrumb inverse items={[{ label: "Trang chủ", href: "/" }, { label: "Khám phá ngành", href: "/nganh" }, { label: group.name, href: `/nganh?group=${group.id}` }, { label: major.name }]} />
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <span className="inline-flex rounded-md bg-[#96D962] px-2.5 py-0.5 text-xs font-extrabold text-[#073A3B]">
+                  {group.name}
+                </span>
+                {major.code ? (
+                  <span className="inline-flex rounded-md border border-white/25 bg-white/10 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+                    Mã ngành {major.code}
+                  </span>
+                ) : null}
+              </div>
+              <h1 className="mt-2 text-xl leading-snug font-extrabold tracking-tight text-white sm:text-2xl lg:text-[28px]">
+                Ngành {major.name}
+              </h1>
+              <p className="mt-1.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-[#D8EFE8] sm:text-sm">
+                {major.description || "Mô tả ngành đang được biên soạn"}
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="inline-flex rounded-lg bg-white px-3 py-1 text-xs font-bold text-[#073A3B] sm:text-sm">
+                  {programs.length} chương trình đào tạo
+                </span>
+                <MajorCompareDetailButton
+                  majorId={major.id}
+                  majorName={major.name}
+                  className="rounded-lg px-3 py-1 text-xs sm:text-sm"
+                />
+                {programs.length >= 2 && (
+                  <Link
+                    href={`/so-sanh?tab=chuong-trinh&major=${encodeURIComponent(major.slug)}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#57D061] px-3 py-1 text-xs font-bold text-[#073A3B] shadow-xs transition hover:bg-[#96D962] sm:text-sm"
+                  >
+                    <span>So sánh ngành này giữa các trường</span>
+                  </Link>
+                )}
+              </div>
             </div>
-            <h1 className="mt-5 leading-[1.02] text-white text-3xl md:text-4xl font-bold tracking-tight">
-              Ngành {major.name}
-            </h1>
-            <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-200">
-              {major.description || "Mô tả ngành đang được biên soạn"}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <p className="inline-flex rounded-xl bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-900">
-                {programs.length} chương trình đào tạo
-              </p>
-              <MajorCompareDetailButton majorId={major.id} majorName={major.name} />
-              {programs.length >= 2 && (
-                <Link
-                  href={`/so-sanh?tab=chuong-trinh&major=${encodeURIComponent(major.slug)}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#57D061] px-3.5 py-1.5 text-sm font-bold text-[#073A3B] shadow-xs transition hover:bg-[#96D962]"
-                >
-                  <span>So sánh ngành này giữa các trường</span>
-                </Link>
-              )}
-            </div>
+
+            {/* Khung ảnh chuyên ngành sắc nét, đúng nghề nghiệp */}
+            <figure className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-white/25 bg-[#0F4F50] shadow-lg sm:w-[240px] md:w-[280px] lg:w-[310px]">
+              <Image
+                src={cover.url}
+                alt={cover.alt}
+                fill
+                priority
+                sizes="(max-width: 640px) 100vw, 310px"
+                className="object-cover"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent px-3 pt-5 pb-2 text-[11px] font-semibold text-white">
+                {cover.caption}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
 
-      <section className="container-page py-8">
+      <section className="container-page py-6">
         {(career && (career.knowledge || career.careerOrientation || career.careers.length > 0)) || interests.length > 0 ? (
           <div className="mb-8 grid gap-4 md:grid-cols-2" aria-label="Thông tin đào tạo và nghề nghiệp">
             {career?.knowledge ? (

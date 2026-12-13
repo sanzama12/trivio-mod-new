@@ -1,6 +1,7 @@
 import { getUiVersion } from "@/lib/ui-version.server";
 import ClassicPageView from "@/classic/app/(site)/nganh/[slug]/page";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -16,6 +17,7 @@ import {
 import { UsageBeacon } from "@/components/layout/usage-beacon";
 import { catalogService, interestService, programService } from "@/services";
 import { computeAverageTuition, formatScore, formatTuition } from "@/lib/format";
+import { resolveMajorCoverImage } from "@/lib/major-cover-images";
 import { Breadcrumb } from "@/components/ui/misc";
 import { MajorCompareBar, MajorCompareDetailButton } from "@/components/catalog/major-compare-actions";
 import { SchoolLogo } from "@/components/school/school-logo";
@@ -45,34 +47,28 @@ export default async function MajorPage(props: Props) {
     .filter(Number.isFinite);
   const methods = [...new Set(programs.flatMap(({ program }) => (program.methods ?? []).map((m) => m.name)))];
   const avgTuition = computeAverageTuition(programs.map(({ program }) => program));
+  const cover = resolveMajorCoverImage({ name: major.name, code: major.code, groupId: major.groupId });
 
   return (
     <div className="min-h-screen bg-[#F3F8FF] pb-20 text-[#041E42]">
       <UsageBeacon kind="major_view" id={major.id} />
 
-      {/* ALTAVAL FULL-BLEED SWISS-ALPINE POSTER HERO */}
+      {/* BANNER THU GỌN CABIN + KHUNG ẢNH ĐÚNG NGHÀNH NGHỀ */}
       <section className="relative isolate z-10 -mt-16 overflow-hidden border-b-[2.5px] border-[#041E42] bg-[#6AB7EC] pt-16 text-white md:-mt-20 md:pt-20">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
           <svg
-            viewBox="0 0 1440 420"
+            viewBox="0 0 1440 300"
             preserveAspectRatio="none"
             className="absolute inset-0 h-full w-full"
           >
             <path
-              d="M 1265 0 L 1440 0 L 1440 250 C 1310 244 1185 305 1035 420 L 895 420 Z"
+              d="M 1220 0 L 1440 0 L 1440 220 C 1300 215 1170 250 1020 300 L 890 300 Z"
               fill="#FFFFFF"
             />
-            <line x1="910" y1="84" x2="1440" y2="292" stroke="#041E42" strokeWidth="3.5" />
-            <g transform="translate(1215, 203)">
-              <rect x="-10" y="-4" width="20" height="7" rx="2.5" fill="#041E42" />
-              <line x1="0" y1="3" x2="0" y2="24" stroke="#041E42" strokeWidth="3" />
-              <rect x="-24" y="24" width="48" height="32" rx="9" fill="#FCEB92" stroke="#041E42" strokeWidth="2.5" />
-              <rect x="-17" y="29.5" width="34" height="14" rx="4" fill="#6AB7EC" stroke="#041E42" strokeWidth="1.5" />
-            </g>
           </svg>
         </div>
 
-        <div className="container-page relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-13">
+        <div className="container-page relative z-10 pt-3 pb-6 sm:pt-4 sm:pb-7">
           <div className="[&_a]:font-semibold [&_a]:text-white/90 [&_a:hover]:text-[#FCEB92] [&_span[aria-current='page']]:font-extrabold [&_span[aria-current='page']]:text-[#FCEB92] [&_svg]:text-white/70">
             <Breadcrumb
               inverse
@@ -85,48 +81,71 @@ export default async function MajorPage(props: Props) {
             />
           </div>
 
-          <div className="mt-4 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-[0.12em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
-                <LuBookOpen className="size-3.5" aria-hidden />
-                {group.name}
-              </span>
-              {major.code ? (
-                <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-3 py-1 font-mono text-xs font-black tracking-wide text-[#041E42] shadow-[2px_2px_0_#041E42]">
-                  Mã ngành: {major.code}
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#041E42] bg-[#FCEB92] px-3 py-0.5 font-display text-[11px] font-black tracking-[0.1em] text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                  <LuBookOpen className="size-3" aria-hidden />
+                  {group.name}
                 </span>
-              ) : null}
+                {major.code ? (
+                  <span className="inline-flex items-center rounded-full border-[1.5px] border-[#041E42] bg-white px-2.5 py-0.5 font-mono text-[11px] font-black tracking-wide text-[#041E42] shadow-[2px_2px_0_#041E42]">
+                    Mã ngành: {major.code}
+                  </span>
+                ) : null}
+              </div>
+
+              <h1 className="mt-2.5 font-display text-2xl leading-[1.16] font-black tracking-[-0.02em] text-white uppercase [text-shadow:2px_2px_0_#041E42] sm:text-3xl lg:text-[34px]">
+                <span className="text-[#FCEB92]">Ngành</span> {major.name}
+              </h1>
+
+              <p className="mt-2 line-clamp-2 max-w-2xl text-xs font-medium leading-relaxed text-white/95 sm:text-sm">
+                {major.description || "Tổng hợp điểm chuẩn, học phí trung bình, tổ hợp môn xét tuyển và các trường đại học đào tạo ngành này trên toàn quốc."}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-white px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42]">
+                  <LuGraduationCap className="size-3.5 text-[#6AB7EC]" aria-hidden />
+                  {programs.length} chương trình đào tạo
+                </span>
+                <MajorCompareDetailButton
+                  majorId={major.id}
+                  majorName={major.name}
+                  className="min-h-9 px-3.5 py-1 text-xs shadow-[2px_2px_0_#041E42] sm:text-xs"
+                />
+                {programs.length >= 2 && (
+                  <Link
+                    href={`/so-sanh?tab=chuong-trinh&major=${encodeURIComponent(major.slug)}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-3.5 py-1 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[2px_2px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FEF3AD]"
+                  >
+                    <span>So sánh ngành này giữa các trường</span>
+                    <LuArrowRight className="size-3.5" aria-hidden />
+                  </Link>
+                )}
+              </div>
             </div>
 
-            <h1 className="mt-3.5 font-display text-4xl leading-[1.14] font-black tracking-[-0.02em] text-white uppercase [text-shadow:2.5px_2.5px_0_#041E42] sm:text-5xl lg:text-[54px]">
-              <span className="text-[#FCEB92]">Ngành</span> {major.name}
-            </h1>
-
-            <p className="mt-3.5 max-w-2xl text-sm font-medium leading-relaxed text-white/95 sm:text-base">
-              {major.description || "Tổng hợp điểm chuẩn, học phí trung bình, tổ hợp môn xét tuyển và các trường đại học đào tạo ngành này trên toàn quốc."}
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[#041E42] bg-white px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] sm:text-sm">
-                <LuGraduationCap className="size-4 text-[#6AB7EC]" aria-hidden />
-                {programs.length} chương trình đào tạo
-              </span>
-              <MajorCompareDetailButton majorId={major.id} majorName={major.name} />
-              {programs.length >= 2 && (
-                <Link
-                  href={`/so-sanh?tab=chuong-trinh&major=${encodeURIComponent(major.slug)}`}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[#041E42] bg-[#FCEB92] px-4 py-2 font-display text-xs font-black tracking-wider text-[#041E42] uppercase shadow-[3px_3px_0_#041E42] transition hover:-translate-y-0.5 hover:bg-[#FEF3AD] sm:text-sm"
-                >
-                  <span>So sánh ngành này giữa các trường</span>
-                  <LuArrowRight className="size-4" aria-hidden />
-                </Link>
-              )}
-            </div>
+            {/* Khung ảnh chuyên ngành sắc nét phong cách Cabin */}
+            <figure className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl border-2 border-[#041E42] bg-white p-1 shadow-[4px_4px_0_#041E42] sm:w-[240px] md:w-[280px] lg:w-[310px]">
+              <div className="relative h-full w-full overflow-hidden rounded-[10px]">
+                <Image
+                  src={cover.url}
+                  alt={cover.alt}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 100vw, 310px"
+                  className="object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#041E42]/85 via-[#041E42]/40 to-transparent px-2.5 pt-5 pb-1.5 text-[11px] font-bold text-white">
+                  {cover.caption}
+                </figcaption>
+              </div>
+            </figure>
           </div>
         </div>
       </section>
 
-      <section className="container-page pt-8 sm:pt-10">
+      <section className="container-page pt-6 sm:pt-7">
         {/* 3 THẺ THỐNG KÊ TRỌNG TÂM CHUẨN POSTER ALTAVAL */}
         {(combos.length > 0 || scores.length > 0 || methods.length > 0 || avgTuition != null) && (
           <section
