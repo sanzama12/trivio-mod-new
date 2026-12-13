@@ -54,6 +54,10 @@ export interface School {
   hidden?: boolean;
   /** Bản ghi do quản trị viên thêm (không có trong dữ liệu gốc). */
   custom?: boolean;
+  /** Điểm phổ biến suy giảm theo thời gian (Recency-Weighted Popularity) tính từ lượt tìm/xem/lưu thực tế. */
+  popularityScore?: number;
+  /** Tổng lượt tìm kiếm / xem / lưu thực tế của trường từ bảng thống kê sử dụng. */
+  searchCount?: number;
 }
 
 export interface MajorGroup {

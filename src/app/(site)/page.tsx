@@ -157,7 +157,7 @@ export default async function HomePage() {
               <div className="rounded-[18px] border-2 border-[#041E42] bg-white p-2.5 sm:p-3">
                 <HeroSearch
                   groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))}
-                  schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({
+                  schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight, popularityScore, searchCount }) => ({
                     id,
                     name,
                     shortName,
@@ -168,6 +168,8 @@ export default async function HomePage() {
                     city,
                     type,
                     highlight,
+                    popularityScore,
+                    searchCount,
                   }))}
                   majors={majors.map(({ id, name, code, slug, groupId }) => ({
                     id,

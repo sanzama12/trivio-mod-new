@@ -35,7 +35,12 @@ export function classifySchoolInstitution(
  * Hỗ trợ tên đầy đủ, tên viết tắt, mã trường, tỉnh/thành phố, cơ sở đào tạo và từ khóa không dấu.
  * Ưu tiên khớp chính xác mã trường -> tên viết tắt -> đầu tên -> chứa từ khóa.
  */
-export function scoreSchoolSearchMatch(school: School, rawQuery: string): number {
+export type SearchableSchoolLike = Pick<School, "name" | "shortName" | "code" | "city"> & {
+  campuses?: string[];
+  aliases?: string[];
+};
+
+export function scoreSchoolSearchMatch(school: SearchableSchoolLike, rawQuery: string): number {
   const q = normalizeVi(rawQuery.trim()).toLowerCase();
   if (!q) return 1;
 
@@ -44,9 +49,11 @@ export function scoreSchoolSearchMatch(school: School, rawQuery: string): number
   const name = normalizeVi(school.name || "").toLowerCase();
   const city = normalizeVi(school.city || "").toLowerCase();
   const campuses = normalizeVi((school.campuses ?? []).join(" ")).toLowerCase();
+  const aliases = (school.aliases ?? []).map((a) => normalizeVi(a).toLowerCase()).filter(Boolean);
 
   if (code && code === q) return 100;
   if (shortName && shortName === q) return 95;
+  if (aliases.some((a) => a === q)) return 92;
   if (code && code.startsWith(q)) return 90;
   if (shortName && shortName.startsWith(q)) return 85;
   if (
@@ -58,6 +65,7 @@ export function scoreSchoolSearchMatch(school: School, rawQuery: string): number
   ) {
     return 80;
   }
+  if (aliases.some((a) => a.includes(q))) return 75;
   if (shortName.includes(q)) return 70;
   if (name.includes(q)) return 65;
   if (city.includes(q)) return 45;
@@ -66,7 +74,7 @@ export function scoreSchoolSearchMatch(school: School, rawQuery: string): number
   // Khớp đa từ (mọi từ đều xuất hiện trong hồ sơ trường)
   const tokens = q.split(/\s+/).filter(Boolean);
   if (tokens.length >= 2) {
-    const haystack = `${code} ${shortName} ${name} ${city} ${campuses}`;
+    const haystack = `${code} ${shortName} ${name} ${city} ${campuses} ${aliases.join(" ")}`;
     if (tokens.every((t) => haystack.includes(t))) return 55;
   }
 

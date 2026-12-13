@@ -6,7 +6,8 @@ import type { AdmissionMethodKey, Major, MajorGroup, Program, School } from "../
 import { repositories } from "@database/repositories";
 import { matchesQuery } from "../lib/text";
 import { computeAverageTuition, hasTuitionData } from "../lib/format";
-import { isCollegeInstitution } from "../lib/school-compare-utils";
+import { isCollegeInstitution, scoreSchoolSearchMatch } from "../lib/school-compare-utils";
+import { compareSchoolsByPopularity } from "../lib/school-popularity";
 import { computeFit, cutoffFor } from "./scoring.service";
 import {
   matchesTuitionRange,
@@ -182,7 +183,14 @@ export const programService = {
         return true;
       });
 
-      if (filters.sort === "ten") items.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+      if (filters.sort === "ten") {
+        items.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+      } else if (filters.q?.trim()) {
+        const q = filters.q.trim();
+        items.sort((a, b) => scoreSchoolSearchMatch(b, q) - scoreSchoolSearchMatch(a, q) || compareSchoolsByPopularity(a, b));
+      } else if (items.some((s) => (s.popularityScore ?? 0) > 0 || (s.searchCount ?? 0) > 0)) {
+        items.sort(compareSchoolsByPopularity);
+      }
       const { pageItems, total, page, pageCount, pageSize } = paginateSlice(items, filters.page, filters.pageSize ?? 24);
       const summaries: Record<string, SchoolSearchSummary> = {};
       for (const school of pageItems) {

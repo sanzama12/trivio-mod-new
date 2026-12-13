@@ -16,6 +16,8 @@ import {
 import Link from "next/link";
 import type { Region, School, SchoolType } from "@/domain/types";
 import { classifySchoolInstitution, scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
+import { DIRECT_SCHOOL_SEARCH_MATCH_THRESHOLD, rankSchoolsForSearch } from "@/lib/school-popularity";
+import { trackUsage } from "@/lib/track";
 import { SchoolLogo } from "./school-logo";
 import { MAX_SCHOOL_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { useToast } from "@/components/ui/toast";
@@ -86,15 +88,11 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
   }, [query]);
 
   const liveSuggestions = (() => {
-    const q = debouncedQuery.trim();
-    if (!q || schools.length === 0) return [];
-    return schools
-      .map((s) => ({ school: s, score: scoreSchoolSearchMatch(s, q) }))
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score || a.school.name.localeCompare(b.school.name, "vi"))
-      .slice(0, 7)
-      .map((x) => x.school);
+    if (schools.length === 0) return [];
+    return rankSchoolsForSearch(schools, debouncedQuery).slice(0, 7);
   })();
+  const hasQuery = debouncedQuery.trim().length >= 1;
+  const hasPopularSchools = !hasQuery && liveSuggestions.some((s) => (s.searchCount ?? 0) > 0);
 
   // Đồng bộ ô tìm kiếm khi URL thay đổi
   useEffect(() => {
@@ -136,8 +134,15 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = query.trim();
+    if (trimmed) {
+      const top = rankSchoolsForSearch(schools, trimmed)[0];
+      if (top && scoreSchoolSearchMatch(top, trimmed) >= DIRECT_SCHOOL_SEARCH_MATCH_THRESHOLD) {
+        trackUsage("school_view", top.id);
+      }
+    }
     setSuggestOpen(false);
-    applyPatch({ q: query.trim() || undefined });
+    applyPatch({ q: trimmed || undefined });
   };
 
   const handleQuickCompare = (school: School) => {
@@ -268,12 +273,17 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
             </form>
 
             {/* GỢI Ý TÌM TRƯỜNG THÔNG MINH (MỤC 5 — HỖ TRỢ TÊN, VIẾT TẮT, MÃ TRƯỜNG, KHÔNG DẤU, THÊM SO SÁNH NHANH) */}
-            {suggestOpen && debouncedQuery.trim().length >= 1 && (
+            {suggestOpen && schools.length > 0 && (
               <div
                 role="listbox"
                 aria-label="Gợi ý trường đại học phù hợp"
                 className="absolute top-[56px] right-0 left-0 z-50 overflow-hidden rounded-2xl border-2 border-[#CFE0F5] bg-white text-slate-900 shadow-2xl"
               >
+                {!hasQuery && (
+                  <div className="border-b border-slate-100 px-3.5 py-2 text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+                    {hasPopularSchools ? "Được tìm kiếm nhiều nhất" : "Khám phá các trường"}
+                  </div>
+                )}
                 {liveSuggestions.length === 0 ? (
                   <div className="px-4 py-4 text-xs font-medium text-slate-500">
                     Không có trường khớp trực tiếp với &ldquo;{debouncedQuery.trim()}&rdquo;. Nhấn <strong>Tìm trường</strong> để lọc trên toàn hệ thống.
@@ -290,7 +300,10 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                         >
                           <Link
                             href={`/truong/${school.slug}`}
-                            onClick={() => setSuggestOpen(false)}
+                            onClick={() => {
+                              trackUsage("school_view", school.id);
+                              setSuggestOpen(false);
+                            }}
                             className="flex min-w-0 flex-1 items-center gap-3"
                           >
                             <SchoolLogo school={school} size="sm" />
@@ -308,6 +321,12 @@ export function SchoolHeroBanner({ filters, schools = [] }: SchoolHeroBannerProp
                                 <span>{SCHOOL_TYPE_LABELS[school.type]}</span>
                                 <span>·</span>
                                 <span>{school.city || REGION_LABELS[school.region]}</span>
+                                {(school.searchCount ?? 0) > 0 && (
+                                  <>
+                                    <span>·</span>
+                                    <span>{school.searchCount?.toLocaleString("vi-VN")} lượt tìm</span>
+                                  </>
+                                )}
                               </div>
                             </div>
                           </Link>

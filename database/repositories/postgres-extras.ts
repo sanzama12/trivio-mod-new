@@ -3,6 +3,7 @@
  * dữ liệu tuyển sinh theo năm, nguồn thông tin cho AI và lượt quan tâm ẩn danh.
  */
 import { query, withTransaction } from "@database/client";
+import { bumpSchoolPopularityInCache } from "./postgres";
 import { USAGE_KINDS, type AdmissionStatus, type AiSource, type Interest, type MajorCareerInfo, type ProgramYearData, type SubjectMajorLink, type UsageKind } from "@/domain/types";
 
 const toNumber = (value: unknown): number | null => (value == null ? null : Number(value));
@@ -183,6 +184,9 @@ export const postgresUsageRepository = {
        ON CONFLICT (ngay, loai, ma_doi_tuong, ma_an_danh) DO UPDATE SET so_luot = LEAST(trovio.su_kien_su_dung.so_luot + 1, 1000)`,
       [day, kind, entityId, anonId],
     );
+    if (entityId && (kind === "school_view" || kind === "school_save")) {
+      bumpSchoolPopularityInCache(entityId, kind);
+    }
     // Giữ tối đa 365 ngày lịch cho báo cáo năm.
     if (Math.random() < 0.01) await query("DELETE FROM trovio.su_kien_su_dung WHERE ngay < (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 364");
   },

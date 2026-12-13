@@ -5,6 +5,12 @@
  */
 import { query, withTransaction } from "@database/client";
 import { buildCatalogIndex, type CatalogIndex } from "@/lib/catalog-index";
+import {
+  compareSchoolsByPopularity,
+  SCHOOL_POPULARITY_HALF_LIFE_DAYS,
+  SCHOOL_POPULARITY_MAX_HITS_PER_USER_DAY,
+  SCHOOL_POPULARITY_WEIGHTS,
+} from "@/lib/school-popularity";
 import { inferCuratedMajorRiasec } from "@/services/major-onet-crosswalk";
 
 import type {
@@ -48,6 +54,28 @@ const CATALOG_FAIL_BACKOFF_MS = 15 * 1000;
 
 function rebuildIndex(): void {
   catalogIndex = buildCatalogIndex(cachedSchools, cachedMajors, cachedPrograms);
+}
+
+/**
+ * Cập nhật tức thì điểm phổ biến của trường trong RAM ngay khi ghi nhận lượt tìm/xem/lưu mới,
+ * giúp trường vừa được tìm kiếm nổi lên ngay mà không cần đợi hết chu kỳ TTL bộ nhớ đệm.
+ */
+export function bumpSchoolPopularityInCache(schoolId: string, kind: "school_view" | "school_save"): void {
+  if (!schoolId || cachedSchools.length === 0) return;
+  const idx = cachedSchools.findIndex((s) => s.id === schoolId);
+  if (idx < 0) return;
+  const current = cachedSchools[idx];
+  const delta = kind === "school_save" ? SCHOOL_POPULARITY_WEIGHTS.school_save : SCHOOL_POPULARITY_WEIGHTS.school_view;
+  const updated: School = {
+    ...current,
+    searchCount: (current.searchCount ?? 0) + 1,
+    popularityScore: Math.round(((current.popularityScore ?? 0) + delta) * 100) / 100,
+  };
+  const next = [...cachedSchools];
+  next[idx] = updated;
+  next.sort(compareSchoolsByPopularity);
+  cachedSchools = next;
+  rebuildIndex();
 }
 
 type ProgramScope =
@@ -341,7 +369,7 @@ async function refreshCoreCatalogCache(): Promise<void> {
   }>(`
     SELECT
       COALESCE((
-        SELECT json_agg(sch ORDER BY sch.name)
+        SELECT json_agg(sch ORDER BY sch."popularityScore" DESC, sch."searchCount" DESC, sch.name ASC)
         FROM (
           SELECT
             s.ma AS id, s.duong_dan_tinh AS slug, s.ma_truong AS code, s.ten AS name, s.ten_viet_tat AS "shortName",
@@ -350,11 +378,30 @@ async function refreshCoreCatalogCache(): Promise<void> {
             NULLIF(s.anh_logo, '') AS "logoUrl",
             NULLIF(s.anh_bia, '') AS "coverUrl", s.mo_ta AS description,
             s.hoc_bong AS scholarships, s.da_an AS hidden, s.tu_tao AS "custom",
+            COALESCE(pop.popularity_score, 0)::double precision AS "popularityScore",
+            COALESCE(pop.search_count, 0)::int AS "searchCount",
             COALESCE(ARRAY_AGG(c.ten_co_so ORDER BY c.vi_tri) FILTER (WHERE c.ten_co_so IS NOT NULL), '{}') AS campuses
           FROM trovio.truong_dai_hoc s
           LEFT JOIN trovio.co_so_dao_tao c ON c.ma_truong_id = s.ma
+          LEFT JOIN (
+            SELECT
+              ma_doi_tuong AS school_id,
+              SUM(so_luot)::int AS search_count,
+              ROUND((
+                SUM(
+                  (CASE WHEN loai = 'school_save' THEN ${SCHOOL_POPULARITY_WEIGHTS.school_save} ELSE ${SCHOOL_POPULARITY_WEIGHTS.school_view} END)
+                  * LEAST(so_luot, ${SCHOOL_POPULARITY_MAX_HITS_PER_USER_DAY})
+                  * POWER(0.5, GREATEST(0, ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - ngay)) / ${SCHOOL_POPULARITY_HALF_LIFE_DAYS}.0)
+                )
+                + ${SCHOOL_POPULARITY_WEIGHTS.distinctUserBonus} * COUNT(DISTINCT ma_an_danh)
+              )::numeric, 2)::double precision AS popularity_score
+            FROM trovio.su_kien_su_dung
+            WHERE loai IN ('school_view', 'school_save')
+              AND ma_doi_tuong <> ''
+            GROUP BY ma_doi_tuong
+          ) pop ON pop.school_id = s.ma
           WHERE NOT s.da_an
-          GROUP BY s.ma
+          GROUP BY s.ma, pop.popularity_score, pop.search_count
         ) sch
       ), '[]'::json) AS schools,
       COALESCE((

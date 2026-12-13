@@ -8,6 +8,9 @@ import { LuArrowRight, LuBuilding2, LuGraduationCap, LuMapPin, LuSearch, LuX } f
 import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/button";
 import { matchesQuery } from "@/lib/text";
+import { scoreSchoolSearchMatch } from "@/lib/school-compare-utils";
+import { DIRECT_SCHOOL_SEARCH_MATCH_THRESHOLD, rankSchoolsForSearch } from "@/lib/school-popularity";
+import { trackUsage } from "@/lib/track";
 import { SchoolLogo } from "@/components/school/school-logo";
 import { GroupIcon } from "@/components/ui/group-icon";
 
@@ -36,6 +39,8 @@ export interface SearchSchoolItem {
   level?: "dai-hoc" | "cao-dang" | "hoc-vien";
   highlight?: string;
   aliases?: string[];
+  popularityScore?: number;
+  searchCount?: number;
 }
 
 export interface SearchGroupItem {
@@ -81,9 +86,11 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
     };
   }, []);
 
-  const matchedSchools = useMemo(() => schools.filter((school) =>
-    !query.trim() || matchesQuery(query.trim(), school.name, school.shortName, school.code, school.city, school.aliases)
-  ), [schools, query]);
+  const matchedSchools = useMemo(() => rankSchoolsForSearch(schools, query), [schools, query]);
+  const hasPopularSchools = useMemo(
+    () => !query.trim() && matchedSchools.some((school) => (school.searchCount ?? 0) > 0),
+    [matchedSchools, query],
+  );
   const matchedMajors = useMemo(() => majors.filter((major) =>
     !query.trim() || matchesQuery(query.trim(), major.name, major.code, major.groupName,
       groups.find((group) => group.id === major.groupId)?.name, major.aliases)
@@ -106,7 +113,18 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
         ))}
       </div>
       <form role="search" aria-label={schoolsMode ? "Tìm trường" : "Tìm ngành"} data-tour="search"
-        onSubmit={(event) => { event.preventDefault(); setIsOpen(false); router.push(resultsHref); }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const trimmed = query.trim();
+          if (trimmed) {
+            trackUsage("search");
+            if (schoolsMode && matchedSchools[0] && scoreSchoolSearchMatch(matchedSchools[0], trimmed) >= DIRECT_SCHOOL_SEARCH_MATCH_THRESHOLD) {
+              trackUsage("school_view", matchedSchools[0].id);
+            }
+          }
+          setIsOpen(false);
+          router.push(resultsHref);
+        }}
         className={cn("flex items-center gap-2 rounded-2xl border bg-white p-2 shadow-elevated transition-all",
           isOpen ? "border-primary-500 ring-4 ring-primary-100/80" : "border-slate-200")}>
         <LuSearch className="ml-2 size-5 shrink-0 text-slate-400" aria-hidden />
@@ -123,14 +141,20 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
       {isOpen && (
         <div id={resultsId} className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(32rem,65dvh)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
           <p className="px-2 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-            {query.trim() ? `${count} ${schoolsMode ? "trường" : "ngành"} phù hợp` : schoolsMode ? "Khám phá các trường" : "Khám phá các ngành"}
+            {query.trim()
+              ? `${count} ${schoolsMode ? "trường" : "ngành"} phù hợp`
+              : schoolsMode
+                ? hasPopularSchools
+                  ? "Được tìm kiếm nhiều nhất"
+                  : "Khám phá các trường"
+                : "Khám phá các ngành"}
           </p>
           {count === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-600">
               Chưa tìm thấy {schoolsMode ? "trường" : "ngành"} phù hợp. Thử tên hoặc mã khác.
             </div>
           ) : schoolsMode ? matchedSchools.slice(0, 8).map((school) => (
-            <Link key={school.id} href={`/truong/${school.slug}`} onClick={() => setIsOpen(false)}
+            <Link key={school.id} href={`/truong/${school.slug}`} onClick={() => { trackUsage("school_view", school.id); setIsOpen(false); }}
               className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-primary-50 focus-visible:bg-primary-50">
               <SchoolLogo school={school} size="sm" />
               <div className="min-w-0 flex-1">
@@ -138,6 +162,9 @@ export function HeroSearch({ groups, schools, majors, defaultQuery = "", classNa
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
                   <span className="font-semibold text-primary-700">{school.code}</span>
                   {school.city && <span className="inline-flex items-center gap-1"><LuMapPin className="size-3" aria-hidden />{school.city}</span>}
+                  {(school.searchCount ?? 0) > 0 && (
+                    <span className="font-medium text-slate-500">· {school.searchCount?.toLocaleString("vi-VN")} lượt tìm</span>
+                  )}
                 </p>
               </div>
               <LuArrowRight className="size-4 shrink-0 text-primary-700" aria-hidden />

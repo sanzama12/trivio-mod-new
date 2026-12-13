@@ -67,7 +67,7 @@ export default async function HomePage() {
             Tìm nhanh theo tên trường, mã ngành, tổ hợp môn xét tuyển, học phí và đối chiếu điểm chuẩn nhiều năm trên toàn quốc.
           </p>
           <div className="max-w-2xl rounded-2xl border-2 border-[#CFDFE2] bg-white p-3 shadow-2xl sm:p-4">
-            <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
+            <HeroSearch groups={groups.map(({ group, majorCount }) => ({ ...group, majorCount }))} schools={schools.map(({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight, popularityScore, searchCount }) => ({ id, name, shortName, code, logoUrl, slug, region, city, type, highlight, popularityScore, searchCount }))} majors={majors.map(({ id, name, code, slug, groupId }) => ({ id, name, code, slug, groupId, groupName: groupNames.get(groupId) }))} />
           </div>
         </div>
       </section>
