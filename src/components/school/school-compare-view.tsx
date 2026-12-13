@@ -29,6 +29,15 @@ import {
   type CellDiffToneAssignment,
 } from "@/components/compare/compare-primitives";
 import { SchoolLogo } from "@/components/school/school-logo";
+import { McdmDecisionPanel } from "@/components/compare/mcdm-decision-panel";
+import {
+  evaluateSchoolsMcdm,
+  SCHOOL_COMPARE_CRITERIA,
+  SCHOOL_COMPARE_PRESETS,
+  type ComparisonPresetConfig,
+  type ComparisonPresetId,
+  type StudentScoreProfile,
+} from "@/services/comparison-mcdm.engine";
 import { useModal } from "@/components/ui/use-modal";
 import { MAX_SCHOOL_COMPARE } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
@@ -52,6 +61,15 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
   const searchInputId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
   const [diffOnly, setDiffOnly] = useState(false);
+  const [scoreProfile, setScoreProfile] = useState<StudentScoreProfile>({
+    rawScore: null,
+    area: "KV3",
+    object: "NONE",
+  });
+  const [activePreset, setActivePreset] = useState<ComparisonPresetId | "custom">("balanced");
+  const [userWeights, setUserWeights] = useState<Record<string, number>>(
+    () => ({ ...SCHOOL_COMPARE_PRESETS[0].weights }),
+  );
 
   const {
     selectedIds,
@@ -170,6 +188,32 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
     return new Set(first.filter((sig) => rest.every((other) => other.includes(sig))));
   }, [schools]);
 
+  const schoolMcdm = useMemo(() => {
+    if (schools.length < 2) return null;
+    return evaluateSchoolsMcdm(schools, { scoreProfile, userWeights });
+  }, [schools, scoreProfile, userWeights]);
+
+  const schoolColIndexById = useMemo(() => {
+    const map: Record<string, number> = {};
+    schools.forEach((s, idx) => {
+      map[s.id] = idx;
+    });
+    return map;
+  }, [schools]);
+
+  const handleSelectSchoolPreset = (preset: ComparisonPresetConfig) => {
+    setActivePreset(preset.id);
+    setUserWeights({ ...preset.weights });
+  };
+  const handleChangeSchoolWeight = (criterionId: string, weight: number) => {
+    setActivePreset("custom");
+    setUserWeights((cur) => ({ ...cur, [criterionId]: weight }));
+  };
+  const handleResetSchoolWeights = () => {
+    setActivePreset("balanced");
+    setUserWeights({ ...SCHOOL_COMPARE_PRESETS[0].weights });
+  };
+
   if (!hydrated) {
     return <div className="h-72 animate-pulse rounded-3xl border border-[#CFE0F5] bg-white" />;
   }
@@ -223,6 +267,45 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
             Loại bỏ mã lỗi
           </button>
         </div>
+      ) : null}
+
+      {/* Thẻ nhận định đối chiếu trắc nghiệm Holland (nếu người dùng đã làm trắc nghiệm) */}
+      {report && report.highlights.length > 0 && schools.length >= 2 ? (
+        <div className="grid grid-cols-1 gap-3">
+          {report.highlights.map((h) => (
+            <div
+              key={h.key}
+              className="rounded-2xl border-2 border-[#041E42] bg-[#EFFAF3] px-4 py-3.5 shadow-[3px_3px_0_#041E42]"
+            >
+              <span className="text-[11px] font-extrabold tracking-wide text-emerald-800 uppercase">
+                {h.title}
+              </span>
+              <p className="mt-0.5 text-sm font-extrabold text-[#041E42]">{h.headline}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700">{h.detail}</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Bảng phân tích đa tiêu chí TOPSIS + Shannon Entropy + Biên Pareto */}
+      {schoolMcdm && schools.length >= 2 ? (
+        <McdmDecisionPanel
+          title="Phân tích ra quyết định đa tiêu chí trường đại học"
+          analysis={schoolMcdm.analysis}
+          criteria={SCHOOL_COMPARE_CRITERIA}
+          presets={SCHOOL_COMPARE_PRESETS}
+          userWeights={userWeights}
+          activePreset={activePreset}
+          onSelectPreset={handleSelectSchoolPreset}
+          onChangeWeight={handleChangeSchoolWeight}
+          onResetWeights={handleResetSchoolWeights}
+          enableScoreInput
+          scoreProfile={scoreProfile}
+          onChangeScoreProfile={setScoreProfile}
+          effectiveScore={schoolMcdm.effectiveScore}
+          columnIndexById={schoolColIndexById}
+          variant="cabin"
+        />
       ) : null}
 
       {/* ======================================================== */}

@@ -10,6 +10,7 @@
  */
 
 import type { Region, School, SchoolType } from "./types";
+import type { McdmDecisionAnalysis } from "@/services/comparison-mcdm.engine";
 
 export type DataVerificationStatus =
   | "verified"
@@ -169,6 +170,8 @@ export interface UniversityComparisonReport {
   missingIds: string[];
   schools: ComparisonUniversityColumn[];
   highlights: ComparisonSummaryFact[];
+  /** Phân tích đa tiêu chí TOPSIS + Shannon Entropy + Biên Pareto (tính sẵn ở backend khi >= 2 trường). */
+  decisionAnalysis?: McdmDecisionAnalysis;
 }
 
 export interface SchoolCompareSearchInput {

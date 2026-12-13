@@ -280,9 +280,10 @@ export function evaluateComparedSchoolsQuizFit(params: {
       .sort(
         (a, b) =>
           FIT_TIER_PRIORITY[b.fitTier] - FIT_TIER_PRIORITY[a.fitTier] ||
-          Math.round(((b.effectiveCorrelation ?? -2) - (a.effectiveCorrelation ?? -2)) * 20) ||
+          Math.round((b.effectiveCorrelation ?? -2) * 20) - Math.round((a.effectiveCorrelation ?? -2) * 20) ||
           (progCountByMajor.get(b.majorId) ?? 0) - (progCountByMajor.get(a.majorId) ?? 0) ||
-          (b.effectiveCorrelation ?? -2) - (a.effectiveCorrelation ?? -2),
+          (b.effectiveCorrelation ?? -2) - (a.effectiveCorrelation ?? -2) ||
+          a.majorId.localeCompare(b.majorId),
       );
 
     const bestMajorCount = matched.filter((m) => m.fitTier === "BEST").length;

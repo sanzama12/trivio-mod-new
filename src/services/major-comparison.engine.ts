@@ -26,12 +26,13 @@ import {
 } from "@/domain/major-comparison";
 import { REGION_LABELS } from "./program.filters";
 import { isPrimaryDocumentUrl } from "./chatbot-evidence";
+import { evaluateMajorsMcdm } from "./comparison-mcdm.engine";
 import { formatVnd, millionToVnd } from "./school-comparison.engine";
+import { resolveRowDiffTones, signatureForComparisonCell } from "@/lib/compare-diff";
 import { computeAverageTuition, hasTuitionData } from "@/lib/format";
 import { resolveMajorEnglishName } from "@/lib/major-compare-utils";
-import { normalizeVi } from "@/lib/text";
 
-export const MAJOR_COMPARISON_ENGINE_VERSION = "2.0.0";
+export const MAJOR_COMPARISON_ENGINE_VERSION = "2.1.0";
 
 export interface MajorComparisonRawInput {
   major: Major;
@@ -201,20 +202,13 @@ function normalizeMajorInput(input: MajorComparisonRawInput): NormalizedMajorMet
   };
 }
 
+/**
+ * Thống nhất Single Source of Truth với `compare-diff.ts`:
+ * chuẩn hóa tiếng Việt/khoảng trắng cho cả listItems, số học và missing cell
+ * để backend `hasDifference` khớp 100% với bộ tô màu diff phía frontend.
+ */
 function detectMajorRowDifference(cells: ComparisonCell[]): boolean {
-  const nonMissing = cells.filter((c) => c.evaluation !== "missing");
-  if (nonMissing.length <= 1) return nonMissing.length === 1 && cells.length > 1;
-  const signatures = new Set(
-    cells.map((c) => {
-      if (c.evaluation === "missing") return "__MISSING__";
-      if (typeof c.numericMin === "number" || typeof c.numericMax === "number") {
-        return `${c.numericMin ?? ""}:${c.numericMax ?? ""}`;
-      }
-      if (c.listItems?.length) return [...c.listItems].sort().join("|");
-      return normalizeVi(c.displayValue).toLowerCase();
-    }),
-  );
-  return signatures.size > 1;
+  return resolveRowDiffTones(cells.map(signatureForComparisonCell)).hasDifference;
 }
 
 function buildMajorCriterionRow(
@@ -530,7 +524,7 @@ export function buildMajorComparisonReport(params: {
     missingLabels: rows.filter((r) => r.cells[idx]?.evaluation === "missing").map((r) => r.config.label),
   }));
 
-  return {
+  const report: MajorComparisonReport = {
     engineVersion: MAJOR_COMPARISON_ENGINE_VERSION,
     generatedAt: new Date().toISOString(),
     requestedIds: params.requestedIds,
@@ -547,4 +541,10 @@ export function buildMajorComparisonReport(params: {
     },
     missingDataSummary,
   };
+
+  if (majors.length >= 2) {
+    report.decisionAnalysis = evaluateMajorsMcdm(report);
+  }
+
+  return report;
 }

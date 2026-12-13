@@ -14,6 +14,7 @@ import type {
   ComparisonCell,
   DataVerificationStatus,
 } from "./school-comparison";
+import type { McdmDecisionAnalysis } from "@/services/comparison-mcdm.engine";
 
 export type { CellEvaluation, ComparisonCell, DataVerificationStatus };
 
@@ -289,6 +290,8 @@ export interface MajorComparisonReport {
     majorName: string;
     missingLabels: string[];
   }>;
+  /** Phân tích đa tiêu chí TOPSIS + Shannon Entropy + Biên Pareto (tính sẵn ở backend khi >= 2 ngành). */
+  decisionAnalysis?: McdmDecisionAnalysis;
 }
 
 export interface MajorComparisonAiInsight {

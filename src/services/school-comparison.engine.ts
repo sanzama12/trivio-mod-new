@@ -17,10 +17,11 @@ import {
   type UniversityComparisonReport,
 } from "@/domain/school-comparison";
 import { isPrimaryDocumentUrl } from "./chatbot-evidence";
+import { evaluateSchoolsMcdm } from "./comparison-mcdm.engine";
 import { computeAverageTuition } from "@/lib/format";
 import { normalizeVi } from "@/lib/text";
 
-export const COMPARISON_ENGINE_VERSION = "2.0.0";
+export const COMPARISON_ENGINE_VERSION = "2.1.0";
 
 export interface SchoolComparisonRawInput {
   school: School;
@@ -172,6 +173,8 @@ export function buildUniversityComparisonReport(params: {
     highlights.push(params.quizHighlight);
   }
 
+  const decisionAnalysis = schools.length >= 2 ? evaluateSchoolsMcdm(schools).analysis : undefined;
+
   return {
     engineVersion: COMPARISON_ENGINE_VERSION,
     generatedAt: new Date().toISOString(),
@@ -179,5 +182,6 @@ export function buildUniversityComparisonReport(params: {
     missingIds: params.missingIds,
     schools,
     highlights,
+    decisionAnalysis,
   };
 }

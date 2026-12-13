@@ -27,6 +27,7 @@ export interface ProgramComparisonInsights {
   lowestCutoff: { view: ProgramView; score: number; year: number } | null;
   highestCutoff: { view: ProgramView; score: number; year: number } | null;
   cutoffSpread: number | null;
+  cutoffYearMismatch: boolean;
   lowestTuition: { view: ProgramView; annual: number; fullCourse: number } | null;
   highestQuota: { view: ProgramView; quota: number } | null;
   sharedCombos: string[];
@@ -483,6 +484,8 @@ export function useProgramCompare({
       .filter((x): x is { view: ProgramView; score: number; year: number } => Boolean(x))
       .sort((a, b) => a.score - b.score);
 
+    const cutoffYearsSet = new Set(withCutoffs.map((c) => c.year));
+    const cutoffYearMismatch = cutoffYearsSet.size > 1;
     const lowestCutoff = withCutoffs[0] ?? null;
     const highestCutoff = withCutoffs.length > 0 ? withCutoffs[withCutoffs.length - 1] : null;
     const cutoffSpread =
@@ -518,6 +521,7 @@ export function useProgramCompare({
       lowestCutoff,
       highestCutoff,
       cutoffSpread,
+      cutoffYearMismatch,
       lowestTuition,
       highestQuota,
       sharedCombos,

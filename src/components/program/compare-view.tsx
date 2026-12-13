@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -48,6 +48,15 @@ import {
   normalizeDiffSignature,
   resolveRowDiffTones,
 } from "@/components/compare/compare-primitives";
+import { McdmDecisionPanel } from "@/components/compare/mcdm-decision-panel";
+import {
+  evaluateProgramsMcdm,
+  PROGRAM_COMPARE_CRITERIA,
+  PROGRAM_COMPARE_PRESETS,
+  type ComparisonPresetConfig,
+  type ComparisonPresetId,
+  type StudentScoreProfile,
+} from "@/services/comparison-mcdm.engine";
 import { useProgramCompare } from "./use-program-compare";
 
 export interface CompareViewProps {
@@ -274,8 +283,43 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
   } = state;
 
   const [diffOnly, setDiffOnly] = useState(false);
+  const [scoreProfile, setScoreProfile] = useState<StudentScoreProfile>({
+    rawScore: null,
+    area: "KV3",
+    object: "NONE",
+  });
+  const [activePreset, setActivePreset] = useState<ComparisonPresetId | "custom">("balanced");
+  const [userWeights, setUserWeights] = useState<Record<string, number>>(
+    () => ({ ...PROGRAM_COMPARE_PRESETS[0].weights }),
+  );
   const modalRef = useRef<HTMLDivElement>(null);
   useModal(modalRef, Boolean(pickerModal), closePickerModal);
+
+  const mcdmResult = useMemo(() => {
+    if (!items || items.length < 2) return null;
+    return evaluateProgramsMcdm(items, { scoreProfile, riasec, userWeights });
+  }, [items, riasec, scoreProfile, userWeights]);
+
+  const programColIndexById = useMemo(() => {
+    const map: Record<string, number> = {};
+    (items ?? []).forEach((v, idx) => {
+      map[v.program.id] = idx;
+    });
+    return map;
+  }, [items]);
+
+  const handleSelectProgramPreset = (preset: ComparisonPresetConfig) => {
+    setActivePreset(preset.id);
+    setUserWeights({ ...preset.weights });
+  };
+  const handleChangeProgramWeight = (criterionId: string, weight: number) => {
+    setActivePreset("custom");
+    setUserWeights((cur) => ({ ...cur, [criterionId]: weight }));
+  };
+  const handleResetProgramWeights = () => {
+    setActivePreset("balanced");
+    setUserWeights({ ...PROGRAM_COMPARE_PRESETS[0].weights });
+  };
 
   if (!hydrated || items === null) {
     return <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />;
@@ -809,6 +853,44 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
       ),
       raw: (v) => `${v.major.id}:${v.program.trainingType || "Chính quy"}`,
     },
+    ...(mcdmResult
+      ? [
+          {
+            label: mcdmResult.effectiveScore
+              ? `Xác suất trúng tuyển (${mcdmResult.effectiveScore.effectiveScore.toFixed(2)}đ · Student-t)`
+              : "Dự báo điểm chuẩn (Empirical Bayes · Dải 80%)",
+            value: (v: ProgramView) => {
+              const est = mcdmResult.probabilitiesByProgramId[v.program.id];
+              if (!est) return <span className="text-slate-400 italic">Chưa đủ dữ liệu điểm chuẩn</span>;
+              return (
+                <div className="space-y-0.5 tabular-nums">
+                  {est.probability !== null ? (
+                    <p className="text-sm font-extrabold text-slate-900">
+                      {Math.round(est.probability * 100)}%{" "}
+                      <span className="text-xs font-bold text-primary-700">({est.tierLabelVi})</span>
+                    </p>
+                  ) : (
+                    <p className="text-sm font-extrabold text-slate-900">
+                      {est.predictedCutoff.toFixed(2)} điểm
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-500">
+                    Dải tin cậy 80%: {est.interval80[0].toFixed(1)} – {est.interval80[1].toFixed(1)} (σ = ±
+                    {est.volatilitySigma.toFixed(2)})
+                  </p>
+                </div>
+              );
+            },
+            raw: (v: ProgramView) => {
+              const est = mcdmResult.probabilitiesByProgramId[v.program.id];
+              if (!est) return "-";
+              return est.probability !== null
+                ? `${Math.round(est.probability * 100)}:${est.predictedCutoff}`
+                : `${est.predictedCutoff}:${est.volatilitySigma}`;
+            },
+          },
+        ]
+      : []),
     ...cutoffYears.map<Row>((year, i) => ({
       label: `Điểm chuẩn THPT ${year}`,
       value: (v) => {
@@ -924,32 +1006,32 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
     },
     ...(hasYearData
       ? [
-          {
-            label: "Trạng thái & Lịch sử chỉ tiêu",
-            value: (v: ProgramView) => {
-              const yrs = yearOf(v);
-              if (yrs.length === 0) return <span className="text-slate-400 italic">Chưa có dữ liệu</span>;
-              const latest = yrs[0];
-              return (
-                <div className="space-y-1">
-                  <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                    {ADMISSION_STATUS_LABELS[latest.status]} ({latest.year})
-                  </span>
-                  <ul className="space-y-0.5 text-xs text-slate-600">
-                    {yrs.slice(0, 3).map((y) => (
-                      <li key={y.year}>
-                        <strong>{y.year}:</strong>{" "}
-                        {y.quota != null ? `${y.quota} CT` : "—"} ·{" "}
-                        {y.tuitionAvg != null ? formatTuition(y.tuitionAvg) : "—"}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            },
-            raw: (v: ProgramView) => yearOf(v).map((y) => `${y.year}:${y.quota}:${y.tuitionAvg}`).join("|"),
+        {
+          label: "Trạng thái & Lịch sử chỉ tiêu",
+          value: (v: ProgramView) => {
+            const yrs = yearOf(v);
+            if (yrs.length === 0) return <span className="text-slate-400 italic">Chưa có dữ liệu</span>;
+            const latest = yrs[0];
+            return (
+              <div className="space-y-1">
+                <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                  {ADMISSION_STATUS_LABELS[latest.status]} ({latest.year})
+                </span>
+                <ul className="space-y-0.5 text-xs text-slate-600">
+                  {yrs.slice(0, 3).map((y) => (
+                    <li key={y.year}>
+                      <strong>{y.year}:</strong>{" "}
+                      {y.quota != null ? `${y.quota} CT` : "—"} ·{" "}
+                      {y.tuitionAvg != null ? formatTuition(y.tuitionAvg) : "—"}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
           },
-        ]
+          raw: (v: ProgramView) => yearOf(v).map((y) => `${y.year}:${y.quota}:${y.tuitionAvg}`).join("|"),
+        },
+      ]
       : []),
     {
       label: "Cơ sở đào tạo",
@@ -958,27 +1040,27 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
     },
     ...(validRiasec
       ? [
-          {
-            label: `Độ hợp trắc nghiệm Holland (${validRiasec.code.join("")})`,
-            value: (v: ProgramView) => {
-              const pct = matchMajor(validRiasec, v.major);
-              const isTop = items.length >= 2 && pct === maxRiasecPct && pct >= 60;
-              const tierLabel =
-                pct >= 84 ? "Rất phù hợp" : pct >= 68 ? "Phù hợp cao" : pct >= 52 ? "Phù hợp" : "Tham khảo thêm";
-              return (
-                <span
-                  className={cn(
-                    "font-bold",
-                    pct >= 68 ? "text-success-700" : pct >= 52 ? "text-primary-700" : "text-slate-600",
-                  )}
-                >
-                  {tierLabel} ({pct}%){isTop ? " · Hợp nhất" : ""}
-                </span>
-              );
-            },
-            raw: (v: ProgramView) => String(matchMajor(validRiasec, v.major)),
+        {
+          label: `Độ hợp trắc nghiệm Holland (${validRiasec.code.join("")})`,
+          value: (v: ProgramView) => {
+            const pct = matchMajor(validRiasec, v.major);
+            const isTop = items.length >= 2 && pct === maxRiasecPct && pct >= 60;
+            const tierLabel =
+              pct >= 84 ? "Rất phù hợp" : pct >= 68 ? "Phù hợp cao" : pct >= 52 ? "Phù hợp" : "Tham khảo thêm";
+            return (
+              <span
+                className={cn(
+                  "font-bold",
+                  pct >= 68 ? "text-success-700" : pct >= 52 ? "text-primary-700" : "text-slate-600",
+                )}
+              >
+                {tierLabel} ({pct}%){isTop ? " · Hợp nhất" : ""}
+              </span>
+            );
           },
-        ]
+          raw: (v: ProgramView) => String(matchMajor(validRiasec, v.major)),
+        },
+      ]
       : []),
     {
       label: "Đề án / Trang tuyển sinh",
@@ -1002,7 +1084,17 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
     },
   ];
 
-  const visibleRows = diffOnly ? rows.filter((r) => new Set(items.map(r.raw)).size > 1) : rows;
+  // Thống nhất bộ phát hiện khác biệt bằng `resolveRowDiffTones` (fix bug lọc sai khi ô rỗng/khác khoảng trắng)
+  const rowsWithDiff = rows.map((row) => ({
+    row,
+    rowDiff: resolveRowDiffTones(
+      items.map((v) => {
+        const raw = row.raw(v);
+        return raw === "-" || raw === "" ? null : normalizeDiffSignature(raw);
+      }),
+    ),
+  }));
+  const visibleRows = diffOnly ? rowsWithDiff.filter((entry) => entry.rowDiff.hasDifference) : rowsWithDiff;
   const cols = items.length + (items.length < MAX_COMPARE ? 1 : 0);
 
   return (
@@ -1149,6 +1241,7 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
                 {insights.cutoffSpread !== null && insights.highestCutoff && (
                   <p className="mt-1 text-[11px] text-slate-500">
                     Chênh <strong>{insights.cutoffSpread} điểm</strong> so với mức cao nhất ({formatScore(insights.highestCutoff.score)} · {insights.highestCutoff.view.school.shortName})
+                    {insights.cutoffYearMismatch ? " · Lưu ý: mốc năm gần nhất của các trường khác nhau." : ""}
                   </p>
                 )}
               </>
@@ -1231,6 +1324,30 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
             )}
           </div>
         </section>
+      )}
+
+      {/* Bảng phân tích quyết định đa tiêu chí TOPSIS + Shannon Entropy + Biên Pareto */}
+      {mcdmResult && items.length >= 2 && (
+        <McdmDecisionPanel
+          title="Phân tích ra quyết định đa tiêu chí chương trình đào tạo"
+          analysis={mcdmResult.analysis}
+          criteria={PROGRAM_COMPARE_CRITERIA.filter(
+            (c) => c.id !== "riasec" || validRiasec !== null,
+          )}
+          presets={PROGRAM_COMPARE_PRESETS}
+          userWeights={userWeights}
+          activePreset={activePreset}
+          onSelectPreset={handleSelectProgramPreset}
+          onChangeWeight={handleChangeProgramWeight}
+          onResetWeights={handleResetProgramWeights}
+          enableScoreInput
+          scoreProfile={scoreProfile}
+          onChangeScoreProfile={setScoreProfile}
+          effectiveScore={mcdmResult.effectiveScore}
+          probabilitiesById={mcdmResult.probabilitiesByProgramId}
+          columnIndexById={programColIndexById}
+          variant={isClassic ? "classic" : "cabin"}
+        />
       )}
 
       {/* Bảng ma trận đối chiếu chi tiết */}
@@ -1393,13 +1510,7 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
               </thead>
 
               <tbody className="divide-y divide-slate-200">
-                {visibleRows.map((r) => {
-                  const rowDiff = resolveRowDiffTones(
-                    items.map((v) => {
-                      const raw = r.raw(v);
-                      return raw === "-" || raw === "" ? null : normalizeDiffSignature(raw);
-                    }),
-                  );
+                {visibleRows.map(({ row: r, rowDiff }) => {
                   const differs = items.length >= 2 && rowDiff.hasDifference;
                   return (
                     <tr key={r.label}>
@@ -1424,9 +1535,9 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
                                 : assignment?.kind === "missing"
                                   ? MISSING_DIFF_CELL_STYLE.cell
                                   : cn(
-                                      "bg-white text-slate-800",
-                                      colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-slate-200",
-                                    ),
+                                    "bg-white text-slate-800",
+                                    colIdx > 0 ? "border-l-2 border-[#B8D0D4]" : "border-l border-slate-200",
+                                  ),
                             )}
                           >
                             {r.value(v)}

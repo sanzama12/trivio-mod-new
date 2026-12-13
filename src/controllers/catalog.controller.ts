@@ -9,6 +9,11 @@ import { catalogService } from "@/services/catalog.service";
 import { programService } from "@/services/program.service";
 import { sanitizeSchoolCompareIds, schoolComparisonService } from "@/services/school-comparison.service";
 import { majorComparisonService, sanitizeMajorCompareIds } from "@/services/major-comparison.service";
+import {
+  evaluateProgramsMcdm,
+  type PriorityAreaCode,
+  type PriorityObjectCode,
+} from "@/services/comparison-mcdm.engine";
 import { riasecAssessmentService } from "@/services/riasec-assessment.service";
 import { getCurrentUser } from "@/lib/auth";
 import { readQuizGuestSubject } from "@/lib/quiz-guest";
@@ -151,13 +156,37 @@ export class CatalogController {
   }
 
   static async comparePrograms(req: NextRequest): Promise<Response> {
-    const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
-    const score = Number(req.nextUrl.searchParams.get("score"));
-    const items = await programService.getByIds(
-      ids,
-      Number.isFinite(score) && score > 0 ? score : null,
+    const sp = req.nextUrl.searchParams;
+    const ids = (sp.get("ids") ?? "").split(",").filter(Boolean);
+    const rawScore = Number(sp.get("score"));
+    const validScore = Number.isFinite(rawScore) && rawScore >= 10 && rawScore <= 30 ? rawScore : null;
+    const rawArea = (sp.get("area") ?? "").trim().toUpperCase();
+    const area: PriorityAreaCode =
+      rawArea === "KV1" || rawArea === "KV2-NT" || rawArea === "KV2" || rawArea === "KV3" ? rawArea : "KV3";
+    const rawObject = (sp.get("object") ?? "").trim().toUpperCase();
+    const object: PriorityObjectCode = rawObject === "UT1" || rawObject === "UT2" ? rawObject : "NONE";
+
+    const items = await programService.getByIds(ids, validScore);
+    const mcdm =
+      items.length >= 2
+        ? evaluateProgramsMcdm(items, {
+            scoreProfile: validScore !== null ? { rawScore: validScore, area, object } : null,
+          })
+        : null;
+
+    return NextResponse.json(
+      {
+        items,
+        ...(mcdm
+          ? {
+              decisionAnalysis: mcdm.analysis,
+              effectiveScore: mcdm.effectiveScore,
+              probabilitiesByProgramId: mcdm.probabilitiesByProgramId,
+            }
+          : {}),
+      },
+      { headers: CATALOG_CACHE_HEADERS },
     );
-    return NextResponse.json({ items }, { headers: CATALOG_CACHE_HEADERS });
   }
 
   static async lookupPrograms(req: NextRequest): Promise<Response> {

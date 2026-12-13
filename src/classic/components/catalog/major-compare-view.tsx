@@ -43,7 +43,15 @@ import {
   signatureForComparisonCell,
 } from "@/classic/components/compare/compare-primitives";
 import { useModal } from "@/components/ui/use-modal";
-import { MAX_MAJOR_COMPARE } from "@/stores/trovio-store";
+import { McdmDecisionPanel } from "@/components/compare/mcdm-decision-panel";
+import {
+  evaluateMajorsMcdm,
+  MAJOR_COMPARE_CRITERIA,
+  MAJOR_COMPARE_PRESETS,
+  type ComparisonPresetConfig,
+  type ComparisonPresetId,
+} from "@/services/comparison-mcdm.engine";
+import { MAX_MAJOR_COMPARE, useTrovio } from "@/stores/trovio-store";
 import { cn } from "@/lib/cn";
 import { MajorCompareCharts } from "./major-compare-charts";
 import { MajorAiInsightPanel } from "./major-ai-insight-panel";
@@ -80,6 +88,11 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
   const modalRef = useRef<HTMLDivElement>(null);
 
   const [diffOnly, setDiffOnly] = useState(false);
+  const [activePreset, setActivePreset] = useState<ComparisonPresetId | "custom">("balanced");
+  const [userWeights, setUserWeights] = useState<Record<string, number>>(
+    () => ({ ...MAJOR_COMPARE_PRESETS[0].weights }),
+  );
+  const { riasec } = useTrovio();
   const [selectedGroup, setSelectedGroup] = useState<MajorComparisonGroupId | "all">("all");
   const [hiddenCriteria, setHiddenCriteria] = useState<string[]>([]);
   const [criteriaMenuOpen, setCriteriaMenuOpen] = useState(false);
@@ -190,6 +203,33 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
 
   const activeMajors = report?.majors ?? [];
   const hasComparablePair = activeMajors.length >= 2;
+  const validRiasec =
+    riasec && !riasec.isFlatProfile && riasec.status !== "INVALID_PROFILE" ? riasec : null;
+  const majorMcdm = useMemo(() => {
+    if (!report || report.majors.length < 2) return null;
+    return evaluateMajorsMcdm(report, { riasec: validRiasec, userWeights });
+  }, [report, validRiasec, userWeights]);
+
+  const majorColIndexById = useMemo(() => {
+    const map: Record<string, number> = {};
+    (report?.majors ?? []).forEach((m, idx) => {
+      map[m.id] = idx;
+    });
+    return map;
+  }, [report]);
+
+  const handleSelectMajorPreset = (preset: ComparisonPresetConfig) => {
+    setActivePreset(preset.id);
+    setUserWeights({ ...preset.weights });
+  };
+  const handleChangeMajorWeight = (criterionId: string, weight: number) => {
+    setActivePreset("custom");
+    setUserWeights((cur) => ({ ...cur, [criterionId]: weight }));
+  };
+  const handleResetMajorWeights = () => {
+    setActivePreset("balanced");
+    setUserWeights({ ...MAJOR_COMPARE_PRESETS[0].weights });
+  };
   const totalDiffCount = useMemo(
     () => (report ? report.rows.filter((r) => r.hasDifference).length : 0),
     [report],
@@ -476,6 +516,25 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
         </div>
       ) : (
         <div className="space-y-6">
+          {/* 2.1. PHÂN TÍCH QUYẾT ĐỊNH ĐA TIÊU CHÍ TOPSIS + SHANNON ENTROPY + BIÊN PARETO */}
+          {majorMcdm && (
+            <McdmDecisionPanel
+              title="Phân tích ra quyết định đa tiêu chí ngành đào tạo"
+              analysis={majorMcdm}
+              criteria={MAJOR_COMPARE_CRITERIA.filter(
+                (c) => c.id !== "riasec" || validRiasec !== null,
+              )}
+              presets={MAJOR_COMPARE_PRESETS}
+              userWeights={userWeights}
+              activePreset={activePreset}
+              onSelectPreset={handleSelectMajorPreset}
+              onChangeWeight={handleChangeMajorWeight}
+              onResetWeights={handleResetMajorWeights}
+              columnIndexById={majorColIndexById}
+              variant="classic"
+            />
+          )}
+
           {/* 2.2. THANH ĐIỀU KHIỂN: CHỈ KHÁC BIỆT, ẨN/HIỆN TIÊU CHÍ, THU GỌN, LƯU, CHIA SẺ & CÁC NHÓM */}
           <section
             aria-label="Thanh điều khiển bộ lọc so sánh ngành"
