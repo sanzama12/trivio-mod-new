@@ -67,14 +67,14 @@ export function CompareTabsClient({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <nav
         aria-label="Chọn chế độ so sánh"
         className={cn(
-          "grid grid-cols-1 bg-white p-2 sm:grid-cols-3",
+          "grid grid-cols-1 bg-white p-1.5 sm:grid-cols-3",
           isClassic
-            ? "gap-2 rounded-2xl border border-[#CFDFE2] shadow-card"
-            : "gap-2.5 rounded-3xl border-2 border-[#041E42] shadow-[4px_4px_0_#041E42]",
+            ? "gap-1.5 rounded-2xl border border-[#CFDFE2] shadow-xs"
+            : "gap-2 rounded-2xl border-2 border-[#041E42] shadow-[3px_3px_0_#041E42]",
         )}
       >
         {tabs.map((t) => {
@@ -86,21 +86,22 @@ export function CompareTabsClient({
               type="button"
               onClick={() => handleSelectTab(t.id)}
               aria-current={active ? "page" : undefined}
+              title={t.sub}
               className={cn(
-                "flex cursor-pointer items-center justify-between gap-2.5 px-4 py-3 text-left transition-all",
+                "flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-all",
                 isClassic
                   ? active
                     ? "rounded-xl bg-[#073A3B] text-white shadow-xs"
                     : "rounded-xl bg-[#F3F9FA] text-[#073A3B] hover:bg-[#E8FFD4]/70"
                   : active
-                    ? "rounded-2xl border-2 border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42]"
-                    : "rounded-2xl border border-transparent bg-slate-50/70 text-slate-700 hover:border-[#CFE0F5] hover:bg-[#F3F8FF]",
+                    ? "rounded-xl border-2 border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42]"
+                    : "rounded-xl border border-transparent bg-slate-50/70 text-slate-700 hover:border-[#CFE0F5] hover:bg-[#F3F8FF]",
               )}
             >
-              <span className="flex min-w-0 items-center gap-2.5">
+              <span className="flex min-w-0 items-center gap-2">
                 <Icon
                   className={cn(
-                    "size-4.5 shrink-0",
+                    "size-4 shrink-0",
                     isClassic
                       ? active
                         ? "text-[#96D962]"
@@ -111,24 +112,8 @@ export function CompareTabsClient({
                   )}
                   aria-hidden
                 />
-                <span className="min-w-0">
-                  <span className={cn("block truncate text-xs sm:text-sm", isClassic ? "font-extrabold" : "font-black")}>
-                    {t.label}
-                  </span>
-                  <span
-                    className={cn(
-                      "block truncate text-[11px]",
-                      isClassic
-                        ? active
-                          ? "text-[#C9F7CE]"
-                          : "text-slate-500"
-                        : active
-                          ? "font-semibold text-[#041E42]/80"
-                          : "text-slate-500",
-                    )}
-                  >
-                    {t.sub}
-                  </span>
+                <span className={cn("truncate text-xs sm:text-sm", isClassic ? "font-extrabold" : "font-black")}>
+                  {t.label}
                 </span>
               </span>
               {t.count > 0 && (

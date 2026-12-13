@@ -269,19 +269,16 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
         </div>
       ) : null}
 
-      {/* Thẻ nhận định đối chiếu trắc nghiệm Holland (nếu người dùng đã làm trắc nghiệm) */}
+      {/* Thẻ nhận định đối chiếu trắc nghiệm Holland gọn 1 dòng */}
       {report && report.highlights.length > 0 && schools.length >= 2 ? (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="space-y-2">
           {report.highlights.map((h) => (
             <div
               key={h.key}
-              className="rounded-2xl border border-[#BCE8A2] bg-[#F7FFF0] px-4 py-3.5 shadow-2xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#BCE8A2] bg-[#F7FFF0] px-3.5 py-2.5 text-xs"
             >
-              <span className="text-[11px] font-extrabold tracking-wide text-[#287E29] uppercase">
-                {h.title}
-              </span>
-              <p className="mt-0.5 text-sm font-extrabold text-[#073A3B]">{h.headline}</p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-700">{h.detail}</p>
+              <span className="font-extrabold text-[#073A3B]">{h.headline}</span>
+              <span className="line-clamp-1 text-slate-600">{h.title}</span>
             </div>
           ))}
         </div>
@@ -353,27 +350,15 @@ export function SchoolCompareView({ initialSchools = [] }: SchoolCompareViewProp
         <div className={cn("overflow-hidden rounded-3xl border border-[#CFDFE2] bg-white shadow-xs", loading && "opacity-75")}>
           {/* Thanh tiêu đề gộp liền đầu bảng */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8F1F2] px-5 py-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B]">
-                  So sánh {schools.length} trường
-                </h2>
-                {schools.length >= 2 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50]">
-                    <span className="flex items-center -space-x-0.5" aria-hidden="true">
-                      <span className="size-1.5 rounded-full bg-[#16A34A]" />
-                      <span className="size-1.5 rounded-full bg-[#0284C7]" />
-                      <span className="size-1.5 rounded-full bg-[#D97706]" />
-                    </span>
-                    <span>
-                      {rowDiffs.diffCount}/{rowDiffs.totalCount} tiêu chí khác biệt được tô màu đối chiếu
-                    </span>
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Số liệu lấy theo dữ liệu tuyển sinh công bố mới nhất. Ô có thông tin khác nhau được tô màu riêng theo từng trường/giá trị; ô giống nhau giữ nền trắng.
-              </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-extrabold tracking-tight text-[#073A3B] sm:text-lg">
+                So sánh {schools.length} trường
+              </h2>
+              {schools.length >= 2 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFDFE2] bg-[#F3F9FA] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4F50]">
+                  {rowDiffs.diffCount}/{rowDiffs.totalCount} khác biệt
+                </span>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

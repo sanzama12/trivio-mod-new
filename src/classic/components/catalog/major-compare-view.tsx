@@ -247,16 +247,16 @@ export function MajorCompareView({ initialMajors, groups }: MajorCompareViewProp
       {/* ================================================================== */}
       <section
         aria-label="Khu vực lựa chọn ngành học để so sánh"
-        className="rounded-3xl border border-[#CFDFE2] bg-white p-5 shadow-xs sm:p-6"
+        className="rounded-2xl border border-[#CFDFE2] bg-white p-4 shadow-xs sm:p-5"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xl font-extrabold tracking-tight text-[#073A3B] sm:text-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-extrabold tracking-tight text-[#073A3B] sm:text-lg">
               So sánh ngành học
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Đặt cạnh nhau {MAX_MAJOR_COMPARE} ngành theo Học phí, Xét tuyển, Ưu &amp; Hạn chế và Trường đào tạo.
-            </p>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600">
+              {selectedIds.length}/{MAX_MAJOR_COMPARE}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

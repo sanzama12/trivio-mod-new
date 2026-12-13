@@ -382,27 +382,12 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
 
   const renderBuilderContent = (inModal = false) => (
     <div className="space-y-4">
-      {/* 3 cách chọn linh hoạt */}
+      {/* 3 cách chọn gọn 1 dòng */}
       <div className="flex flex-wrap gap-2">
         {[
-          {
-            id: "by-major" as const,
-            label: "1. Cùng 1 ngành ở nhiều trường",
-            desc: "Chọn ngành → tích chọn các trường đào tạo",
-            icon: LuBookOpen,
-          },
-          {
-            id: "by-school" as const,
-            label: "2. Chọn Trường → Chọn Ngành",
-            desc: "Chọn ngành của trường này rồi chọn trường khác",
-            icon: LuBuilding2,
-          },
-          {
-            id: "quick-search" as const,
-            label: "3. Tìm nhanh Ngành + Trường",
-            desc: "Gõ chung tên ngành và tên trường",
-            icon: LuSearch,
-          },
+          { id: "by-major" as const, label: "1. Cùng ngành ở nhiều trường", icon: LuBookOpen },
+          { id: "by-school" as const, label: "2. Chọn Trường → Ngành", icon: LuBuilding2 },
+          { id: "quick-search" as const, label: "3. Tìm nhanh", icon: LuSearch },
         ].map((tab) => {
           const active = builderMode === tab.id;
           const Icon = tab.icon;
@@ -412,21 +397,16 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
               type="button"
               onClick={() => setBuilderMode(tab.id)}
               className={cn(
-                "flex flex-1 min-w-[210px] cursor-pointer items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left transition-all",
+                "flex flex-1 min-w-[175px] cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all",
                 active
                   ? isClassic
                     ? "border-[#41A336] bg-[#073A3B] text-white shadow-xs"
-                    : "border-2 border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[3px_3px_0_#041E42]"
+                    : "border-2 border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42]"
                   : "border-slate-200 bg-slate-50/80 text-slate-700 hover:border-primary-300 hover:bg-white",
               )}
             >
-              <Icon className={cn("size-4.5 shrink-0", active ? (isClassic ? "text-[#96D962]" : "text-[#041E42]") : "text-primary-600")} aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-xs font-extrabold sm:text-[13px]">{tab.label}</span>
-                <span className={cn("block text-[11px]", active ? (isClassic ? "text-[#C9F7CE]" : "text-[#041E42]/80") : "text-slate-500")}>
-                  {tab.desc}
-                </span>
-              </span>
+              <Icon className={cn("size-4 shrink-0", active ? (isClassic ? "text-[#96D962]" : "text-[#041E42]") : "text-primary-600")} aria-hidden />
+              <span className="truncate text-xs font-extrabold">{tab.label}</span>
             </button>
           );
         })}
@@ -855,41 +835,41 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
     },
     ...(mcdmResult
       ? [
-          {
-            label: mcdmResult.effectiveScore
-              ? `Xác suất trúng tuyển (${mcdmResult.effectiveScore.effectiveScore.toFixed(2)}đ · Student-t)`
-              : "Dự báo điểm chuẩn (Empirical Bayes · Dải 80%)",
-            value: (v: ProgramView) => {
-              const est = mcdmResult.probabilitiesByProgramId[v.program.id];
-              if (!est) return <span className="text-slate-400 italic">Chưa đủ dữ liệu điểm chuẩn</span>;
-              return (
-                <div className="space-y-0.5 tabular-nums">
-                  {est.probability !== null ? (
-                    <p className="text-sm font-extrabold text-slate-900">
-                      {Math.round(est.probability * 100)}%{" "}
-                      <span className="text-xs font-bold text-primary-700">({est.tierLabelVi})</span>
-                    </p>
-                  ) : (
-                    <p className="text-sm font-extrabold text-slate-900">
-                      {est.predictedCutoff.toFixed(2)} điểm
-                    </p>
-                  )}
-                  <p className="text-[11px] text-slate-500">
-                    Dải tin cậy 80%: {est.interval80[0].toFixed(1)} – {est.interval80[1].toFixed(1)} (σ = ±
-                    {est.volatilitySigma.toFixed(2)})
+        {
+          label: mcdmResult.effectiveScore
+            ? `Xác suất trúng tuyển (${mcdmResult.effectiveScore.effectiveScore.toFixed(2)}đ · Student-t)`
+            : "Dự báo điểm chuẩn (Empirical Bayes · Dải 80%)",
+          value: (v: ProgramView) => {
+            const est = mcdmResult.probabilitiesByProgramId[v.program.id];
+            if (!est) return <span className="text-slate-400 italic">Chưa đủ dữ liệu điểm chuẩn</span>;
+            return (
+              <div className="space-y-0.5 tabular-nums">
+                {est.probability !== null ? (
+                  <p className="text-sm font-extrabold text-slate-900">
+                    {Math.round(est.probability * 100)}%{" "}
+                    <span className="text-xs font-bold text-primary-700">({est.tierLabelVi})</span>
                   </p>
-                </div>
-              );
-            },
-            raw: (v: ProgramView) => {
-              const est = mcdmResult.probabilitiesByProgramId[v.program.id];
-              if (!est) return "-";
-              return est.probability !== null
-                ? `${Math.round(est.probability * 100)}:${est.predictedCutoff}`
-                : `${est.predictedCutoff}:${est.volatilitySigma}`;
-            },
+                ) : (
+                  <p className="text-sm font-extrabold text-slate-900">
+                    {est.predictedCutoff.toFixed(2)} điểm
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-500">
+                  Dải tin cậy 80%: {est.interval80[0].toFixed(1)} – {est.interval80[1].toFixed(1)} (σ = ±
+                  {est.volatilitySigma.toFixed(2)})
+                </p>
+              </div>
+            );
           },
-        ]
+          raw: (v: ProgramView) => {
+            const est = mcdmResult.probabilitiesByProgramId[v.program.id];
+            if (!est) return "-";
+            return est.probability !== null
+              ? `${Math.round(est.probability * 100)}:${est.predictedCutoff}`
+              : `${est.predictedCutoff}:${est.volatilitySigma}`;
+          },
+        },
+      ]
       : []),
     ...cutoffYears.map<Row>((year, i) => ({
       label: `Điểm chuẩn THPT ${year}`,
@@ -1098,69 +1078,59 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
   const cols = items.length + (items.length < MAX_COMPARE ? 1 : 0);
 
   return (
-    <div className="space-y-6">
-      {/* Header giới thiệu & Thanh khay các ngành/trường đang chọn */}
+    <div className="space-y-4">
+      {/* Header gọn + Khay các ngành/trường đang chọn */}
       <div
         className={cn(
-          "rounded-3xl border bg-white p-5 sm:p-6",
+          "rounded-2xl border bg-white p-4 sm:p-5",
           isClassic
-            ? "border-[#CFDFE2] shadow-card"
-            : "border-2 border-[#041E42] shadow-[5px_5px_0_#041E42]",
+            ? "border-[#CFDFE2] shadow-xs"
+            : "border-2 border-[#041E42] shadow-[3px_3px_0_#041E42]",
         )}
       >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold",
-                isClassic
-                  ? "bg-[#E8FFD4] text-[#073A3B]"
-                  : "border border-[#041E42] bg-[#FCEB92] text-[#041E42]",
-              )}
-            >
-              Đối chiếu ngành học giữa các trường ({items.length}/{MAX_COMPARE})
-            </span>
-            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
               {insights?.isSameMajor && insights.sharedMajorName
-                ? `So sánh ngành ${insights.sharedMajorName} giữa ${items.length} trường`
-                : "So sánh ngành của trường này với ngành đó ở trường khác"}
+                ? `${insights.sharedMajorName} (${items.length} trường)`
+                : "So sánh ngành giữa các trường"}
             </h2>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-              Chọn 1 ngành để đặt tối đa {MAX_COMPARE} trường đào tạo lên bàn cân điểm chuẩn 3 năm, học phí hàng năm &amp; toàn khóa, tổ hợp môn chung và chỉ tiêu tuyển sinh.
-            </p>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600">
+              {items.length}/{MAX_COMPARE}
+            </span>
           </div>
 
           {items.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {items.length < MAX_COMPARE && (
                 <button
                   type="button"
                   onClick={() => openAddSameMajorOtherSchool()}
                   className={cn(
-                    "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold transition",
+                    "inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg px-3 text-xs font-extrabold transition",
                     isClassic
                       ? "bg-[#57D061] text-[#073A3B] hover:bg-[#96D962]"
                       : "border-[1.5px] border-[#041E42] bg-[#FCEB92] text-[#041E42] shadow-[2px_2px_0_#041E42] hover:bg-[#FEF3AD]",
                   )}
                 >
-                  <LuPlus className="size-4" aria-hidden />
-                  <span>Thêm trường khác cùng ngành</span>
+                  <LuPlus className="size-3.5" aria-hidden />
+                  <span>Thêm trường</span>
                 </button>
               )}
               {items.length < MAX_COMPARE && (
                 <button
                   type="button"
                   onClick={openAddBySchoolPicker}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   <LuBuilding2 className="size-3.5" aria-hidden />
-                  <span>Chọn theo trường bất kỳ</span>
+                  <span>Theo trường</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => void handleCopyShareLink()}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
               >
                 <LuShare2 className="size-3.5" aria-hidden />
                 <span>Chép link</span>
@@ -1168,10 +1138,10 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
               <button
                 type="button"
                 onClick={clearCompare}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/60 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/60 px-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
               >
                 <LuTrash2 className="size-3.5" aria-hidden />
-                <span>Làm mới</span>
+                <span>Xóa</span>
               </button>
             </div>
           )}
@@ -1222,105 +1192,56 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
         )}
       </div>
 
-      {/* Bức tranh tóm tắt nhanh quyết định (khi đã chọn >= 2 trường) */}
+      {/* Dải KPI tóm tắt 1 hàng gọn */}
       {insights && items.length >= 2 && (
-        <section aria-label="Tóm tắt chênh lệch nổi bật" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-            <span className="text-[11px] font-extrabold tracking-wide text-slate-500 uppercase">
-              Điểm chuẩn đầu vào dễ thở nhất
-            </span>
+        <section
+          aria-label="Tóm tắt nhanh"
+          className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
+        >
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+            <span className="block text-[10.5px] font-bold text-slate-500 uppercase">ĐC thấp nhất</span>
             {insights.lowestCutoff ? (
-              <>
-                <p className="mt-1 text-lg font-extrabold text-emerald-700 tabular-nums">
-                  {formatScore(insights.lowestCutoff.score)} điểm{" "}
-                  <span className="text-xs font-semibold text-slate-500">({insights.lowestCutoff.year})</span>
-                </p>
-                <p className="mt-0.5 truncate text-xs font-bold text-slate-800">
-                  {insights.lowestCutoff.view.school.name}
-                </p>
-                {insights.cutoffSpread !== null && insights.highestCutoff && (
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Chênh <strong>{insights.cutoffSpread} điểm</strong> so với mức cao nhất ({formatScore(insights.highestCutoff.score)} · {insights.highestCutoff.view.school.shortName})
-                    {insights.cutoffYearMismatch ? " · Lưu ý: mốc năm gần nhất của các trường khác nhau." : ""}
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="mt-2 text-xs text-slate-500">Chưa có mốc điểm chuẩn THPT chung để đối chiếu.</p>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-            <span className="text-[11px] font-extrabold tracking-wide text-slate-500 uppercase">
-              Học phí tiết kiệm nhất
-            </span>
-            {insights.lowestTuition ? (
-              <>
-                <p className="mt-1 text-lg font-extrabold text-primary-700 tabular-nums">
-                  {formatTuition(insights.lowestTuition.annual)}
-                </p>
-                <p className="mt-0.5 truncate text-xs font-bold text-slate-800">
-                  {insights.lowestTuition.view.school.name}
-                </p>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Ước tính toàn khóa ~{insights.lowestTuition.fullCourse} triệu ({insights.lowestTuition.view.program.durationYears} năm)
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-xs text-slate-500">Các trường đang chọn chưa công bố mức học phí cụ thể.</p>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-            <span className="text-[11px] font-extrabold tracking-wide text-slate-500 uppercase">
-              Tổ hợp môn dùng chung
-            </span>
-            {insights.sharedCombos.length > 0 ? (
-              <>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {insights.sharedCombos.map((c) => (
-                    <span
-                      key={c}
-                      className={cn(
-                        "rounded-md px-2 py-0.5 font-mono text-xs font-extrabold",
-                        isClassic
-                          ? "bg-[#E8FFD4] text-[#073A3B]"
-                          : "border border-[#041E42] bg-[#FCEB92] text-[#041E42]",
-                      )}
-                    >
-                      {c}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-1.5 text-[11px] text-slate-600">
-                  Có thể dùng cùng tổ hợp này để đăng ký nguyện vọng ở cả {items.length} trường.
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-xs text-amber-700 font-medium">
-                Các trường đang chọn không có tổ hợp môn trùng nhau — cần lưu ý khối thi riêng từng trường.
+              <p className="mt-0.5 truncate text-sm font-extrabold text-emerald-700 tabular-nums">
+                {formatScore(insights.lowestCutoff.score)}đ{" "}
+                <span className="text-xs font-semibold text-slate-600">· {insights.lowestCutoff.view.school.shortName}</span>
               </p>
+            ) : (
+              <p className="mt-0.5 text-xs text-slate-400">Chưa có dữ liệu</p>
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-            <span className="text-[11px] font-extrabold tracking-wide text-slate-500 uppercase">
-              Chỉ tiêu tuyển sinh rộng nhất
-            </span>
-            {insights.highestQuota ? (
-              <>
-                <p className="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">
-                  {insights.highestQuota.quota.toLocaleString("vi-VN")} chỉ tiêu
-                </p>
-                <p className="mt-0.5 truncate text-xs font-bold text-slate-800">
-                  {insights.highestQuota.view.school.name}
-                </p>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Ngành {insights.highestQuota.view.program.name}
-                </p>
-              </>
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+            <span className="block text-[10.5px] font-bold text-slate-500 uppercase">Học phí thấp nhất</span>
+            {insights.lowestTuition ? (
+              <p className="mt-0.5 truncate text-sm font-extrabold text-primary-700 tabular-nums">
+                {formatTuition(insights.lowestTuition.annual)}{" "}
+                <span className="text-xs font-semibold text-slate-600">· {insights.lowestTuition.view.school.shortName}</span>
+              </p>
             ) : (
-              <p className="mt-2 text-xs text-slate-500">Chỉ tiêu phân bổ theo đề án tuyển sinh từng năm.</p>
+              <p className="mt-0.5 text-xs text-slate-400">Chưa có dữ liệu</p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+            <span className="block text-[10.5px] font-bold text-slate-500 uppercase">Tổ hợp chung</span>
+            {insights.sharedCombos.length > 0 ? (
+              <p className="mt-0.5 truncate font-mono text-sm font-extrabold text-slate-900">
+                {insights.sharedCombos.join(", ")}
+              </p>
+            ) : (
+              <p className="mt-0.5 text-xs font-semibold text-amber-700">Không trùng tổ hợp</p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+            <span className="block text-[10.5px] font-bold text-slate-500 uppercase">Chỉ tiêu cao nhất</span>
+            {insights.highestQuota ? (
+              <p className="mt-0.5 truncate text-sm font-extrabold text-slate-900 tabular-nums">
+                {insights.highestQuota.quota.toLocaleString("vi-VN")} CT{" "}
+                <span className="text-xs font-semibold text-slate-600">· {insights.highestQuota.view.school.shortName}</span>
+              </p>
+            ) : (
+              <p className="mt-0.5 text-xs text-slate-400">Chưa công bố</p>
             )}
           </div>
         </section>
@@ -1353,13 +1274,10 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
       {/* Bảng ma trận đối chiếu chi tiết */}
       {items.length >= 1 && (
         <div>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-semibold text-slate-600">
-              Mẹo: Các ô tô màu tương phản đánh dấu tiêu chí có sự khác biệt giữa các trường.
-            </p>
-            {items.length >= 2 && (
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-bold text-slate-700 sm:text-sm">
-                <span>Chỉ hiện tiêu chí khác biệt</span>
+          {items.length >= 2 && (
+            <div className="mb-2.5 flex items-center justify-end">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-700">
+                <span>Chỉ hiện điểm khác biệt</span>
                 <input
                   type="checkbox"
                   role="switch"
@@ -1367,10 +1285,10 @@ export function CompareView({ schools = [], majors = [], groups = [], variant }:
                   checked={diffOnly}
                   onChange={(e) => setDiffOnly(e.target.checked)}
                 />
-                <span className="relative h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-primary-600 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+                <span className="relative h-5.5 w-10 rounded-full bg-slate-300 transition-colors peer-checked:bg-primary-600 after:absolute after:top-0.5 after:left-0.5 after:size-4.5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4.5" />
               </label>
-            )}
-          </div>
+            </div>
+          )}
 
           <Card className="overflow-x-auto">
             <table className="w-full min-w-[780px] table-fixed border-collapse text-sm">

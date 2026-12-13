@@ -3,7 +3,6 @@ import ClassicPageView from "@/classic/app/(site)/so-sanh/page";
 import type { Metadata } from "next";
 import { EtherealBackdrop } from "@/components/ui/ethereal-backdrop";
 import { Breadcrumb } from "@/components/ui/misc";
-import { SchoolSeoArticle } from "@/components/school/school-seo-article";
 import { buildCompareSeo, serializeJsonLd } from "@/lib/site-seo";
 import { catalogService } from "@/services";
 import { CompareTabsClient, type CompareTab } from "@/components/compare/compare-tabs-client";
@@ -68,7 +67,7 @@ export default async function ComparePage(props: Props) {
           So sánh trường đại học, ngành đào tạo và chương trình tuyển sinh theo điểm chuẩn, học phí
         </h1>
 
-        <div className="mt-4">
+        <div className="mt-3">
           <CompareTabsClient
             schools={schools}
             majors={majors}
@@ -76,14 +75,6 @@ export default async function ComparePage(props: Props) {
             initialTab={tab}
           />
         </div>
-
-        {tab !== "truong" ? (
-          <SchoolSeoArticle
-            description="Giải đáp nhanh về nguyên tắc đối chiếu thang điểm, học phí trọn khoá và cách so sánh trường – ngành hiệu quả."
-            faqs={seo.faqs}
-            showQuickLinks
-          />
-        ) : null}
       </div>
 
       <script
