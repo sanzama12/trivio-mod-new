@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { DonationPaymentAvailability, DonationPaymentMethod } from "@/domain/donation";
 import { isVnpayConfigured } from "./vnpay.service";
 import { isBankHistoryConfigured } from "./bank-history.service";
+import { isMomoConfigured } from "./momo.service";
 
 export function getTransferConfig(method: "qr" | "sepay") {
   const prefix = method === "sepay" ? "SEPAY" : "DONATION";
@@ -19,11 +20,12 @@ export function getDonationPaymentAvailability(): DonationPaymentAvailability {
     qr: Boolean(getTransferConfig("qr") && isBankHistoryConfigured()),
     vnpay: isVnpayConfigured(),
     sepay: Boolean(getTransferConfig("sepay") && process.env.SEPAY_WEBHOOK_API_KEY?.trim()),
+    momo: isMomoConfigured(),
   };
 }
 
 export function isDonationPaymentMethod(value: unknown): value is DonationPaymentMethod {
-  return value === "qr" || value === "vnpay" || value === "sepay";
+  return value === "qr" || value === "vnpay" || value === "sepay" || value === "momo";
 }
 
 /** Keep the entire reference when banks shorten the transfer note. */

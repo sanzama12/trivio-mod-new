@@ -15,13 +15,16 @@ process.env.SEPAY_ACCOUNT_NAME = "TEST ACCOUNT";
 process.env.SEPAY_WEBHOOK_API_KEY = "test-webhook-key";
 process.env.VNPAY_TMN_CODE = "TESTCODE";
 process.env.VNPAY_HASH_SECRET = "test-secret";
+process.env.MOMO_PARTNER_CODE = "MOMO_TEST";
+process.env.MOMO_ACCESS_KEY = "test-access-key";
+process.env.MOMO_SECRET_KEY = "test-momo-secret-key";
 
 const txnRef = `TROVIOSEPAY${"A".repeat(32)}`;
 const record = { id: "test", amount: 50000, status: "pending", vnpTxnRef: txnRef } as DonationRecord;
 const event = { id: 1234, accountNumber: "987654321", transferType: "in", transferAmount: 50000, content: `${txnRef} chuyen tien`, code: txnRef };
 
 test("each method requires its own recipient or merchant configuration", () => {
-  assert.deepEqual(getDonationPaymentAvailability(), { qr: true, vnpay: true, sepay: true });
+  assert.deepEqual(getDonationPaymentAvailability(), { qr: true, vnpay: true, sepay: true, momo: true });
   delete process.env.BANK_HISTORY_API_TOKEN;
   try { assert.equal(getDonationPaymentAvailability().qr, false); }
   finally { process.env.BANK_HISTORY_API_TOKEN = "a".repeat(32); }
@@ -30,6 +33,10 @@ test("each method requires its own recipient or merchant configuration", () => {
     assert.equal(getDonationPaymentAvailability().sepay, false);
     assert.equal(getDonationPaymentAvailability().qr, true);
   } finally { process.env.SEPAY_WEBHOOK_API_KEY = "test-webhook-key"; }
+  delete process.env.MOMO_SECRET_KEY;
+  try {
+    assert.equal(getDonationPaymentAvailability().momo, false);
+  } finally { process.env.MOMO_SECRET_KEY = "test-momo-secret-key"; }
 });
 
 test("bank QR contains exact recipient, amount and an untruncated reference", async (t) => {

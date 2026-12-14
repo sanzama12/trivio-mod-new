@@ -2,7 +2,7 @@ import { getUiVersion } from "@/lib/ui-version.server";
 import ClassicPageView from "@/classic/app/(site)/ung-ho/ket-qua/page";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LuCircleCheck, LuCircleHelp, LuArrowRight } from "@/components/ui/icons";
+import { LuArrowRight } from "@/components/ui/icons";
 import { donationService } from "@/services/donation.service";
 import { DonationResultCelebration } from "@/components/donate/donation-result-celebration";
 
@@ -28,7 +28,7 @@ export default async function DonationResultPage(props: { searchParams: Promise<
           {success ? "Cảm ơn bạn đã đồng hành!" : "Giao dịch chưa hoàn tất"}
         </h1>
         <p className="mt-3 text-sm leading-7 text-[#354B6B]">
-          {success ? "Khoản đóng góp của bạn đã được xác nhận trên hệ thống Trovio." : "Bạn có thể kiểm tra trạng thái tại ngân hàng hoặc liên hệ đội ngũ Trovio để được hỗ trợ."}
+          {success ? "Khoản đóng góp của bạn đã được xác nhận trên hệ thống Trovio." : "Bạn có thể kiểm tra trạng thái giao dịch hoặc liên hệ đội ngũ Trovio để được hỗ trợ."}
         </p>
         {donation && (
           <dl className="mt-6 space-y-3 rounded-xl border-2 border-[#041E42]/20 bg-[#F3F8FF] p-4 text-left text-sm">
@@ -47,11 +47,13 @@ export default async function DonationResultPage(props: { searchParams: Promise<
             payment={{
               txnRef: donation.vnpTxnRef,
               amount: donation.amount,
-              method: donation.vnpTxnRef.startsWith("TROVIO_")
-                ? "vnpay"
-                : donation.vnpTxnRef.startsWith("TS") || donation.vnpTxnRef.startsWith("TROVIOSEPAY")
-                  ? "sepay"
-                  : "qr",
+              method: donation.vnpTxnRef.startsWith("TM")
+                ? "momo"
+                : donation.vnpTxnRef.startsWith("TROVIO_")
+                  ? "vnpay"
+                  : donation.vnpTxnRef.startsWith("TS") || donation.vnpTxnRef.startsWith("TROVIOSEPAY")
+                    ? "sepay"
+                    : "qr",
             }}
             confirmedAt={donation.paidAt ?? donation.updatedAt}
           />

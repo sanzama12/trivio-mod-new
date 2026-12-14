@@ -1,5 +1,6 @@
 import { repositories, type DonationRecord, type DonationStats, type ExpiredDonationRecord } from "@database/repositories";
 import { buildVnpayPaymentUrl, verifyVnpayCallback } from "./vnpay.service";
+import { createMomoPayment, queryMomoTransaction, verifyMomoCallback } from "./momo.service";
 import { randomUUID } from "node:crypto";
 import { emailError } from "@/lib/email-validation";
 import QRCode from "qrcode";
@@ -9,6 +10,7 @@ import {
   DONATION_EXPIRY_MS,
   DONATION_MAX_AMOUNT,
   DONATION_MIN_AMOUNT,
+  MOMO_MAX_AMOUNT,
   publicDonorName,
   type DonationPayment,
   type DonationPaymentMethod,
@@ -25,6 +27,8 @@ export interface CreateDonationInput {
   message?: string;
   bankCode?: string;
   method?: DonationPaymentMethod;
+  /** Origin gốc của request (dùng cho MoMo redirectUrl/ipnUrl khi không cấu hình cứng trong env). */
+  origin?: string;
 }
 
 export type CreateDonationResult = DonationPayment;
@@ -121,8 +125,42 @@ export const donationService = {
       return { donation, verificationUnavailable: false, expired: false };
     }
     const isQrRef = /^(?:TQ[A-F0-9]{12}(?:[A-F0-9]{4})?|TROVIOQR[A-F0-9]{32})$/.test(donation.vnpTxnRef);
+    const isMomoRef = /^TM[A-F0-9]{16}$/.test(donation.vnpTxnRef);
     let verificationUnavailable = false;
-    if (isQrRef) {
+    if (isMomoRef) {
+      const momoStatus = await queryMomoTransaction(donation.vnpTxnRef, fetchImpl);
+      if (!momoStatus.available) {
+        verificationUnavailable = true;
+      } else if (momoStatus.isSuccess && (momoStatus.amount === null || momoStatus.amount === Math.round(donation.amount))) {
+        const updated = await repositories.donations.updatePaymentResult(donation.vnpTxnRef, {
+          status: "success",
+          transactionNo: momoStatus.transactionNo,
+          bankCode: "MOMO",
+          cardType: momoStatus.payType,
+          payDate: null,
+          responseCode: String(momoStatus.resultCode),
+        });
+        invalidateDonationCache();
+        const confirmed = updated ?? (await repositories.donations.getByTxnRef(donation.vnpTxnRef)) ?? donation;
+        dispatchDonationSuccessMail(confirmed);
+        return { donation: confirmed, verificationUnavailable: false, expired: false };
+      } else if (momoStatus.isFailed) {
+        const updated = await repositories.donations.updatePaymentResult(donation.vnpTxnRef, {
+          status: "failed",
+          transactionNo: momoStatus.transactionNo,
+          bankCode: "MOMO",
+          cardType: momoStatus.payType,
+          payDate: null,
+          responseCode: String(momoStatus.resultCode),
+        });
+        invalidateDonationCache();
+        return {
+          donation: updated ?? { ...donation, status: "failed" as const },
+          verificationUnavailable: false,
+          expired: false,
+        };
+      }
+    } else if (isQrRef) {
       const bank = getTransferConfig("qr");
       const transfers = bank ? await fetchBankHistory(fetchImpl) : null;
       if (!bank || !transfers) {
@@ -169,6 +207,36 @@ export const donationService = {
     return { donation, verificationUnavailable, expired: false };
   },
   async refreshExpiredQrPayment(expired: ExpiredDonationRecord, fetchImpl: typeof fetch = fetch) {
+    const isMomoRef = /^TM[A-F0-9]{16}$/.test(expired.vnpTxnRef);
+    if (isMomoRef) {
+      const momoStatus = await queryMomoTransaction(expired.vnpTxnRef, fetchImpl);
+      if (!momoStatus.available) {
+        return { donation: null as DonationRecord | null, verificationUnavailable: true, expired: true };
+      }
+      if (!momoStatus.isSuccess || (momoStatus.amount !== null && momoStatus.amount !== Math.round(expired.amount))) {
+        return { donation: null as DonationRecord | null, verificationUnavailable: false, expired: true };
+      }
+      const restoreFn = repositories.donations.restoreAndUpdateLateVnpay;
+      const restored = typeof restoreFn === "function"
+        ? await restoreFn(expired.vnpTxnRef, {
+            transactionNo: momoStatus.transactionNo,
+            bankCode: "MOMO",
+            cardType: momoStatus.payType,
+            payDate: null,
+            responseCode: String(momoStatus.resultCode),
+          })
+        : null;
+      if (restored) {
+        invalidateDonationCache();
+        dispatchDonationSuccessMail(restored);
+        return { donation: restored, verificationUnavailable: false, expired: false };
+      }
+      const existing = await repositories.donations.getByTxnRef(expired.vnpTxnRef);
+      if (existing?.status === "success") {
+        return { donation: existing, verificationUnavailable: false, expired: false };
+      }
+      return { donation: null as DonationRecord | null, verificationUnavailable: false, expired: true };
+    }
     const isQrRef = /^(?:TQ[A-F0-9]{12}(?:[A-F0-9]{4})?|TROVIOQR[A-F0-9]{32})$/.test(expired.vnpTxnRef);
     if (!isQrRef) {
       return { donation: null as DonationRecord | null, verificationUnavailable: false, expired: true };
@@ -243,12 +311,16 @@ export const donationService = {
 
     const method = input.method ?? "vnpay";
     if (!isDonationPaymentMethod(method)) throw new DonationValidationError("Phương thức thanh toán không hợp lệ.");
+    if (method === "momo" && amount > MOMO_MAX_AMOUNT) {
+      throw new DonationValidationError(`Hạn mức thanh toán qua Ví MoMo tối đa là ${MOMO_MAX_AMOUNT.toLocaleString("vi-VN")} VNĐ mỗi lần.`);
+    }
     if (!getDonationPaymentAvailability()[method]) throw new DonationUnavailableError("Phương thức này đang chờ cấu hình nhận tiền. Vui lòng chọn phương thức khác hoặc liên hệ đội ngũ.");
     if (input.bankCode && !["VNPAYQR", "VNBANK", "INTCARD"].includes(input.bankCode)) {
       throw new DonationValidationError("Phương thức thanh toán không hợp lệ.");
     }
+    const cleanOrigin = input.origin?.replace(/\/$/, "");
     for (let attempt = 0; attempt < 3; attempt++) {
-      const prefix = method === "vnpay" ? "TROVIO_" : method === "sepay" ? "TS" : "TQ";
+      const prefix = method === "vnpay" ? "TROVIO_" : method === "sepay" ? "TS" : method === "momo" ? "TM" : "TQ";
       const txnRef = `${prefix}${randomUUID().replaceAll("-", "").slice(0, method === "vnpay" ? 32 : 16).toUpperCase()}`;
       const orderInfo = `Ung ho Trovio ${txnRef}`;
       const paymentUrl = method === "vnpay" ? buildVnpayPaymentUrl({
@@ -256,7 +328,9 @@ export const donationService = {
       }) : "";
       const payment = method === "vnpay"
         ? { qrImageUrl: await QRCode.toDataURL(paymentUrl, { width: 320, margin: 4, errorCorrectionLevel: "M" }) }
-        : buildTransferQr(method, amount, txnRef);
+        : method === "momo"
+          ? { qrImageUrl: "" }
+          : buildTransferQr(method, amount, txnRef);
 
       try {
         const donation = await repositories.donations.create({
@@ -273,6 +347,40 @@ export const donationService = {
           ? Date.parse(donation.createdAt)
           : Date.now();
         const expiresAt = new Date(createdMs + DONATION_EXPIRY_MS).toISOString();
+
+        if (method === "momo") {
+          try {
+            const momo = await createMomoPayment({
+              orderId: txnRef,
+              amount,
+              orderInfo,
+              redirectUrl: process.env.MOMO_REDIRECT_URL?.trim() || (cleanOrigin ? `${cleanOrigin}/api/donations/momo-return` : undefined),
+              ipnUrl: process.env.MOMO_IPN_URL?.trim() || (cleanOrigin ? `${cleanOrigin}/api/donations/momo-ipn` : undefined),
+            });
+            const qrTarget = momo.isSandbox ? momo.payUrl : (momo.qrCodeUrl || momo.payUrl);
+            const qrImageUrl = await QRCode.toDataURL(qrTarget, { width: 320, margin: 4, errorCorrectionLevel: "M" });
+            return {
+              donationId: donation.id,
+              txnRef,
+              paymentUrl: momo.payUrl,
+              qrImageUrl,
+              deeplink: momo.deeplink ?? undefined,
+              isSandbox: momo.isSandbox,
+              amount,
+              method,
+              expiresAt,
+            };
+          } catch (momoErr) {
+            await repositories.donations.updatePaymentResult(txnRef, {
+              status: "failed",
+              bankCode: "MOMO",
+              responseCode: "MOMO_INIT_ERR",
+            }).catch(() => null);
+            const reason = momoErr instanceof Error ? momoErr.message : "Không thể kết nối cổng MoMo.";
+            throw new DonationUnavailableError(reason);
+          }
+        }
+
         return { donationId: donation.id, txnRef, paymentUrl, amount, method, expiresAt, ...payment };
       } catch (error) {
         if ((error as { code?: string })?.code !== "23505" || attempt === 2) throw error;
@@ -483,6 +591,179 @@ export const donationService = {
     dispatchDonationSuccessMail(updated);
 
     return { RspCode: "00", Message: "Confirm Success" };
+  },
+
+  /**
+   * Xử lý kết quả trả về từ trình duyệt sau khi thanh toán MoMo (GET /api/donations/momo-return)
+   */
+  async processMomoReturn(queryParams: Record<string, unknown>): Promise<{
+    success: boolean;
+    message: string;
+    donation: DonationRecord | null;
+  }> {
+    const verified = verifyMomoCallback(queryParams);
+    if (!verified.isValid) {
+      return {
+        success: false,
+        message: "Chữ ký xác thực giao dịch MoMo không hợp lệ.",
+        donation: null,
+      };
+    }
+
+    const existing = await repositories.donations.getByTxnRef(verified.txnRef);
+    if (!existing) {
+      const expired = await donationService.getExpiredByTxnRef(verified.txnRef);
+      if (!expired) {
+        return {
+          success: false,
+          message: "Không tìm thấy thông tin đơn giao dịch MoMo trong hệ thống.",
+          donation: null,
+        };
+      }
+      if (Math.round(expired.amount) !== verified.amount) {
+        return { success: false, message: "Số tiền xác thực MoMo không khớp với giao dịch.", donation: null };
+      }
+      if (verified.isSuccess) {
+        const restoreFn = repositories.donations.restoreAndUpdateLateVnpay;
+        const restored = typeof restoreFn === "function"
+          ? await restoreFn(verified.txnRef, {
+              transactionNo: verified.transactionNo,
+              bankCode: "MOMO",
+              cardType: verified.payType,
+              payDate: null,
+              responseCode: String(verified.resultCode),
+            })
+          : null;
+        if (restored) {
+          invalidateDonationCache();
+          dispatchDonationSuccessMail(restored);
+          return {
+            success: true,
+            message: "Thanh toán ủng hộ qua MoMo thành công! Chân thành cảm ơn tấm lòng của bạn.",
+            donation: restored,
+          };
+        }
+      }
+      return {
+        success: false,
+        message: "Đơn thanh toán MoMo đã hết hạn và chưa ghi nhận thanh toán.",
+        donation: null,
+      };
+    }
+
+    if (Math.round(existing.amount) !== verified.amount) {
+      return { success: false, message: "Số tiền xác thực MoMo không khớp với giao dịch.", donation: null };
+    }
+
+    if (existing.status === "pending" && !verified.isPending) {
+      const updated = await repositories.donations.updatePaymentResult(verified.txnRef, {
+        status: verified.isSuccess ? "success" : "failed",
+        transactionNo: verified.transactionNo,
+        bankCode: "MOMO",
+        cardType: verified.payType,
+        payDate: null,
+        responseCode: String(verified.resultCode),
+      });
+      invalidateDonationCache();
+      const confirmed = updated ?? (await repositories.donations.getByTxnRef(verified.txnRef)) ?? existing;
+      dispatchDonationSuccessMail(confirmed);
+      return {
+        success: confirmed.status === "success",
+        message: confirmed.status === "success"
+          ? "Thanh toán ủng hộ qua MoMo thành công! Chân thành cảm ơn tấm lòng của bạn."
+          : `Giao dịch MoMo chưa hoàn tất (Mã: ${verified.resultCode}).`,
+        donation: confirmed,
+      };
+    }
+
+    return {
+      success: existing.status === "success",
+      message: existing.status === "success"
+        ? "Giao dịch MoMo đã được ghi nhận thành công trước đó."
+        : verified.isPending
+          ? "Giao dịch MoMo đang được xử lý."
+          : `Giao dịch MoMo không thành công (Mã: ${existing.vnpResponseCode || verified.resultCode}).`,
+      donation: existing,
+    };
+  },
+
+  /**
+   * Xử lý Webhook IPN (Instant Payment Notification) từ máy chủ MoMo (POST /api/donations/momo-ipn)
+   * Đảm bảo idempotent tuyệt đối và kiểm tra HMAC-SHA256 + khớp số tiền.
+   */
+  async processMomoIpn(payload: Record<string, unknown>): Promise<{
+    ok: boolean;
+    status: number;
+    resultCode: number;
+    message: string;
+  }> {
+    const verified = verifyMomoCallback(payload);
+    if (!verified.isValid) {
+      return { ok: false, status: 400, resultCode: 13, message: "Invalid MoMo signature" };
+    }
+
+    const existing = await repositories.donations.getByTxnRef(verified.txnRef);
+    if (!existing) {
+      const expired = await donationService.getExpiredByTxnRef(verified.txnRef);
+      if (!expired) {
+        return { ok: false, status: 404, resultCode: 20, message: "Order not found" };
+      }
+      if (Math.round(expired.amount) !== verified.amount) {
+        return { ok: false, status: 400, resultCode: 21, message: "Invalid amount" };
+      }
+      if (!verified.isSuccess) {
+        return { ok: true, status: 204, resultCode: 0, message: "Expired order acknowledged" };
+      }
+      const restoreFn = repositories.donations.restoreAndUpdateLateVnpay;
+      const restored = typeof restoreFn === "function"
+        ? await restoreFn(verified.txnRef, {
+            transactionNo: verified.transactionNo,
+            bankCode: "MOMO",
+            cardType: verified.payType,
+            payDate: null,
+            responseCode: String(verified.resultCode),
+          })
+        : null;
+      if (!restored) {
+        return { ok: false, status: 500, resultCode: 99, message: "Confirmation not saved" };
+      }
+      invalidateDonationCache();
+      dispatchDonationSuccessMail(restored);
+      return { ok: true, status: 204, resultCode: 0, message: "Late MoMo payment restored" };
+    }
+
+    if (Math.round(existing.amount) !== verified.amount) {
+      return { ok: false, status: 400, resultCode: 21, message: "Invalid amount" };
+    }
+
+    if (existing.status !== "pending") {
+      return { ok: true, status: 204, resultCode: 0, message: "Order already confirmed" };
+    }
+
+    if (verified.isPending) {
+      return { ok: true, status: 204, resultCode: 0, message: "Pending acknowledged" };
+    }
+
+    const updated = await repositories.donations.updatePaymentResult(verified.txnRef, {
+      status: verified.isSuccess ? "success" : "failed",
+      transactionNo: verified.transactionNo,
+      bankCode: "MOMO",
+      cardType: verified.payType,
+      payDate: null,
+      responseCode: String(verified.resultCode),
+    });
+
+    if (!updated) {
+      const latest = await repositories.donations.getByTxnRef(verified.txnRef);
+      if (!latest) return { ok: false, status: 404, resultCode: 20, message: "Order not found" };
+      return latest.status === "pending"
+        ? { ok: false, status: 500, resultCode: 99, message: "Confirmation not saved" }
+        : { ok: true, status: 204, resultCode: 0, message: "Order already confirmed" };
+    }
+
+    invalidateDonationCache();
+    dispatchDonationSuccessMail(updated);
+    return { ok: true, status: 204, resultCode: 0, message: "Confirm Success" };
   },
 
   /**

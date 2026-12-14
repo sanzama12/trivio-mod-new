@@ -10,7 +10,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { isDonationPaymentMethod, verifySepayAuthorization } from "@/services/donation-payment.service";
 
 const STATUS_NO_STORE_HEADERS = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
-const TXN_REF_RE = /^(?:(?:TQ|TS)[A-Fa-f0-9]{12}(?:[A-Fa-f0-9]{4})?|TROVIO(?:_|QR|SEPAY)[A-Fa-f0-9]{32})$/;
+const TXN_REF_RE = /^(?:(?:TQ|TS|TM)[A-Fa-f0-9]{12}(?:[A-Fa-f0-9]{4})?|TROVIO(?:_|QR|SEPAY)[A-Fa-f0-9]{32})$/;
 
 export class DonationController {
   /**
@@ -40,6 +40,7 @@ export class DonationController {
           message: typeof body.message === "string" ? body.message : undefined,
           bankCode: typeof body.bankCode === "string" ? body.bankCode : undefined,
           method: isDonationPaymentMethod(body?.method) ? body.method : undefined,
+          origin: req.nextUrl.origin,
         },
         ip,
         user?.id ?? null
@@ -120,6 +121,63 @@ export class DonationController {
     } catch (err) {
       console.error("[DonationController.handleVnpayIpn] Error:", err);
       return NextResponse.json({ RspCode: "99", Message: "Unknown Error" });
+    }
+  }
+
+  /**
+   * Xử lý callback khi người dùng hoàn tất thanh toán trên MoMo và được chuyển hướng về
+   * GET /api/donations/momo-return
+   */
+  static async handleMomoReturn(req: NextRequest): Promise<Response> {
+    try {
+      const queryParams: Record<string, string> = {};
+      req.nextUrl.searchParams.forEach((val, key) => {
+        queryParams[key] = val;
+      });
+      const result = await donationService.processMomoReturn(queryParams);
+      const redirectUrl = new URL("/ung-ho/ket-qua", req.nextUrl.origin);
+      redirectUrl.searchParams.set("status", result.success ? "success" : "failed");
+      if (result.donation) {
+        redirectUrl.searchParams.set("txnRef", result.donation.vnpTxnRef);
+        redirectUrl.searchParams.set("amount", String(result.donation.amount));
+        redirectUrl.searchParams.set("bankCode", "MOMO");
+        if (result.donation.vnpTransactionNo) {
+          redirectUrl.searchParams.set("transNo", result.donation.vnpTransactionNo);
+        }
+        if (result.donation.paidAt) {
+          redirectUrl.searchParams.set("paidAt", result.donation.paidAt);
+        }
+      } else if (typeof queryParams.orderId === "string" && TXN_REF_RE.test(queryParams.orderId)) {
+        redirectUrl.searchParams.set("txnRef", queryParams.orderId);
+      }
+      return NextResponse.redirect(redirectUrl);
+    } catch (err) {
+      console.error("[DonationController.handleMomoReturn] Error:", err);
+      return NextResponse.redirect(new URL("/ung-ho/ket-qua?status=error&message=LoiXacThucMoMo", req.nextUrl.origin));
+    }
+  }
+
+  /**
+   * Xử lý Webhook IPN từ máy chủ MoMo (POST /api/donations/momo-ipn)
+   */
+  static async handleMomoIpn(req: NextRequest): Promise<Response> {
+    const { body, error } = await jsonBody<Record<string, unknown>>(req, 16 * 1024);
+    if (error) return error;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ resultCode: 13, message: "Invalid payload" }, { status: 400 });
+    }
+    try {
+      const outcome = await donationService.processMomoIpn(body);
+      if (outcome.status === 204) {
+        return new NextResponse(null, { status: 204 });
+      }
+      return NextResponse.json(
+        { resultCode: outcome.resultCode, message: outcome.message },
+        { status: outcome.status },
+      );
+    } catch (err) {
+      console.error("[DonationController.handleMomoIpn] Error:", err);
+      return NextResponse.json({ resultCode: 99, message: "Unknown Error" }, { status: 500 });
     }
   }
 

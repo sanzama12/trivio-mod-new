@@ -79,12 +79,12 @@ export function DonationsManager({
     if (!initialItems.length) return;
     const headers = [
       "Mã đơn (TxnRef)",
-      "Mã GD VNPay",
+      "Mã GD cổng TT",
       "Người ủng hộ",
       "Email",
       "Số tiền (VNĐ)",
       "Trạng thái",
-      "Ngân hàng",
+      "Cổng / Ngân hàng",
       "Lời nhắn",
       "Thời gian tạo",
       "Thời gian thanh toán",
@@ -259,7 +259,7 @@ export function DonationsManager({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên, email, mã VNPay hoặc mã đơn..."
+            placeholder="Tìm theo tên, email, mã MoMo/VNPay hoặc mã đơn..."
             className="w-full pl-10 pr-20"
           />
           <LuSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
@@ -466,7 +466,7 @@ export function DonationsManager({
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-slate-500">Mã giao dịch VNPay:</span>
+                <span className="text-slate-500">Mã giao dịch cổng TT:</span>
                 <span className="font-mono font-medium text-slate-800">
                   {selectedTxn.vnpTransactionNo || "Chưa có"}
                 </span>
@@ -486,9 +486,9 @@ export function DonationsManager({
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-slate-500">Ngân hàng thanh toán:</span>
+                <span className="text-slate-500">Cổng / Ngân hàng:</span>
                 <span className="font-medium text-slate-800">
-                  {selectedTxn.vnpBankCode || "VNPay"}
+                  {selectedTxn.vnpBankCode || (selectedTxn.vnpTxnRef.startsWith("TM") ? "MOMO" : "VNPay")}
                 </span>
               </div>
               <div className="flex justify-between py-1">

@@ -1,8 +1,10 @@
-export type DonationPaymentMethod = "qr" | "vnpay" | "sepay";
+export type DonationPaymentMethod = "qr" | "vnpay" | "sepay" | "momo";
 
 /** Mức ủng hộ tối thiểu & tối đa (VNĐ). */
 export const DONATION_MIN_AMOUNT = 5000;
 export const DONATION_MAX_AMOUNT = 100000000;
+/** Hạn mức tối đa mỗi giao dịch Ví MoMo (captureWallet). */
+export const MOMO_MAX_AMOUNT = 50000000;
 
 /** Thời hạn hiệu lực của một đơn ủng hộ trước khi hết hạn và bị xóa khỏi hệ thống (60 phút). */
 export const DONATION_EXPIRY_MINUTES = 60;
@@ -35,5 +37,7 @@ export interface DonationPayment {
   accountNumber?: string;
   accountName?: string;
   transferContent?: string;
+  deeplink?: string;
+  isSandbox?: boolean;
   expiresAt?: string;
 }

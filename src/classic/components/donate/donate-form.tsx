@@ -15,12 +15,14 @@ import {
   LuLockKeyhole,
   LuQrCode,
   LuRefreshCw,
+  LuWallet,
 } from "@/components/ui/icons";
 import { Input, Label } from "@/components/ui/field";
 import {
   DONATION_EXPIRY_MS,
   DONATION_MAX_AMOUNT,
   DONATION_MIN_AMOUNT,
+  MOMO_MAX_AMOUNT,
   type DonationPayment,
   type DonationPaymentAvailability,
   type DonationPaymentMethod,
@@ -33,6 +35,7 @@ const DonationSuccess = dynamic(() => import("@/components/donate/donation-succe
 
 const money = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
 const METHODS = [
+  { value: "momo", label: "Ví MoMo", Icon: LuWallet },
   { value: "qr", label: "QR ngân hàng", Icon: LuQrCode },
   { value: "vnpay", label: "VNPAY", Icon: LuCreditCard },
   { value: "usdt", label: "USDT", Icon: LuCoins },
@@ -46,7 +49,9 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
   const [amount, setAmount] = useState(50000);
   const [custom, setCustom] = useState(false);
   const [customAmount, setCustomAmount] = useState("");
-  const [method, setMethod] = useState<DisplayMethod>(() => availability.qr ? "qr" : availability.vnpay || demoMethods ? "vnpay" : "qr");
+  const [method, setMethod] = useState<DisplayMethod>(() =>
+    availability.momo ? "momo" : availability.qr ? "qr" : availability.vnpay || demoMethods ? "vnpay" : "momo",
+  );
   const [demoPayment, setDemoPayment] = useState<{ method: "vnpay" | "usdt"; amount: number; reference: string } | null>(null);
   const [demoComplete, setDemoComplete] = useState(false);
   const demoPanelRef = useRef<HTMLElement>(null);
@@ -199,8 +204,13 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
   async function createPayment(nextValue: number, nextMethod: DonationPaymentMethod, donor: { donorName: string; message: string }): Promise<boolean> {
     if (!availability[nextMethod] || loading) return false;
     setError("");
-    if (!Number.isSafeInteger(nextValue) || nextValue < DONATION_MIN_AMOUNT || nextValue > DONATION_MAX_AMOUNT) {
-      setError("Nhập số tiền từ 5.000 đến 100.000.000 ₫.");
+    const maxAmount = nextMethod === "momo" ? MOMO_MAX_AMOUNT : DONATION_MAX_AMOUNT;
+    if (!Number.isSafeInteger(nextValue) || nextValue < DONATION_MIN_AMOUNT || nextValue > maxAmount) {
+      setError(
+        nextMethod === "momo"
+          ? "Ví MoMo hỗ trợ số tiền từ 5.000 đến 50.000.000 ₫ mỗi giao dịch."
+          : "Nhập số tiền từ 5.000 đến 100.000.000 ₫.",
+      );
       return false;
     }
     setLoading(true);
@@ -323,7 +333,11 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
                     placeholder="Ví dụ: 150.000" />
                   <span>VNĐ</span>
                 </div>
-                <p id="donate-amount-hint" className={styles.hint}>Tối đa 100.000.000 ₫ mỗi lần.</p>
+                <p id="donate-amount-hint" className={styles.hint}>
+                  {method === "momo"
+                    ? "Ví MoMo hỗ trợ từ 5.000 đến 50.000.000 ₫ mỗi lần."
+                    : "Tối đa 100.000.000 ₫ mỗi lần."}
+                </p>
               </div>
             )}
           </fieldset>
@@ -332,8 +346,8 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
             <legend><span>02</span> Phương thức thanh toán</legend>
             <div className={styles.methods}>
               {METHODS.map(({ value, label, Icon }) => {
-                const available = value === "usdt" ? demoMethods : value === "vnpay" ? availability.vnpay || demoMethods : availability.qr;
-                const demo = value === "usdt" || value === "vnpay" && demoMethods;
+                const available = value === "usdt" ? demoMethods : value === "vnpay" ? availability.vnpay || demoMethods : availability[value];
+                const demo = value === "usdt" || (value === "vnpay" && demoMethods);
                 return (
                 <label key={value} className={styles.method}>
                   <input type="radio" name="paymentMethod" value={value} checked={method === value}
@@ -418,7 +432,7 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
             <div className={styles.success} role="status"><LuCheck aria-hidden />Đã nhận {money(payment.amount)}. Cảm ơn bạn đã đồng hành! <button type="button" onClick={() => setShowSuccess(true)}>Xem xác nhận</button></div>
           ) : paymentStatus === "pending" ? (
             <>
-              {(payment.method === "qr" || payment.method === "sepay") && <div className={styles.paymentAmounts}>
+              {(payment.method === "qr" || payment.method === "sepay" || payment.method === "momo") && <div className={styles.paymentAmounts}>
                 <p>Chọn mệnh giá để cập nhật mã QR</p>
                 <div>
                   {DONATION_TIERS.map((tier) => <button key={tier.value} type="button" disabled={loading || payment.amount === tier.value} aria-pressed={payment.amount === tier.value}
@@ -431,10 +445,15 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
                   <button type="submit" disabled={loading || !nextAmount}>Đổi QR</button>
                 </form>
               </div>}
+              {payment.method === "momo" && payment.isSandbox && (
+                <p className="rounded-lg border border-pink-200 bg-pink-50/90 px-3 py-2 text-xs font-semibold text-pink-900">
+                  Chế độ MoMo Sandbox (kiểm thử): bấm <strong>Mở cổng thanh toán MoMo</strong> bên dưới để thử thanh toán và tự động xác nhận mà không trừ tiền thật.
+                </p>
+              )}
               {loading ? (
                 <p className={styles.qrHelp} role="status">Đang tạo mã QR theo số tiền mới…</p>
               ) : qrFailed ? (
-                <p className={styles.error}>Chưa tải được ảnh QR. Bạn có thể dùng thông tin chuyển khoản bên dưới.</p>
+                <p className={styles.error}>Chưa tải được ảnh QR. Bạn có thể dùng liên kết thanh toán bên dưới.</p>
               ) : (
                 <div className={styles.qrFrame}>
                   <img src={payment.qrImageUrl} alt={`Mã thanh toán ${money(payment.amount)}`}
@@ -442,10 +461,25 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
                 </div>
               )}
               <p className={styles.qrHelp}>
-                {payment.method === "vnpay"
-                  ? "Quét mã để mở VNPAY, hoặc tiếp tục trên thiết bị này."
-                  : "Quét mã bằng ứng dụng ngân hàng và kiểm tra số tiền, tài khoản nhận và mã giao dịch trong nội dung trước khi chuyển."}
+                {payment.method === "momo"
+                  ? "Quét mã QR bằng ứng dụng MoMo, hoặc bấm nút bên dưới để mở trang thanh toán MoMo trực tiếp."
+                  : payment.method === "vnpay"
+                    ? "Quét mã để mở VNPAY, hoặc tiếp tục trên thiết bị này."
+                    : "Quét mã bằng ứng dụng ngân hàng và kiểm tra số tiền, tài khoản nhận và mã giao dịch trong nội dung trước khi chuyển."}
               </p>
+              {!loading && payment.method === "momo" && (
+                <dl className={styles.bankDetails}>
+                  <div><dt>Cổng thanh toán</dt><dd>{payment.isSandbox ? "Ví MoMo (Sandbox)" : "Ví điện tử MoMo"}</dd></div>
+                  <div><dt>Số tiền</dt><dd>{money(payment.amount)}</dd></div>
+                  <div className={styles.transferReference}>
+                    <dt>Mã giao dịch MoMo</dt>
+                    <dd>{payment.txnRef}<button type="button" title="Sao chép mã giao dịch MoMo"
+                      aria-label="Sao chép mã giao dịch MoMo" onClick={() => copy(payment.txnRef, "reference")}>
+                      {copied === "reference" ? <LuCheck aria-hidden /> : <LuCopy aria-hidden />}
+                    </button></dd>
+                  </div>
+                </dl>
+              )}
               {!loading && payment.accountNumber && (
                 <dl className={styles.bankDetails}>
                   <div><dt>Ngân hàng</dt><dd>{payment.bankName}</dd></div>
@@ -469,15 +503,19 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
               )}
               {error && <p role="alert" className={styles.error}>{error}</p>}
               {payment.paymentUrl && <a className={styles.submit} href={payment.paymentUrl}
-                target="_blank" rel="noopener noreferrer">Mở VNPAY để thanh toán <LuArrowUpRight aria-hidden /></a>}
+                target="_blank" rel="noopener noreferrer">{payment.method === "momo" ? "Mở cổng thanh toán MoMo" : "Mở VNPAY để thanh toán"} <LuArrowUpRight aria-hidden /></a>}
               <div className={styles.pollingStatus}>
                 <div className={styles.pollingBar} aria-hidden="true"><span /></div>
                 <p className={styles.hint} role="status">
                   {pollingError
-                    ? "Cổng đối soát ngân hàng đang tạm gián đoạn hoặc phản hồi chậm. Hệ thống vẫn tự động kiểm tra mỗi 10 giây; nếu đã chuyển khoản, vui lòng lưu lại mã tham chiếu để đối chiếu khi cần."
-                    : payment.method === "qr"
-                      ? "Đang tự động kiểm tra tài khoản mỗi 10 giây..."
-                      : "Trạng thái sẽ tự động cập nhật sau khi thanh toán."}
+                    ? payment.method === "momo"
+                      ? "Cổng đối soát MoMo đang phản hồi chậm. Hệ thống vẫn tự động kiểm tra mỗi 10 giây; vui lòng giữ lại mã giao dịch để đối chiếu khi cần."
+                      : "Cổng đối soát ngân hàng đang tạm gián đoạn hoặc phản hồi chậm. Hệ thống vẫn tự động kiểm tra mỗi 10 giây; nếu đã chuyển khoản, vui lòng lưu lại mã tham chiếu để đối chiếu khi cần."
+                    : payment.method === "momo"
+                      ? "Đang tự động đối soát trạng thái giao dịch với MoMo mỗi 10 giây..."
+                      : payment.method === "qr"
+                        ? "Đang tự động kiểm tra tài khoản mỗi 10 giây..."
+                        : "Trạng thái sẽ tự động cập nhật sau khi thanh toán."}
                 </p>
               </div>
             </>
@@ -491,7 +529,7 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
               {isExpired && (
                 <div className="space-y-2.5 text-xs text-rose-800">
                   <p>
-                    Nếu bạn vừa chuyển khoản sau khi hết 60 phút (ví dụ phút 61+), hệ thống vẫn tự động đối chiếu ngân hàng mỗi 30 giây và sẽ ghi nhận thành công lên trang Quản trị &amp; tài khoản của bạn ngay khi nhận được tiền.
+                    Nếu bạn vừa hoàn tất thanh toán sau khi hết 60 phút (ví dụ phút 61+), hệ thống vẫn tự động đối chiếu mỗi 30 giây và sẽ ghi nhận thành công lên trang Quản trị &amp; tài khoản của bạn ngay khi xác nhận được giao dịch.
                   </p>
                   <button
                     type="button"
@@ -500,7 +538,7 @@ export function DonateForm({ availability, defaultDonorName = "", demoMethods = 
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 font-bold text-rose-900 transition hover:bg-rose-100 disabled:opacity-60"
                   >
                     <LuRefreshCw className={`size-3.5 ${rechecking ? "animate-spin" : ""}`} aria-hidden />
-                    <span>{rechecking ? "Đang kiểm tra giao dịch..." : "Đã chuyển khoản sau 60 phút? Kiểm tra ngay"}</span>
+                    <span>{rechecking ? "Đang kiểm tra giao dịch..." : "Đã thanh toán sau 60 phút? Kiểm tra ngay"}</span>
                   </button>
                 </div>
               )}

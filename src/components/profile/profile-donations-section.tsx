@@ -57,9 +57,16 @@ const formatWhen = (iso: string | null) =>
     : "Chưa xác nhận";
 
 const methodOf = (ref: string): DonationPayment["method"] =>
-  ref.startsWith("TROVIO_") ? "vnpay" : ref.startsWith("TS") || ref.startsWith("TROVIOSEPAY") ? "sepay" : "qr";
+  ref.startsWith("TM")
+    ? "momo"
+    : ref.startsWith("TROVIO_")
+      ? "vnpay"
+      : ref.startsWith("TS") || ref.startsWith("TROVIOSEPAY")
+        ? "sepay"
+        : "qr";
 
 const METHOD_LABELS: Record<DonationPayment["method"], string> = {
+  momo: "Ví MoMo",
   qr: "Chuyển khoản QR",
   sepay: "SePay",
   vnpay: "VNPAY",

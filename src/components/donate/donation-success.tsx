@@ -9,6 +9,7 @@ import { DonationSuccessScene } from "./donation-success-scene";
 import styles from "./donation-success.module.css";
 
 const methodLabel: Record<DonationPayment["method"], string> = {
+  momo: "Ví MoMo",
   qr: "Chuyển khoản QR",
   sepay: "Chuyển khoản SePay",
   vnpay: "VNPAY",

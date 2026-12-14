@@ -7,10 +7,11 @@ const findings = [
   ...forbiddenFiles.map((file) => `${file}: environment file must not be tracked`),
   ...databaseDumps.map((file) => `${file}: database export must not be tracked`),
 ];
-const assignment = "(BANK_HISTORY_API_TOKEN|SEPAY_WEBHOOK_API_KEY|VNPAY_HASH_SECRET|WUSROUTER_API_KEY)[[:space:]]*[:=][[:space:]]*['\"]?[A-Za-z0-9_-]{24,}";
+const assignment = "(BANK_HISTORY_API_TOKEN|SEPAY_WEBHOOK_API_KEY|VNPAY_HASH_SECRET|MOMO_SECRET_KEY|WUSROUTER_API_KEY)[[:space:]]*[:=][[:space:]]*['\"]?[A-Za-z0-9_-]{24,}";
 for (const [mode, pattern, input] of [
   ["-E", assignment, undefined],
   ["-F", undefined, process.env.BANK_HISTORY_API_TOKEN?.trim()],
+  ["-F", undefined, process.env.MOMO_SECRET_KEY?.trim()],
 ]) {
   if (mode === "-F" && !input) continue;
   try {
